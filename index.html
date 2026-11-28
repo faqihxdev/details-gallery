@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>details.gallery</title>
+  <meta name="description" content="Small interface details, shown without and with, so you can feel the difference.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the exhibits</a>
+
+  <header class="masthead page">
+    <h1 class="wordmark">details<span class="vh">.</span><span class="wordmark-dot" aria-hidden="true"></span>gallery</h1>
+    <p class="lede">Good interfaces are built from small decisions that nobody notices until one is missing. Each exhibit shows one of them, without and with. Try both.</p>
+    <nav aria-label="Exhibits">
+      <ul class="index">
+        <li><a href="#safe-triangle">Safe triangle</a></li>
+        <li><a href="#optimistic-updates">Optimistic updates</a></li>
+        <li><a href="#forgiving-inputs">Forgiving inputs</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="page">
+
+    <section class="exhibit" id="safe-triangle" aria-labelledby="safe-triangle-title">
+      <div class="placard">
+        <h2 id="safe-triangle-title">Safe triangle</h2>
+        <p class="medium">Nested menus, mouse and trackpad</p>
+        <p>The shortest path from a menu item to its submenu cuts across the items below it. A naive menu swaps the submenu the moment the pointer touches one of them. A safe triangle, drawn from the pointer to the near edge of the submenu, tells the menu you’re on your way and keeps it open.</p>
+        <dl class="rules">
+          <div class="rule rule-do"><dt>Do</dt><dd>Hold the submenu open while the pointer travels inside the triangle. Let go once it leaves the triangle or rests for a moment.</dd></div>
+          <div class="rule rule-dont"><dt>Don’t</dt><dd>Make people trace an L-shaped path around other items. Don’t add a fixed delay to every hover either, which makes the whole menu feel slow.</dd></div>
+        </dl>
+      </div>
+
+      <div class="plinth">
+        <p class="try">Point at Fruit, then head straight for Passionfruit at the bottom of its submenu and pick it. Easiest with a mouse or trackpad.</p>
+        <div class="pair">
+          <figure class="specimen specimen-without">
+            <figcaption><span class="mark" aria-hidden="true"></span>Without</figcaption>
+            <div class="menu-demo" data-mode="naive"></div>
+          </figure>
+          <figure class="specimen specimen-with">
+            <figcaption>
+              <span class="mark" aria-hidden="true"></span>With
+              <label class="switch"><input type="checkbox" role="switch" id="show-aim"><span class="switch-track" aria-hidden="true"></span>Show the triangle</label>
+            </figcaption>
+            <div class="menu-demo" data-mode="aim"></div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="exhibit" id="optimistic-updates" aria-labelledby="optimistic-title">
+      <div class="placard">
+        <h2 id="optimistic-title">Optimistic updates</h2>
+        <p class="medium">Buttons and network requests</p>
+        <p>Almost every like goes through. Showing the result straight away, and undoing it in the rare case the server says no, makes an interface feel as fast as your hand. Waiting for the server makes every tap feel like a request for permission.</p>
+        <dl class="rules">
+          <div class="rule rule-do"><dt>Do</dt><dd>Update instantly for actions that nearly always succeed and are easy to take back. When one fails, say so and offer a retry.</dd></div>
+          <div class="rule rule-dont"><dt>Don’t</dt><dd>Use it for payments, sending messages or anything people can’t undo. Never roll back without telling them.</dd></div>
+        </dl>
+      </div>
+
+      <div class="plinth">
+        <div class="controls" role="group" aria-label="Simulated network">
+          <label class="control" for="net-delay">Network delay
+            <input type="range" id="net-delay" min="0" max="3000" step="100" value="1200" aria-describedby="net-delay-value">
+            <output id="net-delay-value" for="net-delay">1.2 s</output>
+          </label>
+          <label class="control control-check"><input type="checkbox" id="net-fail"> Make requests fail</label>
+        </div>
+        <div class="pair">
+          <figure class="specimen specimen-without">
+            <figcaption><span class="mark" aria-hidden="true"></span>Without</figcaption>
+            <div class="like-demo" data-mode="wait"></div>
+          </figure>
+          <figure class="specimen specimen-with">
+            <figcaption><span class="mark" aria-hidden="true"></span>With</figcaption>
+            <div class="like-demo" data-mode="optimistic"></div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="exhibit" id="forgiving-inputs" aria-labelledby="forgiving-title">
+      <div class="placard">
+        <h2 id="forgiving-title">Forgiving inputs</h2>
+        <p class="medium">Forms and text entry</p>
+        <p>People type phone numbers the way they were written down, with spaces, dashes or a country code. The field should do the tidying, and wait until someone has finished typing before telling them anything is wrong.</p>
+        <dl class="rules">
+          <div class="rule rule-do"><dt>Do</dt><dd>Accept common formats and tidy them up. Show an error when the person leaves the field, then clear it as soon as the number is fixed.</dd></div>
+          <div class="rule rule-dont"><dt>Don’t</dt><dd>Reject spaces, cut pasted text short with a hard length limit, or flag an error on the first keystroke.</dd></div>
+        </dl>
+      </div>
+
+      <div class="plinth">
+        <div class="samples">
+          <p id="samples-label">Fill both fields with</p>
+          <ul class="sample-list" aria-labelledby="samples-label">
+            <li><button type="button" class="sample" data-sample="+65 9123 4567">+65 9123 4567</button></li>
+            <li><button type="button" class="sample" data-sample="9123-4567">9123-4567</button></li>
+            <li><button type="button" class="sample" data-sample="(65) 8123 4567">(65) 8123 4567</button></li>
+            <li><button type="button" class="sample" data-sample="9123 456">9123 456</button></li>
+          </ul>
+        </div>
+        <div class="pair">
+          <figure class="specimen specimen-without">
+            <figcaption><span class="mark" aria-hidden="true"></span>Without</figcaption>
+            <form class="phone-form" id="phone-strict-form" novalidate>
+              <label class="field-label" for="phone-strict">Phone number</label>
+              <input class="field" id="phone-strict" name="phone" maxlength="8" inputmode="numeric" autocomplete="off" aria-describedby="phone-strict-error">
+              <p class="field-error" id="phone-strict-error" aria-live="polite"></p>
+              <button type="submit" class="save">Save number</button>
+              <p class="form-result" role="status"></p>
+            </form>
+          </figure>
+          <figure class="specimen specimen-with">
+            <figcaption><span class="mark" aria-hidden="true"></span>With</figcaption>
+            <form class="phone-form" id="phone-good-form" novalidate>
+              <label class="field-label" for="phone-good">Phone number</label>
+              <p class="field-hint" id="phone-good-hint">Singapore number. Spaces, dashes and +65 are fine.</p>
+              <input class="field" id="phone-good" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" aria-describedby="phone-good-hint phone-good-error">
+              <p class="field-error" id="phone-good-error" aria-live="polite"></p>
+              <button type="submit" class="save">Save number</button>
+              <p class="form-result" role="status"></p>
+            </form>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="colophon page">
+    <p>details.gallery is a growing collection. Three exhibits so far.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
