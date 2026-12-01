@@ -10,7 +10,7 @@
  * so repeated presses never sound machine-identical.
  */
 
-type Voice =
+export type Voice =
   | 'press'
   | 'release'
   | 'press-dark'
@@ -23,14 +23,32 @@ type Voice =
   | 'like-off'
   | 'detent'
   | 'select'
+  | 'miss'
   | 'drawer-open'
   | 'drawer-close';
 
 const STORAGE_KEY = 'dg-tactile-sound';
+const TACTILE_EVENT = 'dg:tactile';
 
 const KEY_SELECTOR =
-  '.fn-module-card, .fn-brand-link, .fn-paddle, .sample, .save, .sub-item, .menu-item, .retry, .like, [data-sound-toggle]';
-const DARK_KEY_SELECTOR = '.save, .menu-item[aria-expanded="true"]';
+  '.fn-module-card, .fn-brand-link, .fn-paddle, .sample, .save, .key, .sub-item, .menu-item, .retry, .like, [data-sound-toggle]';
+const DARK_CAP_SELECTOR = '.save, .key-dark, .key-danger';
+const DARK_KEY_SELECTOR = `${DARK_CAP_SELECTOR}, .menu-item[aria-expanded="true"]`;
+
+interface TactileDetail {
+  voice: Voice;
+  amount: number;
+}
+
+/**
+ * Lets an exhibit sound a state change it owns. The voice is panned to
+ * `target`, and stays silent until the page's hardware layer is running.
+ */
+export function playTactile(target: Element, voice: Voice, amount = 1): void {
+  target.dispatchEvent(
+    new CustomEvent<TactileDetail>(TACTILE_EVENT, { bubbles: true, detail: { voice, amount } }),
+  );
+}
 
 class HardwareAudioSynth {
   private ctx: AudioContext | null = null;
@@ -250,6 +268,10 @@ class HardwareAudioSynth {
         tick(t, 2500, 3, 0.03, 0.004);
         thump(t, 300, 180, 0.02, 0.01);
         break;
+      case 'miss':
+        thump(t, 132, 58, 0.12, 0.05);
+        tick(t, 820, 0.8, 0.022, 0.009);
+        break;
       case 'drawer-open':
         slide(t, 900, 0.03, 0.09);
         thump(t + 0.085, 130, 54, 0.17, 0.05);
@@ -319,7 +341,7 @@ export function initPrecisionHardware(): void {
     const key = heldKey;
     heldKey = null;
     if (!key.isConnected) return;
-    synth.play(key.matches('.save') ? 'release-dark' : 'release', panOf(key));
+    synth.play(key.matches(DARK_CAP_SELECTOR) ? 'release-dark' : 'release', panOf(key));
   };
 
   document.addEventListener(
@@ -368,6 +390,11 @@ export function initPrecisionHardware(): void {
   });
   document.addEventListener('keyup', (e) => {
     if (e.key === 'Enter' || e.key === ' ') releaseKey();
+  });
+
+  document.addEventListener(TACTILE_EVENT, (e) => {
+    const { voice, amount } = (e as CustomEvent<TactileDetail>).detail;
+    synth.play(voice, panOf(e.target instanceof Element ? e.target : null), amount);
   });
 
   // --- Sound key ------------------------------------------------------------

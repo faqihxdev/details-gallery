@@ -413,7 +413,8 @@
   margin: 0;
   border-radius: 8px;
   background: linear-gradient(90deg, hsl(var(--fn-shadow-hue) / 0.32) 0 1px, transparent 1px)
-    calc(var(--thumb-w) / 2 - 0.5px) 100% / calc((100% - var(--thumb-w)) / 6) 3px repeat-x;
+    calc(var(--thumb-w) / 2 - 0.5px) 100% / calc((100% - var(--thumb-w)) / var(--ticks, 6)) 3px
+    repeat-x;
   cursor: grab;
   -webkit-tap-highlight-color: transparent;
 }
@@ -1003,6 +1004,141 @@
 
 :root[data-theme="light"] .exhibit-plinth .specimen .form-result {
   font-size: 0.9rem;
+}
+
+/* ---------- Shared parts: keycaps and readout windows ----------
+   Kept at single-class specificity so an exhibit's own styles can adjust them. */
+
+:where(:root[data-theme="light"] .exhibit-plinth) .key {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background:
+    var(--fn-keycap-bg) padding-box,
+    var(--fn-keycap-rim) border-box;
+  box-shadow: var(--fn-shadow-keycap);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 380ms var(--fn-spring),
+    box-shadow 200ms var(--fn-settle),
+    filter 140ms ease;
+}
+
+:where(:root[data-theme="light"] .exhibit-plinth) .key svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where(:root[data-theme="light"] .exhibit-plinth) .key:hover {
+    transform: translateY(-0.5px);
+    background:
+      var(--fn-keycap-hover-bg) padding-box,
+      var(--fn-keycap-rim) border-box;
+    box-shadow: var(--fn-shadow-keycap-hover);
+  }
+}
+
+:where(:root[data-theme="light"] .exhibit-plinth) .key:active {
+  transform: translateY(1.5px);
+  box-shadow: var(--fn-shadow-keycap-press);
+  transition:
+    transform 60ms var(--fn-press-ease),
+    box-shadow 60ms var(--fn-press-ease);
+}
+
+/* Small caps keep a 44px hit area around their 32px face */
+
+:where(:root[data-theme="light"] .exhibit-plinth) .key-small {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+}
+
+:where(:root[data-theme="light"] .exhibit-plinth) .key-round {
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+:where(:root[data-theme="light"] .exhibit-plinth) .key-small::before,
+:where(:root[data-theme="light"] .exhibit-plinth) .key-round::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+
+:where(:root[data-theme="light"] .exhibit-plinth) .key-dark,
+:where(:root[data-theme="light"] .exhibit-plinth) .key-danger {
+  color: #ffffff;
+}
+
+:where(:root[data-theme="light"] .exhibit-plinth) .key-dark,
+:where(:root[data-theme="light"] .exhibit-plinth) .key-dark:hover {
+  background: var(--fn-keycap-dark-bg);
+  box-shadow: var(--fn-shadow-keycap-dark);
+}
+
+:where(:root[data-theme="light"] .exhibit-plinth) .key-danger,
+:where(:root[data-theme="light"] .exhibit-plinth) .key-danger:hover {
+  background: linear-gradient(180deg, #c93f34 0%, #b3261e 52%, #981d16 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    inset 0 -1px 0 rgb(70 8 4 / 0.5),
+    0 1px 0 #6f130d,
+    0 2px 0 #530d08,
+    0 2.5px 1.5px hsl(var(--fn-shadow-hue) / 0.34),
+    0 6px 9px -2px rgb(150 30 20 / 0.26),
+    0 13px 18px -8px rgb(150 30 20 / 0.22);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where(:root[data-theme="light"] .exhibit-plinth) .key-dark:hover,
+  :where(:root[data-theme="light"] .exhibit-plinth) .key-danger:hover {
+    filter: brightness(1.12);
+  }
+}
+
+:where(:root[data-theme="light"] .exhibit-plinth) .key-dark:active,
+:where(:root[data-theme="light"] .exhibit-plinth) .key-danger:active {
+  filter: brightness(0.96);
+  box-shadow: var(--fn-shadow-keycap-dark-press);
+}
+
+:where(:root[data-theme="light"] .exhibit-plinth) .readout {
+  display: inline-block;
+  min-width: 2.9em;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #e3dfd5 0%, #ebe8e0 60%, #efece5 100%);
+  box-shadow: var(--fn-shadow-well-shallow);
+  font-family: var(--fn-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--ink);
 }
 
 @keyframes fn-heart-pop {

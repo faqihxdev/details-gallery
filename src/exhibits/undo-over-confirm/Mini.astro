@@ -1,0 +1,406 @@
+---
+import { POINTER_PATH } from '../mini';
+
+interface Props {
+  /** Inline custom properties that place this model on the shared catalog clock. */
+  simStyle: string;
+}
+
+const { simStyle } = Astro.props;
+
+const ROWS = ['Packing list', 'Sourdough timings', 'Gift ideas'];
+const DELETED_ROW = 1;
+const TRASH = 'M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.9 7v3.8M9.1 7v3.8';
+---
+
+<div class="fn-sim fn-sim-uc" style={simStyle}>
+  <div class="fn-mini fn-uc-card">
+    <div class="fn-uc-list">
+      {
+        ROWS.map((row, index) => (
+          <div class:list={['fn-uc-row', index === DELETED_ROW && 'fn-uc-row-gone']}>
+            <span>{row}</span>
+            <svg class="fn-uc-trash" viewBox="0 0 16 16">
+              <path
+                d={TRASH}
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+        ))
+      }
+
+      <div class="fn-uc-bar">
+        <span>Deleted</span>
+        <span class="fn-uc-undo">Undo</span>
+        <span class="fn-uc-timer"><span class="fn-uc-timer-fill"></span></span>
+      </div>
+    </div>
+
+    <div class="fn-fly fn-uc-fly">
+      <div class="fn-cursor fn-uc-cursor">
+        <svg viewBox="0 0 20 24">
+          <path
+            d={POINTER_PATH}
+            fill="#191a1c"
+            stroke="#ffffff"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Three 30px rows with 3px gaps. When one collapses, the freed slot at the
+     bottom is exactly where the Undo bar comes to rest. */
+  .fn-uc-card {
+    max-width: 292px;
+    padding: 8px;
+  }
+
+  .fn-uc-list {
+    position: relative;
+    height: 96px;
+  }
+
+  .fn-uc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 30px;
+    margin-top: 3px;
+    padding: 0 6px 0 10px;
+    border-radius: 7px;
+    background-color: #f1eee7;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.85),
+      inset 0 0 0 1px hsl(var(--fn-shadow-hue) / 0.055);
+    font-size: 0.71875rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    color: #33353a;
+    overflow: hidden;
+  }
+
+  .fn-uc-row:first-child {
+    margin-top: 0;
+  }
+
+  .fn-uc-row.fn-uc-row-gone {
+    animation-name: fn-uc-row;
+  }
+
+  .fn-uc-trash {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    color: #8d8a82;
+  }
+
+  .fn-uc-row-gone .fn-uc-trash {
+    animation-name: fn-uc-trash;
+  }
+
+  .fn-uc-bar {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 30px;
+    padding: 0 5px 2px 10px;
+    border-radius: 8px;
+    background: var(--fn-keycap-dark-bg);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      inset 0 -1px 0 rgb(0 0 0 / 0.45),
+      0 1px 0 #0a0b0c,
+      0 2px 3px rgb(20 20 22 / 0.3),
+      0 6px 9px -4px rgb(20 20 22 / 0.34);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: #fcfbf8;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(12px);
+    animation-name: fn-uc-bar;
+  }
+
+  .fn-uc-undo {
+    display: grid;
+    place-items: center;
+    height: 20px;
+    padding: 0 9px;
+    border-radius: 6px;
+    background: var(--fn-keycap-bg);
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 1px 0 #cdc8bd,
+      0 2px 2px rgb(0 0 0 / 0.45);
+    font-size: 0.65625rem;
+    font-weight: 600;
+    color: var(--ink);
+    animation-name: fn-uc-undo;
+  }
+
+  .fn-uc-timer {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 2.5px;
+    background: rgb(0 0 0 / 0.42);
+  }
+
+  .fn-uc-timer-fill {
+    display: block;
+    height: 100%;
+    background: var(--dot);
+    box-shadow: 0 0 5px rgb(220 59 36 / 0.7);
+    transform-origin: left center;
+    animation-name: fn-uc-drain;
+    animation-timing-function: linear;
+  }
+
+  .fn-uc-fly {
+    animation-name: fn-uc-fly;
+  }
+
+  /* Rests on the middle row's delete glyph; the fly offsets are measured from there. */
+  .fn-uc-cursor {
+    top: 56px;
+    left: calc(100% - 20px);
+    animation-name: fn-uc-click;
+  }
+
+  @keyframes fn-uc-fly {
+    0%,
+    5% {
+      transform: translate(-36%, 21%);
+      animation-timing-function: linear(
+        0, 0.002 6.25%, 0.016 12.5%, 0.049 18.75%, 0.104 25%, 0.18 31.25%,
+        0.275 37.5%, 0.384 43.75%, 0.5 50%, 0.616 56.25%, 0.725 62.5%,
+        0.82 68.75%, 0.896 75%, 0.951 81.25%, 0.984 87.5%, 0.998 93.75%, 1
+      );
+    }
+    18%,
+    34% {
+      transform: translate(0, 0);
+      animation-timing-function: linear(
+        0, 0.002 6.25%, 0.016 12.5%, 0.049 18.75%, 0.104 25%, 0.18 31.25%,
+        0.275 37.5%, 0.384 43.75%, 0.5 50%, 0.616 56.25%, 0.725 62.5%,
+        0.82 68.75%, 0.896 75%, 0.951 81.25%, 0.984 87.5%, 0.998 93.75%, 1
+      );
+    }
+    48%,
+    66% {
+      transform: translate(-12px, 35px);
+      animation-timing-function: linear(
+        0, 0.002 6.25%, 0.016 12.5%, 0.049 18.75%, 0.104 25%, 0.18 31.25%,
+        0.275 37.5%, 0.384 43.75%, 0.5 50%, 0.616 56.25%, 0.725 62.5%,
+        0.82 68.75%, 0.896 75%, 0.951 81.25%, 0.984 87.5%, 0.998 93.75%, 1
+      );
+    }
+    84%,
+    100% {
+      transform: translate(-36%, 21%);
+    }
+  }
+
+  @keyframes fn-uc-click {
+    0%,
+    20% {
+      transform: scale(1);
+    }
+    21.2% {
+      transform: scale(0.84);
+      animation-timing-function: linear(
+        0, 0.012 1.8%, 0.049 3.8%, 0.193 8.2%, 0.592 17.5%, 0.822 24.4%,
+        0.962 30.8%, 1.028 36.8%, 1.044 42.6%, 1.031 50.2%, 1.006 60.4%,
+        0.996 71.2%, 1.001 84.5%, 1
+      );
+    }
+    25%,
+    59% {
+      transform: scale(1);
+    }
+    60.2% {
+      transform: scale(0.84);
+      animation-timing-function: linear(
+        0, 0.012 1.8%, 0.049 3.8%, 0.193 8.2%, 0.592 17.5%, 0.822 24.4%,
+        0.962 30.8%, 1.028 36.8%, 1.044 42.6%, 1.031 50.2%, 1.006 60.4%,
+        0.996 71.2%, 1.001 84.5%, 1
+      );
+    }
+    64%,
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes fn-uc-row {
+    0%,
+    15.5% {
+      height: 30px;
+      margin-top: 3px;
+      opacity: 1;
+      background-color: #f1eee7;
+    }
+    17.5%,
+    21.6% {
+      height: 30px;
+      margin-top: 3px;
+      opacity: 1;
+      background-color: #f6e2dd;
+      animation-timing-function: cubic-bezier(0.3, 0.86, 0.26, 1);
+    }
+    27.5%,
+    61% {
+      height: 0;
+      margin-top: 0;
+      opacity: 0;
+      background-color: #f6e2dd;
+    }
+    61.1% {
+      height: 0;
+      margin-top: 0;
+      opacity: 0;
+      background-color: #dfeee4;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    67.5%,
+    74% {
+      height: 30px;
+      margin-top: 3px;
+      opacity: 1;
+      background-color: #dfeee4;
+    }
+    82%,
+    100% {
+      height: 30px;
+      margin-top: 3px;
+      opacity: 1;
+      background-color: #f1eee7;
+    }
+  }
+
+  @keyframes fn-uc-trash {
+    0%,
+    15.5% {
+      color: #8d8a82;
+    }
+    17.5%,
+    61% {
+      color: #b3261e;
+    }
+    61.1%,
+    100% {
+      color: #8d8a82;
+    }
+  }
+
+  @keyframes fn-uc-bar {
+    0%,
+    24.5% {
+      opacity: 0;
+      transform: translateY(12px);
+      animation-timing-function: linear(
+        0, 0.012 1.8%, 0.049 3.8%, 0.193 8.2%, 0.592 17.5%, 0.822 24.4%,
+        0.962 30.8%, 1.028 36.8%, 1.044 42.6%, 1.031 50.2%, 1.006 60.4%,
+        0.996 71.2%, 1.001 84.5%, 1
+      );
+    }
+    31%,
+    61.4% {
+      opacity: 1;
+      transform: translateY(0);
+      animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+    }
+    65%,
+    100% {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  @keyframes fn-uc-undo {
+    0%,
+    59.6% {
+      transform: translateY(0);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 1px 0 #cdc8bd,
+        0 2px 2px rgb(0 0 0 / 0.45);
+    }
+    60.2% {
+      transform: translateY(1px);
+      box-shadow:
+        inset 0 1px 2px rgb(60 50 40 / 0.22),
+        0 0 0 #cdc8bd,
+        0 1px 1px rgb(0 0 0 / 0.4);
+      animation-timing-function: linear(
+        0, 0.012 1.8%, 0.049 3.8%, 0.193 8.2%, 0.592 17.5%, 0.822 24.4%,
+        0.962 30.8%, 1.028 36.8%, 1.044 42.6%, 1.031 50.2%, 1.006 60.4%,
+        0.996 71.2%, 1.001 84.5%, 1
+      );
+    }
+    63.5%,
+    100% {
+      transform: translateY(0);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 1px 0 #cdc8bd,
+        0 2px 2px rgb(0 0 0 / 0.45);
+    }
+  }
+
+  @keyframes fn-uc-drain {
+    0%,
+    30% {
+      transform: scaleX(1);
+    }
+    61%,
+    65% {
+      transform: scaleX(0.4);
+    }
+    65.1%,
+    100% {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Resting frame: the row is gone, the bar is up and the pointer is on Undo. */
+  @media (prefers-reduced-motion: reduce) {
+    .fn-uc-row.fn-uc-row-gone {
+      height: 0;
+      margin-top: 0;
+      opacity: 0;
+    }
+
+    .fn-uc-bar {
+      opacity: 1;
+      transform: none;
+    }
+
+    .fn-uc-timer-fill {
+      transform: scaleX(0.7);
+    }
+
+    .fn-uc-fly {
+      transform: translate(-12px, 35px);
+    }
+  }
+</style>

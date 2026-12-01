@@ -2,11 +2,17 @@ import type { ExhibitMeta } from './types';
 import { meta as safeTriangle } from './safe-triangle/meta';
 import { meta as optimisticUpdates } from './optimistic-updates/meta';
 import { meta as forgivingInputs } from './forgiving-inputs/meta';
+import { meta as undoOverConfirm } from './undo-over-confirm/meta';
+import { meta as generousHitTargets } from './generous-hit-targets/meta';
+import { meta as skeletonScreens } from './skeleton-screens/meta';
 
 export const EXHIBITS: readonly ExhibitMeta[] = [
   safeTriangle,
   optimisticUpdates,
   forgivingInputs,
+  undoOverConfirm,
+  generousHitTargets,
+  skeletonScreens,
 ];
 
 export function getExhibitBySlug(slug: string): ExhibitMeta | undefined {

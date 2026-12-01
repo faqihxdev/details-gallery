@@ -1,0 +1,351 @@
+---
+interface Props {
+  /** Inline custom properties that place this model on the shared catalog clock. */
+  simStyle: string;
+}
+
+const { simStyle } = Astro.props;
+
+const BOOKMARK = 'M4.5 2.75h7v10.5L8 10.6l-3.5 2.65Z';
+---
+
+<div class="fn-sim fn-sim-sk" style={simStyle}>
+  <div class="fn-mini fn-sk-card">
+    <span class="fn-sk-lamp"></span>
+
+    <div class="fn-sk-layer fn-sk-bones">
+      <div class="fn-sk-head">
+        <span class="fn-sk-bone fn-sk-bone-avatar"></span>
+        <div class="fn-sk-meta">
+          <span class="fn-sk-slot"><span class="fn-sk-bone" style="width:62px;height:7px"></span></span>
+          <span class="fn-sk-slot fn-sk-slot-time"><span class="fn-sk-bone" style="width:40px;height:6px"></span></span>
+        </div>
+      </div>
+      <div class="fn-sk-text">
+        <span class="fn-sk-slot fn-sk-slot-title"><span class="fn-sk-bone" style="width:66%;height:8px"></span></span>
+        <span class="fn-sk-slot fn-sk-slot-line"><span class="fn-sk-bone" style="width:94%;height:6px"></span></span>
+        <span class="fn-sk-slot fn-sk-slot-line"><span class="fn-sk-bone" style="width:58%;height:6px"></span></span>
+      </div>
+      <div class="fn-sk-foot">
+        <span class="fn-sk-bone fn-sk-bone-pill"></span>
+      </div>
+      <span class="fn-sk-band"></span>
+    </div>
+
+    <div class="fn-sk-layer fn-sk-post">
+      <div class="fn-sk-head">
+        <span class="fn-sk-avatar">LO</span>
+        <div class="fn-sk-meta">
+          <span class="fn-sk-slot fn-sk-name">Lena Ortiz</span>
+          <span class="fn-sk-slot fn-sk-slot-time fn-sk-time">4 min read</span>
+        </div>
+      </div>
+      <div class="fn-sk-text">
+        <span class="fn-sk-slot fn-sk-slot-title fn-sk-title">A week with the film camera</span>
+        <span class="fn-sk-slot fn-sk-slot-line fn-sk-copy">Thirty-six frames and no screen</span>
+        <span class="fn-sk-slot fn-sk-slot-line fn-sk-copy">to check. I slowed down.</span>
+      </div>
+      <div class="fn-sk-foot">
+        <span class="fn-sk-pill">
+          <svg viewBox="0 0 16 16">
+            <path
+              d={BOOKMARK}
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+          Save
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Both layers share one grid cell and the same fixed slot heights, so the
+     card is the same size whichever one is showing. */
+  .fn-sk-card {
+    display: grid;
+    max-width: 292px;
+    padding: 14px 15px 15px;
+  }
+
+  .fn-sk-layer {
+    position: relative;
+    display: grid;
+    grid-area: 1 / 1;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .fn-sk-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 26px;
+  }
+
+  .fn-sk-meta {
+    display: grid;
+    min-width: 0;
+  }
+
+  .fn-sk-text {
+    display: grid;
+    min-width: 0;
+  }
+
+  .fn-sk-slot {
+    display: flex;
+    align-items: center;
+    height: 14px;
+    min-width: 0;
+    overflow: hidden;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .fn-sk-slot-time {
+    height: 12px;
+  }
+
+  .fn-sk-slot-title {
+    height: 17px;
+  }
+
+  .fn-sk-foot {
+    display: flex;
+    height: 28px;
+  }
+
+  .fn-sk-bone {
+    display: block;
+    flex: none;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ddd8cd 0%, #e6e2d8 100%);
+    box-shadow: inset 0 1px 1px hsl(var(--fn-shadow-hue) / 0.07);
+  }
+
+  .fn-sk-bone-avatar {
+    width: 26px;
+    height: 26px;
+  }
+
+  .fn-sk-bone-pill {
+    width: 64px;
+    height: 26px;
+    margin-top: 1px;
+  }
+
+  .fn-sk-bones {
+    overflow: hidden;
+    animation-name: fn-sk-bones;
+  }
+
+  /* A white band crossing a white card only shows where it passes over putty. */
+  .fn-sk-band {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 46%;
+    background: linear-gradient(
+      100deg,
+      rgb(255 255 255 / 0) 0%,
+      rgb(255 255 255 / 0.78) 50%,
+      rgb(255 255 255 / 0) 100%
+    );
+    transform: translateX(-110%);
+  }
+
+  /* Six sweeps per cycle, which keeps the shimmer in step with the shared clock. */
+  .fn-sim-sk .fn-sk-bones .fn-sk-band {
+    animation-name: fn-sk-sweep;
+    animation-duration: calc(var(--sim-t) / 6);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+  }
+
+  .fn-sk-post {
+    opacity: 0;
+    animation-name: fn-sk-post;
+  }
+
+  .fn-sk-avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #e4e0d6 0%, #eeebe4 100%);
+    box-shadow:
+      inset 0 1px 1.5px hsl(var(--fn-shadow-hue) / 0.16),
+      inset 0 0 0 1px hsl(var(--fn-shadow-hue) / 0.08),
+      0 1px 0 rgb(255 255 255 / 0.9);
+    font-size: 0.59375rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+  }
+
+  .fn-sk-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    color: var(--ink);
+  }
+
+  .fn-sk-time {
+    font-size: 0.625rem;
+    color: var(--muted);
+  }
+
+  .fn-sk-title {
+    font-size: 0.78125rem;
+    font-weight: 600;
+    letter-spacing: -0.016em;
+    color: var(--ink);
+  }
+
+  .fn-sk-copy {
+    font-size: 0.65625rem;
+    letter-spacing: -0.004em;
+    color: var(--muted);
+  }
+
+  .fn-sk-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    margin-top: 1px;
+    padding: 0 11px 0 8px;
+    border: 1px solid hsl(var(--fn-shadow-hue) / 0.14);
+    border-radius: 999px;
+    background: var(--fn-keycap-bg);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 1),
+      0 1px 0 var(--fn-chamfer),
+      0 2px 0 var(--fn-chamfer-deep),
+      0 2.5px 1.5px hsl(var(--fn-shadow-hue) / 0.2),
+      0 5px 8px -2px hsl(var(--fn-shadow-hue) / 0.13);
+    font-size: 0.71875rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.012em;
+    color: var(--ink);
+  }
+
+  .fn-sk-pill svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .fn-sk-lamp {
+    position: absolute;
+    top: 23px;
+    right: 16px;
+    z-index: 1;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: #2456d6;
+    box-shadow:
+      inset 0 0.5px 0.5px rgb(255 255 255 / 0.5),
+      0 0 0 1px rgb(16 44 120 / 0.3),
+      0 0 5px 1px rgb(36 86 214 / 0.45);
+    animation-name: fn-sk-lamp;
+  }
+
+  @keyframes fn-sk-sweep {
+    from {
+      transform: translateX(-110%);
+    }
+    to {
+      transform: translateX(330%);
+    }
+  }
+
+  @keyframes fn-sk-bones {
+    0%,
+    46% {
+      opacity: 1;
+    }
+    51.5%,
+    88.5% {
+      opacity: 0;
+    }
+    93%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fn-sk-post {
+    0%,
+    46.5% {
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    54%,
+    88% {
+      opacity: 1;
+    }
+    92%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fn-sk-lamp {
+    0%,
+    8.3%,
+    16.6%,
+    25%,
+    33.3%,
+    41.6% {
+      background-color: #2456d6;
+      box-shadow:
+        inset 0 0.5px 0.5px rgb(255 255 255 / 0.5),
+        0 0 0 1px rgb(16 44 120 / 0.3),
+        0 0 5px 1px rgb(36 86 214 / 0.45);
+    }
+    4.15%,
+    12.45%,
+    20.8%,
+    29.15%,
+    37.45%,
+    45.5% {
+      background-color: #9db3ea;
+      box-shadow:
+        inset 0 0.5px 0.5px rgb(255 255 255 / 0.5),
+        0 0 0 1px rgb(16 44 120 / 0.18),
+        0 0 0 0 rgb(36 86 214 / 0);
+    }
+    49.5% {
+      background-color: #2fa35d;
+      box-shadow:
+        inset 0 0.5px 0.5px rgb(255 255 255 / 0.6),
+        0 0 0 1px rgb(14 70 38 / 0.3),
+        0 0 8px 3px rgb(31 122 68 / 0.5);
+    }
+    56%,
+    88% {
+      background-color: #24904f;
+      box-shadow:
+        inset 0 0.5px 0.5px rgb(255 255 255 / 0.6),
+        0 0 0 1px rgb(14 70 38 / 0.3),
+        0 0 5px 1px rgb(31 122 68 / 0.38);
+    }
+    92.5%,
+    100% {
+      background-color: #2456d6;
+      box-shadow:
+        inset 0 0.5px 0.5px rgb(255 255 255 / 0.5),
+        0 0 0 1px rgb(16 44 120 / 0.3),
+        0 0 5px 1px rgb(36 86 214 / 0.45);
+    }
+  }
+</style>

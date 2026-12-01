@@ -1,8 +1,10 @@
 /* ==========================================================================
    Precision — catalog miniatures
-   Three small working models that sit on the floor of each card's well.
+   Small working models that sit on the floor of each card's well.
    Every model runs on one shared 7.2s clock, offset per card (--sim-delay)
    so the action passes from module to module across the catalog.
+   This file holds the shared stage and the first three models. Later
+   exhibits keep theirs in src/exhibits/<slug>/Mini.astro.
    ========================================================================== */
 
 :root[data-theme="light"] .fn-sim {

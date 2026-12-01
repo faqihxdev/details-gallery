@@ -1,0 +1,290 @@
+---
+import { POINTER_PATH } from '../mini';
+import { TRAY_ICONS } from './icons';
+
+interface Props {
+  /** Inline custom properties that place this model on the shared catalog clock. */
+  simStyle: string;
+}
+
+const { simStyle } = Astro.props;
+
+const TAPPED = 'star';
+---
+
+<div class="fn-sim fn-sim-ht" style={simStyle}>
+  <div class="fn-ht-rig">
+    <div class="fn-mini fn-ht-bar">
+      {
+        TRAY_ICONS.map((icon) => (
+          <span class:list={['fn-ht-pad', icon.id === TAPPED && 'fn-ht-pad-hot']}>
+            <svg
+              class:list={['fn-ht-icon', icon.id === TAPPED && 'fn-ht-icon-hot']}
+              viewBox="0 0 16 16"
+            >
+              {icon.paths.map((d) => (
+                <path d={d} />
+              ))}
+            </svg>
+          </span>
+        ))
+      }
+
+      <span class="fn-ht-ripple"></span>
+
+      <div class="fn-fly fn-ht-fly">
+        <div class="fn-cursor fn-ht-cursor">
+          <svg viewBox="0 0 20 24">
+            <path
+              d={POINTER_PATH}
+              fill="#191a1c"
+              stroke="#ffffff"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="fn-ht-dim">
+      <span class="fn-ht-dim-line"></span>
+      <span class="fn-ht-dim-label">44 px</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Five 44px pads, 1.5px gaps and 6px of tray come to 238px: the narrowest
+     well the catalog produces, so the pads are always drawn at true size. */
+  .fn-ht-rig {
+    --tap-x: calc(50% + 11px);
+    --tap-y: calc(50% + 9px);
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    max-width: 238px;
+  }
+
+  .fn-ht-bar {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.5px;
+    padding: 6px;
+  }
+
+  .fn-ht-pad {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 10px;
+    background-color: rgb(36 86 214 / 0.07);
+    outline: 1px dashed rgb(36 86 214 / 0.7);
+    outline-offset: -1px;
+  }
+
+  .fn-ht-pad.fn-ht-pad-hot {
+    animation-name: fn-ht-pad;
+  }
+
+  .fn-ht-icon {
+    width: 16px;
+    height: 16px;
+    fill: rgb(220 59 36 / 0);
+    stroke: #46484d;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .fn-ht-icon.fn-ht-icon-hot {
+    animation-name: fn-ht-wake;
+  }
+
+  .fn-ht-ripple {
+    position: absolute;
+    top: var(--tap-y);
+    left: var(--tap-x);
+    z-index: 2;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border: 1.5px solid var(--aim);
+    border-radius: 50%;
+    opacity: 0;
+    animation-name: fn-ht-ripple;
+  }
+
+  .fn-ht-fly {
+    animation-name: fn-ht-fly;
+  }
+
+  /* The tap lands beside the star: outside the glyph, inside its pad. */
+  .fn-ht-cursor {
+    top: var(--tap-y);
+    left: var(--tap-x);
+    animation-name: fn-ht-click;
+  }
+
+  .fn-ht-dim {
+    display: grid;
+    justify-self: center;
+    gap: 4px;
+    width: 44px;
+  }
+
+  .fn-ht-dim-line {
+    height: 7px;
+    border-inline: 1px solid var(--aim);
+    background: linear-gradient(var(--aim), var(--aim)) center / 100% 1px no-repeat;
+    opacity: 0.8;
+  }
+
+  .fn-ht-dim-label {
+    font-family: var(--fn-mono);
+    font-size: 0.5625rem;
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--aim-ink);
+  }
+
+  @keyframes fn-ht-fly {
+    0%,
+    6% {
+      transform: translate(-30%, 82%);
+      animation-timing-function: linear(
+        0, 0.002 6.25%, 0.016 12.5%, 0.049 18.75%, 0.104 25%, 0.18 31.25%,
+        0.275 37.5%, 0.384 43.75%, 0.5 50%, 0.616 56.25%, 0.725 62.5%,
+        0.82 68.75%, 0.896 75%, 0.951 81.25%, 0.984 87.5%, 0.998 93.75%, 1
+      );
+    }
+    22%,
+    42% {
+      transform: translate(0, 0);
+      animation-timing-function: linear(
+        0, 0.002 6.25%, 0.016 12.5%, 0.049 18.75%, 0.104 25%, 0.18 31.25%,
+        0.275 37.5%, 0.384 43.75%, 0.5 50%, 0.616 56.25%, 0.725 62.5%,
+        0.82 68.75%, 0.896 75%, 0.951 81.25%, 0.984 87.5%, 0.998 93.75%, 1
+      );
+    }
+    60%,
+    100% {
+      transform: translate(-30%, 82%);
+    }
+  }
+
+  @keyframes fn-ht-click {
+    0%,
+    24% {
+      transform: scale(1);
+    }
+    25.2% {
+      transform: scale(0.84);
+      animation-timing-function: linear(
+        0, 0.012 1.8%, 0.049 3.8%, 0.193 8.2%, 0.592 17.5%, 0.822 24.4%,
+        0.962 30.8%, 1.028 36.8%, 1.044 42.6%, 1.031 50.2%, 1.006 60.4%,
+        0.996 71.2%, 1.001 84.5%, 1
+      );
+    }
+    29%,
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes fn-ht-pad {
+    0%,
+    18.5% {
+      background-color: rgb(36 86 214 / 0.07);
+      outline-color: rgb(36 86 214 / 0.7);
+    }
+    21%,
+    24.8% {
+      background-color: rgb(36 86 214 / 0.14);
+      outline-color: rgb(36 86 214 / 0.95);
+    }
+    25.4% {
+      background-color: rgb(36 86 214 / 0.3);
+      outline-color: rgb(36 86 214 / 1);
+    }
+    30%,
+    43% {
+      background-color: rgb(36 86 214 / 0.14);
+      outline-color: rgb(36 86 214 / 0.95);
+    }
+    47%,
+    100% {
+      background-color: rgb(36 86 214 / 0.07);
+      outline-color: rgb(36 86 214 / 0.7);
+    }
+  }
+
+  @keyframes fn-ht-ripple {
+    0%,
+    25% {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+    25.6% {
+      opacity: 0.75;
+      transform: scale(0.55);
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+    32.5%,
+    100% {
+      opacity: 0;
+      transform: scale(2.3);
+    }
+  }
+
+  @keyframes fn-ht-wake {
+    0%,
+    25.2% {
+      fill: rgb(220 59 36 / 0);
+      stroke: #46484d;
+      transform: scale(1);
+      filter: drop-shadow(0 0 0 rgb(220 59 36 / 0));
+    }
+    25.6% {
+      fill: rgb(220 59 36 / 0.3);
+      stroke: #dc3b24;
+      transform: scale(0.45);
+      filter: drop-shadow(0 0 4px rgb(220 59 36 / 0.5));
+      animation-timing-function: linear(
+        0, 0.035 2.2%, 0.141 4.6%, 0.527 10.4%, 0.938 17.2%, 1.133 22.4%,
+        1.211 27.6%, 1.2 33.2%, 1.119 40.2%, 1.032 48.4%, 0.985 56.6%,
+        0.975 64.4%, 0.99 76%, 1.002 88%, 1
+      );
+    }
+    32.5%,
+    88% {
+      fill: rgb(220 59 36 / 0.3);
+      stroke: #dc3b24;
+      transform: scale(1);
+      filter: drop-shadow(0 0 4px rgb(220 59 36 / 0.5));
+    }
+    92.5%,
+    100% {
+      fill: rgb(220 59 36 / 0);
+      stroke: #46484d;
+      transform: scale(1);
+      filter: drop-shadow(0 0 0 rgb(220 59 36 / 0));
+    }
+  }
+
+  /* Resting frame: the pointer sits on the off-centre tap and the star is lit. */
+  @media (prefers-reduced-motion: reduce) {
+    .fn-ht-pad.fn-ht-pad-hot {
+      background-color: rgb(36 86 214 / 0.14);
+      outline-color: rgb(36 86 214 / 0.95);
+    }
+
+    .fn-ht-icon.fn-ht-icon-hot {
+      fill: rgb(220 59 36 / 0.3);
+      stroke: var(--dot);
+      filter: drop-shadow(0 0 4px rgb(220 59 36 / 0.5));
+    }
+  }
+</style>

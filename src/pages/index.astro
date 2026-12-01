@@ -1,6 +1,10 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { EXHIBITS } from '@/exhibits/registry';
+import { POINTER_PATH as POINTER } from '@/exhibits/mini';
+import UndoOverConfirmMini from '@/exhibits/undo-over-confirm/Mini.astro';
+import GenerousHitTargetsMini from '@/exhibits/generous-hit-targets/Mini.astro';
+import SkeletonScreensMini from '@/exhibits/skeleton-screens/Mini.astro';
 
 const siteUrl = Astro.site ?? new URL('https://details.gallery');
 
@@ -45,8 +49,16 @@ const simDelay = (index: number) => `--sim-delay:${((index % 3) * SIM_STEP - SIM
 
 const ST_ROWS = ['Fruit', 'Vegetables', 'Bakery', 'Dairy'];
 const CHEVRON = 'M4.5 2.5 8 6 4.5 9.5';
-const POINTER = 'M3.2 2.4 16.4 12.1 10.6 13.1 13.4 19.2 11 20.3 8.2 14.2 3.6 18.2Z';
 const CHECK = 'M3 7.3 5.7 10 11 4.4';
+
+const BESPOKE_MINIS = new Set([
+  'safe-triangle',
+  'optimistic-updates',
+  'forgiving-inputs',
+  'undo-over-confirm',
+  'generous-hit-targets',
+  'skeleton-screens',
+]);
 ---
 
 <BaseLayout
@@ -62,6 +74,9 @@ const CHECK = 'M3 7.3 5.7 10 11 4.4';
     'safe triangle',
     'optimistic updates',
     'forgiving inputs',
+    'undo over confirm',
+    'hit targets',
+    'skeleton screens',
   ]}
   {jsonLd}
 >
@@ -257,18 +272,28 @@ const CHECK = 'M3 7.3 5.7 10 11 4.4';
                     </div>
                   )}
 
-                  {exhibit.slug !== 'safe-triangle' &&
-                    exhibit.slug !== 'optimistic-updates' &&
-                    exhibit.slug !== 'forgiving-inputs' && (
-                      <div class="fn-sim fn-sim-fallback" style={simDelay(index)}>
-                        <div class="fn-mini fn-fb-module">
-                          <div class="fn-fb-channel">
-                            <span class="fn-fb-knob" />
-                          </div>
-                          <span class="fn-fb-led" />
+                  {exhibit.slug === 'undo-over-confirm' && (
+                    <UndoOverConfirmMini simStyle={simDelay(index)} />
+                  )}
+
+                  {exhibit.slug === 'generous-hit-targets' && (
+                    <GenerousHitTargetsMini simStyle={simDelay(index)} />
+                  )}
+
+                  {exhibit.slug === 'skeleton-screens' && (
+                    <SkeletonScreensMini simStyle={simDelay(index)} />
+                  )}
+
+                  {!BESPOKE_MINIS.has(exhibit.slug) && (
+                    <div class="fn-sim fn-sim-fallback" style={simDelay(index)}>
+                      <div class="fn-mini fn-fb-module">
+                        <div class="fn-fb-channel">
+                          <span class="fn-fb-knob" />
                         </div>
+                        <span class="fn-fb-led" />
                       </div>
-                    )}
+                    </div>
+                  )}
                 </div>
 
                 <div class="fn-card-footer">
