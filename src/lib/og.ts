@@ -19,31 +19,38 @@ async function loadFonts(): Promise<SatoriFonts> {
   if (cachedFonts) return cachedFonts;
 
   const root = process.cwd();
-  const [displayBold, bodyRegular, bodyBold] = await Promise.all([
+  const [sansRegular, sansSemiBold, sansBold, monoMedium] = await Promise.all([
     readFile(
       resolve(
         root,
-        'node_modules/@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-700-normal.woff',
+        'node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-400-normal.woff',
       ),
     ),
     readFile(
       resolve(
         root,
-        'node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff',
+        'node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-600-normal.woff',
       ),
     ),
     readFile(
       resolve(
         root,
-        'node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff',
+        'node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-700-normal.woff',
+      ),
+    ),
+    readFile(
+      resolve(
+        root,
+        'node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff',
       ),
     ),
   ]);
 
   cachedFonts = [
-    { name: 'Bricolage Grotesque', data: displayBold, weight: 700, style: 'normal' },
-    { name: 'Atkinson Hyperlegible', data: bodyRegular, weight: 400, style: 'normal' },
-    { name: 'Atkinson Hyperlegible', data: bodyBold, weight: 700, style: 'normal' },
+    { name: 'Instrument Sans', data: sansRegular, weight: 400, style: 'normal' },
+    { name: 'Instrument Sans', data: sansSemiBold, weight: 600, style: 'normal' },
+    { name: 'Instrument Sans', data: sansBold, weight: 700, style: 'normal' },
+    { name: 'IBM Plex Mono', data: monoMedium, weight: 500, style: 'normal' },
   ];
   return cachedFonts;
 }
@@ -61,10 +68,10 @@ export async function renderOgPng(options: OgCardOptions): Promise<Uint8Array> {
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        backgroundColor: '#e7e8e4',
-        color: '#24272c',
+        backgroundColor: '#eae6df',
+        color: '#191a1c',
         padding: '48px 56px',
-        fontFamily: 'Atkinson Hyperlegible',
+        fontFamily: 'Instrument Sans',
       },
       children: [
         // Top bar: wordmark + category badge
@@ -84,11 +91,10 @@ export async function renderOgPng(options: OgCardOptions): Promise<Uint8Array> {
                   style: {
                     display: 'flex',
                     alignItems: 'baseline',
-                    fontFamily: 'Bricolage Grotesque',
                     fontSize: '34px',
                     fontWeight: 700,
-                    letterSpacing: '-0.03em',
-                    color: '#24272c',
+                    letterSpacing: '-0.035em',
+                    color: '#191a1c',
                   },
                   children: [
                     'details',
@@ -99,7 +105,7 @@ export async function renderOgPng(options: OgCardOptions): Promise<Uint8Array> {
                           width: '10px',
                           height: '10px',
                           borderRadius: '999px',
-                          backgroundColor: '#d6392a',
+                          backgroundColor: '#dc3b24',
                           marginLeft: '4px',
                           marginRight: '4px',
                         },
@@ -118,10 +124,12 @@ export async function renderOgPng(options: OgCardOptions): Promise<Uint8Array> {
                         alignItems: 'center',
                         padding: '8px 16px',
                         borderRadius: '999px',
-                        backgroundColor: '#ffffff',
-                        border: '1.5px solid #c9ccc5',
-                        fontSize: '20px',
-                        color: '#5c6169',
+                        backgroundColor: '#fcfbf8',
+                        border: '1.5px solid #d2cdc3',
+                        fontFamily: 'IBM Plex Mono',
+                        fontSize: '18px',
+                        fontWeight: 500,
+                        color: '#57595e',
                       },
                       children: options.badge,
                     },
@@ -131,7 +139,7 @@ export async function renderOgPng(options: OgCardOptions): Promise<Uint8Array> {
           },
         },
 
-        // Center plinth card
+        // Center satin module card
         {
           type: 'div',
           props: {
@@ -140,23 +148,23 @@ export async function renderOgPng(options: OgCardOptions): Promise<Uint8Array> {
               flexDirection: 'column',
               justifyContent: 'center',
               boxSizing: 'border-box',
-              backgroundColor: '#ffffff',
-              border: '1.5px solid #c9ccc5',
-              borderRadius: '20px',
+              backgroundColor: '#fcfbf8',
+              border: '1.5px solid #d2cdc3',
+              borderRadius: '22px',
               padding: '44px 48px',
-              gap: '16px',
+              gap: '14px',
+              boxShadow: '0 14px 34px rgba(28, 24, 18, 0.1)',
             },
             children: [
               {
                 type: 'div',
                 props: {
                   style: {
-                    fontFamily: 'Bricolage Grotesque',
-                    fontSize: options.isHome ? '72px' : '64px',
+                    fontSize: options.isHome ? '68px' : '64px',
                     fontWeight: 700,
                     lineHeight: 1.05,
-                    letterSpacing: '-0.03em',
-                    color: '#24272c',
+                    letterSpacing: '-0.035em',
+                    color: '#191a1c',
                   },
                   children: options.title,
                 },
@@ -166,8 +174,8 @@ export async function renderOgPng(options: OgCardOptions): Promise<Uint8Array> {
                     type: 'div',
                     props: {
                       style: {
-                        fontSize: '24px',
-                        color: '#5c6169',
+                        fontSize: '23px',
+                        color: '#57595e',
                       },
                       children: options.subtitle,
                     },
@@ -177,9 +185,9 @@ export async function renderOgPng(options: OgCardOptions): Promise<Uint8Array> {
                 type: 'div',
                 props: {
                   style: {
-                    fontSize: '28px',
+                    fontSize: '27px',
                     lineHeight: 1.4,
-                    color: '#24272c',
+                    color: '#191a1c',
                     marginTop: '6px',
                   },
                   children: options.description,
@@ -198,8 +206,8 @@ export async function renderOgPng(options: OgCardOptions): Promise<Uint8Array> {
               alignItems: 'center',
               justifyContent: 'space-between',
               width: '100%',
-              fontSize: '22px',
-              color: '#5c6169',
+              fontSize: '21px',
+              color: '#57595e',
             },
             children: [
               {
@@ -220,10 +228,10 @@ export async function renderOgPng(options: OgCardOptions): Promise<Uint8Array> {
                             type: 'div',
                             props: {
                               style: {
-                                width: '14px',
-                                height: '14px',
+                                width: '13px',
+                                height: '13px',
                                 borderRadius: '999px',
-                                border: '2px solid #5c6169',
+                                border: '2px solid #57595e',
                               },
                             },
                           },
@@ -238,18 +246,18 @@ export async function renderOgPng(options: OgCardOptions): Promise<Uint8Array> {
                           display: 'flex',
                           alignItems: 'center',
                           gap: '10px',
-                          color: '#24272c',
-                          fontWeight: 700,
+                          color: '#191a1c',
+                          fontWeight: 600,
                         },
                         children: [
                           {
                             type: 'div',
                             props: {
                               style: {
-                                width: '14px',
-                                height: '14px',
+                                width: '13px',
+                                height: '13px',
                                 borderRadius: '999px',
-                                backgroundColor: '#d6392a',
+                                backgroundColor: '#dc3b24',
                               },
                             },
                           },
@@ -264,8 +272,10 @@ export async function renderOgPng(options: OgCardOptions): Promise<Uint8Array> {
                 type: 'div',
                 props: {
                   style: {
-                    fontSize: '20px',
-                    color: '#5c6169',
+                    fontFamily: 'IBM Plex Mono',
+                    fontSize: '18px',
+                    fontWeight: 500,
+                    color: '#57595e',
                   },
                   children: 'details.gallery',
                 },

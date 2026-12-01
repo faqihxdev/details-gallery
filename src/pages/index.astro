@@ -34,6 +34,8 @@ const jsonLd = [
     },
   },
 ];
+
+const padIndex = (index: number) => String(index + 1).padStart(2, '0');
 ---
 
 <BaseLayout
@@ -52,41 +54,227 @@ const jsonLd = [
   ]}
   {jsonLd}
 >
-  <header class="masthead page">
-    <h1 class="wordmark">
-      details<span class="vh">.</span><span class="wordmark-dot" aria-hidden="true"></span>gallery
-    </h1>
-    <p class="lede">
-      Good interfaces are built from small decisions that nobody notices until one is missing. Each
-      exhibit isolates one detail, without and with, so you can feel the difference.
-    </p>
-  </header>
+  <main id="main" class="fn-page fn-index">
+    <header class="fn-index-header">
+      <h1 class="fn-wordmark">
+        details<span class="vh">.</span><span class="fn-wordmark-dot" aria-hidden="true"></span>gallery
+      </h1>
+      <p class="fn-lead">Small interface details, felt side by side.</p>
+    </header>
 
-  <main id="main" class="page">
-    <section class="gallery-section" aria-labelledby="gallery-heading">
-      <div class="gallery-bar">
-        <h2 id="gallery-heading">Exhibits</h2>
-        <p class="gallery-count">{EXHIBITS.length} interactive studies</p>
-      </div>
-
-      <ul class="exhibit-grid">
+    <section class="fn-catalog" aria-label="Exhibits">
+      <ul class="fn-catalog-grid">
         {
-          EXHIBITS.map((exhibit) => (
-            <li>
-              <a class="exhibit-card" href={`/details/${exhibit.slug}`}>
-                <div class="card-top">
-                  <span class="card-category">{exhibit.category}</span>
-                  <span class="card-dots" aria-hidden="true">
-                    <span class="dot-without" />
-                    <span class="dot-with" />
-                  </span>
+          EXHIBITS.map((exhibit, index) => (
+            <li class="fn-catalog-item">
+              <a
+                class="fn-module-card"
+                href={`/details/${exhibit.slug}`}
+                aria-label={`${exhibit.title}, ${exhibit.category}`}
+              >
+                <div class="fn-well" aria-hidden="true">
+                  {exhibit.slug === 'safe-triangle' && (
+                    <div class="fn-sim fn-sim-st">
+                      <div class="fn-st-shell">
+                        <div class="fn-st-inner">
+                          <div class="fn-st-menu">
+                            <div class="fn-st-row fn-st-row-active">
+                              <span>Fruit</span>
+                              <svg class="fn-st-chev" viewBox="0 0 12 12">
+                                <path
+                                  d="M4.5 2.5 8 6 4.5 9.5"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="1.5"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                />
+                              </svg>
+                            </div>
+                            <div class="fn-st-row fn-st-row-veg">
+                              <span>Vegetables</span>
+                              <svg class="fn-st-chev" viewBox="0 0 12 12">
+                                <path
+                                  d="M4.5 2.5 8 6 4.5 9.5"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="1.5"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                />
+                              </svg>
+                            </div>
+                            <div class="fn-st-row fn-st-row-bak">
+                              <span>Bakery</span>
+                              <svg class="fn-st-chev" viewBox="0 0 12 12">
+                                <path
+                                  d="M4.5 2.5 8 6 4.5 9.5"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="1.5"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                />
+                              </svg>
+                            </div>
+                            <div class="fn-st-row">
+                              <span>Dairy</span>
+                              <svg class="fn-st-chev" viewBox="0 0 12 12">
+                                <path
+                                  d="M4.5 2.5 8 6 4.5 9.5"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="1.5"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                />
+                              </svg>
+                            </div>
+                          </div>
+
+                          <div class="fn-st-sub">
+                            <div class="fn-st-sub-item">Apples</div>
+                            <div class="fn-st-sub-item">Mangoes</div>
+                            <div class="fn-st-sub-item fn-st-sub-target">Passionfruit</div>
+                          </div>
+
+                          <svg
+                            class="fn-st-tri-svg"
+                            viewBox="0 0 100 100"
+                            preserveAspectRatio="none"
+                          >
+                            <defs>
+                              <linearGradient id="fn-tri-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#2456d6" stop-opacity="0.34" />
+                                <stop offset="100%" stop-color="#2456d6" stop-opacity="0.14" />
+                              </linearGradient>
+                            </defs>
+                            <polygon
+                              class="fn-st-tri-poly"
+                              points="18,13 50,2 50,98"
+                              fill="url(#fn-tri-grad)"
+                            />
+                          </svg>
+                          <span class="fn-st-apex" />
+
+                          <div class="fn-st-cursor">
+                            <svg viewBox="0 0 20 24" class="fn-cursor-svg">
+                              <path
+                                d="M3.2 2.4 16.4 12.1 10.6 13.1 13.4 19.2 11 20.3 8.2 14.2 3.6 18.2Z"
+                                fill="#191a1c"
+                                stroke="#ffffff"
+                                stroke-width="1.6"
+                                stroke-linejoin="round"
+                              />
+                            </svg>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {exhibit.slug === 'optimistic-updates' && (
+                    <div class="fn-sim fn-sim-ou">
+                      <div class="fn-ou-card">
+                        <div class="fn-ou-head">
+                          <span class="fn-ou-avatar">MT</span>
+                          <div class="fn-ou-meta">
+                            <span class="fn-ou-name">Mira Tan</span>
+                            <span class="fn-ou-time">2h ago</span>
+                          </div>
+                          <span class="fn-ou-sync">
+                            <span class="fn-ou-sync-led" />
+                            <span class="fn-ou-sync-labels">
+                              <span class="fn-ou-sync-idle">Ready</span>
+                              <span class="fn-ou-sync-busy">Syncing</span>
+                              <span class="fn-ou-sync-done">Saved</span>
+                            </span>
+                          </span>
+                        </div>
+
+                        <div class="fn-ou-lines">
+                          <span class="fn-ou-line fn-ou-line-a" />
+                          <span class="fn-ou-line fn-ou-line-b" />
+                        </div>
+
+                        <div class="fn-ou-bar">
+                          <div class="fn-ou-pill">
+                            <span class="fn-ou-ripple" />
+                            <svg class="fn-ou-heart" viewBox="0 0 24 24">
+                              <path d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z" />
+                            </svg>
+                            <span class="fn-ou-pill-label">Like</span>
+                            <span class="fn-ou-count">
+                              <span class="fn-ou-count-reel">
+                                <span>128</span>
+                                <span>129</span>
+                              </span>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {exhibit.slug === 'forgiving-inputs' && (
+                    <div class="fn-sim fn-sim-fi">
+                      <div class="fn-fi-panel">
+                        <div class="fn-fi-top">
+                          <span class="fn-fi-label">Phone</span>
+                          <span class="fn-fi-badge">
+                            <span class="fn-fi-led" />
+                            <span class="fn-fi-badge-text">Valid</span>
+                          </span>
+                        </div>
+
+                        <div class="fn-fi-field">
+                          <span class="fn-fi-raw">
+                            +65 9123-4567<span class="fn-fi-caret" />
+                          </span>
+                          <span class="fn-fi-prefix">+65</span>
+                          <div class="fn-fi-track">
+                            <span class="fn-fi-clean">9123 4567</span>
+                          </div>
+                          <span class="fn-fi-check">
+                            <svg viewBox="0 0 14 14">
+                              <path
+                                d="M3 7.3 5.7 10 11 4.4"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                              />
+                            </svg>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {exhibit.slug !== 'safe-triangle' &&
+                    exhibit.slug !== 'optimistic-updates' &&
+                    exhibit.slug !== 'forgiving-inputs' && (
+                      <div class="fn-sim fn-sim-fallback">
+                        <div class="fn-fb-module">
+                          <div class="fn-fb-channel">
+                            <span class="fn-fb-knob" />
+                          </div>
+                          <span class="fn-fb-led" />
+                        </div>
+                      </div>
+                    )}
                 </div>
-                <h3 class="card-title">{exhibit.title}</h3>
-                <p class="card-medium">{exhibit.medium}</p>
-                <p class="card-summary">{exhibit.cardSummary}</p>
-                <span class="card-cta">
-                  Open exhibit <span aria-hidden="true">→</span>
-                </span>
+
+                <div class="fn-card-footer">
+                  <div class="fn-card-titles">
+                    <span class="fn-card-code">
+                      {padIndex(index)} · {exhibit.category}
+                    </span>
+                    <h2 class="fn-card-title">{exhibit.title}</h2>
+                  </div>
+                  <span class="fn-card-indicator" aria-hidden="true" />
+                </div>
               </a>
             </li>
           ))
@@ -95,160 +283,3 @@ const jsonLd = [
     </section>
   </main>
 </BaseLayout>
-
-<style>
-  .masthead {
-    padding-block: 56px 48px;
-  }
-
-  .wordmark {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: clamp(3.25rem, 13vw, 9.5rem);
-    line-height: 0.9;
-    letter-spacing: -0.045em;
-    overflow-wrap: anywhere;
-  }
-
-  .lede {
-    max-width: 36em;
-    margin-top: 28px;
-    font-size: 1.25rem;
-    line-height: 1.5;
-  }
-
-  .gallery-section {
-    padding-block: 36px 72px;
-    border-top: 1px solid var(--line);
-  }
-
-  .gallery-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px 16px;
-    margin-bottom: 24px;
-  }
-
-  .gallery-bar h2 {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.5rem;
-    letter-spacing: -0.02em;
-  }
-
-  .gallery-count {
-    color: var(--muted);
-    font-size: 0.9375rem;
-  }
-
-  .exhibit-grid {
-    display: grid;
-    gap: 16px;
-  }
-
-  @media (min-width: 720px) {
-    .exhibit-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 1040px) {
-    .exhibit-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .exhibit-card {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: 20px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-card);
-    text-decoration: none;
-    transition:
-      border-color 150ms ease,
-      transform 150ms ease;
-  }
-
-  .exhibit-card:hover {
-    border-color: var(--ink);
-    transform: translateY(-2px);
-  }
-
-  .card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 16px;
-  }
-
-  .card-category {
-    color: var(--muted);
-    font-size: 0.875rem;
-  }
-
-  .card-dots {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .dot-without,
-  .dot-with {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-  }
-
-  .dot-without {
-    border: 1.5px solid var(--muted);
-  }
-
-  .dot-with {
-    background: var(--dot);
-  }
-
-  .card-title {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.625rem;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-  }
-
-  .card-medium {
-    margin-top: 4px;
-    color: var(--muted);
-    font-style: italic;
-    font-size: 0.9375rem;
-  }
-
-  .card-summary {
-    margin-top: 14px;
-    color: var(--ink);
-    font-size: 0.9375rem;
-  }
-
-  .card-cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: auto;
-    padding-top: 20px;
-    font-weight: 700;
-    font-size: 0.9375rem;
-    text-decoration: underline;
-    text-decoration-color: var(--line);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
-  }
-
-  .exhibit-card:hover .card-cta {
-    text-decoration-color: var(--dot);
-  }
-</style>

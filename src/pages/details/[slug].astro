@@ -2,7 +2,6 @@
 import type { GetStaticPaths } from 'astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ExhibitDemo from '@/components/ExhibitDemo.astro';
-import A11yNotes from '@/components/A11yNotes.astro';
 import { EXHIBITS, getAdjacentExhibits } from '@/exhibits/registry';
 import type { ExhibitMeta } from '@/exhibits/types';
 
@@ -14,6 +13,9 @@ export const getStaticPaths: GetStaticPaths = () =>
 
 const { exhibit } = Astro.props as { exhibit: ExhibitMeta };
 const { prev, next } = getAdjacentExhibits(exhibit.slug);
+
+const exhibitIndex = EXHIBITS.findIndex((item) => item.slug === exhibit.slug);
+const codeNumber = exhibitIndex >= 0 ? String(exhibitIndex + 1).padStart(2, '0') : '00';
 
 const siteUrl = Astro.site ?? new URL('https://details.gallery');
 const canonicalPath = `/details/${exhibit.slug}`;
@@ -74,247 +76,170 @@ const jsonLd = [
   ogType="article"
   keywords={exhibit.keywords}
   {jsonLd}
-  currentSlug={exhibit.slug}
 >
-  <header class="topbar page">
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a class="brand" href="/">
-        details<span class="vh">.</span><span class="wordmark-dot" aria-hidden="true"></span>gallery
+  <header class="fn-topbar">
+    <div class="fn-page fn-topbar-inner">
+      <a class="fn-brand-link" href="/" aria-label="Back to details.gallery catalog">
+        <svg class="fn-back-arrow" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M10 3.5 5.5 8 10 12.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span class="fn-brand-text">
+          details<span class="vh">.</span><span class="fn-wordmark-dot" aria-hidden="true"></span>gallery
+        </span>
       </a>
-      <span class="crumb-sep" aria-hidden="true">/</span>
-      <span class="crumb-current" aria-current="page">{exhibit.title}</span>
-    </nav>
-    <a class="back-link" href="/">All exhibits</a>
+
+      <div class="fn-topbar-meta">
+        <span class="fn-topbar-code">{codeNumber}</span>
+        <span class="fn-topbar-sep" aria-hidden="true">/</span>
+        <span class="fn-topbar-name">{exhibit.title}</span>
+      </div>
+    </div>
   </header>
 
-  <main id="main" class="page exhibit-page">
-    <article class="exhibit" aria-labelledby="exhibit-title">
-      <div class="placard">
-        <p class="category">{exhibit.category}</p>
-        <h1 id="exhibit-title">{exhibit.title}</h1>
-        <p class="medium">{exhibit.medium}</p>
-        <p class="body">{exhibit.description}</p>
+  <main id="main" class="fn-page fn-exhibit">
+    <section class="fn-exhibit-head">
+      <div class="fn-exhibit-title-row">
+        <h1 class="fn-exhibit-title">{exhibit.title}</h1>
+        <p class="fn-exhibit-medium">{exhibit.medium}</p>
+      </div>
+    </section>
 
-        <dl class="rules">
-          <div class="rule rule-do">
-            <dt>Do</dt>
-            <dd>{exhibit.doRule}</dd>
+    <section class="fn-demo-stage" aria-label="Interactive comparison">
+      <ExhibitDemo slug={exhibit.slug} />
+    </section>
+
+    <section class="fn-spec-section" aria-label="Specification and accessibility notes">
+      <details class="fn-spec-drawer">
+        <summary class="fn-spec-summary">
+          <span class="fn-spec-summary-left">
+            <span class="fn-spec-summary-code">{codeNumber} · {exhibit.category}</span>
+            <span class="fn-spec-summary-title">Notes, rules &amp; accessibility</span>
+          </span>
+          <span class="fn-spec-toggle" aria-hidden="true">
+            <svg viewBox="0 0 16 16">
+              <path
+                d="M8 3.5v9M3.5 8h9"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+        </summary>
+
+        <div class="fn-spec-body">
+          <p class="fn-spec-desc">{exhibit.description}</p>
+
+          <div class="fn-rules-grid">
+            <div class="fn-rule-card fn-rule-do">
+              <h2 class="fn-rule-heading">
+                <span class="fn-rule-led fn-rule-led-do" aria-hidden="true"></span>
+                Do
+              </h2>
+              <p>{exhibit.doRule}</p>
+            </div>
+
+            <div class="fn-rule-card fn-rule-dont">
+              <h2 class="fn-rule-heading">
+                <span class="fn-rule-led fn-rule-led-dont" aria-hidden="true"></span>
+                Don’t
+              </h2>
+              <p>{exhibit.dontRule}</p>
+            </div>
           </div>
-          <div class="rule rule-dont">
-            <dt>Don’t</dt>
-            <dd>{exhibit.dontRule}</dd>
+
+          <div class="fn-a11y-block">
+            <h2 class="fn-a11y-heading">Accessibility</h2>
+            <div class="fn-a11y-grid">
+              <div class="fn-a11y-col">
+                <h3>Keyboard</h3>
+                <ul>
+                  {exhibit.a11y.keyboard.map((item) => <li>{item}</li>)}
+                </ul>
+              </div>
+
+              <div class="fn-a11y-col">
+                <h3>Pointer &amp; touch</h3>
+                <ul>
+                  {exhibit.a11y.pointerAndTouch.map((item) => <li>{item}</li>)}
+                </ul>
+              </div>
+
+              <div class="fn-a11y-col">
+                <h3>Screen readers</h3>
+                <ul>
+                  {exhibit.a11y.screenReader.map((item) => <li>{item}</li>)}
+                </ul>
+              </div>
+
+              {
+                exhibit.a11y.motion && (
+                  <div class="fn-a11y-col">
+                    <h3>Motion</h3>
+                    <p class="fn-a11y-motion">{exhibit.a11y.motion}</p>
+                  </div>
+                )
+              }
+            </div>
           </div>
-        </dl>
-      </div>
+        </div>
+      </details>
+    </section>
 
-      <div class="stage-column">
-        <ExhibitDemo slug={exhibit.slug} />
-      </div>
-    </article>
-
-    <A11yNotes notes={exhibit.a11y} />
-
-    <nav class="exhibit-pager" aria-label="Other exhibits">
-      <div class="pager-slot">
-        {
-          prev && (
-            <a class="pager-link" href={`/details/${prev.slug}`}>
-              <span class="pager-dir">Previous exhibit</span>
-              <span class="pager-title">← {prev.title}</span>
+    {
+      (prev || next) && (
+        <nav class="fn-paddles" aria-label="Adjacent exhibits">
+          {prev ? (
+            <a class="fn-paddle fn-paddle-prev" href={`/details/${prev.slug}`}>
+              <span class="fn-paddle-dir">
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path
+                    d="M10 3.5 5.5 8 10 12.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                Previous
+              </span>
+              <span class="fn-paddle-title">{prev.title}</span>
             </a>
-          )
-        }
-      </div>
-      <div class="pager-slot pager-next">
-        {
-          next && (
-            <a class="pager-link" href={`/details/${next.slug}`}>
-              <span class="pager-dir">Next exhibit</span>
-              <span class="pager-title">{next.title} →</span>
+          ) : (
+            <span class="fn-paddle-spacer" aria-hidden="true" />
+          )}
+
+          {next ? (
+            <a class="fn-paddle fn-paddle-next" href={`/details/${next.slug}`}>
+              <span class="fn-paddle-dir">
+                Next
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path
+                    d="M6 3.5 10.5 8 6 12.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+              <span class="fn-paddle-title">{next.title}</span>
             </a>
-          )
-        }
-      </div>
-    </nav>
+          ) : (
+            <span class="fn-paddle-spacer" aria-hidden="true" />
+          )}
+        </nav>
+      )
+    }
   </main>
 </BaseLayout>
-
-<style>
-  .topbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px 24px;
-    padding-block: 24px;
-  }
-
-  .breadcrumb {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 10px;
-  }
-
-  .brand {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.375rem;
-    letter-spacing: -0.03em;
-    text-decoration: none;
-  }
-
-  .crumb-sep,
-  .crumb-current {
-    color: var(--muted);
-    font-size: 0.9375rem;
-  }
-
-  .back-link {
-    font-size: 0.9375rem;
-    text-decoration-color: var(--line);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
-  }
-
-  .back-link:hover {
-    text-decoration-color: var(--dot);
-  }
-
-  .exhibit-page {
-    padding-bottom: 64px;
-  }
-
-  .exhibit {
-    display: grid;
-    gap: 28px;
-    padding-top: 32px;
-    border-top: 1px solid var(--line);
-  }
-
-  @media (min-width: 1000px) {
-    .exhibit {
-      grid-template-columns: 300px minmax(0, 1fr);
-      gap: 48px;
-      padding-top: 44px;
-    }
-
-    .placard {
-      position: sticky;
-      top: 24px;
-      align-self: start;
-    }
-  }
-
-  .placard {
-    max-width: 36em;
-  }
-
-  .category {
-    color: var(--muted);
-    font-size: 0.875rem;
-    margin-bottom: 6px;
-  }
-
-  .placard h1 {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: clamp(2rem, 4vw, 2.5rem);
-    line-height: 1.08;
-    letter-spacing: -0.025em;
-  }
-
-  .medium {
-    margin-top: 6px;
-    margin-bottom: 16px;
-    color: var(--muted);
-    font-style: italic;
-  }
-
-  .rules {
-    display: grid;
-    gap: 12px;
-    margin-top: 20px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
-    font-size: 0.9375rem;
-  }
-
-  .rule {
-    display: grid;
-    grid-template-columns: 4.25em 1fr;
-    gap: 8px;
-  }
-
-  .rule dt {
-    display: flex;
-    align-items: baseline;
-    gap: 7px;
-    font-weight: 700;
-  }
-
-  .rule dt::before {
-    content: '';
-    flex: none;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    transform: translateY(-1px);
-  }
-
-  .rule-do dt::before {
-    background: var(--dot);
-  }
-
-  .rule-dont dt::before {
-    border: 1.5px solid var(--muted);
-  }
-
-  .stage-column {
-    min-width: 0;
-  }
-
-  .exhibit-pager {
-    display: grid;
-    gap: 16px;
-    margin-top: 48px;
-    padding-top: 24px;
-    border-top: 1px solid var(--line);
-  }
-
-  @media (min-width: 640px) {
-    .exhibit-pager {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .pager-next {
-    text-align: right;
-  }
-
-  .pager-link {
-    display: inline-flex;
-    flex-direction: column;
-    gap: 2px;
-    text-decoration: none;
-  }
-
-  .pager-dir {
-    color: var(--muted);
-    font-size: 0.875rem;
-  }
-
-  .pager-title {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.125rem;
-    text-decoration: underline;
-    text-decoration-color: var(--line);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
-  }
-
-  .pager-link:hover .pager-title {
-    text-decoration-color: var(--dot);
-  }
-</style>

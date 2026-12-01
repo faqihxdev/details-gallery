@@ -1,16 +1,16 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import '@fontsource/atkinson-hyperlegible/400.css';
-import '@fontsource/atkinson-hyperlegible/400-italic.css';
-import '@fontsource/atkinson-hyperlegible/700.css';
-import '@fontsource/bricolage-grotesque/600.css';
-import '@fontsource/bricolage-grotesque/700.css';
-import '@fontsource/bricolage-grotesque/800.css';
+import '@fontsource/instrument-sans/400.css';
+import '@fontsource/instrument-sans/500.css';
+import '@fontsource/instrument-sans/600.css';
+import '@fontsource/instrument-sans/700.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
 import '@/styles/tokens.css';
 import '@/styles/base.css';
 import '@/styles/exhibit-shared.css';
-import VariantSwitcher from '@/components/VariantSwitcher.astro';
-import { VARIANTS } from '@/variants/registry';
+import '@/styles/precision.css';
 
 interface Props {
   title: string;
@@ -22,7 +22,6 @@ interface Props {
   keywords?: string[];
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   noindex?: boolean;
-  currentSlug?: string;
 }
 
 const {
@@ -35,7 +34,6 @@ const {
   keywords,
   jsonLd,
   noindex = false,
-  currentSlug,
 } = Astro.props;
 
 const siteUrl = Astro.site ?? new URL('https://details.gallery');
@@ -49,7 +47,7 @@ const structuredData = jsonLd
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -78,8 +76,7 @@ const structuredData = jsonLd
     <meta name="twitter:image" content={ogImageUrl} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <meta name="theme-color" content="#e7e8e4" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1d1f22" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#eae6df" />
 
     {
       structuredData.map((schema) => (
@@ -94,19 +91,11 @@ const structuredData = jsonLd
 
     <slot />
 
-    <footer class="colophon page">
-      <div class="colophon-inner">
-        <p>details.gallery — small interface decisions, shown without and with.</p>
-        <p><a href="/">All exhibits</a></p>
+    <footer class="fn-colophon">
+      <div class="fn-page fn-colophon-inner">
+        <span>details.gallery</span>
+        <span>Interactive interface studies</span>
       </div>
     </footer>
-
-    <VariantSwitcher variants={VARIANTS} currentVariant="baseline" {currentSlug} />
   </body>
 </html>
-
-<style>
-  .colophon {
-    padding-bottom: 132px;
-  }
-</style>

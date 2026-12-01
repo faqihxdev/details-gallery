@@ -10,45 +10,55 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
   ogImageAlt="details.gallery"
   noindex={true}
 >
-  <main id="main" class="page not-found">
-    <p class="code">404</p>
-    <h1>That exhibit isn’t in the gallery.</h1>
-    <p class="copy">It may have moved, or it hasn’t been built yet.</p>
-    <a class="home-link" href="/">Back to all exhibits</a>
+  <main id="main" class="fn-page not-found">
+    <div class="not-found-card">
+      <p class="code">404</p>
+      <h1>Exhibit not found.</h1>
+      <a class="fn-brand-link" href="/">
+        <svg class="fn-back-arrow" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M10 3.5 5.5 8 10 12.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span class="fn-brand-text">Back to catalog</span>
+      </a>
+    </div>
   </main>
 </BaseLayout>
 
 <style>
   .not-found {
-    padding-block: 88px;
-    max-width: 38em;
+    padding-block: clamp(64px, 12vw, 120px);
+  }
+
+  .not-found-card {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 28px 32px;
+    border-radius: var(--radius-card);
+    background: var(--fn-module-bg);
+    border: 1px solid var(--fn-hairline);
+    box-shadow: var(--fn-shadow-module);
   }
 
   .code {
+    font-family: var(--fn-mono);
+    font-size: 0.78rem;
     color: var(--muted);
-    font-size: 0.9375rem;
-    margin-bottom: 8px;
   }
 
   h1 {
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: clamp(2rem, 5vw, 3rem);
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
     line-height: 1.1;
-    letter-spacing: -0.025em;
-  }
-
-  .copy {
-    margin-top: 12px;
-    color: var(--muted);
-  }
-
-  .home-link {
-    display: inline-block;
-    margin-top: 24px;
-    font-weight: 700;
-    text-decoration-color: var(--dot);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
+    letter-spacing: -0.03em;
   }
 </style>
