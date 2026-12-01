@@ -1,0 +1,311 @@
+/* Variant neon-2: Instrument — Tactile Industrial Hardware Bench */
+/* Strictly scoped under [data-variant="neon-2"] to prevent cross-variant leakage. */
+
+:root[data-variant="neon-2"] {
+  color-scheme: light;
+
+  /* Core matte hardware palette */
+  --wall: #e6e3dc;
+  --surface: #f4f2ed;
+  --sunken: #dbd7ce;
+  --ink: #1b1c19;
+  --muted: #55564e;
+  --line: #c4c0b6;
+
+  /* Hardware accents & semantic signals */
+  --dot: #e84e1b;
+  --aim: #2f4b43;
+  --aim-soft: rgb(47 75 67 / 0.13);
+  --aim-strong: rgb(47 75 67 / 0.24);
+  --error: #a82a14;
+  --ok: #295936;
+
+  /* Typography */
+  --font-display: "Archivo", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-body: "Archivo", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --n2-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Industrial geometry */
+  --gutter: 16px;
+  --page-max: 1220px;
+  --radius-card: 10px;
+  --radius-control: 5px;
+  --radius-pill: 999px;
+
+  /* Hardware material tokens */
+  --n2-surface-bright: #faf9f6;
+  --n2-line-strong: #9c988d;
+  --n2-bevel-hi: rgb(255 255 255 / 0.82);
+  --n2-seam-hi: rgb(255 255 255 / 0.62);
+  --n2-bay-shadow:
+    inset 0 1.5px 3px rgb(27 28 25 / 0.11),
+    inset 0 1px 0 rgb(27 28 25 / 0.06),
+    0 1px 0 rgb(255 255 255 / 0.65);
+  --n2-plate-shadow:
+    0 1px 0 rgb(27 28 25 / 0.08),
+    0 3px 8px rgb(27 28 25 / 0.05),
+    inset 0 1px 0 rgb(255 255 255 / 0.85);
+  --n2-key-shadow:
+    0 2px 0 #b8b3a8,
+    0 3px 5px rgb(27 28 25 / 0.09),
+    inset 0 1px 0 rgb(255 255 255 / 0.85);
+  --n2-key-shadow-press:
+    0 0 0 #b8b3a8,
+    inset 0 1.5px 3px rgb(27 28 25 / 0.14);
+  --n2-led-on:
+    0 0 0 2px rgb(232 78 27 / 0.18),
+    inset 0 1px 1px rgb(255 255 255 / 0.45),
+    inset 0 -1px 1px rgb(120 30 0 / 0.35);
+  --n2-led-off:
+    inset 0 1px 2px rgb(27 28 25 / 0.18),
+    0 1px 0 rgb(255 255 255 / 0.7);
+}
+
+@media (min-width: 720px) {
+  :root[data-variant="neon-2"] {
+    --gutter: 32px;
+  }
+}
+
+[data-variant="neon-2"] body {
+  background-color: var(--wall);
+  background-image: radial-gradient(rgb(27 28 25 / 0.045) 0.75px, transparent 0.75px);
+  background-size: 16px 16px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-feature-settings: "cv01" 1, "ss01" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-variant="neon-2"] :focus-visible {
+  outline: 2px solid var(--aim);
+  outline-offset: 2px;
+}
+
+[data-variant="neon-2"] .wordmark-dot {
+  width: 0.22em;
+  height: 0.22em;
+  margin-inline: 0.08em 0.07em;
+  background: var(--dot);
+  box-shadow: var(--n2-led-on);
+  vertical-align: baseline;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Harmonized interactive exhibit bench & specimen bays                       */
+/* -------------------------------------------------------------------------- */
+
+[data-variant="neon-2"] .exhibit-plinth {
+  gap: 14px;
+  padding: 12px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  box-shadow: var(--n2-bay-shadow);
+}
+
+@media (min-width: 720px) {
+  [data-variant="neon-2"] .exhibit-plinth {
+    gap: 16px;
+    padding: 16px;
+  }
+}
+
+[data-variant="neon-2"] .exhibit-try {
+  max-width: 52em;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--aim);
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 1px 0 var(--n2-bevel-hi);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+[data-variant="neon-2"] .exhibit-pair {
+  gap: 12px;
+}
+
+@media (min-width: 720px) {
+  [data-variant="neon-2"] .exhibit-pair {
+    gap: 14px;
+  }
+}
+
+[data-variant="neon-2"] .specimen {
+  gap: 14px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--n2-plate-shadow);
+}
+
+[data-variant="neon-2"] .specimen-without {
+  background: #efede8;
+}
+
+[data-variant="neon-2"] .specimen-with {
+  border-color: #b5b0a5;
+}
+
+[data-variant="neon-2"] .specimen figcaption {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 0 var(--n2-seam-hi);
+  font-family: var(--n2-font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+[data-variant="neon-2"] .specimen-mark {
+  width: 10px;
+  height: 10px;
+}
+
+[data-variant="neon-2"] .specimen-without .specimen-mark {
+  background: var(--sunken);
+  border: 1.5px solid var(--n2-line-strong);
+  box-shadow: var(--n2-led-off);
+}
+
+[data-variant="neon-2"] .specimen-with .specimen-mark {
+  background: var(--dot);
+  box-shadow: var(--n2-led-on);
+}
+
+/* Native hardware tactile polish for Svelte exhibit controls */
+
+[data-variant="neon-2"] .exhibit-plinth .controls {
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 1px 0 var(--n2-bevel-hi);
+  font-size: 0.875rem;
+}
+
+[data-variant="neon-2"] .exhibit-plinth .controls output {
+  font-family: var(--n2-font-mono);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+[data-variant="neon-2"] .exhibit-plinth .samples {
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 1px 0 var(--n2-bevel-hi);
+  font-size: 0.875rem;
+}
+
+[data-variant="neon-2"] .exhibit-plinth .sample {
+  border-radius: var(--radius-control);
+  background: var(--n2-surface-bright);
+  border-color: var(--line);
+  box-shadow: var(--n2-key-shadow);
+  font-family: var(--n2-font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    border-color 120ms ease;
+}
+
+[data-variant="neon-2"] .exhibit-plinth .sample:hover {
+  border-color: var(--n2-line-strong);
+}
+
+[data-variant="neon-2"] .exhibit-plinth .sample:active {
+  transform: translateY(1.5px);
+  box-shadow: var(--n2-key-shadow-press);
+}
+
+[data-variant="neon-2"] .specimen .submenu {
+  box-shadow: inset 0 1px 2px rgb(27 28 25 / 0.08);
+}
+
+[data-variant="neon-2"] .specimen .menu-item[aria-expanded="true"] {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
+}
+
+[data-variant="neon-2"] .specimen .switch {
+  font-family: var(--font-body);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+[data-variant="neon-2"] .specimen .switch-track {
+  box-shadow: inset 0 1px 2px rgb(27 28 25 / 0.22);
+}
+
+[data-variant="neon-2"] .specimen .like {
+  background: var(--n2-surface-bright);
+  box-shadow: var(--n2-key-shadow);
+  font-weight: 600;
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    border-color 120ms ease;
+}
+
+[data-variant="neon-2"] .specimen .like:active {
+  transform: translateY(1.5px);
+  box-shadow: var(--n2-key-shadow-press);
+}
+
+[data-variant="neon-2"] .specimen .like-count {
+  font-family: var(--n2-font-mono);
+  font-size: 0.875rem;
+}
+
+[data-variant="neon-2"] .specimen .avatar {
+  font-family: var(--n2-font-mono);
+  box-shadow: var(--n2-bay-shadow);
+}
+
+[data-variant="neon-2"] .specimen .field {
+  background: var(--n2-surface-bright);
+  border-color: var(--line);
+  box-shadow:
+    inset 0 1.5px 3px rgb(27 28 25 / 0.09),
+    0 1px 0 var(--n2-bevel-hi);
+  font-family: var(--n2-font-mono);
+  font-size: 0.9375rem;
+}
+
+[data-variant="neon-2"] .specimen .save {
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow:
+    0 2px 0 #090a08,
+    0 3px 6px rgb(27 28 25 / 0.14),
+    inset 0 1px 0 rgb(255 255 255 / 0.2);
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    background-color 120ms ease;
+}
+
+[data-variant="neon-2"] .specimen .save:hover {
+  background: #2b2d28;
+}
+
+[data-variant="neon-2"] .specimen .save:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 0 0 #090a08;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-variant="neon-2"] .exhibit-plinth .sample:active,
+  [data-variant="neon-2"] .specimen .like:active,
+  [data-variant="neon-2"] .specimen .save:active {
+    transform: none;
+  }
+}

@@ -12,7 +12,10 @@ export default defineConfig({
   integrations: [
     svelte(),
     sitemap({
-      filter: (page) => !page.endsWith('/404') && !page.endsWith('/404/'),
+      filter: (page) =>
+        !page.endsWith('/404') &&
+        !page.endsWith('/404/') &&
+        !page.includes('/v/'),
     }),
   ],
 });

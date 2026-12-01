@@ -1,0 +1,45 @@
+---
+import type { GetStaticPaths } from 'astro';
+import VariantLayout from '@/layouts/VariantLayout.astro';
+import { EXHIBITS, getAdjacentExhibits } from '@/exhibits/registry';
+import type { ExhibitMeta } from '@/exhibits/types';
+import { VARIANTS } from '@/variants/registry';
+import type { VariantMeta } from '@/variants/types';
+
+import Neon1Exhibit from '@/variants/neon-1/ExhibitView.astro';
+import Neon2Exhibit from '@/variants/neon-2/ExhibitView.astro';
+import Neon3Exhibit from '@/variants/neon-3/ExhibitView.astro';
+import Fable1Exhibit from '@/variants/fable-1/ExhibitView.astro';
+import Fable2Exhibit from '@/variants/fable-2/ExhibitView.astro';
+import Fable3Exhibit from '@/variants/fable-3/ExhibitView.astro';
+
+export const getStaticPaths: GetStaticPaths = () =>
+  VARIANTS.flatMap((variant) =>
+    EXHIBITS.map((exhibit) => ({
+      params: { variant: variant.id, slug: exhibit.slug },
+      props: { variant, exhibit },
+    })),
+  );
+
+const { variant, exhibit } = Astro.props as {
+  variant: VariantMeta;
+  exhibit: ExhibitMeta;
+};
+const { prev, next } = getAdjacentExhibits(exhibit.slug);
+const basePath = `/v/${variant.id}`;
+---
+
+<VariantLayout
+  {variant}
+  allVariants={VARIANTS}
+  title={`${exhibit.title} · ${variant.name} — details.gallery`}
+  description={exhibit.seoDescription}
+  currentSlug={exhibit.slug}
+>
+  {variant.id === 'neon-1' && <Neon1Exhibit {exhibit} {prev} {next} {basePath} />}
+  {variant.id === 'neon-2' && <Neon2Exhibit {exhibit} {prev} {next} {basePath} />}
+  {variant.id === 'neon-3' && <Neon3Exhibit {exhibit} {prev} {next} {basePath} />}
+  {variant.id === 'fable-1' && <Fable1Exhibit {exhibit} {prev} {next} {basePath} />}
+  {variant.id === 'fable-2' && <Fable2Exhibit {exhibit} {prev} {next} {basePath} />}
+  {variant.id === 'fable-3' && <Fable3Exhibit {exhibit} {prev} {next} {basePath} />}
+</VariantLayout>

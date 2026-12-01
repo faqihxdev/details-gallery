@@ -1,0 +1,404 @@
+---
+import type { ExhibitMeta } from '@/exhibits/types';
+import './theme.css';
+
+interface Props {
+  exhibits: readonly ExhibitMeta[];
+  basePath: string;
+}
+
+const { exhibits, basePath } = Astro.props;
+const detailHref = (slug: string) => `${basePath}/details/${slug}`;
+---
+
+<header class="n2-masthead page">
+  <div class="n2-deck-top">
+    <h1 class="n2-wordmark">
+      details<span class="vh">.</span><span class="wordmark-dot" aria-hidden="true"></span>gallery
+    </h1>
+    <div class="n2-grille" aria-hidden="true"></div>
+  </div>
+
+  <div class="n2-deck-bar">
+    <p class="n2-lede">Small interface details, felt without and with.</p>
+    <div class="n2-legend" aria-hidden="true">
+      <span class="n2-legend-item">
+        <span class="n2-led n2-led-off"></span>
+        Without
+      </span>
+      <span class="n2-legend-item">
+        <span class="n2-led n2-led-on"></span>
+        With
+      </span>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page n2-main">
+  <section class="n2-bay-section" aria-labelledby="n2-exhibits-heading">
+    <div class="n2-bay-bar">
+      <h2 id="n2-exhibits-heading">Exhibits</h2>
+      <span class="n2-count">{exhibits.length}</span>
+    </div>
+
+    <div class="n2-tray">
+      <ul class="n2-bay-grid">
+        {
+          exhibits.map((exhibit) => (
+            <li>
+              <a class="n2-module" href={detailHref(exhibit.slug)}>
+                <div class="n2-module-head">
+                  <span class="n2-module-cat">{exhibit.category}</span>
+                  <span class="n2-module-leds" aria-hidden="true">
+                    <span class="n2-led n2-led-off" />
+                    <span class="n2-led n2-led-on" />
+                  </span>
+                </div>
+
+                <h3 class="n2-module-title">{exhibit.title}</h3>
+                <p class="n2-module-summary">{exhibit.cardSummary}</p>
+
+                <div class="n2-module-foot">
+                  <span class="n2-module-key">
+                    Open
+                    <svg class="n2-arrow" viewBox="0 0 16 16" aria-hidden="true">
+                      <path
+                        d="M3.5 8h9m0 0-3.5-3.5M12.5 8 9 11.5"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="n2-footer page">
+  <div class="n2-footer-inner">
+    <span>details.gallery</span>
+    <span class="n2-footer-meta">Without / With</span>
+  </div>
+</footer>
+
+<style>
+  .n2-masthead {
+    padding-block: 44px 28px;
+  }
+
+  @media (min-width: 720px) {
+    .n2-masthead {
+      padding-block: 60px 36px;
+    }
+  }
+
+  .n2-deck-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .n2-wordmark {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.35rem, 10.2vw, 6.25rem);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  /* Braun / TE perforated acoustic vent pattern (decorative hardware signature) */
+  .n2-grille {
+    display: none;
+    flex: none;
+    width: 148px;
+    height: 44px;
+    margin-bottom: 6px;
+    background-image: radial-gradient(circle, #7e7a70 1.45px, transparent 1.65px);
+    background-size: 9px 9px;
+    opacity: 0.65;
+  }
+
+  @media (min-width: 860px) {
+    .n2-grille {
+      display: block;
+    }
+  }
+
+  .n2-deck-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 var(--n2-seam-hi);
+  }
+
+  .n2-lede {
+    font-size: 1.0625rem;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: -0.01em;
+  }
+
+  .n2-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 5px 12px;
+    background: var(--sunken);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--n2-bay-shadow);
+    font-family: var(--n2-font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .n2-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .n2-led {
+    display: inline-block;
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+
+  .n2-led-off {
+    background: var(--sunken);
+    border: 1.5px solid var(--n2-line-strong);
+    box-shadow: var(--n2-led-off);
+  }
+
+  .n2-led-on {
+    background: var(--dot);
+    box-shadow: var(--n2-led-on);
+  }
+
+  .n2-main {
+    padding-bottom: 48px;
+  }
+
+  .n2-bay-section {
+    padding-top: 8px;
+  }
+
+  .n2-bay-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .n2-bay-bar h2 {
+    font-family: var(--n2-font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.01em;
+  }
+
+  .n2-count {
+    font-family: var(--n2-font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  /* Recessed milled hardware tray housing exhibit modules */
+  .n2-tray {
+    padding: 12px;
+    background: var(--sunken);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--n2-bay-shadow);
+  }
+
+  @media (min-width: 720px) {
+    .n2-tray {
+      padding: 16px;
+    }
+  }
+
+  .n2-bay-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  @media (min-width: 720px) {
+    .n2-bay-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+  }
+
+  @media (min-width: 1060px) {
+    .n2-bay-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .n2-module {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--n2-plate-shadow);
+    text-decoration: none;
+    transition:
+      border-color 140ms ease,
+      box-shadow 140ms ease,
+      transform 110ms ease;
+  }
+
+  .n2-module:hover {
+    border-color: var(--n2-line-strong);
+    box-shadow:
+      0 2px 0 rgb(27 28 25 / 0.1),
+      0 8px 18px rgb(27 28 25 / 0.07),
+      inset 0 1px 0 var(--n2-bevel-hi);
+  }
+
+  .n2-module:active {
+    transform: translateY(1px);
+    box-shadow: var(--n2-key-shadow-press);
+  }
+
+  .n2-module-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 1px 0 var(--n2-seam-hi);
+  }
+
+  .n2-module-cat {
+    font-family: var(--n2-font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .n2-module-leds {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .n2-module-title {
+    margin-top: 18px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.5rem;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+
+  .n2-module-summary {
+    margin-top: 10px;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .n2-module-foot {
+    display: flex;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 20px;
+  }
+
+  .n2-module-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    background: var(--n2-surface-bright);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    box-shadow: var(--n2-key-shadow);
+    font-family: var(--n2-font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink);
+    transition:
+      border-color 140ms ease,
+      color 140ms ease,
+      background-color 140ms ease;
+  }
+
+  .n2-arrow {
+    width: 13px;
+    height: 13px;
+    color: var(--muted);
+    transition:
+      transform 140ms ease,
+      color 140ms ease;
+  }
+
+  .n2-module:hover .n2-module-key {
+    border-color: var(--ink);
+  }
+
+  .n2-module:hover .n2-arrow {
+    color: var(--dot);
+    transform: translateX(2px);
+  }
+
+  .n2-footer {
+    padding-bottom: 32px;
+  }
+
+  .n2-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 var(--n2-seam-hi);
+    font-family: var(--n2-font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .n2-footer-meta {
+    color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .n2-module:active,
+    .n2-module:hover .n2-arrow {
+      transform: none;
+    }
+  }
+</style>

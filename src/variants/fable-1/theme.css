@@ -1,0 +1,184 @@
+:root[data-variant="fable-1"] {
+  color-scheme: light;
+
+  --f1-hair: #cdc2ad;
+  --f1-rule: #7a6c5a;
+  --f1-serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --f1-sans: "Source Sans 3", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+
+  --wall: #ece5d6;
+  --surface: #f8f4ea;
+  --sunken: #e3dac8;
+  --ink: #29221d;
+  --muted: #655a4e;
+  --line: var(--f1-hair);
+
+  --dot: #86241b;
+  --aim: #2d4a70;
+  --aim-soft: rgb(45 74 112 / 0.12);
+  --aim-strong: rgb(45 74 112 / 0.24);
+  --error: #9f2a1c;
+  --ok: #37592f;
+
+  --font-display: var(--f1-serif);
+  --font-body: var(--f1-sans);
+
+  --radius-card: 2px;
+  --radius-control: 4px;
+  --radius-pill: 999px;
+}
+
+[data-variant="fable-1"] body {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .16 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  font-optical-sizing: auto;
+  font-kerning: normal;
+}
+
+[data-variant="fable-1"] ::selection {
+  background: rgb(134 36 27 / 0.2);
+  color: var(--ink);
+}
+
+[data-variant="fable-1"] .f1-seal {
+  display: inline-block;
+  width: 0.17em;
+  height: 0.17em;
+  margin-inline: 0.05em 0.04em;
+  border-radius: 50%;
+  background: var(--dot);
+  vertical-align: baseline;
+}
+
+[data-variant="fable-1"] .f1-link {
+  text-decoration: underline;
+  text-decoration-color: var(--f1-rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 150ms ease;
+}
+
+[data-variant="fable-1"] .f1-link:hover {
+  text-decoration-color: var(--dot);
+}
+
+[data-variant="fable-1"] .f1-colophon {
+  padding-block: 0 48px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+[data-variant="fable-1"] .f1-colophon-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ink);
+}
+
+[data-variant="fable-1"] .f1-colophon-set {
+  font-family: var(--f1-serif);
+  font-style: italic;
+  font-size: 1.0625rem;
+}
+
+[data-variant="fable-1"] .exhibit-plinth :is(input, .sample, .like, .switch-track) {
+  --line: var(--f1-rule);
+}
+
+[data-variant="fable-1"] .exhibit-plinth {
+  --f1-tick: 14px;
+  --f1-tick-ink: linear-gradient(var(--muted), var(--muted));
+  gap: 20px;
+  padding: 24px 0;
+  background:
+    var(--f1-tick-ink) left top / var(--f1-tick) 1px,
+    var(--f1-tick-ink) left top / 1px var(--f1-tick),
+    var(--f1-tick-ink) right top / var(--f1-tick) 1px,
+    var(--f1-tick-ink) right top / 1px var(--f1-tick),
+    var(--f1-tick-ink) left bottom / var(--f1-tick) 1px,
+    var(--f1-tick-ink) left bottom / 1px var(--f1-tick),
+    var(--f1-tick-ink) right bottom / var(--f1-tick) 1px,
+    var(--f1-tick-ink) right bottom / 1px var(--f1-tick);
+  background-repeat: no-repeat;
+}
+
+[data-variant="fable-1"] .exhibit-try {
+  max-width: 38em;
+  color: var(--ink);
+  font-family: var(--f1-serif);
+  font-style: italic;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+
+[data-variant="fable-1"] .exhibit-pair {
+  gap: 20px;
+}
+
+[data-variant="fable-1"] .specimen {
+  gap: 18px;
+  padding: 16px 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--f1-hair);
+  border-top: 2px solid var(--f1-rule);
+  border-radius: var(--radius-card);
+  box-shadow:
+    0 1px 0 rgb(41 34 29 / 0.05),
+    0 18px 28px -24px rgb(41 34 29 / 0.45);
+}
+
+[data-variant="fable-1"] .specimen-with {
+  border-top-color: var(--dot);
+}
+
+[data-variant="fable-1"] .specimen figcaption {
+  gap: 10px;
+  min-height: 36px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--f1-hair);
+  font-family: var(--f1-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+[data-variant="fable-1"] .specimen figcaption label {
+  font-family: var(--f1-sans);
+  font-style: normal;
+}
+
+[data-variant="fable-1"] .specimen-mark {
+  width: 11px;
+  height: 11px;
+}
+
+[data-variant="fable-1"] .specimen-without .specimen-mark {
+  border: 1.5px solid var(--muted);
+}
+
+[data-variant="fable-1"] .specimen-with .specimen-mark {
+  background: var(--dot);
+}
+
+@media (min-width: 720px) {
+  [data-variant="fable-1"] .exhibit-plinth {
+    gap: 24px;
+    padding: 28px;
+  }
+
+  [data-variant="fable-1"] .exhibit-pair {
+    gap: 28px;
+  }
+
+  [data-variant="fable-1"] .specimen {
+    padding: 18px 22px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-variant="fable-1"] .f1-link {
+    transition: none;
+  }
+}

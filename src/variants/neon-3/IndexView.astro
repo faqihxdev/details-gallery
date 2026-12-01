@@ -1,0 +1,380 @@
+---
+import './theme.css';
+import type { ExhibitMeta } from '@/exhibits/types';
+
+interface Props {
+  exhibits: readonly ExhibitMeta[];
+  basePath: string;
+}
+
+const { exhibits, basePath } = Astro.props;
+---
+
+<header class="n3-masthead page">
+  <div class="n3-masthead-top">
+    <h1 class="n3-wordmark">
+      details<span class="vh">.</span><span class="wordmark-dot" aria-hidden="true"></span>gallery
+    </h1>
+
+    <div class="n3-legend" aria-hidden="true">
+      <span class="n3-legend-item">
+        <span class="n3-dot n3-dot-without"></span>
+        Without
+      </span>
+      <span class="n3-legend-item n3-legend-with">
+        <span class="n3-dot n3-dot-with"></span>
+        With
+      </span>
+    </div>
+  </div>
+
+  <p class="n3-lede">Interface details, without and with.</p>
+</header>
+
+<main id="main" class="page n3-main">
+  <section class="n3-bench" aria-labelledby="n3-index-heading">
+    <div class="n3-bench-bar">
+      <h2 id="n3-index-heading" class="n3-bench-title">Exhibits</h2>
+      <span class="n3-bench-count">{exhibits.length} studies</span>
+    </div>
+
+    <ul class="n3-grid">
+      {
+        exhibits.map((exhibit) => (
+          <li class="n3-cell">
+            <a class="n3-card" href={`${basePath}/details/${exhibit.slug}`}>
+              <span class="n3-reticle n3-reticle-tl" aria-hidden="true" />
+              <span class="n3-reticle n3-reticle-br" aria-hidden="true" />
+
+              <div class="n3-card-head">
+                <span class="n3-card-cat">{exhibit.category}</span>
+                <span class="n3-card-pair" aria-hidden="true">
+                  <span class="n3-dot n3-dot-without" />
+                  <span class="n3-dot n3-dot-with" />
+                </span>
+              </div>
+
+              <h3 class="n3-card-title">{exhibit.title}</h3>
+              <p class="n3-card-medium">{exhibit.medium}</p>
+              <p class="n3-card-summary">{exhibit.cardSummary}</p>
+
+              <div class="n3-card-foot" aria-hidden="true">
+                <span class="n3-card-rule" />
+                <svg class="n3-card-arrow" viewBox="0 0 16 16" width="14" height="14">
+                  <path
+                    d="M3.5 8h9m0 0-3.5-3.5M12.5 8 9 11.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</main>
+
+<footer class="n3-footer page">
+  <div class="n3-footer-inner">
+    <span>details.gallery</span>
+    <span class="n3-footer-meta">{exhibits.length} interactive studies</span>
+  </div>
+</footer>
+
+<style>
+  .n3-masthead {
+    padding-block: 44px 32px;
+  }
+
+  .n3-masthead-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+  }
+
+  .n3-wordmark {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.25rem, 8.8vw, 5.5rem);
+    line-height: 0.94;
+    letter-spacing: -0.045em;
+    color: var(--ink);
+  }
+
+  .n3-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding: 7px 12px;
+    background: var(--sunken);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .n3-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .n3-legend-with {
+    color: var(--ink);
+  }
+
+  .n3-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .n3-dot-without {
+    border: 1.5px solid var(--muted);
+  }
+
+  .n3-dot-with {
+    background: var(--dot);
+    box-shadow: 0 0 9px rgb(255 122 61 / 0.7);
+  }
+
+  .n3-lede {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: clamp(1.0625rem, 1.8vw, 1.25rem);
+    line-height: 1.45;
+  }
+
+  .n3-main {
+    padding-bottom: 56px;
+  }
+
+  .n3-bench {
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+
+  .n3-bench-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .n3-bench-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.125rem;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .n3-bench-count {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .n3-grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  @media (min-width: 720px) {
+    .n3-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1040px) {
+    .n3-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .n3-cell {
+    min-width: 0;
+  }
+
+  .n3-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 22px 22px 18px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    box-shadow: inset 0 1px 0 var(--n3-line-glow);
+    text-decoration: none;
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease;
+  }
+
+  .n3-card:hover {
+    background: var(--n3-surface-raised);
+    border-color: var(--n3-line-bright);
+  }
+
+  /* Precision optical corner registration reticles */
+  .n3-reticle {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    pointer-events: none;
+    opacity: 0.55;
+    transition:
+      opacity 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .n3-reticle-tl {
+    top: -1px;
+    left: -1px;
+    border-top: 1.5px solid var(--n3-line-bright);
+    border-left: 1.5px solid var(--n3-line-bright);
+    border-top-left-radius: var(--radius-card);
+  }
+
+  .n3-reticle-br {
+    right: -1px;
+    bottom: -1px;
+    border-right: 1.5px solid var(--n3-line-bright);
+    border-bottom: 1.5px solid var(--n3-line-bright);
+    border-bottom-right-radius: var(--radius-card);
+  }
+
+  .n3-card:hover .n3-reticle,
+  .n3-card:focus-visible .n3-reticle {
+    opacity: 1;
+    border-color: var(--aim);
+  }
+
+  .n3-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .n3-card-cat {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .n3-card-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .n3-card-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.4375rem;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+
+  .n3-card-medium {
+    margin-top: 5px;
+    color: var(--muted);
+    font-style: italic;
+    font-size: 0.90625rem;
+  }
+
+  .n3-card-summary {
+    margin-top: 14px;
+    color: #c8d2e2;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .n3-card-foot {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 20px;
+    color: var(--muted);
+    transition: color 160ms ease;
+  }
+
+  .n3-card-rule {
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+    transition: background-color 160ms ease;
+  }
+
+  .n3-card-arrow {
+    flex: none;
+    transition: transform 160ms ease;
+  }
+
+  .n3-card:hover .n3-card-foot,
+  .n3-card:focus-visible .n3-card-foot {
+    color: var(--aim);
+  }
+
+  .n3-card:hover .n3-card-rule,
+  .n3-card:focus-visible .n3-card-rule {
+    background: rgb(56 214 255 / 0.4);
+  }
+
+  .n3-card:hover .n3-card-arrow {
+    transform: translateX(3px);
+  }
+
+  .n3-footer {
+    padding-bottom: 32px;
+  }
+
+  .n3-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  @media (min-width: 720px) {
+    .n3-masthead {
+      padding-block: 60px 40px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .n3-card,
+    .n3-reticle,
+    .n3-card-foot,
+    .n3-card-rule,
+    .n3-card-arrow {
+      transition: none;
+    }
+
+    .n3-card:hover .n3-card-arrow {
+      transform: none;
+    }
+  }
+</style>

@@ -1,0 +1,607 @@
+---
+import ExhibitDemo from '@/components/ExhibitDemo.astro';
+import type { ExhibitMeta } from '@/exhibits/types';
+import './theme.css';
+
+interface Props {
+  exhibit: ExhibitMeta;
+  prev: ExhibitMeta | null;
+  next: ExhibitMeta | null;
+  basePath: string;
+}
+
+const { exhibit, prev, next, basePath } = Astro.props;
+const indexHref = basePath || '/';
+const detailHref = (slug: string) => `${basePath}/details/${slug}`;
+---
+
+<header class="n2-topbar page">
+  <nav class="n2-crumb" aria-label="Breadcrumb">
+    <a class="n2-brand" href={indexHref}>
+      details<span class="vh">.</span><span class="wordmark-dot" aria-hidden="true"></span>gallery
+    </a>
+    <span class="n2-sep" aria-hidden="true">/</span>
+    <span class="n2-current" aria-current="page">{exhibit.title}</span>
+  </nav>
+
+  <a class="n2-key-btn" href={indexHref}>
+    <svg class="n2-grid-icon" viewBox="0 0 16 16" aria-hidden="true">
+      <rect x="2" y="2" width="5" height="5" rx="1" fill="currentColor" />
+      <rect x="9" y="2" width="5" height="5" rx="1" fill="currentColor" />
+      <rect x="2" y="9" width="5" height="5" rx="1" fill="currentColor" />
+      <rect x="9" y="9" width="5" height="5" rx="1" fill="currentColor" />
+    </svg>
+    Exhibits
+  </a>
+</header>
+
+<main id="main" class="page n2-exhibit-page">
+  <article class="n2-workbench" aria-labelledby="exhibit-title">
+    <div class="n2-placard">
+      <div class="n2-placard-head">
+        <span class="n2-category">{exhibit.category}</span>
+        <span class="n2-placard-leds" aria-hidden="true">
+          <span class="n2-led n2-led-off"></span>
+          <span class="n2-led n2-led-on"></span>
+        </span>
+      </div>
+
+      <h1 id="exhibit-title" class="n2-title">{exhibit.title}</h1>
+      <p class="n2-medium">{exhibit.medium}</p>
+
+      <p class="n2-desc">{exhibit.description}</p>
+
+      <dl class="n2-rules">
+        <div class="n2-rule n2-rule-do">
+          <dt>
+            <span class="n2-led n2-led-on" aria-hidden="true"></span>
+            Do
+          </dt>
+          <dd>{exhibit.doRule}</dd>
+        </div>
+        <div class="n2-rule n2-rule-dont">
+          <dt>
+            <span class="n2-led n2-led-off" aria-hidden="true"></span>
+            Don’t
+          </dt>
+          <dd>{exhibit.dontRule}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="n2-stage-col">
+      <ExhibitDemo slug={exhibit.slug} />
+    </div>
+  </article>
+
+  <section class="n2-a11y" aria-labelledby="n2-a11y-heading">
+    <div class="n2-section-bar">
+      <h2 id="n2-a11y-heading">Accessibility &amp; input</h2>
+    </div>
+
+    <div class="n2-a11y-tray">
+      <div class="n2-a11y-grid">
+        <div class="n2-a11y-plate">
+          <h3>Keyboard</h3>
+          <ul>
+            {exhibit.a11y.keyboard.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+
+        <div class="n2-a11y-plate">
+          <h3>Pointer &amp; touch</h3>
+          <ul>
+            {exhibit.a11y.pointerAndTouch.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+
+        <div class="n2-a11y-plate">
+          <h3>Screen readers</h3>
+          <ul>
+            {exhibit.a11y.screenReader.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      {
+        exhibit.a11y.motion && (
+          <p class="n2-a11y-motion">
+            <span class="n2-motion-label">Motion</span>
+            <span>{exhibit.a11y.motion}</span>
+          </p>
+        )
+      }
+    </div>
+  </section>
+
+  <nav class="n2-pager" aria-label="Other exhibits">
+    <div class="n2-pager-slot">
+      {
+        prev && (
+          <a class="n2-pager-key" href={detailHref(prev.slug)}>
+            <span class="n2-pager-dir">
+              <svg class="n2-chev" viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d="M10 3.5 5.5 8l4.5 4.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              Previous
+            </span>
+            <span class="n2-pager-title">{prev.title}</span>
+          </a>
+        )
+      }
+    </div>
+
+    <div class="n2-pager-slot n2-pager-next">
+      {
+        next && (
+          <a class="n2-pager-key n2-pager-key-next" href={detailHref(next.slug)}>
+            <span class="n2-pager-dir">
+              Next
+              <svg class="n2-chev" viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d="M6 3.5 10.5 8 6 12.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <span class="n2-pager-title">{next.title}</span>
+          </a>
+        )
+      }
+    </div>
+  </nav>
+</main>
+
+<footer class="n2-footer page">
+  <div class="n2-footer-inner">
+    <span>details.gallery</span>
+    <span>{exhibit.category}</span>
+  </div>
+</footer>
+
+<style>
+  .n2-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    padding-block: 20px;
+  }
+
+  .n2-crumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 10px;
+    min-width: 0;
+  }
+
+  .n2-brand {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .n2-sep {
+    font-family: var(--n2-font-mono);
+    font-size: 0.875rem;
+    color: var(--n2-line-strong);
+  }
+
+  .n2-current {
+    font-family: var(--n2-font-mono);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .n2-key-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 0 13px;
+    background: var(--n2-surface-bright);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    box-shadow: var(--n2-key-shadow);
+    font-family: var(--n2-font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+    transition:
+      border-color 120ms ease,
+      transform 80ms ease,
+      box-shadow 80ms ease;
+  }
+
+  .n2-key-btn:hover {
+    border-color: var(--ink);
+  }
+
+  .n2-key-btn:active {
+    transform: translateY(1.5px);
+    box-shadow: var(--n2-key-shadow-press);
+  }
+
+  .n2-grid-icon {
+    width: 13px;
+    height: 13px;
+    color: var(--muted);
+  }
+
+  .n2-exhibit-page {
+    padding-bottom: 48px;
+  }
+
+  .n2-workbench {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 var(--n2-seam-hi);
+  }
+
+  @media (min-width: 1020px) {
+    .n2-workbench {
+      grid-template-columns: 336px minmax(0, 1fr);
+      gap: 28px;
+      padding-top: 32px;
+    }
+
+    .n2-placard {
+      position: sticky;
+      top: 24px;
+      align-self: start;
+    }
+  }
+
+  /* Spec-sheet placard plate */
+  .n2-placard {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--n2-plate-shadow);
+  }
+
+  .n2-placard-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 1px 0 var(--n2-seam-hi);
+  }
+
+  .n2-category {
+    font-family: var(--n2-font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .n2-placard-leds {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .n2-led {
+    display: inline-block;
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+
+  .n2-led-off {
+    background: var(--sunken);
+    border: 1.5px solid var(--n2-line-strong);
+    box-shadow: var(--n2-led-off);
+  }
+
+  .n2-led-on {
+    background: var(--dot);
+    box-shadow: var(--n2-led-on);
+  }
+
+  .n2-title {
+    margin-top: 16px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.75rem, 3.6vw, 2.25rem);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+
+  .n2-medium {
+    margin-top: 6px;
+    font-family: var(--n2-font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .n2-desc {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 var(--n2-seam-hi);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+
+  .n2-rules {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 var(--n2-seam-hi);
+    font-size: 0.875rem;
+    line-height: 1.48;
+  }
+
+  .n2-rule {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 8px;
+    align-items: baseline;
+  }
+
+  .n2-rule dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--n2-font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .n2-rule dd {
+    color: var(--muted);
+  }
+
+  .n2-stage-col {
+    min-width: 0;
+  }
+
+  /* Accessibility & input spec bay */
+  .n2-a11y {
+    margin-top: 40px;
+  }
+
+  .n2-section-bar {
+    margin-bottom: 12px;
+  }
+
+  .n2-section-bar h2 {
+    font-family: var(--n2-font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .n2-a11y-tray {
+    padding: 12px;
+    background: var(--sunken);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    box-shadow: var(--n2-bay-shadow);
+  }
+
+  @media (min-width: 720px) {
+    .n2-a11y-tray {
+      padding: 14px;
+    }
+  }
+
+  .n2-a11y-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  @media (min-width: 760px) {
+    .n2-a11y-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .n2-a11y-plate {
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--n2-plate-shadow);
+  }
+
+  .n2-a11y-plate h3 {
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 1px 0 var(--n2-seam-hi);
+    font-family: var(--n2-font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .n2-a11y-plate ul {
+    display: grid;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .n2-a11y-plate li {
+    position: relative;
+    padding-left: 14px;
+  }
+
+  .n2-a11y-plate li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.56em;
+    width: 5px;
+    height: 5px;
+    border-radius: 1px;
+    background: var(--aim);
+  }
+
+  .n2-a11y-motion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    box-shadow: inset 0 1px 0 var(--n2-bevel-hi);
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .n2-motion-label {
+    font-family: var(--n2-font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* Mechanical keycap exhibit pager */
+  .n2-pager {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 var(--n2-seam-hi);
+  }
+
+  @media (min-width: 640px) {
+    .n2-pager {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .n2-pager-slot {
+    display: flex;
+  }
+
+  .n2-pager-next {
+    justify-content: flex-end;
+  }
+
+  .n2-pager-key {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+    padding: 14px 16px;
+    background: var(--n2-surface-bright);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--n2-key-shadow);
+    text-decoration: none;
+    transition:
+      border-color 120ms ease,
+      transform 80ms ease,
+      box-shadow 80ms ease;
+  }
+
+  @media (min-width: 640px) {
+    .n2-pager-key {
+      width: auto;
+      min-width: 220px;
+    }
+  }
+
+  .n2-pager-key-next {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .n2-pager-key:hover {
+    border-color: var(--ink);
+  }
+
+  .n2-pager-key:active {
+    transform: translateY(1.5px);
+    box-shadow: var(--n2-key-shadow-press);
+  }
+
+  .n2-pager-dir {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--n2-font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .n2-chev {
+    width: 13px;
+    height: 13px;
+  }
+
+  .n2-pager-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.0625rem;
+    color: var(--ink);
+  }
+
+  .n2-footer {
+    padding-bottom: 32px;
+  }
+
+  .n2-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 var(--n2-seam-hi);
+    font-family: var(--n2-font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .n2-key-btn:active,
+    .n2-pager-key:active {
+      transform: none;
+    }
+  }
+</style>

@@ -1,0 +1,444 @@
+:root[data-variant="fable-2"] {
+  color-scheme: light;
+
+  --wall: #f2f3ef;
+  --surface: #ffffff;
+  --sunken: #e4e6df;
+  --ink: #000000;
+  --muted: #4a4b45;
+  --line: #000000;
+
+  --dot: #f23d1c;
+  --aim: #1d3cff;
+  --aim-soft: rgb(29 60 255 / 0.14);
+  --aim-strong: rgb(29 60 255 / 0.3);
+  --error: #b81d05;
+  --ok: #0b6b2e;
+
+  --font-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+
+  --radius-card: 0px;
+  --radius-control: 0px;
+  --radius-pill: 999px;
+
+  --fz-acid: #d8ff2a;
+  --fz-on-ink-muted: #b9bab3;
+  --fz-font-mono: "Martian Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --fz-max: 1280px;
+  --fz-pad: clamp(16px, 2.2vw, 24px);
+}
+
+/* The ink footer has to run under the bottom padding the variant layout
+   reserves for the switcher, so the body is ink and each sheet paints itself. */
+[data-variant="fable-2"] body {
+  background: var(--ink);
+}
+
+[data-variant="fable-2"] main {
+  background: var(--wall);
+}
+
+[data-variant="fable-2"] ::selection {
+  background: var(--fz-acid);
+  color: var(--ink);
+}
+
+[data-variant="fable-2"] :focus-visible {
+  outline: 3px solid var(--aim);
+  outline-offset: 2px;
+}
+
+[data-variant="fable-2"] .fz-on-ink :focus-visible {
+  outline-color: var(--fz-acid);
+}
+
+[data-variant="fable-2"] .dg-switcher-root :focus-visible {
+  outline-color: #ffffff;
+}
+
+[data-variant="fable-2"] .skip {
+  background: var(--fz-acid);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  font-weight: 700;
+}
+
+[data-variant="fable-2"] .fz-wrap {
+  width: 100%;
+  max-width: var(--fz-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+[data-variant="fable-2"] .fz-display {
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.9;
+}
+
+[data-variant="fable-2"] .fz-mono {
+  font-family: var(--fz-font-mono);
+  font-stretch: 80%;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+[data-variant="fable-2"] .fz-tag {
+  display: inline-block;
+  padding: 3px 8px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  font-family: var(--fz-font-mono);
+  font-stretch: 80%;
+  font-weight: 500;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+[data-variant="fable-2"] .fz-mark {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+[data-variant="fable-2"] .fz-mark-without {
+  border-style: dashed;
+}
+
+[data-variant="fable-2"] .fz-mark-with {
+  background: var(--dot);
+}
+
+[data-variant="fable-2"] .fz-arrow {
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+[data-variant="fable-2"] .fz-arrow-back {
+  transform: scaleX(-1);
+}
+
+[data-variant="fable-2"] .fz-press {
+  box-shadow: 6px 6px 0 var(--ink);
+  transition:
+    transform 90ms ease-out,
+    box-shadow 90ms ease-out;
+}
+
+@media (hover: hover) {
+  [data-variant="fable-2"] .fz-press:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 9px 9px 0 var(--aim);
+  }
+}
+
+[data-variant="fable-2"] .fz-press:active {
+  transform: translate(4px, 4px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+[data-variant="fable-2"] .fz-strip {
+  background: var(--ink);
+  color: var(--wall);
+}
+
+[data-variant="fable-2"] .fz-strip-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  min-height: 52px;
+  padding-block: 10px;
+}
+
+[data-variant="fable-2"] .fz-brand {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: 1.75rem;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+[data-variant="fable-2"] .fz-brand-dot {
+  width: 0.3em;
+  height: 0.3em;
+  margin-inline: 0.07em;
+  border-radius: 50%;
+  background: var(--dot);
+}
+
+[data-variant="fable-2"] .fz-foot {
+  background: var(--ink);
+  color: var(--wall);
+  border-top: 2px solid var(--ink);
+}
+
+[data-variant="fable-2"] .fz-foot-in {
+  display: grid;
+  gap: 20px 32px;
+  padding-block: 40px 48px;
+}
+
+[data-variant="fable-2"] .fz-foot .fz-brand {
+  font-size: clamp(2.5rem, 7vw, 4rem);
+}
+
+[data-variant="fable-2"] .fz-foot-line {
+  max-width: 30em;
+  margin-top: 10px;
+}
+
+[data-variant="fable-2"] .fz-foot-aside {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 14px;
+}
+
+[data-variant="fable-2"] .fz-foot-link {
+  font-weight: 700;
+  text-decoration-color: var(--fz-acid);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+[data-variant="fable-2"] .fz-foot-link:hover {
+  color: var(--fz-acid);
+}
+
+[data-variant="fable-2"] .fz-foot-colophon {
+  max-width: 32em;
+  color: var(--fz-on-ink-muted);
+}
+
+@media (min-width: 800px) {
+  [data-variant="fable-2"] .fz-foot-in {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    padding-bottom: 24px;
+  }
+
+  [data-variant="fable-2"] .fz-foot-aside {
+    justify-items: end;
+    text-align: right;
+  }
+}
+
+[data-variant="fable-2"] .exhibit-plinth {
+  gap: 24px;
+}
+
+[data-variant="fable-2"] .exhibit-try {
+  max-width: 46em;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+[data-variant="fable-2"] .exhibit-try::before {
+  content: "Try it";
+  display: inline-block;
+  margin-right: 10px;
+  padding: 2px 8px;
+  background: var(--ink);
+  color: var(--fz-acid);
+  font-family: var(--fz-font-mono);
+  font-stretch: 80%;
+  font-weight: 500;
+  font-size: 0.75rem;
+  vertical-align: 0.08em;
+}
+
+[data-variant="fable-2"] .exhibit-pair {
+  gap: 28px;
+}
+
+[data-variant="fable-2"] .specimen {
+  gap: 20px;
+  padding: var(--fz-pad);
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+}
+
+[data-variant="fable-2"] .specimen-without {
+  border-style: dashed;
+}
+
+[data-variant="fable-2"] .specimen-with {
+  box-shadow: 8px 8px 0 var(--ink);
+}
+
+[data-variant="fable-2"] .specimen figcaption {
+  gap: 8px 10px;
+  min-height: 54px;
+  margin: calc(var(--fz-pad) * -1) calc(var(--fz-pad) * -1) 0;
+  padding: 8px var(--fz-pad);
+  border-bottom: 2px solid var(--ink);
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: 1.875rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+[data-variant="fable-2"] .specimen-without figcaption {
+  border-bottom-style: dashed;
+}
+
+[data-variant="fable-2"] .specimen-with figcaption {
+  background: var(--fz-acid);
+}
+
+[data-variant="fable-2"] .specimen figcaption > :not(.specimen-mark) {
+  font-family: var(--font-body);
+  font-stretch: 100%;
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+[data-variant="fable-2"] .specimen .specimen-mark {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+[data-variant="fable-2"] .specimen-without .specimen-mark {
+  border-style: dashed;
+}
+
+[data-variant="fable-2"] .specimen-with .specimen-mark {
+  background: var(--dot);
+}
+
+[data-variant="fable-2"] .specimen .switch-track {
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--surface);
+}
+
+[data-variant="fable-2"] .specimen .switch-track::after {
+  top: 0;
+  left: 0;
+  border-radius: 0;
+  background: var(--ink);
+}
+
+[data-variant="fable-2"] .specimen .switch input:checked + .switch-track::after {
+  background: var(--surface);
+}
+
+[data-variant="fable-2"] .specimen .submenu {
+  border-width: 2px;
+}
+
+[data-variant="fable-2"] .specimen .menu-item {
+  border-radius: 0;
+}
+
+[data-variant="fable-2"] .specimen .sub-item:hover {
+  background: var(--fz-acid);
+}
+
+[data-variant="fable-2"] .specimen .avatar {
+  border-width: 2px;
+  background: var(--fz-acid);
+}
+
+[data-variant="fable-2"] .specimen .like {
+  border: 2px solid var(--ink);
+  font-weight: 700;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition:
+    transform 90ms ease-out,
+    box-shadow 90ms ease-out;
+}
+
+[data-variant="fable-2"] .specimen .like:hover {
+  border-color: var(--ink);
+}
+
+[data-variant="fable-2"] .specimen .like:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+[data-variant="fable-2"] .specimen .like[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--fz-acid);
+}
+
+/* --line and --ink are the same black here, so the spinner needs its own
+   track colour or the rotation is invisible. */
+[data-variant="fable-2"] .specimen .spinner {
+  border-color: rgb(0 0 0 / 0.2);
+  border-top-color: var(--ink);
+}
+
+[data-variant="fable-2"] .exhibit-plinth .sample {
+  border-width: 2px;
+  border-radius: 0;
+  font-family: var(--fz-font-mono);
+  font-stretch: 80%;
+  font-size: 0.8125rem;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition:
+    transform 90ms ease-out,
+    box-shadow 90ms ease-out;
+}
+
+[data-variant="fable-2"] .exhibit-plinth .sample:hover {
+  border-color: var(--ink);
+  background: var(--fz-acid);
+}
+
+[data-variant="fable-2"] .exhibit-plinth .sample:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+[data-variant="fable-2"] .specimen .field {
+  border-width: 2px;
+}
+
+[data-variant="fable-2"] .specimen .save {
+  box-shadow: 4px 4px 0 var(--aim);
+  transition:
+    transform 90ms ease-out,
+    box-shadow 90ms ease-out;
+}
+
+[data-variant="fable-2"] .specimen .save:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--aim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-variant="fable-2"] .fz-press:hover,
+  [data-variant="fable-2"] .fz-press:active,
+  [data-variant="fable-2"] .specimen .like:active,
+  [data-variant="fable-2"] .exhibit-plinth .sample:active,
+  [data-variant="fable-2"] .specimen .save:active {
+    transform: none;
+  }
+}

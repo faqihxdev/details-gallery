@@ -1,0 +1,439 @@
+---
+import './theme.css';
+import ExhibitDemo from '@/components/ExhibitDemo.astro';
+import type { ExhibitMeta } from '@/exhibits/types';
+
+interface Props {
+  exhibit: ExhibitMeta;
+  prev: ExhibitMeta | null;
+  next: ExhibitMeta | null;
+  basePath: string;
+}
+
+const { exhibit, prev, next, basePath } = Astro.props;
+const homeHref = basePath || '/';
+
+const noteGroups = [
+  { title: 'Keyboard', items: exhibit.a11y.keyboard },
+  { title: 'Pointer & touch', items: exhibit.a11y.pointerAndTouch },
+  { title: 'Screen readers', items: exhibit.a11y.screenReader },
+];
+
+const allExhibits = { href: homeHref, dir: 'Return to the cover', title: 'All exhibits' };
+const backLink = prev
+  ? { href: `${basePath}/details/${prev.slug}`, dir: 'Previous exhibit', title: prev.title }
+  : allExhibits;
+const forwardLink = next
+  ? { href: `${basePath}/details/${next.slug}`, dir: 'Next exhibit', title: next.title }
+  : prev
+    ? allExhibits
+    : null;
+---
+
+<header class="fz-strip fz-on-ink">
+  <div class="fz-wrap fz-strip-in">
+    <nav aria-label="Breadcrumb">
+      <ol class="fz-crumbs">
+        <li>
+          <a class="fz-brand" href={homeHref}>
+            details<span class="vh">.</span><span class="fz-brand-dot" aria-hidden="true"
+            ></span>gallery
+          </a>
+        </li>
+        <li class="fz-mono fz-crumb-here"><span aria-current="page">{exhibit.title}</span></li>
+      </ol>
+    </nav>
+    <a class="fz-strip-btn" href={homeHref}>All exhibits</a>
+  </div>
+</header>
+
+<main id="main">
+  <div class="fz-wrap fz-exhibit">
+    <article aria-labelledby="fz-exhibit-title">
+      <div class="fz-placard">
+        <div class="fz-placard-title">
+          <p class="fz-tag">{exhibit.category}</p>
+          <h1 id="fz-exhibit-title" class="fz-display">{exhibit.title}</h1>
+          <p class="fz-mono fz-medium">{exhibit.medium}</p>
+        </div>
+
+        <p class="fz-placard-text">{exhibit.description}</p>
+
+        <dl class="fz-rules">
+          <div class="fz-rule fz-rule-do">
+            <dt><span class="fz-rule-stamp">Do</span></dt>
+            <dd>{exhibit.doRule}</dd>
+          </div>
+          <div class="fz-rule fz-rule-dont">
+            <dt><span class="fz-rule-stamp">Don’t</span></dt>
+            <dd>{exhibit.dontRule}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <section class="fz-stage" aria-labelledby="fz-stage-heading">
+        <h2 id="fz-stage-heading" class="vh">Without and with</h2>
+        <ExhibitDemo slug={exhibit.slug} />
+      </section>
+    </article>
+
+    <section class="fz-notes" aria-labelledby="fz-notes-heading">
+      <div class="fz-notes-head">
+        <h2 id="fz-notes-heading" class="fz-display">Accessibility, keyboard &amp; touch</h2>
+        <p>How the improved pattern behaves across input devices and assistive technology.</p>
+      </div>
+
+      <div class="fz-sheet">
+        {
+          noteGroups.map((group) => (
+            <div class="fz-note">
+              <h3 class="fz-display">{group.title}</h3>
+              <ul>
+                {group.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+        {
+          exhibit.a11y.motion && (
+            <p class="fz-motion">
+              <strong class="fz-tag">Motion</strong>
+              <span>{exhibit.a11y.motion}</span>
+            </p>
+          )
+        }
+      </div>
+    </section>
+
+    <nav class="fz-pager" aria-label="Other exhibits">
+      <a class="fz-pager-link fz-pager-back fz-press" href={backLink.href}>
+        <svg class="fz-arrow fz-arrow-back" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M3 12h16M12 5l7 7-7 7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="square"
+          />
+        </svg>
+        <span class="fz-pager-text">
+          <span class="fz-mono fz-pager-dir">{backLink.dir}</span>
+          <span class="fz-display fz-pager-title">{backLink.title}</span>
+        </span>
+      </a>
+      {
+        forwardLink && (
+          <a class="fz-pager-link fz-pager-forward fz-press" href={forwardLink.href}>
+            <span class="fz-pager-text">
+              <span class="fz-mono fz-pager-dir">{forwardLink.dir}</span>
+              <span class="fz-display fz-pager-title">{forwardLink.title}</span>
+            </span>
+            <svg class="fz-arrow" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M3 12h16M12 5l7 7-7 7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="square"
+              />
+            </svg>
+          </a>
+        )
+      }
+    </nav>
+  </div>
+</main>
+
+<footer class="fz-foot fz-on-ink">
+  <div class="fz-wrap fz-foot-in">
+    <div>
+      <p class="fz-brand">
+        details<span class="vh">.</span><span class="fz-brand-dot" aria-hidden="true"></span>gallery
+      </p>
+      <p class="fz-foot-line">Small interface decisions, shown without and with.</p>
+    </div>
+    <div class="fz-foot-aside">
+      <a class="fz-foot-link" href={homeHref}>All exhibits</a>
+      <p class="fz-mono fz-foot-colophon">
+        Set in Archivo and Martian Mono. Printed in black, cobalt, acid yellow and vermilion.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .fz-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+  }
+
+  .fz-crumb-here::before {
+    content: '/';
+    content: '/' / '';
+    margin-right: 12px;
+    color: var(--fz-on-ink-muted);
+  }
+
+  .fz-strip-btn {
+    display: none;
+    padding: 5px 12px;
+    background: var(--fz-acid);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+
+  .fz-strip-btn:hover {
+    background: var(--surface);
+  }
+
+  @media (min-width: 520px) {
+    .fz-strip-btn {
+      display: inline-block;
+    }
+  }
+
+  .fz-exhibit {
+    padding-block: clamp(24px, 4vw, 44px) clamp(64px, 9vw, 104px);
+  }
+
+  .fz-placard {
+    display: grid;
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+
+  .fz-placard-title {
+    container-type: inline-size;
+    padding: clamp(18px, 3vw, 32px);
+    background: var(--fz-acid);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .fz-placard-title h1 {
+    margin-top: 16px;
+    font-size: clamp(2.75rem, 17cqi, 7rem);
+    line-height: 0.86;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .fz-medium {
+    margin-top: 14px;
+  }
+
+  .fz-placard-text {
+    align-self: center;
+    max-width: 38em;
+    padding: clamp(18px, 3vw, 32px);
+    font-size: 1.125rem;
+    line-height: 1.5;
+  }
+
+  .fz-rules {
+    display: grid;
+    border-top: 2px solid var(--ink);
+  }
+
+  .fz-rule {
+    display: grid;
+    grid-template-columns: 5.25rem minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+    padding: 18px clamp(18px, 3vw, 32px);
+  }
+
+  .fz-rule-dont {
+    background: var(--sunken);
+    border-top: 2px dashed var(--ink);
+  }
+
+  .fz-rule-stamp {
+    display: inline-block;
+    padding: 0.16em 0.34em 0.1em;
+    border: 2px solid var(--ink);
+    font-family: var(--font-display);
+    font-stretch: 62%;
+    font-weight: 900;
+    font-size: 1.625rem;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transform: rotate(-3deg);
+  }
+
+  .fz-rule-do .fz-rule-stamp {
+    background: var(--fz-acid);
+  }
+
+  .fz-rule-dont .fz-rule-stamp {
+    border-style: dashed;
+  }
+
+  @media (min-width: 900px) {
+    .fz-placard {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+
+    .fz-placard-title {
+      border-right: 2px solid var(--ink);
+      border-bottom: 0;
+    }
+
+    .fz-rules {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fz-rule-dont {
+      border-top: 0;
+      border-left: 2px dashed var(--ink);
+    }
+  }
+
+  .fz-stage {
+    margin-top: clamp(40px, 5vw, 60px);
+  }
+
+  .fz-notes {
+    margin-top: clamp(64px, 9vw, 104px);
+  }
+
+  .fz-notes-head h2 {
+    max-width: 14em;
+    font-size: clamp(2.5rem, 6.4vw, 4.25rem);
+    text-wrap: balance;
+  }
+
+  .fz-notes-head p {
+    max-width: 40em;
+    margin-top: 14px;
+  }
+
+  .fz-sheet {
+    display: grid;
+    margin-top: 28px;
+    background: var(--surface);
+    border: 2px solid var(--ink);
+  }
+
+  .fz-note + .fz-note {
+    border-top: 2px solid var(--ink);
+  }
+
+  .fz-note h3 {
+    padding: 12px 18px 10px;
+    background: var(--ink);
+    color: var(--wall);
+    font-size: 1.625rem;
+  }
+
+  .fz-note ul {
+    display: grid;
+    gap: 12px;
+    padding: 18px;
+    font-size: 0.9375rem;
+  }
+
+  .fz-note li {
+    position: relative;
+    padding-left: 20px;
+  }
+
+  .fz-note li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.5em;
+    width: 8px;
+    height: 8px;
+    background: var(--ink);
+  }
+
+  .fz-motion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 14px;
+    padding: 14px 18px;
+    border-top: 2px solid var(--ink);
+    font-size: 0.9375rem;
+  }
+
+  .fz-motion .fz-tag {
+    background: var(--fz-acid);
+  }
+
+  @media (min-width: 860px) {
+    .fz-sheet {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .fz-note + .fz-note {
+      border-top: 0;
+      border-left: 2px solid var(--ink);
+    }
+
+    .fz-motion {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .fz-pager {
+    display: grid;
+    gap: 28px;
+    margin-top: clamp(56px, 8vw, 88px);
+  }
+
+  @media (min-width: 640px) {
+    .fz-pager {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .fz-pager-link {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    text-decoration: none;
+  }
+
+  .fz-pager-forward {
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  .fz-pager-text {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .fz-pager-dir {
+    color: var(--muted);
+  }
+
+  .fz-pager-title {
+    font-size: clamp(1.875rem, 3.6vw, 2.5rem);
+    overflow-wrap: anywhere;
+  }
+
+  .fz-pager-link:hover,
+  .fz-pager-link:focus-visible {
+    background: var(--fz-acid);
+  }
+
+  .fz-pager-link:hover .fz-pager-dir,
+  .fz-pager-link:focus-visible .fz-pager-dir {
+    color: var(--ink);
+  }
+</style>

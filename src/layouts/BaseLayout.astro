@@ -9,6 +9,8 @@ import '@fontsource/bricolage-grotesque/800.css';
 import '@/styles/tokens.css';
 import '@/styles/base.css';
 import '@/styles/exhibit-shared.css';
+import VariantSwitcher from '@/components/VariantSwitcher.astro';
+import { VARIANTS } from '@/variants/registry';
 
 interface Props {
   title: string;
@@ -20,6 +22,7 @@ interface Props {
   keywords?: string[];
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   noindex?: boolean;
+  currentSlug?: string;
 }
 
 const {
@@ -32,6 +35,7 @@ const {
   keywords,
   jsonLd,
   noindex = false,
+  currentSlug,
 } = Astro.props;
 
 const siteUrl = Astro.site ?? new URL('https://details.gallery');
@@ -96,5 +100,13 @@ const structuredData = jsonLd
         <p><a href="/">All exhibits</a></p>
       </div>
     </footer>
+
+    <VariantSwitcher variants={VARIANTS} currentVariant="baseline" {currentSlug} />
   </body>
 </html>
+
+<style>
+  .colophon {
+    padding-bottom: 132px;
+  }
+</style>

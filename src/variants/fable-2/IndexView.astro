@@ -1,0 +1,312 @@
+---
+import './theme.css';
+import type { ExhibitMeta } from '@/exhibits/types';
+
+interface Props {
+  exhibits: readonly ExhibitMeta[];
+  basePath: string;
+}
+
+const { exhibits, basePath } = Astro.props;
+const homeHref = basePath || '/';
+const countLabel = `${exhibits.length} interactive ${exhibits.length === 1 ? 'study' : 'studies'}`;
+---
+
+<header class="fz-cover">
+  <div class="fz-strip">
+    <div class="fz-wrap fz-strip-in fz-mono">
+      <p>An interactive zine about small interface decisions</p>
+      <p class="fz-strip-aside">Everything on these pages works. Poke it.</p>
+    </div>
+  </div>
+
+  <div class="fz-wrap fz-cover-in">
+    <h1 class="fz-wordmark">
+      <span class="fz-wordmark-line">details</span><span class="vh">.</span><span
+        class="fz-wordmark-line"><span class="fz-wordmark-dot" aria-hidden="true"></span>gallery</span
+      >
+    </h1>
+
+    <div class="fz-cover-row">
+      <p class="fz-lede">Small interface details, without and with.</p>
+
+      <dl class="fz-key">
+        <div class="fz-key-item">
+          <dt><span class="fz-stamp fz-stamp-without">Without</span></dt>
+          <dd>Missing.</dd>
+        </div>
+        <div class="fz-key-item">
+          <dt><span class="fz-stamp fz-stamp-with">With</span></dt>
+          <dd>Present.</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="fz-wrap fz-gallery" aria-labelledby="fz-gallery-heading">
+    <div class="fz-bar">
+      <h2 id="fz-gallery-heading" class="fz-display">Exhibits</h2>
+      <p class="fz-mono fz-count">{countLabel}</p>
+    </div>
+
+    <ul class="fz-grid">
+      {
+        exhibits.map((exhibit) => (
+          <li>
+            <a class="fz-card fz-press" href={`${basePath}/details/${exhibit.slug}`}>
+              <div class="fz-card-top">
+                <span class="fz-tag">{exhibit.category}</span>
+                <span class="fz-card-marks" aria-hidden="true">
+                  <span class="fz-mark fz-mark-without" />
+                  <span class="fz-mark fz-mark-with" />
+                </span>
+              </div>
+              <div class="fz-card-body">
+                <h3 class="fz-display fz-card-title">{exhibit.title}</h3>
+                <p class="fz-mono fz-card-medium">{exhibit.medium}</p>
+                <p class="fz-card-summary">{exhibit.cardSummary}</p>
+              </div>
+              <div class="fz-card-cta">
+                Open exhibit
+                <svg class="fz-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M3 12h16M12 5l7 7-7 7"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                    stroke-linecap="square"
+                  />
+                </svg>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</main>
+
+<footer class="fz-foot fz-on-ink">
+  <div class="fz-wrap fz-foot-in">
+    <div>
+      <p class="fz-brand">
+        details<span class="vh">.</span><span class="fz-brand-dot" aria-hidden="true"></span>gallery
+      </p>
+      <p class="fz-foot-line">Small interface decisions, shown without and with.</p>
+    </div>
+    <div class="fz-foot-aside">
+      <a class="fz-foot-link" href={homeHref}>All exhibits</a>
+      <p class="fz-mono fz-foot-colophon">
+        Set in Archivo and Martian Mono. Printed in black, cobalt, acid yellow and vermilion.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .fz-cover {
+    background: var(--fz-acid);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .fz-strip-aside {
+    color: var(--fz-acid);
+  }
+
+  .fz-cover-in {
+    container-type: inline-size;
+    padding-block: clamp(28px, 5vw, 52px) clamp(32px, 5vw, 56px);
+  }
+
+  .fz-wordmark {
+    margin-left: -0.015em;
+    font-family: var(--font-display);
+    font-stretch: 62%;
+    font-weight: 900;
+    font-size: 25cqi;
+    line-height: 0.8;
+    text-transform: uppercase;
+    text-shadow: 0.035em 0.035em 0 var(--aim);
+    overflow-wrap: anywhere;
+  }
+
+  .fz-wordmark-line {
+    display: block;
+  }
+
+  .fz-wordmark-dot {
+    display: inline-block;
+    width: 0.3em;
+    height: 0.3em;
+    margin-inline: 0.03em 0.07em;
+    border-radius: 50%;
+    background: var(--dot);
+    box-shadow: 0.035em 0.035em 0 var(--aim);
+  }
+
+  @container (min-width: 880px) {
+    .fz-wordmark {
+      font-size: 14.3cqi;
+    }
+
+    .fz-wordmark-line {
+      display: inline;
+    }
+  }
+
+  .fz-cover-row {
+    display: grid;
+    gap: 32px 28px;
+    margin-top: clamp(28px, 4vw, 44px);
+  }
+
+  .fz-lede {
+    max-width: 34em;
+    font-weight: 500;
+    font-size: clamp(1.125rem, 1.7vw, 1.3125rem);
+    line-height: 1.45;
+  }
+
+  .fz-key {
+    display: grid;
+    gap: 28px;
+  }
+
+  .fz-stamp {
+    display: inline-block;
+    padding: 0.14em 0.3em 0.1em;
+    border: 3px solid var(--ink);
+    font-family: var(--font-display);
+    font-stretch: 62%;
+    font-weight: 900;
+    font-size: clamp(2.25rem, 4.4vw, 3rem);
+    line-height: 1;
+    text-transform: uppercase;
+    transform-origin: left bottom;
+  }
+
+  .fz-stamp-without {
+    border-style: dashed;
+    transform: rotate(-3deg);
+  }
+
+  .fz-stamp-with {
+    background: var(--ink);
+    color: var(--fz-acid);
+    box-shadow: 5px 5px 0 var(--aim);
+    transform: rotate(2deg);
+  }
+
+  .fz-key dd {
+    max-width: 22em;
+    margin-top: 14px;
+  }
+
+  @media (min-width: 560px) {
+    .fz-key {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1040px) {
+    .fz-cover-row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      align-items: end;
+    }
+  }
+
+  .fz-gallery {
+    padding-block: clamp(40px, 6vw, 72px) clamp(64px, 9vw, 104px);
+  }
+
+  .fz-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-bottom: 28px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .fz-bar h2 {
+    font-size: clamp(2.75rem, 7vw, 4.5rem);
+  }
+
+  .fz-grid {
+    display: grid;
+    gap: 28px;
+  }
+
+  @media (min-width: 720px) {
+    .fz-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1040px) {
+    .fz-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .fz-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    text-decoration: none;
+  }
+
+  .fz-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px 0;
+  }
+
+  .fz-card-marks {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .fz-card-body {
+    padding: 22px 18px 24px;
+  }
+
+  .fz-card-title {
+    font-size: clamp(2.5rem, 4.2vw, 3.25rem);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .fz-card-medium {
+    margin-top: 10px;
+    color: var(--muted);
+  }
+
+  .fz-card-summary {
+    margin-top: 16px;
+  }
+
+  .fz-card-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    padding: 12px 18px;
+    border-top: 2px solid var(--ink);
+    font-weight: 700;
+  }
+
+  .fz-card:hover .fz-card-cta,
+  .fz-card:focus-visible .fz-card-cta {
+    background: var(--fz-acid);
+  }
+</style>

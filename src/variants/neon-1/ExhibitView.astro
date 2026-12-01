@@ -1,0 +1,132 @@
+---
+import ExhibitDemo from '@/components/ExhibitDemo.astro';
+import type { ExhibitMeta } from '@/exhibits/types';
+import './theme.css';
+
+interface Props {
+  exhibit: ExhibitMeta;
+  prev: ExhibitMeta | null;
+  next: ExhibitMeta | null;
+  basePath: string;
+}
+
+const { exhibit, prev, next, basePath } = Astro.props;
+---
+
+<header class="n1-topbar n1-page">
+  <div class="n1-topbar-inner">
+    <nav class="n1-breadcrumb" aria-label="Breadcrumb">
+      <a class="n1-brand" href={basePath || '/'}>
+        details<span class="vh">.</span><span class="n1-sq-dot" aria-hidden="true"></span>gallery
+      </a>
+      <span class="n1-crumb-sep" aria-hidden="true">/</span>
+      <span class="n1-crumb-current" aria-current="page">{exhibit.title}</span>
+    </nav>
+
+    <a class="n1-back" href={basePath || '/'}>Index</a>
+  </div>
+</header>
+
+<main id="main" class="n1-page n1-exhibit-main">
+  <article aria-labelledby="n1-exhibit-title">
+    <header class="n1-placard">
+      <div class="n1-placard-head">
+        <p class="n1-category">{exhibit.category}</p>
+        <h1 id="n1-exhibit-title">{exhibit.title}</h1>
+        <p class="n1-medium">{exhibit.medium}</p>
+      </div>
+
+      <div class="n1-placard-body">
+        <p class="n1-description">{exhibit.description}</p>
+
+        <dl class="n1-rules">
+          <div class="n1-rule">
+            <dt>
+              <span class="n1-mark n1-mark-with" aria-hidden="true"></span>
+              Do
+            </dt>
+            <dd>{exhibit.doRule}</dd>
+          </div>
+          <div class="n1-rule">
+            <dt>
+              <span class="n1-mark n1-mark-without" aria-hidden="true"></span>
+              Don’t
+            </dt>
+            <dd>{exhibit.dontRule}</dd>
+          </div>
+        </dl>
+      </div>
+    </header>
+
+    <section class="n1-stage" aria-label="Interactive Without vs. With comparison">
+      <ExhibitDemo slug={exhibit.slug} />
+    </section>
+  </article>
+
+  <section class="n1-a11y" aria-labelledby="n1-a11y-heading">
+    <h2 id="n1-a11y-heading" class="n1-a11y-title">Accessibility</h2>
+
+    <div class="n1-a11y-grid">
+      <div class="n1-a11y-col">
+        <h3>Keyboard</h3>
+        <ul>
+          {exhibit.a11y.keyboard.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+
+      <div class="n1-a11y-col">
+        <h3>Pointer &amp; touch</h3>
+        <ul>
+          {exhibit.a11y.pointerAndTouch.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+
+      <div class="n1-a11y-col">
+        <h3>Screen readers</h3>
+        <ul>
+          {exhibit.a11y.screenReader.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    {
+      exhibit.a11y.motion && (
+        <p class="n1-a11y-motion">
+          <strong>Motion</strong>
+          {exhibit.a11y.motion}
+        </p>
+      )
+    }
+  </section>
+
+  <nav class="n1-pager" aria-label="Other exhibits">
+    <div class="n1-pager-slot">
+      {
+        prev && (
+          <a class="n1-pager-link" href={`${basePath}/details/${prev.slug}`}>
+            <span class="n1-pager-dir">← Previous</span>
+            <span class="n1-pager-title">{prev.title}</span>
+          </a>
+        )
+      }
+    </div>
+
+    <div class="n1-pager-slot n1-pager-next">
+      {
+        next && (
+          <a class="n1-pager-link" href={`${basePath}/details/${next.slug}`}>
+            <span class="n1-pager-dir">Next →</span>
+            <span class="n1-pager-title">{next.title}</span>
+          </a>
+        )
+      }
+    </div>
+  </nav>
+</main>
+
+<footer class="n1-footer n1-page">
+  <div class="n1-footer-inner">
+    <span>details.gallery</span>
+    <span>{exhibit.category}</span>
+  </div>
+</footer>

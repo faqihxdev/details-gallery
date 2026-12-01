@@ -1,0 +1,218 @@
+---
+import type { VariantMeta } from '@/variants/types';
+
+interface Props {
+  variants: readonly VariantMeta[];
+  currentVariant: string;
+  currentSlug?: string;
+}
+
+const { variants, currentVariant, currentSlug } = Astro.props;
+
+const baselineHref = currentSlug ? `/details/${currentSlug}` : '/';
+const hrefFor = (id: string) =>
+  currentSlug ? `/v/${id}/details/${currentSlug}` : `/v/${id}`;
+
+const neonVariants = variants.filter((v) => v.model === 'Gemini 4 Neon');
+const fableVariants = variants.filter((v) => v.model === 'Claude Fable 5.2');
+const activeMeta = variants.find((v) => v.id === currentVariant);
+---
+
+<aside class="dg-switcher-root" aria-label="Design language switcher">
+  <details class="dg-switcher" open>
+    <summary class="dg-switcher-summary">
+      <span class="dg-switcher-dot" aria-hidden="true"></span>
+      <span class="dg-switcher-label">
+        {activeMeta ? `${activeMeta.name} (${activeMeta.model})` : 'Baseline (Current)'}
+      </span>
+      <span class="dg-switcher-hint">Switch design</span>
+    </summary>
+
+    <div class="dg-switcher-panel">
+      <div class="dg-switcher-group">
+        <span class="dg-switcher-group-title">Current</span>
+        <a
+          class="dg-switcher-pill"
+          class:list={{ 'is-active': currentVariant === 'baseline' }}
+          href={baselineHref}
+        >
+          Baseline
+        </a>
+      </div>
+
+      {
+        neonVariants.length > 0 && (
+          <div class="dg-switcher-group">
+            <span class="dg-switcher-group-title">Gemini 4 Neon</span>
+            <div class="dg-switcher-pills">
+              {neonVariants.map((v, idx) => (
+                <a
+                  class="dg-switcher-pill"
+                  class:list={{ 'is-active': currentVariant === v.id }}
+                  href={hrefFor(v.id)}
+                  title={`${v.name} — ${v.tagline}`}
+                >
+                  <span class="dg-switcher-num">{idx + 1}</span>
+                  {v.name}
+                </a>
+              ))}
+            </div>
+          </div>
+        )
+      }
+
+      {
+        fableVariants.length > 0 && (
+          <div class="dg-switcher-group">
+            <span class="dg-switcher-group-title">Claude Fable 5.2</span>
+            <div class="dg-switcher-pills">
+              {fableVariants.map((v, idx) => (
+                <a
+                  class="dg-switcher-pill"
+                  class:list={{ 'is-active': currentVariant === v.id }}
+                  href={hrefFor(v.id)}
+                  title={`${v.name} — ${v.tagline}`}
+                >
+                  <span class="dg-switcher-num">{idx + 1}</span>
+                  {v.name}
+                </a>
+              ))}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </details>
+</aside>
+
+<style is:global>
+  .dg-switcher-root {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 9999;
+    width: min(calc(100vw - 24px), 920px);
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #f4f4f2;
+  }
+
+  .dg-switcher {
+    background: rgb(20 21 24 / 0.94);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 14px;
+    box-shadow: 0 14px 40px rgb(0 0 0 / 0.35);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    overflow: hidden;
+  }
+
+  .dg-switcher-summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+
+  .dg-switcher-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .dg-switcher-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #f0533f;
+    flex: none;
+  }
+
+  .dg-switcher-label {
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  .dg-switcher-hint {
+    margin-left: auto;
+    color: #a6aab2;
+    font-size: 12px;
+  }
+
+  .dg-switcher-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding: 10px 14px 12px;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .dg-switcher-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dg-switcher-group-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: #9ca1aa;
+    letter-spacing: 0.02em;
+    margin-right: 2px;
+  }
+
+  .dg-switcher-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .dg-switcher-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    background: rgb(255 255 255 / 0.05);
+    color: #e6e7eb;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+
+  .dg-switcher-pill:hover {
+    background: rgb(255 255 255 / 0.14);
+    border-color: rgb(255 255 255 / 0.3);
+  }
+
+  .dg-switcher-pill.is-active {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: #151619;
+    font-weight: 700;
+  }
+
+  .dg-switcher-num {
+    opacity: 0.65;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dg-switcher-note {
+    width: 100%;
+    margin: 0;
+    padding-top: 6px;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    color: #c2c6ce;
+    font-size: 12px;
+  }
+
+  .dg-switcher-note strong {
+    color: #ffffff;
+  }
+</style>
