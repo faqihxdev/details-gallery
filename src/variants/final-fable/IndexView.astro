@@ -1,0 +1,1551 @@
+---
+import type { ExhibitMeta } from '@/exhibits/types';
+import './theme.css';
+
+interface Props {
+  exhibits: readonly ExhibitMeta[];
+  basePath: string;
+}
+
+const { exhibits, basePath } = Astro.props;
+
+const detailHref = (slug: string) => `${basePath}/details/${slug}`;
+const codeFor = (index: number) => String(index + 1).padStart(2, '0');
+
+const BESPOKE = new Set(['safe-triangle', 'optimistic-updates', 'forgiving-inputs']);
+const MENU = ['Fruit', 'Vegetables', 'Bakery', 'Dairy'];
+const POINTER = 'M0 0v15.2l4.1-3.6 2.9 6.3 2.6-1.2-2.9-6.2h5.5Z';
+const HEART =
+  'M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z';
+const CHEVRON = 'M6 3.5 10.5 8 6 12.5';
+const cells = (text: string) => text.split('');
+---
+
+<header class="page ff-masthead">
+  <h1 class="ff-wordmark">
+    details<span class="vh">.</span><span class="wordmark-dot" aria-hidden="true"></span>gallery
+  </h1>
+  <p class="ff-lede">Small interface details, shown without and with.</p>
+</header>
+
+<main id="main" class="page">
+  <section class="ff-catalog" aria-labelledby="ff-catalog-heading">
+    <h2 id="ff-catalog-heading" class="vh">Catalog</h2>
+
+    <ul class="ff-grid">
+      {
+        exhibits.map((exhibit, index) => (
+          <li>
+            <a class="ff-module" href={detailHref(exhibit.slug)}>
+              <div class="ff-stage" aria-hidden="true">
+                {exhibit.slug === 'safe-triangle' && (
+                  <div class="ff-scene ff-st">
+                    <div class="ff-pane ff-st-menu">
+                      {MENU.map((name, i) => (
+                        <span class:list={['ff-row', i === 0 && 'ff-row-on', i === 1 && 'ff-st-held']}>
+                          {name}
+                          <svg class="ff-chev" viewBox="0 0 16 16">
+                            <path d={CHEVRON} />
+                          </svg>
+                        </span>
+                      ))}
+                    </div>
+                    <div class="ff-pane ff-st-sub">
+                      <span class="ff-row">Apples</span>
+                      <span class="ff-row ff-st-pass">Mangoes</span>
+                      <span class="ff-row ff-st-target">Passionfruit</span>
+                    </div>
+                    <svg class="ff-overlay" viewBox="0 0 320 200">
+                      <defs>
+                        <linearGradient
+                          id="ff-tri-fill"
+                          gradientUnits="userSpaceOnUse"
+                          x1="84"
+                          y1="60"
+                          x2="156"
+                          y2="95"
+                        >
+                          <stop offset="0" stop-color="#1f4fd8" stop-opacity="0.42" />
+                          <stop offset="1" stop-color="#1f4fd8" stop-opacity="0.16" />
+                        </linearGradient>
+                      </defs>
+                      <polygon class="ff-tri ff-tri-preview" points="84,60 156,44 156,146" />
+                      <polygon class="ff-tri ff-tri-hold" points="84,60 156,44 156,146" />
+                      <circle class="ff-tri-apex" cx="84" cy="60" r="2.6" />
+                      <circle class="ff-click ff-st-click" cx="232" cy="132" r="11" />
+                      <g class="ff-ptr ff-st-ptr">
+                        <g class="ff-ptr-press ff-st-press">
+                          <path d={POINTER} />
+                        </g>
+                      </g>
+                    </svg>
+                  </div>
+                )}
+
+                {exhibit.slug === 'optimistic-updates' && (
+                  <div class="ff-scene ff-op">
+                    <div class="ff-pane ff-op-card">
+                      <div class="ff-op-head">
+                        <span class="ff-op-avatar">MT</span>
+                        <span class="ff-op-who">
+                          <span class="ff-op-name">Mira Tan</span>
+                          <span class="ff-op-when">2 hours ago</span>
+                        </span>
+                        <span class="ff-op-sync">
+                          <span class="ff-op-spin" />
+                          <span class="ff-op-done" />
+                        </span>
+                      </div>
+                      <span class="ff-op-body">
+                        Finished the reading nook at last. Cushions from the flea market.
+                      </span>
+                      <div class="ff-op-actions">
+                        <span class="ff-op-like">
+                          <span class="ff-op-halo" />
+                          <span class="ff-op-face">
+                            <svg class="ff-op-heart" viewBox="0 0 24 24">
+                              <path d={HEART} />
+                            </svg>
+                            Like
+                          </span>
+                        </span>
+                        <span class="ff-op-count">
+                          <span>12</span>
+                          <span class="ff-op-roll">
+                            <span class="ff-op-reel">
+                              <span>8</span>
+                              <span>9</span>
+                            </span>
+                          </span>
+                          <span class="ff-op-unit">likes</span>
+                        </span>
+                      </div>
+                    </div>
+                    <svg class="ff-overlay" viewBox="0 0 320 200">
+                      <g class="ff-ptr ff-op-ptr">
+                        <g class="ff-ptr-press ff-op-press">
+                          <path d={POINTER} />
+                        </g>
+                      </g>
+                    </svg>
+                  </div>
+                )}
+
+                {exhibit.slug === 'forgiving-inputs' && (
+                  <div class="ff-scene ff-fi">
+                    <div class="ff-pane ff-fi-card">
+                      <span class="ff-fi-label">Phone number</span>
+                      <span class="ff-fi-field">
+                        <span class="ff-fi-ring" />
+                        <span class="ff-fi-text">
+                          <span class="ff-fi-cc">
+                            {cells('+65 ').map((c) => (
+                              <i>{c}</i>
+                            ))}
+                          </span>
+                          {cells('9123').map((c) => (
+                            <i>{c}</i>
+                          ))}
+                          <i class="ff-fi-dash">-</i>
+                          {cells('4567').map((c) => (
+                            <i>{c}</i>
+                          ))}
+                        </span>
+                        <span class="ff-fi-caret" />
+                        <span class="ff-fi-ok">
+                          <svg viewBox="0 0 16 16">
+                            <path d="M4.2 8.4 7 11.1l4.9-5.6" />
+                          </svg>
+                        </span>
+                      </span>
+                      <span class="ff-fi-hint">Spaces, dashes and +65 are fine.</span>
+                    </div>
+                  </div>
+                )}
+
+                {!BESPOKE.has(exhibit.slug) && (
+                  <div class="ff-scene ff-fb">
+                    <div class="ff-pane ff-fb-card">
+                      <span class="ff-fb-track">
+                        <span class="ff-fb-fill" />
+                        <span class="ff-fb-thumb" />
+                      </span>
+                      <span class="ff-fb-lamp" />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div class="ff-info">
+                <p class="ff-code">
+                  {codeFor(index)} · {exhibit.category}
+                </p>
+                <h3 class="ff-name">{exhibit.title}</h3>
+                <span class="ff-led ff-info-led" aria-hidden="true" />
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</main>
+
+<footer class="page">
+  <p class="ff-colophon">details.gallery is a growing collection of small interface details.</p>
+</footer>
+
+<script>
+  let frame = 0;
+
+  document.addEventListener(
+    'pointermove',
+    (event) => {
+      if (frame || event.pointerType === 'touch' || !(event.target instanceof Element)) return;
+      const card = event.target.closest<HTMLElement>('.ff-module');
+      if (!card) return;
+      const { clientX, clientY } = event;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--ff-lx', `${Math.round(clientX - rect.left)}px`);
+        card.style.setProperty('--ff-ly', `${Math.round(clientY - rect.top)}px`);
+      });
+    },
+    { passive: true },
+  );
+</script>
+
+<style>
+  /* ---------- Masthead ---------- */
+
+  .ff-masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 40px;
+    padding-top: clamp(28px, 5.2vw, 64px);
+    padding-bottom: clamp(20px, 2.6vw, 30px);
+  }
+
+  .ff-wordmark {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 9.2vw, 5.5rem);
+    font-weight: 600;
+    line-height: 0.92;
+    letter-spacing: -0.05em;
+    text-shadow: 0 1px 0 rgb(255 255 255 / 0.7);
+  }
+
+  .ff-lede {
+    padding-bottom: 0.3em;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.35vw, 1.125rem);
+    font-weight: 500;
+    line-height: 1.35;
+    text-shadow: 0 1px 0 rgb(255 255 255 / 0.5);
+  }
+
+  /* ---------- Catalog ---------- */
+
+  .ff-catalog {
+    padding-block: clamp(20px, 2.6vw, 30px) clamp(48px, 7vw, 84px);
+    border-top: 1px solid rgb(var(--ff-shade) / 0.2);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8);
+  }
+
+  .ff-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+    gap: 18px;
+  }
+
+  @media (min-width: 720px) {
+    .ff-grid {
+      gap: 28px;
+    }
+  }
+
+  .ff-module {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 11px;
+    border: 1px solid transparent;
+    border-radius: 22px;
+    background:
+      var(--ff-face) padding-box,
+      var(--ff-rim) border-box;
+    box-shadow: var(--ff-lift-1);
+    color: var(--ink);
+    text-decoration: none;
+    transition:
+      transform 320ms var(--ff-ease-lift),
+      box-shadow 320ms var(--ff-ease-lift);
+  }
+
+  .ff-module::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(
+      280px circle at var(--ff-lx, 50%) var(--ff-ly, 0%),
+      rgb(255 255 255 / 0.95) 0%,
+      rgb(255 255 255 / 0) 72%
+    );
+    opacity: 0;
+    transition: opacity 320ms ease;
+    pointer-events: none;
+  }
+
+  .ff-module:focus-visible {
+    outline-offset: 4px;
+  }
+
+  .ff-stage {
+    position: relative;
+    aspect-ratio: 8 / 5;
+    overflow: hidden;
+    border: 1.5px solid transparent;
+    border-radius: 13px;
+    background:
+      var(--ff-floor) padding-box,
+      var(--ff-well-rim) border-box;
+    box-shadow: var(--ff-well);
+    container-type: inline-size;
+  }
+
+  .ff-stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      95% 85% at 50% 0%,
+      rgb(255 255 255 / 0.5) 0%,
+      rgb(255 255 255 / 0) 72%
+    );
+    opacity: 0;
+    transition: opacity 360ms ease;
+  }
+
+  .ff-info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 3px 14px;
+    padding: 16px 8px 7px;
+  }
+
+  .ff-code,
+  .ff-name {
+    grid-column: 1;
+  }
+
+  .ff-name {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.022em;
+  }
+
+  .ff-info-led {
+    grid-area: 1 / 2 / 3 / 3;
+    margin-right: 4px;
+    transition:
+      background-color 160ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .ff-module:focus-visible .ff-info-led {
+    background: var(--ff-led-on);
+    box-shadow: var(--ff-led-on-shadow);
+  }
+
+  @media (hover: hover) {
+    .ff-module:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--ff-lift-2);
+    }
+
+    .ff-module:hover::before,
+    .ff-module:hover .ff-stage::before {
+      opacity: 1;
+    }
+
+    .ff-module:hover .ff-info-led {
+      background: var(--ff-led-on);
+      box-shadow: var(--ff-led-on-shadow);
+    }
+  }
+
+  .ff-module:active {
+    transform: translateY(1px);
+    box-shadow: var(--ff-lift-0);
+    transition-duration: 70ms;
+  }
+
+  /* ---------- Miniatures: one unit is 1/320 of the stage width ---------- */
+
+  .ff-scene {
+    --u: calc(100cqw / 320);
+    position: absolute;
+    inset: 0;
+    color: var(--ink);
+    font-size: calc(var(--u) * 11);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .ff-pane {
+    position: absolute;
+    border-radius: calc(var(--u) * 10);
+    background: linear-gradient(180deg, #ffffff 0%, #f9f7f3 50%, #f2efe9 100%);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 -1px 0 rgb(var(--ff-shade) / 0.06),
+      0 0 0 0.5px rgb(var(--ff-shade) / 0.2),
+      0 1px 1px rgb(var(--ff-shade) / 0.22),
+      0 4px 6px -2px rgb(var(--ff-shade) / 0.24),
+      0 12px 16px -8px rgb(var(--ff-shade) / 0.34);
+  }
+
+  .ff-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: calc(var(--u) * 28);
+    padding: 0 calc(var(--u) * 7) 0 calc(var(--u) * 9);
+    border-radius: calc(var(--u) * 6.5);
+  }
+
+  .ff-row-on {
+    background: var(--ff-ink-key);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.24),
+      0 0 0 0.5px #151413,
+      0 1px 1px rgb(var(--ff-shade) / 0.4),
+      0 3px 4px -2px rgb(var(--ff-shade) / 0.5);
+    color: #fff;
+  }
+
+  .ff-chev {
+    flex: none;
+    width: calc(var(--u) * 10);
+    height: calc(var(--u) * 10);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.55;
+  }
+
+  .ff-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .ff-ptr {
+    filter: drop-shadow(0 1px 1.2px rgb(0 0 0 / 0.4));
+  }
+
+  .ff-ptr path {
+    fill: #1f1e1c;
+    stroke: #fff;
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+  }
+
+  .ff-ptr-press {
+    transform-box: fill-box;
+    transform-origin: 0 0;
+  }
+
+  .ff-click {
+    fill: none;
+    stroke: var(--aim);
+    stroke-width: 1.5;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* Safe triangle */
+
+  .ff-st-menu {
+    left: calc(var(--u) * 24);
+    top: calc(var(--u) * 39);
+    width: calc(var(--u) * 124);
+    padding: calc(var(--u) * 5);
+  }
+
+  .ff-st-sub {
+    left: calc(var(--u) * 156);
+    top: calc(var(--u) * 39);
+    width: calc(var(--u) * 140);
+    padding: calc(var(--u) * 5);
+  }
+
+  .ff-st-sub .ff-row {
+    height: calc(var(--u) * 34);
+  }
+
+  .ff-st-held {
+    outline: calc(var(--u) * 1.2) dashed transparent;
+    outline-offset: calc(var(--u) * -3);
+  }
+
+  .ff-st-target {
+    background-color: var(--aim);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      0 1px 2px rgb(31 79 216 / 0.5),
+      0 0 10px rgb(31 79 216 / 0.4);
+    color: #fff;
+  }
+
+  .ff-tri {
+    stroke: var(--aim);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+  }
+
+  .ff-tri-preview {
+    fill: rgb(31 79 216 / 0.1);
+    stroke-dasharray: 4 3;
+    opacity: 0;
+  }
+
+  .ff-tri-hold {
+    fill: url(#ff-tri-fill);
+    filter: drop-shadow(0 0 5px rgb(31 79 216 / 0.55));
+  }
+
+  .ff-tri-apex {
+    fill: var(--aim);
+  }
+
+  .ff-st-ptr {
+    transform: translate(232px, 132px);
+  }
+
+  /* Optimistic updates */
+
+  .ff-op-card {
+    left: calc(var(--u) * 44);
+    top: calc(var(--u) * 33);
+    width: calc(var(--u) * 232);
+    padding: calc(var(--u) * 14);
+  }
+
+  .ff-op-head {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 8);
+  }
+
+  .ff-op-avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: calc(var(--u) * 26);
+    height: calc(var(--u) * 26);
+    border-radius: 50%;
+    background: var(--ff-floor-control);
+    box-shadow: var(--ff-well-small);
+    font-size: calc(var(--u) * 8.5);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .ff-op-who {
+    display: grid;
+    gap: calc(var(--u) * 3.5);
+  }
+
+  .ff-op-name {
+    font-size: calc(var(--u) * 10.5);
+    font-weight: 600;
+  }
+
+  .ff-op-when {
+    color: var(--muted);
+    font-size: calc(var(--u) * 8.5);
+  }
+
+  .ff-op-sync {
+    position: relative;
+    align-self: flex-start;
+    width: calc(var(--u) * 10);
+    height: calc(var(--u) * 10);
+    margin-left: auto;
+    border-radius: 50%;
+  }
+
+  .ff-op-sync::before,
+  .ff-op-spin,
+  .ff-op-done {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+  }
+
+  .ff-op-sync::before {
+    inset: calc(var(--u) * 2);
+    background: var(--ff-led-off);
+    box-shadow: var(--ff-led-off-shadow);
+  }
+
+  .ff-op-spin {
+    inset: calc(var(--u) * -1);
+    border: calc(var(--u) * 1.5) solid rgb(var(--ff-shade) / 0.2);
+    border-top-color: var(--ink);
+    opacity: 0;
+  }
+
+  .ff-op-done {
+    inset: calc(var(--u) * 1.5);
+    background: var(--ff-led-ok);
+    box-shadow: var(--ff-led-ok-shadow);
+  }
+
+  .ff-op-body {
+    display: block;
+    height: calc(var(--u) * 28);
+    margin-top: calc(var(--u) * 10);
+    overflow: hidden;
+    font-size: calc(var(--u) * 9.5);
+    font-weight: 400;
+    line-height: calc(var(--u) * 14);
+    white-space: normal;
+  }
+
+  .ff-op-actions {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 10);
+    margin-top: calc(var(--u) * 12);
+  }
+
+  .ff-op-like {
+    position: relative;
+    display: inline-flex;
+    height: calc(var(--u) * 30);
+    border-radius: 999px;
+    background: var(--ff-face);
+    box-shadow: var(--ff-key-down);
+    color: #fff;
+    font-size: calc(var(--u) * 10.5);
+    font-weight: 600;
+    transform: translateY(calc(var(--u) * 0.9));
+  }
+
+  .ff-op-like::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, #f4543e 0%, #e23a25 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.4),
+      inset 0 -1px 0 rgb(0 0 0 / 0.12),
+      0 0 0 0.5px #a92815,
+      0 1.5px 0 0 #9a2412,
+      0 2px 1px rgb(var(--ff-shade) / 0.3),
+      0 5px 11px -2px rgb(240 69 47 / 0.6);
+  }
+
+  .ff-op-halo {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 calc(var(--u) * 10) rgb(240 69 47 / 0);
+  }
+
+  .ff-op-face {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--u) * 5.5);
+    padding: 0 calc(var(--u) * 13) 0 calc(var(--u) * 10);
+  }
+
+  .ff-op-heart {
+    flex: none;
+    width: calc(var(--u) * 14);
+    height: calc(var(--u) * 14);
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+
+  .ff-op-count {
+    display: inline-flex;
+    align-items: center;
+    height: calc(var(--u) * 12);
+    color: var(--muted);
+    font-size: calc(var(--u) * 9.5);
+    font-variant-numeric: tabular-nums;
+    line-height: calc(var(--u) * 12);
+  }
+
+  .ff-op-roll {
+    height: calc(var(--u) * 12);
+    overflow: hidden;
+  }
+
+  .ff-op-reel {
+    display: grid;
+    transform: translateY(calc(var(--u) * -12));
+  }
+
+  .ff-op-reel > span {
+    height: calc(var(--u) * 12);
+  }
+
+  .ff-op-unit {
+    margin-left: calc(var(--u) * 3);
+  }
+
+  .ff-op-ptr {
+    transform: translate(112px, 144px);
+  }
+
+  /* Forgiving inputs */
+
+  .ff-fi-card {
+    display: grid;
+    left: calc(var(--u) * 40);
+    top: calc(var(--u) * 48);
+    width: calc(var(--u) * 240);
+    padding: calc(var(--u) * 14);
+  }
+
+  .ff-fi-label {
+    font-size: calc(var(--u) * 10);
+    font-weight: 600;
+    line-height: calc(var(--u) * 12);
+  }
+
+  .ff-fi-field {
+    position: relative;
+    height: calc(var(--u) * 38);
+    margin-top: calc(var(--u) * 8);
+    border-radius: calc(var(--u) * 8.5);
+    background: linear-gradient(180deg, #e7e3da 0%, #f3f1eb 36%, #faf9f6 100%);
+    box-shadow:
+      inset 0 0 0 0.75px var(--ff-rim-firm),
+      inset 0 1.5px 2px rgb(var(--ff-shade) / 0.36),
+      inset 0 4px 5px -2px rgb(var(--ff-shade) / 0.2),
+      0 1px 0 rgb(255 255 255 / 0.95);
+  }
+
+  .ff-fi-ring {
+    position: absolute;
+    inset: calc(var(--u) * -2.5);
+    border-radius: calc(var(--u) * 11);
+    box-shadow:
+      0 0 0 calc(var(--u) * 1.5) var(--aim),
+      0 0 calc(var(--u) * 9) rgb(31 79 216 / 0.4);
+    opacity: 0;
+  }
+
+  .ff-fi-text {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--u) * 12);
+    display: flex;
+    align-items: center;
+    font-size: calc(var(--u) * 14);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ff-fi-text i {
+    flex: none;
+    width: calc(var(--u) * 8.4);
+    font-style: normal;
+    text-align: center;
+  }
+
+  .ff-fi-cc {
+    display: flex;
+    width: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
+
+  .ff-fi-text .ff-fi-dash {
+    opacity: 0;
+  }
+
+  .ff-fi-caret {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--u) * 12);
+    width: calc(var(--u) * 1.4);
+    height: calc(var(--u) * 18);
+    margin-top: calc(var(--u) * -9);
+    border-radius: 1px;
+    background: var(--aim);
+    opacity: 0;
+  }
+
+  .ff-fi-ok {
+    position: absolute;
+    top: 50%;
+    right: calc(var(--u) * 10);
+    display: grid;
+    place-items: center;
+    width: calc(var(--u) * 18);
+    height: calc(var(--u) * 18);
+    margin-top: calc(var(--u) * -9);
+    border-radius: 50%;
+    background: var(--ff-led-ok);
+    box-shadow:
+      inset 0 0 0 0.5px rgb(12 80 38 / 0.55),
+      0 1px 2px rgb(var(--ff-shade) / 0.3),
+      0 0 9px 1px rgb(39 165 88 / 0.45);
+  }
+
+  .ff-fi-ok svg {
+    width: calc(var(--u) * 12);
+    height: calc(var(--u) * 12);
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ff-fi-hint {
+    margin-top: calc(var(--u) * 8);
+    color: var(--muted);
+    font-size: calc(var(--u) * 8.5);
+    font-weight: 400;
+    line-height: calc(var(--u) * 10);
+  }
+
+  /* Any exhibit without its own miniature */
+
+  .ff-fb-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    left: calc(var(--u) * 85);
+    top: calc(var(--u) * 62);
+    width: calc(var(--u) * 150);
+    height: calc(var(--u) * 76);
+    padding: 0 calc(var(--u) * 22);
+  }
+
+  .ff-fb-track {
+    position: relative;
+    width: calc(var(--u) * 64);
+    height: calc(var(--u) * 34);
+    border-radius: 999px;
+    background: var(--ff-floor-control);
+    box-shadow: var(--ff-well-control);
+  }
+
+  .ff-fb-fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, #d83823 0%, #f0452f 100%);
+    box-shadow:
+      inset 0 0 0 1px #a92815,
+      inset 0 2px 3px rgb(90 14 4 / 0.45);
+  }
+
+  .ff-fb-thumb {
+    position: absolute;
+    top: calc(var(--u) * 3);
+    left: calc(var(--u) * 3);
+    width: calc(var(--u) * 28);
+    height: calc(var(--u) * 28);
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ffffff 0%, #ebe8e1 100%);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 0 0 0.5px rgb(var(--ff-shade) / 0.4),
+      0 1px 1px rgb(var(--ff-shade) / 0.36),
+      0 4px 5px -1px rgb(var(--ff-shade) / 0.42);
+    transform: translateX(calc(var(--u) * 30));
+  }
+
+  .ff-fb-lamp {
+    position: relative;
+    width: calc(var(--u) * 10);
+    height: calc(var(--u) * 10);
+    border-radius: 50%;
+    background: var(--ff-led-off);
+    box-shadow: var(--ff-led-off-shadow);
+  }
+
+  .ff-fb-lamp::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--ff-led-on);
+    box-shadow: var(--ff-led-on-shadow);
+  }
+
+  /* ---------- Loops. The rules above are the resting frames. ---------- */
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ff-st-ptr {
+      animation: ff-st-ptr 7000ms linear infinite;
+    }
+
+    .ff-st-press {
+      animation: ff-st-press 7000ms ease-out infinite;
+    }
+
+    .ff-tri-preview {
+      animation: ff-st-preview 7000ms ease infinite;
+    }
+
+    .ff-tri-hold {
+      animation: ff-st-hold 7000ms ease infinite;
+    }
+
+    .ff-tri-apex {
+      animation: ff-st-apex 7000ms ease infinite;
+    }
+
+    .ff-st-held {
+      animation: ff-st-held 7000ms linear infinite;
+    }
+
+    .ff-st-pass {
+      animation: ff-st-pass 7000ms linear infinite;
+    }
+
+    .ff-st-target {
+      animation: ff-st-target 7000ms linear infinite;
+    }
+
+    .ff-st-click {
+      animation: ff-st-click 7000ms ease-out infinite;
+    }
+
+    .ff-op-ptr {
+      animation: ff-op-ptr 6400ms linear infinite;
+    }
+
+    .ff-op-press {
+      animation: ff-op-press 6400ms ease-out infinite;
+    }
+
+    .ff-op-like {
+      animation: ff-op-like 6400ms ease-out infinite;
+    }
+
+    .ff-op-like::before {
+      animation: ff-op-lit 6400ms linear infinite;
+    }
+
+    .ff-op-halo {
+      animation: ff-op-halo 6400ms ease-out infinite;
+    }
+
+    .ff-op-heart {
+      animation: ff-op-heart 6400ms ease-out infinite;
+    }
+
+    .ff-op-heart path {
+      animation: ff-op-fill 6400ms linear infinite;
+    }
+
+    .ff-op-reel {
+      animation: ff-op-reel 6400ms ease infinite;
+    }
+
+    .ff-op-spin {
+      animation:
+        ff-op-spin 6400ms linear infinite,
+        ff-turn 800ms linear infinite;
+    }
+
+    .ff-op-done {
+      animation: ff-op-done 6400ms ease-out infinite;
+    }
+
+    .ff-fi-text {
+      animation: ff-fi-text 7600ms linear infinite;
+    }
+
+    .ff-fi-cc {
+      animation: ff-fi-cc 7600ms linear infinite;
+    }
+
+    .ff-fi-text .ff-fi-dash {
+      animation: ff-fi-dash 7600ms ease infinite;
+    }
+
+    .ff-fi-caret {
+      animation: ff-fi-caret 7600ms linear infinite;
+    }
+
+    .ff-fi-ring {
+      animation: ff-fi-ring 7600ms ease infinite;
+    }
+
+    .ff-fi-ok {
+      animation: ff-fi-ok 7600ms ease-out infinite;
+    }
+
+    .ff-fb-thumb {
+      animation: ff-fb-thumb 5600ms ease infinite;
+    }
+
+    .ff-fb-fill,
+    .ff-fb-lamp::after {
+      animation: ff-fb-lit 5600ms ease infinite;
+    }
+  }
+
+  @keyframes ff-turn {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @keyframes ff-st-ptr {
+    0% {
+      opacity: 0;
+      transform: translate(86px, 60px);
+    }
+    5% {
+      opacity: 1;
+      transform: translate(86px, 60px);
+    }
+    16% {
+      opacity: 1;
+      transform: translate(86px, 60px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+    }
+    50%,
+    88% {
+      opacity: 1;
+      transform: translate(232px, 132px);
+    }
+    94%,
+    100% {
+      opacity: 0;
+      transform: translate(232px, 132px);
+    }
+  }
+
+  @keyframes ff-st-press {
+    0%,
+    55.5% {
+      transform: scale(1);
+    }
+    57.5% {
+      transform: scale(0.84);
+    }
+    60%,
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes ff-st-preview {
+    0%,
+    5% {
+      opacity: 0;
+    }
+    8%,
+    16.5% {
+      opacity: 1;
+    }
+    18%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ff-st-hold {
+    0%,
+    16.5% {
+      opacity: 0;
+    }
+    18%,
+    33% {
+      opacity: 1;
+    }
+    35.5%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ff-st-apex {
+    0%,
+    5% {
+      opacity: 0;
+    }
+    8%,
+    33% {
+      opacity: 1;
+    }
+    35.5%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ff-st-held {
+    0%,
+    25% {
+      outline-color: transparent;
+    }
+    26%,
+    31% {
+      outline-color: var(--aim);
+    }
+    32%,
+    100% {
+      outline-color: transparent;
+    }
+  }
+
+  @keyframes ff-st-pass {
+    0%,
+    33% {
+      background-color: rgb(31 79 216 / 0);
+    }
+    33.8%,
+    37.4% {
+      background-color: rgb(31 79 216 / 0.13);
+    }
+    38.2%,
+    100% {
+      background-color: rgb(31 79 216 / 0);
+    }
+  }
+
+  @keyframes ff-st-target {
+    0%,
+    37.6% {
+      background-color: rgb(31 79 216 / 0);
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0),
+        0 1px 2px rgb(31 79 216 / 0),
+        0 0 10px rgb(31 79 216 / 0);
+      color: var(--ink);
+    }
+    38.4%,
+    57.4% {
+      background-color: rgb(31 79 216 / 0.13);
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0),
+        0 1px 2px rgb(31 79 216 / 0),
+        0 0 10px rgb(31 79 216 / 0);
+      color: var(--ink);
+    }
+    58%,
+    91% {
+      background-color: rgb(31 79 216 / 1);
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.3),
+        0 1px 2px rgb(31 79 216 / 0.5),
+        0 0 10px rgb(31 79 216 / 0.4);
+      color: #fff;
+    }
+    96%,
+    100% {
+      background-color: rgb(31 79 216 / 0);
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0),
+        0 1px 2px rgb(31 79 216 / 0),
+        0 0 10px rgb(31 79 216 / 0);
+      color: var(--ink);
+    }
+  }
+
+  @keyframes ff-st-click {
+    0%,
+    57.4% {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+    57.5% {
+      opacity: 0.9;
+      transform: scale(0.3);
+    }
+    69%,
+    100% {
+      opacity: 0;
+      transform: scale(1.7);
+    }
+  }
+
+  @keyframes ff-op-ptr {
+    0% {
+      opacity: 0;
+      transform: translate(258px, 188px);
+    }
+    5% {
+      opacity: 1;
+      transform: translate(258px, 188px);
+      animation-timing-function: cubic-bezier(0.42, 0, 0.3, 1);
+    }
+    20%,
+    68% {
+      opacity: 1;
+      transform: translate(112px, 144px);
+    }
+    76%,
+    100% {
+      opacity: 0;
+      transform: translate(124px, 153px);
+    }
+  }
+
+  @keyframes ff-op-press {
+    0%,
+    20.5% {
+      transform: scale(1);
+    }
+    22.5% {
+      transform: scale(0.84);
+    }
+    25%,
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes ff-op-like {
+    0%,
+    20.5% {
+      box-shadow: var(--ff-key);
+      color: var(--ink);
+      transform: translateY(0);
+    }
+    22.5% {
+      box-shadow: var(--ff-key-down);
+      color: var(--ink);
+      transform: translateY(calc(var(--u) * 2));
+    }
+    22.9% {
+      color: var(--ink);
+    }
+    23% {
+      color: #fff;
+    }
+    25.5%,
+    90% {
+      box-shadow: var(--ff-key-down);
+      color: #fff;
+      transform: translateY(calc(var(--u) * 0.9));
+    }
+    96%,
+    100% {
+      box-shadow: var(--ff-key);
+      color: var(--ink);
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes ff-op-lit {
+    0%,
+    22.9% {
+      opacity: 0;
+    }
+    23%,
+    90% {
+      opacity: 1;
+    }
+    96%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ff-op-fill {
+    0%,
+    22.9% {
+      fill-opacity: 0;
+    }
+    23%,
+    90% {
+      fill-opacity: 1;
+    }
+    96%,
+    100% {
+      fill-opacity: 0;
+    }
+  }
+
+  @keyframes ff-op-halo {
+    0%,
+    23% {
+      box-shadow: 0 0 0 0 rgb(240 69 47 / 0.6);
+    }
+    38%,
+    100% {
+      box-shadow: 0 0 0 calc(var(--u) * 10) rgb(240 69 47 / 0);
+    }
+  }
+
+  @keyframes ff-op-heart {
+    0%,
+    23% {
+      transform: scale(1);
+    }
+    26% {
+      transform: scale(1.5);
+    }
+    31.5%,
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes ff-op-reel {
+    0% {
+      transform: translateY(0);
+    }
+    23% {
+      transform: translateY(0);
+      animation-timing-function: cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+    28.5%,
+    90% {
+      transform: translateY(calc(var(--u) * -12));
+    }
+    96%,
+    100% {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes ff-op-spin {
+    0%,
+    23% {
+      opacity: 0;
+    }
+    24.5%,
+    60% {
+      opacity: 1;
+    }
+    62%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ff-op-done {
+    0%,
+    60% {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    64% {
+      opacity: 1;
+      transform: scale(1.4);
+    }
+    68%,
+    90% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    96%,
+    100% {
+      opacity: 0;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes ff-fi-text {
+    0% {
+      clip-path: inset(0 100% 0 0);
+      opacity: 1;
+    }
+    8% {
+      clip-path: inset(0 100% 0 0);
+      opacity: 1;
+      animation-timing-function: steps(13, end);
+    }
+    38%,
+    90% {
+      clip-path: inset(0 0% 0 0);
+      opacity: 1;
+    }
+    94% {
+      clip-path: inset(0 0% 0 0);
+      opacity: 0;
+    }
+    95%,
+    100% {
+      clip-path: inset(0 100% 0 0);
+      opacity: 0;
+    }
+  }
+
+  @keyframes ff-fi-cc {
+    0% {
+      width: calc(var(--u) * 33.6);
+      opacity: 1;
+    }
+    50% {
+      width: calc(var(--u) * 33.6);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+    }
+    58%,
+    94.9% {
+      width: 0;
+      opacity: 0;
+    }
+    95%,
+    100% {
+      width: calc(var(--u) * 33.6);
+      opacity: 1;
+    }
+  }
+
+  @keyframes ff-fi-dash {
+    0%,
+    50% {
+      opacity: 1;
+    }
+    55%,
+    94.9% {
+      opacity: 0;
+    }
+    95%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes ff-fi-caret {
+    0% {
+      opacity: 0;
+      transform: translateX(0);
+    }
+    3% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    8% {
+      opacity: 1;
+      transform: translateX(0);
+      animation-timing-function: steps(13, end);
+    }
+    38%,
+    41% {
+      opacity: 1;
+      transform: translateX(calc(var(--u) * 109.2));
+    }
+    41.4%,
+    43% {
+      opacity: 0;
+      transform: translateX(calc(var(--u) * 109.2));
+    }
+    43.4%,
+    45.4% {
+      opacity: 1;
+      transform: translateX(calc(var(--u) * 109.2));
+    }
+    46%,
+    100% {
+      opacity: 0;
+      transform: translateX(calc(var(--u) * 109.2));
+    }
+  }
+
+  @keyframes ff-fi-ring {
+    0% {
+      opacity: 0;
+    }
+    3%,
+    45.5% {
+      opacity: 1;
+    }
+    48.5%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ff-fi-ok {
+    0%,
+    59% {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    63% {
+      opacity: 1;
+      transform: scale(1.25);
+    }
+    66.5%,
+    90% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    94%,
+    100% {
+      opacity: 0;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes ff-fb-thumb {
+    0% {
+      transform: translateX(0);
+    }
+    18% {
+      transform: translateX(0);
+      animation-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1);
+    }
+    26%,
+    84% {
+      transform: translateX(calc(var(--u) * 30));
+    }
+    92%,
+    100% {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes ff-fb-lit {
+    0%,
+    19% {
+      opacity: 0;
+    }
+    25%,
+    84% {
+      opacity: 1;
+    }
+    92%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ff-module:hover,
+    .ff-module:active {
+      transform: none;
+    }
+  }
+</style>

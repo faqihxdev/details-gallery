@@ -1,0 +1,248 @@
+---
+import type { ExhibitMeta } from '@/exhibits/types';
+import './theme.css';
+
+interface Props {
+  exhibits: readonly ExhibitMeta[];
+  basePath: string;
+}
+
+const { exhibits, basePath } = Astro.props;
+const padIndex = (index: number) => String(index + 1).padStart(2, '0');
+---
+
+<main id="main" class="fn-page fn-index">
+  <header class="fn-index-header">
+    <h1 class="fn-wordmark">
+      details<span class="fn-wordmark-dot" aria-hidden="true"></span>gallery
+    </h1>
+    <p class="fn-lead">Small interface details, felt side by side.</p>
+  </header>
+
+  <section class="fn-catalog" aria-label="Exhibits">
+    <ul class="fn-catalog-grid">
+      {
+        exhibits.map((exhibit, index) => (
+          <li class="fn-catalog-item">
+            <a
+              class="fn-module-card"
+              href={`${basePath}/details/${exhibit.slug}`}
+              aria-label={`${exhibit.title}, ${exhibit.category}`}
+            >
+              <div class="fn-well" aria-hidden="true">
+                {exhibit.slug === 'safe-triangle' && (
+                  <div class="fn-sim fn-sim-st">
+                    <div class="fn-st-shell">
+                      <div class="fn-st-inner">
+                        <div class="fn-st-menu">
+                          <div class="fn-st-row fn-st-row-active">
+                            <span>Fruit</span>
+                            <svg class="fn-st-chev" viewBox="0 0 12 12">
+                              <path
+                                d="M4.5 2.5 8 6 4.5 9.5"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                              />
+                            </svg>
+                          </div>
+                          <div class="fn-st-row fn-st-row-veg">
+                            <span>Vegetables</span>
+                            <svg class="fn-st-chev" viewBox="0 0 12 12">
+                              <path
+                                d="M4.5 2.5 8 6 4.5 9.5"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                              />
+                            </svg>
+                          </div>
+                          <div class="fn-st-row fn-st-row-bak">
+                            <span>Bakery</span>
+                            <svg class="fn-st-chev" viewBox="0 0 12 12">
+                              <path
+                                d="M4.5 2.5 8 6 4.5 9.5"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                              />
+                            </svg>
+                          </div>
+                          <div class="fn-st-row">
+                            <span>Dairy</span>
+                            <svg class="fn-st-chev" viewBox="0 0 12 12">
+                              <path
+                                d="M4.5 2.5 8 6 4.5 9.5"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                              />
+                            </svg>
+                          </div>
+                        </div>
+
+                        <div class="fn-st-sub">
+                          <div class="fn-st-sub-item">Apples</div>
+                          <div class="fn-st-sub-item">Mangoes</div>
+                          <div class="fn-st-sub-item fn-st-sub-target">Passionfruit</div>
+                        </div>
+
+                        <svg
+                          class="fn-st-tri-svg"
+                          viewBox="0 0 100 100"
+                          preserveAspectRatio="none"
+                        >
+                          <defs>
+                            <linearGradient id="fn-tri-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                              <stop offset="0%" stop-color="#2456d6" stop-opacity="0.34" />
+                              <stop offset="100%" stop-color="#2456d6" stop-opacity="0.14" />
+                            </linearGradient>
+                          </defs>
+                          <polygon
+                            class="fn-st-tri-poly"
+                            points="18,13 50,2 50,98"
+                            fill="url(#fn-tri-grad)"
+                          />
+                        </svg>
+                        <span class="fn-st-apex" />
+
+                        <div class="fn-st-cursor">
+                          <svg viewBox="0 0 20 24" class="fn-cursor-svg">
+                            <path
+                              d="M3.2 2.4 16.4 12.1 10.6 13.1 13.4 19.2 11 20.3 8.2 14.2 3.6 18.2Z"
+                              fill="#191a1c"
+                              stroke="#ffffff"
+                              stroke-width="1.6"
+                              stroke-linejoin="round"
+                            />
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {exhibit.slug === 'optimistic-updates' && (
+                  <div class="fn-sim fn-sim-ou">
+                    <div class="fn-ou-card">
+                      <div class="fn-ou-head">
+                        <span class="fn-ou-avatar">MT</span>
+                        <div class="fn-ou-meta">
+                          <span class="fn-ou-name">Mira Tan</span>
+                          <span class="fn-ou-time">2h ago</span>
+                        </div>
+                        <span class="fn-ou-sync">
+                          <span class="fn-ou-sync-led" />
+                          <span class="fn-ou-sync-labels">
+                            <span class="fn-ou-sync-idle">Ready</span>
+                            <span class="fn-ou-sync-busy">Syncing</span>
+                            <span class="fn-ou-sync-done">Saved</span>
+                          </span>
+                        </span>
+                      </div>
+
+                      <div class="fn-ou-lines">
+                        <span class="fn-ou-line fn-ou-line-a" />
+                        <span class="fn-ou-line fn-ou-line-b" />
+                      </div>
+
+                      <div class="fn-ou-bar">
+                        <div class="fn-ou-pill">
+                          <span class="fn-ou-ripple" />
+                          <svg class="fn-ou-heart" viewBox="0 0 24 24">
+                            <path d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z" />
+                          </svg>
+                          <span class="fn-ou-pill-label">Like</span>
+                          <span class="fn-ou-count">
+                            <span class="fn-ou-count-reel">
+                              <span>128</span>
+                              <span>129</span>
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {exhibit.slug === 'forgiving-inputs' && (
+                  <div class="fn-sim fn-sim-fi">
+                    <div class="fn-fi-panel">
+                      <div class="fn-fi-top">
+                        <span class="fn-fi-label">Phone</span>
+                        <span class="fn-fi-badge">
+                          <span class="fn-fi-led" />
+                          <span class="fn-fi-badge-text">Valid</span>
+                        </span>
+                      </div>
+
+                      <div class="fn-fi-field">
+                        <span class="fn-fi-raw">
+                          +65 9123-4567<span class="fn-fi-caret" />
+                        </span>
+                        <span class="fn-fi-prefix">+65</span>
+                        <div class="fn-fi-track">
+                          <span class="fn-fi-clean">9123 4567</span>
+                        </div>
+                        <span class="fn-fi-check">
+                          <svg viewBox="0 0 14 14">
+                            <path
+                              d="M3 7.3 5.7 10 11 4.4"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.8"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            />
+                          </svg>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {exhibit.slug !== 'safe-triangle' &&
+                  exhibit.slug !== 'optimistic-updates' &&
+                  exhibit.slug !== 'forgiving-inputs' && (
+                    <div class="fn-sim fn-sim-fallback">
+                      <div class="fn-fb-module">
+                        <div class="fn-fb-channel">
+                          <span class="fn-fb-knob" />
+                        </div>
+                        <span class="fn-fb-led" />
+                      </div>
+                    </div>
+                  )}
+              </div>
+
+              <div class="fn-card-footer">
+                <div class="fn-card-titles">
+                  <span class="fn-card-code">
+                    {padIndex(index)} · {exhibit.category}
+                  </span>
+                  <h2 class="fn-card-title">{exhibit.title}</h2>
+                </div>
+                <span class="fn-card-indicator" aria-hidden="true" />
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</main>
+
+<footer class="fn-colophon">
+  <div class="fn-page fn-colophon-inner">
+    <span>details.gallery</span>
+    <span>Interactive interface studies</span>
+  </div>
+</footer>

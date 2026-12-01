@@ -6,10 +6,8 @@ import type { ExhibitMeta } from '@/exhibits/types';
 import { VARIANTS } from '@/variants/registry';
 import type { VariantMeta } from '@/variants/types';
 
-import InstNeon1Exhibit from '@/variants/inst-neon-1/ExhibitView.astro';
-import InstNeon2Exhibit from '@/variants/inst-neon-2/ExhibitView.astro';
-import InstFable1Exhibit from '@/variants/inst-fable-1/ExhibitView.astro';
-import InstFable2Exhibit from '@/variants/inst-fable-2/ExhibitView.astro';
+import FinalNeonExhibit from '@/variants/final-neon/ExhibitView.astro';
+import FinalFableExhibit from '@/variants/final-fable/ExhibitView.astro';
 
 export const getStaticPaths: GetStaticPaths = () =>
   VARIANTS.flatMap((variant) =>
@@ -34,8 +32,6 @@ const basePath = `/v/${variant.id}`;
   description={exhibit.seoDescription}
   currentSlug={exhibit.slug}
 >
-  {variant.id === 'inst-neon-1' && <InstNeon1Exhibit {exhibit} {prev} {next} {basePath} />}
-  {variant.id === 'inst-neon-2' && <InstNeon2Exhibit {exhibit} {prev} {next} {basePath} />}
-  {variant.id === 'inst-fable-1' && <InstFable1Exhibit {exhibit} {prev} {next} {basePath} />}
-  {variant.id === 'inst-fable-2' && <InstFable2Exhibit {exhibit} {prev} {next} {basePath} />}
+  {variant.id === 'final-neon' && <FinalNeonExhibit {exhibit} {prev} {next} {basePath} />}
+  {variant.id === 'final-fable' && <FinalFableExhibit {exhibit} {prev} {next} {basePath} />}
 </VariantLayout>

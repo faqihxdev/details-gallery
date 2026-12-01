@@ -5,10 +5,8 @@ import { EXHIBITS } from '@/exhibits/registry';
 import { VARIANTS } from '@/variants/registry';
 import type { VariantMeta } from '@/variants/types';
 
-import InstNeon1Index from '@/variants/inst-neon-1/IndexView.astro';
-import InstNeon2Index from '@/variants/inst-neon-2/IndexView.astro';
-import InstFable1Index from '@/variants/inst-fable-1/IndexView.astro';
-import InstFable2Index from '@/variants/inst-fable-2/IndexView.astro';
+import FinalNeonIndex from '@/variants/final-neon/IndexView.astro';
+import FinalFableIndex from '@/variants/final-fable/IndexView.astro';
 
 export const getStaticPaths: GetStaticPaths = () =>
   VARIANTS.map((variant) => ({
@@ -26,8 +24,6 @@ const basePath = `/v/${variant.id}`;
   title={`${variant.name} (${variant.model}) — details.gallery`}
   description={variant.tagline}
 >
-  {variant.id === 'inst-neon-1' && <InstNeon1Index exhibits={EXHIBITS} {basePath} />}
-  {variant.id === 'inst-neon-2' && <InstNeon2Index exhibits={EXHIBITS} {basePath} />}
-  {variant.id === 'inst-fable-1' && <InstFable1Index exhibits={EXHIBITS} {basePath} />}
-  {variant.id === 'inst-fable-2' && <InstFable2Index exhibits={EXHIBITS} {basePath} />}
+  {variant.id === 'final-neon' && <FinalNeonIndex exhibits={EXHIBITS} {basePath} />}
+  {variant.id === 'final-fable' && <FinalFableIndex exhibits={EXHIBITS} {basePath} />}
 </VariantLayout>
