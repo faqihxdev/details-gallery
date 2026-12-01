@@ -94,8 +94,22 @@ const structuredData = jsonLd
     <footer class="fn-colophon">
       <div class="fn-page fn-colophon-inner">
         <span>details.gallery</span>
-        <span>Interactive interface studies</span>
+        <button
+          type="button"
+          class="fn-sound-btn"
+          data-sound-toggle
+          aria-pressed="true"
+          aria-label="Mute hardware clicks"
+        >
+          <span class="fn-sound-led" aria-hidden="true"></span>
+          <span class="fn-sound-label">Sound on</span>
+        </button>
       </div>
     </footer>
+
+    <script>
+      import { initPrecisionHardware } from '@/lib/tactile-audio';
+      initPrecisionHardware();
+    </script>
   </body>
 </html>

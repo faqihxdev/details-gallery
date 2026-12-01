@@ -2,7 +2,7 @@
   import MenuStage from './MenuStage.svelte';
   import { meta } from './meta';
 
-  let showAim = $state(false);
+  let showAim = $state(true);
 </script>
 
 <div class="exhibit-plinth">
