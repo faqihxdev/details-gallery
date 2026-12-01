@@ -218,9 +218,16 @@
       class:is-holding={Boolean(grace)}
       aria-hidden="true"
     >
+      <defs>
+        <linearGradient id={`${idPrefix}-aim-fill`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="var(--aim)" stop-opacity="0.36" />
+          <stop offset="1" stop-color="var(--aim)" stop-opacity="0.12" />
+        </linearGradient>
+      </defs>
       {#if visibleTriangle}
         <polygon
           class="aim-area"
+          style:fill={grace ? `url(#${idPrefix}-aim-fill)` : undefined}
           points={`${visibleTriangle.apex.x},${visibleTriangle.apex.y} ${visibleTriangle.top.x},${visibleTriangle.top.y} ${visibleTriangle.bottom.x},${visibleTriangle.bottom.y}`}
         />
         <circle class="aim-apex" r="3.5" cx={visibleTriangle.apex.x} cy={visibleTriangle.apex.y} />

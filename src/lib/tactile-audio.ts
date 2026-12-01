@@ -1,18 +1,49 @@
-type SoundVoice = 'keycap' | 'toggle' | 'like-on' | 'like-off' | 'detent';
+/**
+ * Precision hardware feel: procedural click acoustics, light haptics and the
+ * pointer-tracked studio light on catalog cards.
+ *
+ * Every voice is built from three physical ingredients, layered per part:
+ *   thump - the low bottom-out of a plunger hitting its stop
+ *   tick  - the short broadband contact transient
+ *   ring  - one or two damped modes of the plastic housing
+ * Sounds are panned to where the control sits on screen and jittered slightly
+ * so repeated presses never sound machine-identical.
+ */
+
+type Voice =
+  | 'press'
+  | 'release'
+  | 'press-dark'
+  | 'release-dark'
+  | 'switch-on'
+  | 'switch-off'
+  | 'latch-on'
+  | 'latch-off'
+  | 'like-on'
+  | 'like-off'
+  | 'detent'
+  | 'select'
+  | 'drawer-open'
+  | 'drawer-close';
 
 const STORAGE_KEY = 'dg-tactile-sound';
 
+const KEY_SELECTOR =
+  '.fn-module-card, .fn-brand-link, .fn-paddle, .sample, .save, .sub-item, .menu-item, .retry, .like, [data-sound-toggle]';
+const DARK_KEY_SELECTOR = '.save, .menu-item[aria-expanded="true"]';
+
 class HardwareAudioSynth {
   private ctx: AudioContext | null = null;
-  private noiseBuffer: AudioBuffer | null = null;
+  private bus: GainNode | null = null;
+  private noise: AudioBuffer | null = null;
   private enabled = true;
+  private primed = false;
 
   constructor() {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved === 'off') this.enabled = false;
+      if (localStorage.getItem(STORAGE_KEY) === 'off') this.enabled = false;
     } catch {
-      // Ignore storage restrictions.
+      // Storage can be blocked; sound simply stays on for this visit.
     }
   }
 
@@ -20,160 +51,217 @@ class HardwareAudioSynth {
     return this.enabled;
   }
 
-  setEnabled(next: boolean): void {
+  /** Browsers only start audio after a gesture; nothing is created before one. */
+  prime(): void {
+    this.primed = true;
+  }
+
+  setEnabled(next: boolean, pan = 0): void {
+    if (!next) this.play('switch-off', pan);
     this.enabled = next;
     try {
       localStorage.setItem(STORAGE_KEY, next ? 'on' : 'off');
     } catch {
-      // Ignore storage restrictions.
+      // Preference is kept for this visit only.
     }
-    if (next) this.play('toggle');
+    if (next) this.play('switch-on', pan);
   }
 
-  private ensureContext(): AudioContext | null {
-    if (typeof window === 'undefined') return null;
+  private output(): { ctx: AudioContext; bus: GainNode } | null {
     if (!this.ctx) {
-      const AudioCtx =
+      const Ctor =
         window.AudioContext ||
         (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return null;
-      this.ctx = new AudioCtx();
+      if (!Ctor) return null;
+      const ctx = new Ctor({ latencyHint: 'interactive' });
+
+      // The enclosure: roll off fizz so clicks read as moulded plastic, not static.
+      const body = ctx.createBiquadFilter();
+      body.type = 'lowpass';
+      body.frequency.value = 7200;
+      body.Q.value = 0.4;
+
+      // No compressor on the bus: its look-ahead would add latency to every
+      // click. Voice levels are set so the loudest stack stays well below full scale.
+      const bus = ctx.createGain();
+      bus.gain.value = 1.3;
+      bus.connect(body);
+      body.connect(ctx.destination);
+
+      this.ctx = ctx;
+      this.bus = bus;
     }
-    if (this.ctx.state === 'suspended') {
-      void this.ctx.resume();
-    }
-    return this.ctx;
+    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    return { ctx: this.ctx, bus: this.bus! };
   }
 
-  private getNoiseBuffer(ctx: AudioContext): AudioBuffer {
-    if (this.noiseBuffer && this.noiseBuffer.sampleRate === ctx.sampleRate) {
-      return this.noiseBuffer;
-    }
-    const len = Math.floor(ctx.sampleRate * 0.015);
-    const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
-    const ch = buffer.getChannelData(0);
-    for (let i = 0; i < len; i++) {
-      ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
-    }
-    this.noiseBuffer = buffer;
+  private noiseBuffer(ctx: AudioContext): AudioBuffer {
+    if (this.noise && this.noise.sampleRate === ctx.sampleRate) return this.noise;
+    const length = Math.floor(ctx.sampleRate * 0.3);
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+    this.noise = buffer;
     return buffer;
   }
 
-  play(voice: SoundVoice): void {
-    if (!this.enabled) return;
-    const ctx = this.ensureContext();
-    if (!ctx) return;
+  play(voice: Voice, pan = 0, amount = 1): void {
+    if (!this.enabled || !this.primed || typeof window === 'undefined') return;
+    const out = this.output();
+    if (!out) return;
+    const { ctx, bus } = out;
 
-    const now = ctx.currentTime;
-    const jitter = 0.96 + Math.random() * 0.08;
+    const t = ctx.currentTime + 0.001;
+    const pitch = 0.97 + Math.random() * 0.06;
+    const level = (0.92 + Math.random() * 0.16) * amount;
 
-    const master = ctx.createGain();
-    master.gain.setValueAtTime(1, now);
-    master.connect(ctx.destination);
-
-    if (voice === 'detent') {
-      const src = ctx.createBufferSource();
-      src.buffer = this.getNoiseBuffer(ctx);
-      const bp = ctx.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(2400 * jitter, now);
-      bp.Q.setValueAtTime(4.2, now);
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.065, now);
-      g.gain.exponentialRampToValueAtTime(0.0008, now + 0.006);
-      src.connect(bp);
-      bp.connect(g);
-      g.connect(master);
-      src.start(now);
-      src.stop(now + 0.008);
-      return;
+    let dest: AudioNode = bus;
+    if (pan !== 0 && typeof ctx.createStereoPanner === 'function') {
+      const panner = ctx.createStereoPanner();
+      panner.pan.value = Math.max(-1, Math.min(1, pan));
+      panner.connect(bus);
+      dest = panner;
     }
 
-    if (voice === 'toggle') {
-      const osc = ctx.createOscillator();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(215 * jitter, now);
-      osc.frequency.exponentialRampToValueAtTime(62, now + 0.026);
-
-      const bp = ctx.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(860 * jitter, now);
-      bp.Q.setValueAtTime(2.4, now);
-
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.14, now);
-      g.gain.exponentialRampToValueAtTime(0.0008, now + 0.032);
-
-      osc.connect(bp);
-      bp.connect(g);
-      g.connect(master);
-      osc.start(now);
-      osc.stop(now + 0.036);
-
-      this.playSnap(ctx, master, now, 3200 * jitter, 0.055, 0.007);
-      return;
-    }
-
-    if (voice === 'like-on' || voice === 'like-off') {
+    const thump = (at: number, from: number, to: number, gain: number, decay: number) => {
       const osc = ctx.createOscillator();
       osc.type = 'sine';
-      const startFreq = (voice === 'like-on' ? 280 : 195) * jitter;
-      const endFreq = (voice === 'like-on' ? 420 : 115) * jitter;
-      osc.frequency.setValueAtTime(startFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.024);
-
+      osc.frequency.setValueAtTime(from * pitch, at);
+      osc.frequency.exponentialRampToValueAtTime(to * pitch, at + decay * 0.8);
       const g = ctx.createGain();
-      g.gain.setValueAtTime(0.11, now);
-      g.gain.exponentialRampToValueAtTime(0.0008, now + 0.032);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(gain * level, at + 0.0015);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + decay);
+      osc.connect(g).connect(dest);
+      osc.start(at);
+      osc.stop(at + decay + 0.01);
+    };
 
-      osc.connect(g);
-      g.connect(master);
-      osc.start(now);
-      osc.stop(now + 0.036);
+    // Band-limited noise loses level with bandwidth; this keeps a tick's gain
+    // close to the peak amplitude that actually reaches the bus.
+    const bandGain = (freq: number, q: number) =>
+      Math.min(8, 1 / (1.45 * Math.sqrt(freq / (q * (ctx.sampleRate / 2)))));
 
-      this.playSnap(ctx, master, now, 3800 * jitter, 0.04, 0.006);
-      return;
+    const tick = (at: number, freq: number, q: number, gain: number, decay: number) => {
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuffer(ctx);
+      const band = ctx.createBiquadFilter();
+      band.type = 'bandpass';
+      band.frequency.value = freq * pitch;
+      band.Q.value = q;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(gain * level * bandGain(freq, q), at + 0.0008);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + decay);
+      src.connect(band).connect(g).connect(dest);
+      src.start(at, Math.random() * 0.2);
+      src.stop(at + decay + 0.01);
+    };
+
+    const ring = (at: number, freq: number, gain: number, decay: number, glideTo?: number) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq * pitch, at);
+      if (glideTo) osc.frequency.exponentialRampToValueAtTime(glideTo * pitch, at + decay * 0.7);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(gain * level, at + 0.001);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + decay);
+      osc.connect(g).connect(dest);
+      osc.start(at);
+      osc.stop(at + decay + 0.01);
+    };
+
+    const slide = (at: number, freq: number, gain: number, length: number) => {
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuffer(ctx);
+      const band = ctx.createBiquadFilter();
+      band.type = 'bandpass';
+      band.frequency.setValueAtTime(freq * 0.8, at);
+      band.frequency.linearRampToValueAtTime(freq * 1.25, at + length);
+      band.Q.value = 0.9;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.linearRampToValueAtTime(gain * level * bandGain(freq, 0.9), at + length * 0.55);
+      g.gain.linearRampToValueAtTime(0.0001, at + length);
+      src.connect(band).connect(g).connect(dest);
+      src.start(at, Math.random() * 0.2);
+      src.stop(at + length + 0.01);
+    };
+
+    switch (voice) {
+      case 'press':
+        thump(t, 190, 72, 0.17, 0.024);
+        tick(t, 2900, 1.1, 0.085, 0.005);
+        ring(t, 1180, 0.022, 0.016);
+        break;
+      case 'release':
+        tick(t, 4300, 1.4, 0.04, 0.004);
+        ring(t, 1760, 0.012, 0.011);
+        thump(t, 260, 150, 0.03, 0.012);
+        break;
+      case 'press-dark':
+        thump(t, 150, 58, 0.2, 0.03);
+        tick(t, 2300, 1, 0.075, 0.006);
+        ring(t, 880, 0.024, 0.02);
+        break;
+      case 'release-dark':
+        tick(t, 3600, 1.3, 0.036, 0.004);
+        ring(t, 1320, 0.012, 0.012);
+        thump(t, 210, 120, 0.032, 0.014);
+        break;
+      case 'switch-on':
+        slide(t, 1900, 0.016, 0.03);
+        thump(t + 0.03, 250, 96, 0.13, 0.026);
+        tick(t + 0.03, 3500, 1.6, 0.075, 0.005);
+        ring(t + 0.03, 1560, 0.02, 0.018);
+        break;
+      case 'switch-off':
+        slide(t, 1600, 0.016, 0.03);
+        thump(t + 0.03, 205, 80, 0.13, 0.028);
+        tick(t + 0.03, 2900, 1.6, 0.07, 0.005);
+        ring(t + 0.03, 1240, 0.02, 0.018);
+        break;
+      case 'latch-on':
+        thump(t, 200, 80, 0.15, 0.024);
+        tick(t, 3000, 1.2, 0.075, 0.005);
+        tick(t + 0.022, 4600, 2.2, 0.045, 0.004);
+        ring(t + 0.022, 2050, 0.014, 0.012);
+        break;
+      case 'latch-off':
+        tick(t, 4200, 2, 0.045, 0.004);
+        thump(t + 0.016, 230, 110, 0.1, 0.02);
+        ring(t + 0.016, 1500, 0.014, 0.014);
+        break;
+      case 'like-on':
+        ring(t, 620, 0.06, 0.07, 930);
+        ring(t + 0.004, 1240, 0.018, 0.045, 1860);
+        tick(t, 5200, 1.8, 0.022, 0.004);
+        break;
+      case 'like-off':
+        ring(t, 520, 0.045, 0.06, 330);
+        tick(t, 3800, 1.6, 0.018, 0.004);
+        break;
+      case 'detent':
+        tick(t, 3100, 5, 0.13, 0.005);
+        ring(t, 2250, 0.02, 0.009);
+        break;
+      case 'select':
+        tick(t, 2500, 3, 0.03, 0.004);
+        thump(t, 300, 180, 0.02, 0.01);
+        break;
+      case 'drawer-open':
+        slide(t, 900, 0.03, 0.09);
+        thump(t + 0.085, 130, 54, 0.17, 0.05);
+        tick(t + 0.085, 1900, 0.9, 0.05, 0.007);
+        break;
+      case 'drawer-close':
+        slide(t, 1100, 0.026, 0.07);
+        thump(t + 0.065, 170, 70, 0.15, 0.036);
+        tick(t + 0.065, 2600, 1.1, 0.06, 0.006);
+        ring(t + 0.065, 1050, 0.016, 0.018);
+        break;
     }
-
-    // Default: crisp molded hardware keycap press
-    const osc = ctx.createOscillator();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(145 * jitter, now);
-    osc.frequency.exponentialRampToValueAtTime(38, now + 0.015);
-
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.13, now);
-    g.gain.exponentialRampToValueAtTime(0.0008, now + 0.02);
-
-    osc.connect(g);
-    g.connect(master);
-    osc.start(now);
-    osc.stop(now + 0.024);
-
-    this.playSnap(ctx, master, now, 3600 * jitter, 0.05, 0.007);
-  }
-
-  private playSnap(
-    ctx: AudioContext,
-    out: AudioNode,
-    now: number,
-    freq: number,
-    gainLevel: number,
-    duration: number,
-  ): void {
-    const noise = ctx.createBufferSource();
-    noise.buffer = this.getNoiseBuffer(ctx);
-    const hp = ctx.createBiquadFilter();
-    hp.type = 'highpass';
-    hp.frequency.setValueAtTime(freq, now);
-    const ng = ctx.createGain();
-    ng.gain.setValueAtTime(gainLevel, now);
-    ng.gain.exponentialRampToValueAtTime(0.0008, now + duration);
-    noise.connect(hp);
-    hp.connect(ng);
-    ng.connect(out);
-    noise.start(now);
-    noise.stop(now + duration + 0.003);
   }
 }
 
@@ -184,17 +272,21 @@ declare global {
 }
 
 export function initPrecisionHardware(): void {
-  if (typeof window === 'undefined') return;
-  if (window.__dgPrecisionInit) {
-    syncSoundButtons();
-    return;
-  }
+  if (typeof window === 'undefined' || window.__dgPrecisionInit) return;
   window.__dgPrecisionInit = true;
 
   const synth = new HardwareAudioSynth();
-  let lastRangeValue = '';
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  function syncSoundButtons() {
+  const panOf = (el: Element | null): number => {
+    if (!el) return 0;
+    const rect = el.getBoundingClientRect();
+    const centre = rect.left + rect.width / 2;
+    return (centre / Math.max(1, window.innerWidth) - 0.5) * 0.7;
+  };
+
+  const syncSoundButtons = () => {
     const enabled = synth.isEnabled();
     document.querySelectorAll<HTMLButtonElement>('[data-sound-toggle]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(enabled));
@@ -202,83 +294,235 @@ export function initPrecisionHardware(): void {
       const label = btn.querySelector('.fn-sound-label');
       if (label) label.textContent = enabled ? 'Sound on' : 'Sound off';
     });
-  }
+  };
 
-  // Delegated hardware click & toggle audio
-  document.addEventListener('pointerdown', (e) => {
-    const target = e.target as HTMLElement | null;
-    if (!target) return;
+  const keyOf = (target: EventTarget | null): HTMLElement | null =>
+    target instanceof Element ? target.closest<HTMLElement>(KEY_SELECTOR) : null;
 
-    if (target.closest('[data-sound-toggle]')) return;
+  const isDisabled = (el: HTMLElement) =>
+    el.matches(':disabled, [aria-disabled="true"], .like.is-pending');
 
-    const likeBtn = target.closest<HTMLButtonElement>('.like');
-    if (likeBtn) {
-      const pressed = likeBtn.getAttribute('aria-pressed') === 'true';
-      synth.play(pressed ? 'like-off' : 'like-on');
-      return;
-    }
+  // --- Key travel: one sound going down, a lighter one coming back up.
+  //     A finger that lands on a key may be starting a scroll, so touch keys
+  //     click once on lift instead, and stay silent if the touch is cancelled.
+  let heldKey: HTMLElement | null = null;
+  let touchKey: HTMLElement | null = null;
 
-    if (target.closest('.switch, .control-check, .fn-spec-summary')) {
-      synth.play('toggle');
-      return;
-    }
+  const pressKey = (key: HTMLElement) => {
+    if (isDisabled(key)) return;
+    heldKey = key;
+    synth.play(key.matches(DARK_KEY_SELECTOR) ? 'press-dark' : 'press', panOf(key));
+  };
 
-    if (
-      target.closest(
-        '.fn-module-card, .fn-brand-link, .fn-paddle, .sample, .save, .sub-item, .menu-item, .retry',
-      )
-    ) {
-      synth.play('keycap');
-    }
-  });
-
-  document.addEventListener('click', (e) => {
-    const target = e.target as HTMLElement | null;
-    const soundBtn = target?.closest<HTMLButtonElement>('[data-sound-toggle]');
-    if (!soundBtn) return;
-    synth.setEnabled(!synth.isEnabled());
-    syncSoundButtons();
-  });
-
-  // Rotary detent tick as the user drags the simulated network delay slider
-  document.addEventListener('input', (e) => {
-    const input = e.target as HTMLInputElement | null;
-    if (!input || input.type !== 'range') return;
-    if (input.value === lastRangeValue) return;
-    lastRangeValue = input.value;
-    synth.play('detent');
-  });
-
-  // Pointer-tracked overhead studio sheen on catalog cards (fine pointer + motion allowed)
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let rafId = 0;
-  let pendingCard: HTMLElement | null = null;
-  let pendingX = 50;
-  let pendingY = 0;
+  const releaseKey = () => {
+    if (!heldKey) return;
+    const key = heldKey;
+    heldKey = null;
+    if (!key.isConnected) return;
+    synth.play(key.matches('.save') ? 'release-dark' : 'release', panOf(key));
+  };
 
   document.addEventListener(
-    'pointermove',
+    'pointerdown',
     (e) => {
-      if (!finePointer.matches || reducedMotion.matches) return;
-      const target = e.target as HTMLElement | null;
-      const card = target?.closest<HTMLElement>('.fn-module-card');
-      if (!card) return;
-      const rect = card.getBoundingClientRect();
-      pendingCard = card;
-      pendingX = ((e.clientX - rect.left) / rect.width) * 100;
-      pendingY = ((e.clientY - rect.top) / rect.height) * 100;
-      if (rafId) return;
-      rafId = requestAnimationFrame(() => {
-        rafId = 0;
-        if (!pendingCard) return;
-        pendingCard.style.setProperty('--mx', `${pendingX.toFixed(1)}%`);
-        pendingCard.style.setProperty('--my', `${pendingY.toFixed(1)}%`);
-      });
+      synth.prime();
+      if (e.button !== 0) return;
+      const key = keyOf(e.target);
+      if (!key) return;
+      if (e.pointerType === 'touch') touchKey = key;
+      else pressKey(key);
+    },
+    { passive: true },
+  );
+  document.addEventListener(
+    'pointerup',
+    (e) => {
+      if (e.pointerType === 'touch') {
+        const key = touchKey;
+        touchKey = null;
+        if (!key || !key.isConnected || isDisabled(key) || keyOf(e.target) !== key) return;
+        synth.play(key.matches(DARK_KEY_SELECTOR) ? 'press-dark' : 'press', panOf(key));
+        if (synth.isEnabled() && 'vibrate' in navigator) navigator.vibrate(6);
+        return;
+      }
+      releaseKey();
+    },
+    { passive: true },
+  );
+  document.addEventListener(
+    'pointercancel',
+    () => {
+      heldKey = null;
+      touchKey = null;
     },
     { passive: true },
   );
 
-  document.addEventListener('astro:page-load', syncSoundButtons);
-  syncSoundButtons();
+  document.addEventListener('keydown', (e) => {
+    synth.prime();
+    if (e.repeat || (e.key !== 'Enter' && e.key !== ' ')) return;
+    const key = keyOf(e.target);
+    if (!key) return;
+    if (e.key === ' ' && key.tagName === 'A') return;
+    pressKey(key);
+  });
+  document.addEventListener('keyup', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') releaseKey();
+  });
+
+  // --- Sound key ------------------------------------------------------------
+  document.addEventListener('click', (e) => {
+    const btn = e.target instanceof Element ? e.target.closest('[data-sound-toggle]') : null;
+    if (!btn) return;
+    synth.setEnabled(!synth.isEnabled(), panOf(btn));
+    syncSoundButtons();
+  });
+
+  // --- Latching parts: the sound belongs to the state change, so it also
+  //     fires for keyboard and assistive-tech activation -----------------------
+  document.addEventListener('change', (e) => {
+    const input = e.target;
+    if (!(input instanceof HTMLInputElement) || input.type !== 'checkbox') return;
+    if (input.closest('.switch')) {
+      synth.play(input.checked ? 'switch-on' : 'switch-off', panOf(input.closest('.switch')));
+    } else if (input.closest('.control-check')) {
+      synth.play(input.checked ? 'latch-on' : 'latch-off', panOf(input));
+    }
+  });
+
+  document.addEventListener(
+    'toggle',
+    (e) => {
+      const drawer = e.target;
+      if (!(drawer instanceof HTMLDetailsElement) || !drawer.matches('.fn-spec-drawer')) return;
+      synth.play(drawer.open ? 'drawer-open' : 'drawer-close', panOf(drawer));
+    },
+    true,
+  );
+
+  // --- Fader detents: one tick per step, pitched by position, rate-limited ---
+  let lastDetentAt = 0;
+  let lastRangeValue = '';
+  document.addEventListener('input', (e) => {
+    const input = e.target;
+    if (!(input instanceof HTMLInputElement) || input.type !== 'range') return;
+    if (input.value === lastRangeValue) return;
+    lastRangeValue = input.value;
+    const now = performance.now();
+    if (now - lastDetentAt < 26) return;
+    lastDetentAt = now;
+    const min = Number(input.min) || 0;
+    const max = Number(input.max) || 100;
+    const position = (Number(input.value) - min) / Math.max(1, max - min);
+    const major = Number(input.value) % 500 === 0;
+    synth.play('detent', panOf(input), (major ? 1.25 : 0.8) * (0.9 + position * 0.2));
+  });
+
+  // --- State you can hear: the Like pop lands when the interface actually
+  //     changes (at once with optimism, late without it), and the menu ticks
+  //     each time a submenu swaps under the pointer ----------------------------
+  let lastSelectAt = 0;
+  const observer = new MutationObserver((records) => {
+    for (const record of records) {
+      const el = record.target;
+      if (!(el instanceof HTMLElement)) continue;
+      if (record.attributeName === 'aria-pressed' && el.matches('.like')) {
+        const pressed = el.getAttribute('aria-pressed') === 'true';
+        if (String(pressed) !== record.oldValue) {
+          synth.play(pressed ? 'like-on' : 'like-off', panOf(el));
+        }
+      } else if (
+        record.attributeName === 'aria-expanded' &&
+        el.matches('.menu-item') &&
+        el.getAttribute('aria-expanded') === 'true' &&
+        record.oldValue === 'false' &&
+        el !== heldKey
+      ) {
+        const now = performance.now();
+        if (now - lastSelectAt < 40) continue;
+        lastSelectAt = now;
+        synth.play('select', panOf(el));
+      }
+    }
+  });
+
+  const observeExhibit = () => {
+    observer.disconnect();
+    const stage = document.querySelector('.fn-demo-stage');
+    if (!stage) return;
+    observer.observe(stage, {
+      subtree: true,
+      attributes: true,
+      attributeOldValue: true,
+      attributeFilter: ['aria-pressed', 'aria-expanded'],
+    });
+  };
+
+  // --- Studio light on catalog cards: the sheen eases toward the pointer so
+  //     it moves like light across a surface, not like a cursor ----------------
+  let lightCard: HTMLElement | null = null;
+  let lightRect: DOMRect | null = null;
+  let targetX = 0;
+  let targetY = 0;
+  let currentX = 0;
+  let currentY = 0;
+  let lightFrame = 0;
+
+  const stepLight = () => {
+    lightFrame = 0;
+    if (!lightCard) return;
+    currentX += (targetX - currentX) * 0.2;
+    currentY += (targetY - currentY) * 0.2;
+    lightCard.style.setProperty('--mx', `${currentX.toFixed(1)}px`);
+    lightCard.style.setProperty('--my', `${currentY.toFixed(1)}px`);
+    if (Math.abs(targetX - currentX) > 0.3 || Math.abs(targetY - currentY) > 0.3) {
+      lightFrame = requestAnimationFrame(stepLight);
+    }
+  };
+
+  document.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType === 'touch' || !finePointer.matches) return;
+      const card =
+        e.target instanceof Element ? e.target.closest<HTMLElement>('.fn-module-card') : null;
+      if (!card) {
+        lightCard = null;
+        return;
+      }
+      if (card !== lightCard) {
+        lightCard = card;
+        lightRect = card.getBoundingClientRect();
+        currentX = e.clientX - lightRect.left;
+        currentY = e.clientY - lightRect.top;
+      }
+      if (!lightRect) return;
+      targetX = e.clientX - lightRect.left;
+      targetY = e.clientY - lightRect.top;
+      if (reducedMotion.matches) {
+        currentX = targetX;
+        currentY = targetY;
+      }
+      if (!lightFrame) lightFrame = requestAnimationFrame(stepLight);
+    },
+    { passive: true },
+  );
+
+  const dropLight = () => {
+    lightCard = null;
+    lightRect = null;
+  };
+  window.addEventListener('scroll', dropLight, { passive: true });
+  window.addEventListener('resize', dropLight, { passive: true });
+
+  const onPageLoad = () => {
+    heldKey = null;
+    touchKey = null;
+    dropLight();
+    syncSoundButtons();
+    observeExhibit();
+  };
+
+  document.addEventListener('astro:page-load', onPageLoad);
+  onPageLoad();
 }

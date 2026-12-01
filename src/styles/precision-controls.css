@@ -1,0 +1,1026 @@
+/* ==========================================================================
+   Precision — live exhibit hardware
+   Finishes the Svelte exhibits' controls as physical parts. "Without" is a
+   milled bay below the wall plane; "With" is a raised satin module above it.
+   ========================================================================== */
+
+:root[data-theme="light"] .exhibit-plinth {
+  gap: 18px;
+}
+
+:root[data-theme="light"] .exhibit-plinth .exhibit-try {
+  max-width: 62ch;
+  padding-inline: 2px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+:root[data-theme="light"] .exhibit-plinth .exhibit-pair {
+  gap: 20px;
+}
+
+@media (min-width: 720px) {
+  :root[data-theme="light"] .exhibit-plinth .exhibit-pair {
+    gap: 24px;
+  }
+}
+
+/* ---------- Bays ---------- */
+
+:root[data-theme="light"] .exhibit-plinth .specimen {
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+}
+
+@media (min-width: 720px) {
+  :root[data-theme="light"] .exhibit-plinth .specimen {
+    gap: 18px;
+    padding: 20px 22px 22px;
+  }
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen figcaption {
+  gap: 10px;
+  min-height: 32px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--fn-hairline);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.8);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.016em;
+  color: var(--ink);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen-without {
+  border: 1px solid hsl(var(--fn-shadow-hue) / 0.07);
+  background: var(--fn-without-bg);
+  box-shadow:
+    inset 0 1px 0 hsl(var(--fn-shadow-hue) / 0.13),
+    inset 0 3px 6px -1px hsl(var(--fn-shadow-hue) / 0.1),
+    inset 0 16px 24px -16px hsl(var(--fn-shadow-hue) / 0.16),
+    inset 1px 0 0 hsl(var(--fn-shadow-hue) / 0.035),
+    inset -1px 0 0 hsl(var(--fn-shadow-hue) / 0.035),
+    inset 0 -1px 0 rgb(255 255 255 / 0.65),
+    0 1px 0 rgb(255 255 255 / 0.92);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen-without figcaption {
+  color: var(--muted);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.6);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen-with {
+  border: 1px solid transparent;
+  background:
+    var(--fn-module-bg) padding-box,
+    var(--fn-bevel-rim) border-box;
+  box-shadow: var(--fn-shadow-module);
+}
+
+/* Bay lamps: unlit ring for Without, lit coral lens for With */
+
+:root[data-theme="light"] .exhibit-plinth .specimen .specimen-mark {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border: 0;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen-without .specimen-mark {
+  background: var(--fn-led-off-bg);
+  box-shadow:
+    inset 0 1px 1.5px hsl(var(--fn-shadow-hue) / 0.42),
+    0 0 0 1.5px #7d7a73,
+    0 1px 0 1.5px rgb(255 255 255 / 0.85);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen-with .specimen-mark {
+  background: var(--fn-led-coral-bg);
+  box-shadow: var(--fn-led-coral-shadow);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .specimen-mark::after {
+  content: "";
+  position: absolute;
+  top: 1.5px;
+  left: 2.5px;
+  width: 4px;
+  height: 2.5px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.75);
+  filter: blur(0.4px);
+}
+
+/* ---------- Safe triangle: menu, submenu well, aim overlay ---------- */
+
+:root[data-theme="light"] .exhibit-plinth .specimen .stage {
+  gap: 8px;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .menu {
+  gap: 3px;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .menu-item {
+  border-radius: 9px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 110ms ease,
+    color 110ms ease,
+    box-shadow 140ms ease;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .menu-item:hover {
+  background: hsl(var(--fn-shadow-hue) / 0.06);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .menu-item[aria-expanded="true"] {
+  background: var(--fn-keycap-dark-bg);
+  color: #fcfbf8;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 rgb(0 0 0 / 0.45),
+    0 1px 0 #0a0b0c,
+    0 2px 4px rgb(20 20 22 / 0.28),
+    0 5px 8px -4px rgb(20 20 22 / 0.3);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .menu-item .chev {
+  transition:
+    transform 300ms var(--fn-spring),
+    opacity 110ms ease;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .menu-item[aria-expanded="true"] .chev {
+  transform: translateX(1.5px);
+  opacity: 0.9;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .menu-item.is-held {
+  outline: 1.5px dashed var(--aim);
+  outline-offset: -3px;
+  background: rgb(36 86 214 / 0.06);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .submenu {
+  grid-auto-rows: 1fr;
+  align-content: stretch;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #dfdbd1 0%, #e6e2da 32%, #ebe8e0 100%);
+  box-shadow: var(--fn-shadow-well-shallow);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen-with .submenu {
+  background: linear-gradient(180deg, #e8e4db 0%, #efece5 32%, #f3f0e9 100%);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .submenu li {
+  display: grid;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .sub-item {
+  height: 100%;
+  min-height: 40px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 100ms ease,
+    color 100ms ease;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .submenu li + li .sub-item {
+  border-top: 0;
+  box-shadow:
+    inset 0 1px 0 hsl(var(--fn-shadow-hue) / 0.085),
+    inset 0 2px 0 rgb(255 255 255 / 0.4);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .sub-item:hover {
+  background-color: var(--aim-soft);
+  color: var(--aim-ink);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .sub-item:active {
+  background-color: var(--aim-strong);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .sub-item:focus-visible {
+  outline-offset: -3px;
+  border-radius: 10px;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .aim {
+  transition: opacity 120ms ease;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .aim-area {
+  fill: rgb(36 86 214 / 0.08);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3.5;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .aim.is-holding {
+  filter: drop-shadow(0 0 5px rgb(36 86 214 / 0.26));
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .aim.is-holding .aim-area {
+  stroke-width: 1.5;
+  stroke-dasharray: none;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .aim-apex {
+  stroke: #ffffff;
+  stroke-width: 2;
+  paint-order: stroke;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.9375rem;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .status.is-hit::before,
+:root[data-theme="light"] .exhibit-plinth .specimen .status.is-miss::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .status.is-hit::before {
+  background: var(--fn-led-ok-bg);
+  box-shadow: var(--fn-led-ok-shadow);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .status.is-miss::before {
+  background: radial-gradient(
+    circle at 46% 30%,
+    #ffd4cf 0%,
+    #e8554a 28%,
+    var(--error) 64%,
+    #7d1711 100%
+  );
+  box-shadow:
+    inset 0 0.5px 0.5px rgb(255 255 255 / 0.6),
+    0 0 0 1px rgb(110 20 14 / 0.36),
+    0 1px 0 1px rgb(255 255 255 / 0.9),
+    0 0 5px 1px rgb(179 38 30 / 0.3);
+}
+
+/* ---------- Slide switch ("Show the triangle") ---------- */
+
+:root[data-theme="light"] .exhibit-plinth .specimen .switch {
+  gap: 9px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--muted);
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .switch-track {
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--fn-well-bg);
+  box-shadow:
+    inset 0 1px 0 hsl(var(--fn-shadow-hue) / 0.26),
+    inset 0 2px 4px hsl(var(--fn-shadow-hue) / 0.2),
+    inset 0 0 0 1px hsl(var(--fn-shadow-hue) / 0.12),
+    0 1px 0 rgb(255 255 255 / 0.95);
+}
+
+/* Cobalt inlay on the channel floor, uncovered when the thumb is thrown */
+
+:root[data-theme="light"] .exhibit-plinth .specimen .switch-track::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, #1a43b0 0%, #2659dc 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(8 22 70 / 0.5),
+    inset 0 2px 4px rgb(8 22 70 / 0.42),
+    inset 0 -1px 0 rgb(255 255 255 / 0.16);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .switch-track::after {
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 24%, #ffffff 0%, #f8f6f0 55%, #e9e5dc 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 hsl(var(--fn-shadow-hue) / 0.1),
+    0 1px 0 var(--fn-chamfer-deep),
+    0 2px 2px hsl(var(--fn-shadow-hue) / 0.32),
+    0 4px 6px -2px hsl(var(--fn-shadow-hue) / 0.26);
+  transition:
+    transform 400ms var(--fn-spring),
+    width 140ms var(--fn-press-ease);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .switch input:checked + .switch-track {
+  background: var(--fn-well-bg);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .switch input:checked + .switch-track::before {
+  opacity: 1;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .switch input:checked + .switch-track::after {
+  transform: translateX(18px);
+}
+
+/* Pressing squeezes the thumb toward the far side before it throws */
+
+:root[data-theme="light"] .exhibit-plinth .specimen .switch:active .switch-track::after {
+  width: 24px;
+}
+
+:root[data-theme="light"]
+  .exhibit-plinth
+  .specimen
+  .switch:active
+  input:checked
+  + .switch-track::after {
+  transform: translateX(14px);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .switch input:focus-visible + .switch-track {
+  outline: 2px solid var(--aim);
+  outline-offset: 3px;
+}
+
+/* ---------- Optimistic updates: control strip ---------- */
+
+:root[data-theme="light"] .exhibit-plinth .controls {
+  gap: 12px 30px;
+  padding: 11px 18px 12px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background:
+    var(--fn-module-bg) padding-box,
+    var(--fn-bevel-rim) border-box;
+  box-shadow: var(--fn-shadow-strip);
+}
+
+:root[data-theme="light"] .exhibit-plinth .control {
+  gap: 12px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+/* Delay readout window */
+
+:root[data-theme="light"] .exhibit-plinth .control output {
+  min-width: 4.4em;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #e3dfd5 0%, #ebe8e0 60%, #efece5 100%);
+  box-shadow: var(--fn-shadow-well-shallow);
+  font-family: var(--fn-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--ink);
+}
+
+/* Linear fader: grooved channel, cobalt fill to the cap, detent ticks */
+
+:root[data-theme="light"] .exhibit-plinth .control input[type="range"] {
+  --thumb-w: 18px;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 176px;
+  height: 32px;
+  margin: 0;
+  border-radius: 8px;
+  background: linear-gradient(90deg, hsl(var(--fn-shadow-hue) / 0.32) 0 1px, transparent 1px)
+    calc(var(--thumb-w) / 2 - 0.5px) 100% / calc((100% - var(--thumb-w)) / 6) 3px repeat-x;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-theme="light"] .exhibit-plinth .control input[type="range"]:active {
+  cursor: grabbing;
+}
+
+:root[data-theme="light"] .exhibit-plinth .control input[type="range"]:focus-visible {
+  outline: 2px solid var(--aim);
+  outline-offset: 4px;
+}
+
+:root[data-theme="light"]
+  .exhibit-plinth
+  .control
+  input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, #1a43b0 0%, #2659dc 100%) 0 0 /
+      calc(var(--thumb-w) / 2 + (100% - var(--thumb-w)) * var(--p, 0.4)) 100% no-repeat,
+    var(--fn-well-bg);
+  box-shadow:
+    inset 0 1px 0 hsl(var(--fn-shadow-hue) / 0.3),
+    inset 0 2px 3px hsl(var(--fn-shadow-hue) / 0.24),
+    inset 0 0 0 1px hsl(var(--fn-shadow-hue) / 0.1),
+    0 1px 0 rgb(255 255 255 / 0.95);
+}
+
+:root[data-theme="light"] .exhibit-plinth .control input[type="range"]::-moz-range-track {
+  height: 8px;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, #1a43b0 0%, #2659dc 100%) 0 0 /
+      calc(var(--thumb-w) / 2 + (100% - var(--thumb-w)) * var(--p, 0.4)) 100% no-repeat,
+    var(--fn-well-bg);
+  box-shadow:
+    inset 0 1px 0 hsl(var(--fn-shadow-hue) / 0.3),
+    inset 0 2px 3px hsl(var(--fn-shadow-hue) / 0.24),
+    inset 0 0 0 1px hsl(var(--fn-shadow-hue) / 0.1),
+    0 1px 0 rgb(255 255 255 / 0.95);
+}
+
+:root[data-theme="light"] .exhibit-plinth .control input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--thumb-w);
+  height: 26px;
+  margin-top: -9px;
+  border: 0;
+  border-radius: 6px;
+  background:
+    linear-gradient(
+        90deg,
+        rgb(255 255 255 / 0) calc(50% + 1px),
+        rgb(255 255 255 / 0.9) calc(50% + 1px),
+        rgb(255 255 255 / 0.9) calc(50% + 2px),
+        rgb(255 255 255 / 0) calc(50% + 2px)
+      )
+      center / 100% 12px no-repeat,
+    linear-gradient(
+        90deg,
+        rgb(25 26 28 / 0) calc(50% - 1px),
+        rgb(25 26 28 / 0.82) calc(50% - 1px),
+        rgb(25 26 28 / 0.82) calc(50% + 1px),
+        rgb(25 26 28 / 0) calc(50% + 1px)
+      )
+      center / 100% 12px no-repeat,
+    linear-gradient(180deg, #ffffff 0%, #f8f5ef 50%, #e9e5dc 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 hsl(var(--fn-shadow-hue) / 0.1),
+    0 0 0 1px hsl(var(--fn-shadow-hue) / 0.16),
+    0 2px 0 0.5px var(--fn-chamfer-deep),
+    0 3px 3px hsl(var(--fn-shadow-hue) / 0.3),
+    0 7px 9px -3px hsl(var(--fn-shadow-hue) / 0.24);
+  transition:
+    transform 260ms var(--fn-spring),
+    box-shadow 140ms ease;
+}
+
+:root[data-theme="light"] .exhibit-plinth .control input[type="range"]::-moz-range-thumb {
+  width: var(--thumb-w);
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background:
+    linear-gradient(
+        90deg,
+        rgb(255 255 255 / 0) calc(50% + 1px),
+        rgb(255 255 255 / 0.9) calc(50% + 1px),
+        rgb(255 255 255 / 0.9) calc(50% + 2px),
+        rgb(255 255 255 / 0) calc(50% + 2px)
+      )
+      center / 100% 12px no-repeat,
+    linear-gradient(
+        90deg,
+        rgb(25 26 28 / 0) calc(50% - 1px),
+        rgb(25 26 28 / 0.82) calc(50% - 1px),
+        rgb(25 26 28 / 0.82) calc(50% + 1px),
+        rgb(25 26 28 / 0) calc(50% + 1px)
+      )
+      center / 100% 12px no-repeat,
+    linear-gradient(180deg, #ffffff 0%, #f8f5ef 50%, #e9e5dc 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 hsl(var(--fn-shadow-hue) / 0.1),
+    0 0 0 1px hsl(var(--fn-shadow-hue) / 0.16),
+    0 2px 0 0.5px var(--fn-chamfer-deep),
+    0 3px 3px hsl(var(--fn-shadow-hue) / 0.3),
+    0 7px 9px -3px hsl(var(--fn-shadow-hue) / 0.24);
+}
+
+:root[data-theme="light"]
+  .exhibit-plinth
+  .control
+  input[type="range"]:active::-webkit-slider-thumb {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    inset 0 2px 3px hsl(var(--fn-shadow-hue) / 0.08),
+    0 0 0 1px hsl(var(--fn-shadow-hue) / 0.2),
+    0 1px 0 0.5px var(--fn-chamfer-deep),
+    0 2px 2px hsl(var(--fn-shadow-hue) / 0.3),
+    0 3px 5px -2px hsl(var(--fn-shadow-hue) / 0.2);
+}
+
+/* Latching fault key ("Make requests fail"): empty socket, red cap when armed */
+
+:root[data-theme="light"] .exhibit-plinth .control-check {
+  gap: 10px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-theme="light"] .exhibit-plinth .control-check input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--fn-well-bg);
+  box-shadow:
+    inset 0 0 0 1.5px hsl(var(--fn-shadow-hue) / 0.5),
+    inset 0 3px 4px hsl(var(--fn-shadow-hue) / 0.22),
+    0 1px 0 rgb(255 255 255 / 0.95);
+  cursor: pointer;
+}
+
+:root[data-theme="light"] .exhibit-plinth .control-check input::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #d64c41 0%, #b3261e 58%, #9a1f18 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.34),
+    inset 0 -1px 0 rgb(80 10 6 / 0.4),
+    0 1px 1.5px rgb(60 8 4 / 0.5);
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    transform 360ms var(--fn-spring-pop),
+    opacity 90ms ease;
+}
+
+:root[data-theme="light"] .exhibit-plinth .control-check input::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: center / 12px 12px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.3 5.7 10 11 4.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    transform 360ms var(--fn-spring-pop),
+    opacity 90ms ease;
+}
+
+:root[data-theme="light"] .exhibit-plinth .control-check input:checked {
+  box-shadow:
+    inset 0 0 0 1.5px rgb(110 20 14 / 0.7),
+    inset 0 3px 4px hsl(var(--fn-shadow-hue) / 0.22),
+    0 1px 0 rgb(255 255 255 / 0.95);
+}
+
+:root[data-theme="light"] .exhibit-plinth .control-check input:checked::before,
+:root[data-theme="light"] .exhibit-plinth .control-check input:checked::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+:root[data-theme="light"] .exhibit-plinth .control-check:active input::before {
+  transform: scale(0.9);
+}
+
+:root[data-theme="light"] .exhibit-plinth .control-check input:focus-visible {
+  outline: 2px solid var(--aim);
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  :root[data-theme="light"] .exhibit-plinth .controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 14px 16px 15px;
+  }
+
+  :root[data-theme="light"] .exhibit-plinth .controls .control:not(.control-check) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px 12px;
+  }
+
+  :root[data-theme="light"] .exhibit-plinth .controls .control output {
+    order: 2;
+  }
+
+  :root[data-theme="light"] .exhibit-plinth .controls .control input[type="range"] {
+    order: 3;
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}
+
+/* ---------- Optimistic updates: post and Like key ---------- */
+
+:root[data-theme="light"] .exhibit-plinth .specimen .post {
+  gap: 13px;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .post > p:not(.post-error) {
+  line-height: 1.5;
+  letter-spacing: -0.006em;
+  text-wrap: pretty;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .avatar {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  background: linear-gradient(180deg, #e3dfd5 0%, #eeebe4 100%);
+  box-shadow:
+    inset 0 1px 2px hsl(var(--fn-shadow-hue) / 0.18),
+    inset 0 0 0 1px hsl(var(--fn-shadow-hue) / 0.08),
+    0 1px 0 rgb(255 255 255 / 0.92);
+  letter-spacing: 0.01em;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .author {
+  font-weight: 600;
+  letter-spacing: -0.014em;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .when {
+  font-size: 0.84rem;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .post-actions {
+  gap: 14px;
+  padding-top: 2px;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .like {
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 17px 0 12px;
+  border: 1px solid transparent;
+  background:
+    var(--fn-keycap-bg) padding-box,
+    var(--fn-keycap-rim) border-box;
+  box-shadow: var(--fn-shadow-keycap);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 380ms var(--fn-spring),
+    box-shadow 200ms var(--fn-settle);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="light"] .exhibit-plinth .specimen .like:hover {
+    transform: translateY(-0.5px);
+    background:
+      var(--fn-keycap-hover-bg) padding-box,
+      var(--fn-keycap-rim) border-box;
+    box-shadow: var(--fn-shadow-keycap-hover);
+  }
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .like[aria-pressed="true"] {
+  background:
+    linear-gradient(180deg, #ffffff 0%, #fff8f6 58%, #fdeeea 100%) padding-box,
+    linear-gradient(180deg, rgb(255 214 205 / 0.95) 0%, rgb(220 59 36 / 0.6) 100%) border-box;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 1),
+    inset 0 -1px 0 rgb(220 59 36 / 0.06),
+    0 1px 0 #f0c2b8,
+    0 2px 0 #e2a195,
+    0 2.5px 1.5px rgb(150 40 22 / 0.2),
+    0 5px 8px -2px rgb(190 50 28 / 0.16),
+    0 11px 16px -8px rgb(190 50 28 / 0.14);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .like:active,
+:root[data-theme="light"] .exhibit-plinth .specimen .like[aria-pressed="true"]:active {
+  transform: translateY(1.5px);
+  box-shadow: var(--fn-shadow-keycap-press);
+  transition:
+    transform 60ms var(--fn-press-ease),
+    box-shadow 60ms var(--fn-press-ease);
+}
+
+/* Waiting on the server: the key stays down until the request lands */
+
+:root[data-theme="light"] .exhibit-plinth .specimen .like.is-pending,
+:root[data-theme="light"] .exhibit-plinth .specimen .like.is-pending:hover {
+  transform: translateY(1.5px);
+  background:
+    linear-gradient(180deg, #f1eee7 0%, #f5f2ec 100%) padding-box,
+    var(--fn-keycap-rim) border-box;
+  box-shadow: var(--fn-shadow-keycap-press);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .heart {
+  stroke-width: 1.8;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    fill 70ms ease,
+    stroke 70ms ease,
+    opacity 120ms ease;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .like.is-popping .heart {
+  animation: fn-heart-pop 460ms var(--fn-spring-pop) both;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .like-icon::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border: 1.5px solid var(--dot);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .like.is-popping .like-icon::after {
+  animation: fn-heart-ring 460ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .spinner {
+  inset: 1.5px;
+  border: 0;
+  background: conic-gradient(
+    from 90deg,
+    rgb(25 26 28 / 0) 0%,
+    rgb(25 26 28 / 0.9) 92%,
+    rgb(25 26 28 / 0) 100%
+  );
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 2.4px),
+    #000 calc(100% - 2px)
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.4px), #000 calc(100% - 2px));
+  animation-duration: 760ms;
+  transition: opacity 120ms ease;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .like-count {
+  font-family: var(--fn-mono);
+  font-size: 0.84rem;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .post-error {
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .retry {
+  min-height: 28px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background:
+    var(--fn-keycap-bg) padding-box,
+    var(--fn-keycap-rim) border-box;
+  box-shadow: var(--fn-shadow-keycap);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 360ms var(--fn-spring),
+    box-shadow 200ms var(--fn-settle);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .retry:active {
+  transform: translateY(1.5px);
+  box-shadow: var(--fn-shadow-keycap-press);
+  transition:
+    transform 60ms var(--fn-press-ease),
+    box-shadow 60ms var(--fn-press-ease);
+}
+
+/* ---------- Forgiving inputs: sample keys, milled field, save key ---------- */
+
+:root[data-theme="light"] .exhibit-plinth .samples {
+  gap: 10px 14px;
+  padding: 11px 14px 13px 18px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background:
+    var(--fn-module-bg) padding-box,
+    var(--fn-bevel-rim) border-box;
+  box-shadow: var(--fn-shadow-strip);
+  letter-spacing: -0.008em;
+}
+
+:root[data-theme="light"] .exhibit-plinth .sample-list {
+  gap: 9px;
+}
+
+:root[data-theme="light"] .exhibit-plinth .sample {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background:
+    var(--fn-keycap-bg) padding-box,
+    var(--fn-keycap-rim) border-box;
+  box-shadow: var(--fn-shadow-keycap);
+  font-family: var(--fn-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 360ms var(--fn-spring),
+    box-shadow 200ms var(--fn-settle);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="light"] .exhibit-plinth .sample:hover {
+    transform: translateY(-0.5px);
+    background:
+      var(--fn-keycap-hover-bg) padding-box,
+      var(--fn-keycap-rim) border-box;
+    box-shadow: var(--fn-shadow-keycap-hover);
+  }
+}
+
+:root[data-theme="light"] .exhibit-plinth .sample:active {
+  transform: translateY(1.5px);
+  box-shadow: var(--fn-shadow-keycap-press);
+  transition:
+    transform 60ms var(--fn-press-ease),
+    box-shadow 60ms var(--fn-press-ease);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .field-label {
+  font-weight: 600;
+  letter-spacing: -0.014em;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .field-hint {
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .field {
+  height: 48px;
+  margin-top: 8px;
+  padding: 0 14px;
+  border: 1px solid hsl(var(--fn-shadow-hue) / 0.57);
+  border-radius: 11px;
+  background: linear-gradient(180deg, #e9e5dc 0%, #f1eee7 34%, #f5f2ec 100%);
+  box-shadow:
+    inset 0 3px 5px -1px hsl(var(--fn-shadow-hue) / 0.14),
+    inset 0 -1px 0 rgb(255 255 255 / 0.6),
+    0 1px 0 rgb(255 255 255 / 0.95);
+  font-family: var(--fn-mono);
+  font-size: 1rem;
+  caret-color: var(--aim);
+  transition:
+    border-color 140ms ease,
+    box-shadow 160ms ease;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .field:focus-visible {
+  outline: none;
+  border-color: var(--aim);
+  background: #ffffff;
+  box-shadow:
+    inset 0 2px 3px -1px hsl(var(--fn-shadow-hue) / 0.12),
+    0 0 0 1px var(--aim),
+    0 0 0 4px rgb(36 86 214 / 0.18);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .field[aria-invalid="true"] {
+  border-color: var(--error);
+  background: linear-gradient(180deg, #f3e3de 0%, #f8ece8 34%, #fbf1ee 100%);
+  box-shadow:
+    inset 0 3px 5px -1px rgb(120 24 16 / 0.14),
+    inset 0 -1px 0 rgb(255 255 255 / 0.6),
+    0 0 0 3px rgb(179 38 30 / 0.12);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .field[aria-invalid="true"]:focus-visible {
+  outline: 2px solid var(--aim);
+  outline-offset: 2px;
+  background: #fffaf9;
+  box-shadow:
+    inset 0 2px 3px -1px rgb(120 24 16 / 0.12),
+    0 0 0 1px var(--error);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .field-error {
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .field[aria-invalid="true"] + .field-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+:root[data-theme="light"]
+  .exhibit-plinth
+  .specimen
+  .field[aria-invalid="true"]
+  + .field-error::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 46% 30%,
+    #ffd4cf 0%,
+    #e8554a 28%,
+    var(--error) 64%,
+    #7d1711 100%
+  );
+  box-shadow:
+    0 0 0 1px rgb(110 20 14 / 0.36),
+    0 0 5px 1px rgb(179 38 30 / 0.3);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .save {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 11px;
+  background: var(--fn-keycap-dark-bg);
+  box-shadow: var(--fn-shadow-keycap-dark);
+  color: #fcfbf8;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 380ms var(--fn-spring),
+    box-shadow 200ms var(--fn-settle),
+    filter 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="light"] .exhibit-plinth .specimen .save:hover {
+    transform: translateY(-0.5px);
+    filter: brightness(1.12);
+  }
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .save:active {
+  transform: translateY(1.5px);
+  filter: brightness(0.96);
+  box-shadow: var(--fn-shadow-keycap-dark-press);
+  transition:
+    transform 60ms var(--fn-press-ease),
+    box-shadow 60ms var(--fn-press-ease);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen .form-result {
+  font-size: 0.9rem;
+}
+
+@keyframes fn-heart-pop {
+  from {
+    transform: scale(0.35);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes fn-heart-ring {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}

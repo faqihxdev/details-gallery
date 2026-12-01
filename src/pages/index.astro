@@ -36,6 +36,17 @@ const jsonLd = [
 ];
 
 const padIndex = (index: number) => String(index + 1).padStart(2, '0');
+
+// The miniatures share one 7.2s clock; each card starts a third of a cycle
+// after the one before it, so the action travels across the catalog.
+const SIM_CYCLE = 7.2;
+const SIM_STEP = SIM_CYCLE / 3;
+const simDelay = (index: number) => `--sim-delay:${((index % 3) * SIM_STEP - SIM_CYCLE).toFixed(1)}s`;
+
+const ST_ROWS = ['Fruit', 'Vegetables', 'Bakery', 'Dairy'];
+const CHEVRON = 'M4.5 2.5 8 6 4.5 9.5';
+const POINTER = 'M3.2 2.4 16.4 12.1 10.6 13.1 13.4 19.2 11 20.3 8.2 14.2 3.6 18.2Z';
+const CHECK = 'M3 7.3 5.7 10 11 4.4';
 ---
 
 <BaseLayout
@@ -74,99 +85,80 @@ const padIndex = (index: number) => String(index + 1).padStart(2, '0');
               >
                 <div class="fn-well" aria-hidden="true">
                   {exhibit.slug === 'safe-triangle' && (
-                    <div class="fn-sim fn-sim-st">
-                      <div class="fn-st-shell">
+                    <div class="fn-sim fn-sim-st" style={simDelay(index)}>
+                      <div class="fn-mini fn-st-shell">
                         <div class="fn-st-inner">
                           <div class="fn-st-menu">
-                            <div class="fn-st-row fn-st-row-active">
-                              <span>Fruit</span>
-                              <svg class="fn-st-chev" viewBox="0 0 12 12">
-                                <path
-                                  d="M4.5 2.5 8 6 4.5 9.5"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  stroke-width="1.5"
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                />
-                              </svg>
-                            </div>
-                            <div class="fn-st-row fn-st-row-veg">
-                              <span>Vegetables</span>
-                              <svg class="fn-st-chev" viewBox="0 0 12 12">
-                                <path
-                                  d="M4.5 2.5 8 6 4.5 9.5"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  stroke-width="1.5"
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                />
-                              </svg>
-                            </div>
-                            <div class="fn-st-row fn-st-row-bak">
-                              <span>Bakery</span>
-                              <svg class="fn-st-chev" viewBox="0 0 12 12">
-                                <path
-                                  d="M4.5 2.5 8 6 4.5 9.5"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  stroke-width="1.5"
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                />
-                              </svg>
-                            </div>
-                            <div class="fn-st-row">
-                              <span>Dairy</span>
-                              <svg class="fn-st-chev" viewBox="0 0 12 12">
-                                <path
-                                  d="M4.5 2.5 8 6 4.5 9.5"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  stroke-width="1.5"
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                />
-                              </svg>
-                            </div>
+                            {ST_ROWS.map((row, rowIndex) => (
+                              <div
+                                class:list={[
+                                  'fn-st-row',
+                                  rowIndex === 0 && 'fn-st-row-active',
+                                  rowIndex === 1 && 'fn-st-row-veg',
+                                ]}
+                              >
+                                <span>{row}</span>
+                                <svg class="fn-st-chev" viewBox="0 0 12 12">
+                                  <path
+                                    d={CHEVRON}
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                  />
+                                </svg>
+                              </div>
+                            ))}
                           </div>
 
                           <div class="fn-st-sub">
                             <div class="fn-st-sub-item">Apples</div>
-                            <div class="fn-st-sub-item">Mangoes</div>
-                            <div class="fn-st-sub-item fn-st-sub-target">Passionfruit</div>
+                            <div class="fn-st-sub-item fn-st-sub-mid">Mangoes</div>
+                            <div class="fn-st-sub-item fn-st-sub-target">
+                              <span>Passionfruit</span>
+                              <svg class="fn-st-pick" viewBox="0 0 14 14">
+                                <path
+                                  d={CHECK}
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                />
+                              </svg>
+                            </div>
                           </div>
 
-                          <svg
-                            class="fn-st-tri-svg"
-                            viewBox="0 0 100 100"
-                            preserveAspectRatio="none"
-                          >
+                          <svg class="fn-st-tri" viewBox="0 0 100 100" preserveAspectRatio="none">
                             <defs>
                               <linearGradient id="fn-tri-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                <stop offset="0%" stop-color="#2456d6" stop-opacity="0.34" />
+                                <stop offset="0%" stop-color="#2456d6" stop-opacity="0.4" />
                                 <stop offset="100%" stop-color="#2456d6" stop-opacity="0.14" />
                               </linearGradient>
                             </defs>
+                            <polygon class="fn-st-tri-rest" points="26,13 50,0 50,100" />
                             <polygon
-                              class="fn-st-tri-poly"
-                              points="18,13 50,2 50,98"
+                              class="fn-st-tri-hold"
+                              points="26,13 50,0 50,100"
                               fill="url(#fn-tri-grad)"
                             />
                           </svg>
                           <span class="fn-st-apex" />
+                          <span class="fn-st-ripple" />
 
-                          <div class="fn-st-cursor">
-                            <svg viewBox="0 0 20 24" class="fn-cursor-svg">
-                              <path
-                                d="M3.2 2.4 16.4 12.1 10.6 13.1 13.4 19.2 11 20.3 8.2 14.2 3.6 18.2Z"
-                                fill="#191a1c"
-                                stroke="#ffffff"
-                                stroke-width="1.6"
-                                stroke-linejoin="round"
-                              />
-                            </svg>
+                          <div class="fn-fly fn-st-fly">
+                            <div class="fn-cursor fn-st-cursor">
+                              <svg viewBox="0 0 20 24">
+                                <path
+                                  d={POINTER}
+                                  fill="#191a1c"
+                                  stroke="#ffffff"
+                                  stroke-width="1.6"
+                                  stroke-linejoin="round"
+                                />
+                              </svg>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -174,8 +166,8 @@ const padIndex = (index: number) => String(index + 1).padStart(2, '0');
                   )}
 
                   {exhibit.slug === 'optimistic-updates' && (
-                    <div class="fn-sim fn-sim-ou">
-                      <div class="fn-ou-card">
+                    <div class="fn-sim fn-sim-ou" style={simDelay(index)}>
+                      <div class="fn-mini fn-ou-card">
                         <div class="fn-ou-head">
                           <span class="fn-ou-avatar">MT</span>
                           <div class="fn-ou-meta">
@@ -212,13 +204,27 @@ const padIndex = (index: number) => String(index + 1).padStart(2, '0');
                             </span>
                           </div>
                         </div>
+
+                        <div class="fn-fly fn-ou-fly">
+                          <div class="fn-cursor fn-ou-cursor">
+                            <svg viewBox="0 0 20 24">
+                              <path
+                                d={POINTER}
+                                fill="#191a1c"
+                                stroke="#ffffff"
+                                stroke-width="1.6"
+                                stroke-linejoin="round"
+                              />
+                            </svg>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   )}
 
                   {exhibit.slug === 'forgiving-inputs' && (
-                    <div class="fn-sim fn-sim-fi">
-                      <div class="fn-fi-panel">
+                    <div class="fn-sim fn-sim-fi" style={simDelay(index)}>
+                      <div class="fn-mini fn-fi-panel">
                         <div class="fn-fi-top">
                           <span class="fn-fi-label">Phone</span>
                           <span class="fn-fi-badge">
@@ -228,9 +234,7 @@ const padIndex = (index: number) => String(index + 1).padStart(2, '0');
                         </div>
 
                         <div class="fn-fi-field">
-                          <span class="fn-fi-raw">
-                            +65 9123-4567<span class="fn-fi-caret" />
-                          </span>
+                          <span class="fn-fi-raw"><span class="fn-fi-typed">+65 9123-4567</span><span class="fn-fi-caret" /></span>
                           <span class="fn-fi-prefix">+65</span>
                           <div class="fn-fi-track">
                             <span class="fn-fi-clean">9123 4567</span>
@@ -238,10 +242,11 @@ const padIndex = (index: number) => String(index + 1).padStart(2, '0');
                           <span class="fn-fi-check">
                             <svg viewBox="0 0 14 14">
                               <path
-                                d="M3 7.3 5.7 10 11 4.4"
+                                d={CHECK}
+                                pathLength="1"
                                 fill="none"
                                 stroke="currentColor"
-                                stroke-width="1.8"
+                                stroke-width="1.9"
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
                               />
@@ -255,8 +260,8 @@ const padIndex = (index: number) => String(index + 1).padStart(2, '0');
                   {exhibit.slug !== 'safe-triangle' &&
                     exhibit.slug !== 'optimistic-updates' &&
                     exhibit.slug !== 'forgiving-inputs' && (
-                      <div class="fn-sim fn-sim-fallback">
-                        <div class="fn-fb-module">
+                      <div class="fn-sim fn-sim-fallback" style={simDelay(index)}>
+                        <div class="fn-mini fn-fb-module">
                           <div class="fn-fb-channel">
                             <span class="fn-fb-knob" />
                           </div>

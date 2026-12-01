@@ -18,6 +18,7 @@
         max="3000"
         step="100"
         bind:value={delay}
+        style:--p={delay / 3000}
         aria-valuetext={formattedDelay}
         aria-describedby="net-delay-value"
       />
