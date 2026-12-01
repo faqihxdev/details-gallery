@@ -23,8 +23,7 @@ export const meta: ExhibitMeta = {
     'Hold the submenu open while the pointer travels inside the triangle. Let go once it leaves the triangle or rests for a moment.',
   dontRule:
     'Make people trace an L-shaped path around other items. Don’t add a fixed delay to every hover either, which makes the whole menu feel slow.',
-  tryPrompt:
-    'Point at Fruit, then head straight for Passionfruit at the bottom of its submenu and pick it. Easiest with a mouse or trackpad.',
+  tryPrompt: 'Point at Fruit, then move straight to Passionfruit.',
   a11y: {
     keyboard: [
       'ArrowUp and ArrowDown move through top-level items, opening each category’s submenu on focus.',

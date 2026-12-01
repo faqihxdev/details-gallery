@@ -9,7 +9,7 @@
 }
 
 :root[data-theme="light"] .exhibit-plinth .exhibit-try {
-  max-width: 62ch;
+  max-width: none;
   padding-inline: 2px;
   color: var(--muted);
   font-size: 0.9375rem;
