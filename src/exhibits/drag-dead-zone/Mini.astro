@@ -1,0 +1,632 @@
+---
+import { POINTER_PATH } from '../mini';
+import { TILES } from './tiles';
+
+interface Props {
+  /** Inline custom properties that place this model on the shared catalog clock. */
+  simStyle: string;
+}
+
+const { simStyle } = Astro.props;
+
+const TILE = TILES[1];
+---
+
+<div class="fn-sim fn-sim-dz" style={simStyle}>
+  <div class="fn-dz-rig">
+    <div class="fn-mini fn-dz-tray">
+      <span class="fn-dz-slot"></span>
+      <span class="fn-dz-slot"></span>
+      <span class="fn-dz-slot"></span>
+
+      <div class="fn-dz-tile">
+        <div class="fn-dz-face">
+          <span class="fn-dz-lamp"></span>
+          <svg class="fn-dz-glyph" viewBox="0 0 16 16">
+            {TILE.paths.map((d) => <path d={d} />)}
+          </svg>
+        </div>
+      </div>
+
+      <span class="fn-dz-ring"></span>
+      <span class="fn-dz-ripple"></span>
+
+      <div class="fn-fly fn-dz-fly">
+        <div class="fn-cursor fn-dz-cursor">
+          <svg viewBox="0 0 20 24">
+            <path
+              d={POINTER_PATH}
+              fill="#191a1c"
+              stroke="#ffffff"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="fn-dz-state">
+      <span class="fn-dz-led"></span>
+      <span class="fn-dz-words">
+        <span class="fn-dz-click">Click</span>
+        <span class="fn-dz-drag">Drag</span>
+      </span>
+      <span class="fn-dz-meter"><span class="fn-dz-fill"></span></span>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Three 60px slots on a 70px pitch. The press lands at (45, 46) inside the
+     first tile, and the ring around it has a 14px radius. */
+  .fn-dz-rig {
+    --press-x: 45px;
+    --press-y: 46px;
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    width: 220px;
+  }
+
+  .fn-dz-tray {
+    display: grid;
+    grid-template-columns: repeat(3, 60px);
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .fn-dz-slot {
+    height: 60px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #e2ded4 0%, #ebe8e0 100%);
+    box-shadow:
+      inset 0 1px 0 hsl(var(--fn-shadow-hue) / 0.16),
+      inset 0 2px 4px -1px hsl(var(--fn-shadow-hue) / 0.14),
+      inset 0 -1px 0 rgb(255 255 255 / 0.7);
+  }
+
+  .fn-dz-tile {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 1;
+    width: 60px;
+    height: 60px;
+    animation-name: fn-dz-tile;
+  }
+
+  .fn-dz-face {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 100%;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #ffffff 0%, #f9f7f1 58%, #f0ece4 100%);
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 0 0 1px hsl(var(--fn-shadow-hue) / 0.09),
+      0 2px 0 0.5px #cdc8bd,
+      0 4px 4px -1px hsl(var(--fn-shadow-hue) / 0.2),
+      0 9px 12px -6px hsl(var(--fn-shadow-hue) / 0.18);
+    animation-name: fn-dz-face;
+  }
+
+  .fn-dz-glyph {
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke: #46484d;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation-name: fn-dz-glyph;
+  }
+
+  .fn-dz-lamp {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--fn-led-off-bg);
+    box-shadow:
+      inset 0 1px 1px hsl(var(--fn-shadow-hue) / 0.4),
+      0 0 0 1px hsl(var(--fn-shadow-hue) / 0.14);
+  }
+
+  .fn-dz-lamp::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--fn-led-coral-bg);
+    box-shadow:
+      0 0 0 1px rgb(150 26 10 / 0.34),
+      0 0 5px 1px rgb(220 59 36 / 0.45);
+    opacity: 0;
+    animation-name: fn-dz-picked;
+  }
+
+  .fn-dz-ring,
+  .fn-dz-ripple {
+    position: absolute;
+    top: var(--press-y);
+    left: var(--press-x);
+    z-index: 2;
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  .fn-dz-ring {
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+    border: 1.25px solid var(--aim);
+    background: rgb(36 86 214 / 0.16);
+    box-shadow:
+      0 0 0 4px rgb(36 86 214 / 0.1),
+      0 0 10px 1px rgb(36 86 214 / 0.34);
+    animation-name: fn-dz-ring;
+  }
+
+  .fn-dz-ripple {
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border: 1.5px solid var(--dot);
+    animation-name: fn-dz-ripple;
+  }
+
+  .fn-dz-fly {
+    animation-name: fn-dz-fly;
+  }
+
+  .fn-dz-cursor {
+    top: var(--press-y);
+    left: var(--press-x);
+    animation-name: fn-dz-click;
+  }
+
+  .fn-dz-state {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 176px;
+  }
+
+  .fn-dz-led {
+    position: relative;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--fn-led-off-bg);
+    box-shadow: var(--fn-led-off-shadow);
+  }
+
+  .fn-dz-led::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--fn-led-aim-bg);
+    box-shadow: var(--fn-led-aim-shadow);
+    opacity: 0;
+    animation-name: fn-dz-engaged;
+  }
+
+  .fn-dz-words {
+    display: grid;
+    flex: none;
+    font-family: var(--fn-mono);
+    font-size: 0.65625rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .fn-dz-click,
+  .fn-dz-drag {
+    grid-area: 1 / 1;
+  }
+
+  .fn-dz-click {
+    color: var(--muted);
+    animation-name: fn-dz-idle;
+  }
+
+  .fn-dz-drag {
+    color: var(--aim-ink);
+    opacity: 0;
+    animation-name: fn-dz-engaged;
+  }
+
+  .fn-dz-meter {
+    flex: 1;
+    height: 5px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #c5bfb3 0%, #d2cdc2 100%);
+    box-shadow:
+      inset 0 1px 1.5px hsl(var(--fn-shadow-hue) / 0.3),
+      0 1px 0 rgb(255 255 255 / 0.8);
+    overflow: hidden;
+  }
+
+  .fn-dz-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(180deg, #1a43b0 0%, #2659dc 100%);
+    transform: scaleX(0);
+    transform-origin: left center;
+    animation-name: fn-dz-fill;
+  }
+
+  /* Act one wobbles inside the ring and lets go. Act two pulls through its edge
+     at 43%, and from there the tile trails the pointer by the ring's radius. */
+  @keyframes fn-dz-fly {
+    0% {
+      opacity: 0;
+      transform: translate(-38px, 52px);
+    }
+    3%,
+    4% {
+      opacity: 1;
+      transform: translate(-38px, 52px);
+      animation-timing-function: linear(
+        0, 0.002 6.25%, 0.016 12.5%, 0.049 18.75%, 0.104 25%, 0.18 31.25%,
+        0.275 37.5%, 0.384 43.75%, 0.5 50%, 0.616 56.25%, 0.725 62.5%,
+        0.82 68.75%, 0.896 75%, 0.951 81.25%, 0.984 87.5%, 0.998 93.75%, 1
+      );
+    }
+    14%,
+    17.5% {
+      opacity: 1;
+      transform: translate(0, 0);
+    }
+    20% {
+      opacity: 1;
+      transform: translate(5px, -3px);
+    }
+    22.5% {
+      opacity: 1;
+      transform: translate(-3px, 4px);
+    }
+    25%,
+    40% {
+      opacity: 1;
+      transform: translate(1px, 0);
+      animation-timing-function: linear;
+    }
+    44% {
+      opacity: 1;
+      transform: translate(17px, 0);
+      animation-timing-function: linear(
+        0, 0.002 6.25%, 0.016 12.5%, 0.049 18.75%, 0.104 25%, 0.18 31.25%,
+        0.275 37.5%, 0.384 43.75%, 0.5 50%, 0.616 56.25%, 0.725 62.5%,
+        0.82 68.75%, 0.896 75%, 0.951 81.25%, 0.984 87.5%, 0.998 93.75%, 1
+      );
+    }
+    58%,
+    62% {
+      opacity: 1;
+      transform: translate(154px, 0);
+      animation-timing-function: linear(
+        0, 0.002 6.25%, 0.016 12.5%, 0.049 18.75%, 0.104 25%, 0.18 31.25%,
+        0.275 37.5%, 0.384 43.75%, 0.5 50%, 0.616 56.25%, 0.725 62.5%,
+        0.82 68.75%, 0.896 75%, 0.951 81.25%, 0.984 87.5%, 0.998 93.75%, 1
+      );
+    }
+    73% {
+      opacity: 1;
+      transform: translate(170px, 54px);
+    }
+    76% {
+      opacity: 0;
+      transform: translate(170px, 54px);
+    }
+    76.01%,
+    100% {
+      opacity: 0;
+      transform: translate(-38px, 52px);
+    }
+  }
+
+  @keyframes fn-dz-click {
+    0%,
+    15.4% {
+      transform: scale(1);
+    }
+    16.2%,
+    26% {
+      transform: scale(0.84);
+      animation-timing-function: linear(
+        0, 0.012 1.8%, 0.049 3.8%, 0.193 8.2%, 0.592 17.5%, 0.822 24.4%,
+        0.962 30.8%, 1.028 36.8%, 1.044 42.6%, 1.031 50.2%, 1.006 60.4%,
+        0.996 71.2%, 1.001 84.5%, 1
+      );
+    }
+    29.5%,
+    37.4% {
+      transform: scale(1);
+    }
+    38.2%,
+    60% {
+      transform: scale(0.84);
+      animation-timing-function: linear(
+        0, 0.012 1.8%, 0.049 3.8%, 0.193 8.2%, 0.592 17.5%, 0.822 24.4%,
+        0.962 30.8%, 1.028 36.8%, 1.044 42.6%, 1.031 50.2%, 1.006 60.4%,
+        0.996 71.2%, 1.001 84.5%, 1
+      );
+    }
+    63.5%,
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes fn-dz-tile {
+    0%,
+    43% {
+      transform: translateX(0);
+      animation-timing-function: linear;
+    }
+    44% {
+      transform: translateX(3px);
+      animation-timing-function: linear(
+        0, 0.002 6.25%, 0.016 12.5%, 0.049 18.75%, 0.104 25%, 0.18 31.25%,
+        0.275 37.5%, 0.384 43.75%, 0.5 50%, 0.616 56.25%, 0.725 62.5%,
+        0.82 68.75%, 0.896 75%, 0.951 81.25%, 0.984 87.5%, 0.998 93.75%, 1
+      );
+    }
+    58%,
+    84% {
+      transform: translateX(140px);
+      animation-timing-function: linear(
+        0, 0.012 1.8%, 0.049 3.8%, 0.193 8.2%, 0.592 17.5%, 0.822 24.4%,
+        0.962 30.8%, 1.028 36.8%, 1.044 42.6%, 1.031 50.2%, 1.006 60.4%,
+        0.996 71.2%, 1.001 84.5%, 1
+      );
+    }
+    93%,
+    100% {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes fn-dz-face {
+    0%,
+    15.8% {
+      transform: translateY(0) scale(1) rotate(0deg);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 0 0 1px hsl(var(--fn-shadow-hue) / 0.09),
+        0 2px 0 0.5px #cdc8bd,
+        0 4px 4px -1px hsl(var(--fn-shadow-hue) / 0.2),
+        0 9px 12px -6px hsl(var(--fn-shadow-hue) / 0.18);
+    }
+    16.6%,
+    26% {
+      transform: translateY(1.5px) scale(1) rotate(0deg);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 0 0 1px hsl(var(--fn-shadow-hue) / 0.09),
+        0 0.5px 0 0.5px #cdc8bd,
+        0 1px 1px 0 hsl(var(--fn-shadow-hue) / 0.22),
+        0 2px 3px -2px hsl(var(--fn-shadow-hue) / 0.1);
+      animation-timing-function: linear(
+        0, 0.012 1.8%, 0.049 3.8%, 0.193 8.2%, 0.592 17.5%, 0.822 24.4%,
+        0.962 30.8%, 1.028 36.8%, 1.044 42.6%, 1.031 50.2%, 1.006 60.4%,
+        0.996 71.2%, 1.001 84.5%, 1
+      );
+    }
+    30%,
+    37.8% {
+      transform: translateY(0) scale(1) rotate(0deg);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 0 0 1px hsl(var(--fn-shadow-hue) / 0.09),
+        0 2px 0 0.5px #cdc8bd,
+        0 4px 4px -1px hsl(var(--fn-shadow-hue) / 0.2),
+        0 9px 12px -6px hsl(var(--fn-shadow-hue) / 0.18);
+    }
+    38.6%,
+    43% {
+      transform: translateY(1.5px) scale(1) rotate(0deg);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 0 0 1px hsl(var(--fn-shadow-hue) / 0.09),
+        0 0.5px 0 0.5px #cdc8bd,
+        0 1px 1px 0 hsl(var(--fn-shadow-hue) / 0.22),
+        0 2px 3px -2px hsl(var(--fn-shadow-hue) / 0.1);
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    46%,
+    60% {
+      transform: translateY(-3px) scale(1.06) rotate(-1.5deg);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 0 0 1px hsl(var(--fn-shadow-hue) / 0.09),
+        0 2px 0 0.5px #cdc8bd,
+        0 9px 8px -2px hsl(var(--fn-shadow-hue) / 0.2),
+        0 20px 22px -8px hsl(var(--fn-shadow-hue) / 0.28);
+      animation-timing-function: linear(
+        0, 0.012 1.8%, 0.049 3.8%, 0.193 8.2%, 0.592 17.5%, 0.822 24.4%,
+        0.962 30.8%, 1.028 36.8%, 1.044 42.6%, 1.031 50.2%, 1.006 60.4%,
+        0.996 71.2%, 1.001 84.5%, 1
+      );
+    }
+    64.5%,
+    100% {
+      transform: translateY(0) scale(1) rotate(0deg);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 0 0 1px hsl(var(--fn-shadow-hue) / 0.09),
+        0 2px 0 0.5px #cdc8bd,
+        0 4px 4px -1px hsl(var(--fn-shadow-hue) / 0.2),
+        0 9px 12px -6px hsl(var(--fn-shadow-hue) / 0.18);
+    }
+  }
+
+  @keyframes fn-dz-ring {
+    0%,
+    16% {
+      opacity: 0;
+      transform: scale(0.5);
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    17.6%,
+    26% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    28.5% {
+      opacity: 0;
+      transform: scale(1);
+    }
+    38% {
+      opacity: 0;
+      transform: scale(0.5);
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    39.6%,
+    43% {
+      opacity: 1;
+      transform: scale(1);
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+    48%,
+    100% {
+      opacity: 0;
+      transform: scale(2.1);
+    }
+  }
+
+  @keyframes fn-dz-ripple {
+    0%,
+    26% {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+    26.6% {
+      opacity: 0.8;
+      transform: scale(0.55);
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+    33.5%,
+    100% {
+      opacity: 0;
+      transform: scale(2.4);
+    }
+  }
+
+  @keyframes fn-dz-picked {
+    0%,
+    26% {
+      opacity: 0;
+    }
+    26.6%,
+    84% {
+      opacity: 1;
+    }
+    87%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fn-dz-glyph {
+    0%,
+    26% {
+      stroke: #46484d;
+    }
+    26.6%,
+    84% {
+      stroke: #dc3b24;
+    }
+    87%,
+    100% {
+      stroke: #46484d;
+    }
+  }
+
+  @keyframes fn-dz-fill {
+    0%,
+    17.5% {
+      transform: scaleX(0);
+    }
+    20% {
+      transform: scaleX(0.45);
+    }
+    22.5% {
+      transform: scaleX(0.38);
+    }
+    25%,
+    26% {
+      transform: scaleX(0.08);
+    }
+    27%,
+    40% {
+      transform: scaleX(0);
+      animation-timing-function: linear;
+    }
+    43%,
+    60% {
+      transform: scaleX(1);
+    }
+    61.5%,
+    100% {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes fn-dz-engaged {
+    0%,
+    43% {
+      opacity: 0;
+    }
+    43.8%,
+    60% {
+      opacity: 1;
+    }
+    61.5%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fn-dz-idle {
+    0%,
+    43% {
+      opacity: 1;
+    }
+    43.8%,
+    60% {
+      opacity: 0;
+    }
+    61.5%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  /* Resting frame: the press has drifted, but it is still inside the ring. */
+  @media (prefers-reduced-motion: reduce) {
+    .fn-dz-fly {
+      transform: translate(5px, -3px);
+    }
+
+    .fn-dz-ring {
+      opacity: 1;
+    }
+
+    .fn-dz-face {
+      transform: translateY(1.5px);
+    }
+
+    .fn-dz-fill {
+      transform: scaleX(0.45);
+    }
+  }
+</style>

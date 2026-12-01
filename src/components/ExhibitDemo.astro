@@ -1,9 +1,12 @@
 ---
 import SafeTriangleDemo from '@/exhibits/safe-triangle/Demo.svelte';
+import TooltipWarmupDemo from '@/exhibits/tooltip-warmup/Demo.svelte';
+import DragDeadZoneDemo from '@/exhibits/drag-dead-zone/Demo.svelte';
+import InterruptibleMotionDemo from '@/exhibits/interruptible-motion/Demo.svelte';
+import GenerousHitTargetsDemo from '@/exhibits/generous-hit-targets/Demo.svelte';
+import UndoOverConfirmDemo from '@/exhibits/undo-over-confirm/Demo.svelte';
 import OptimisticUpdatesDemo from '@/exhibits/optimistic-updates/Demo.svelte';
 import ForgivingInputsDemo from '@/exhibits/forgiving-inputs/Demo.svelte';
-import UndoOverConfirmDemo from '@/exhibits/undo-over-confirm/Demo.svelte';
-import GenerousHitTargetsDemo from '@/exhibits/generous-hit-targets/Demo.svelte';
 import SkeletonScreensDemo from '@/exhibits/skeleton-screens/Demo.svelte';
 
 interface Props {
@@ -14,8 +17,11 @@ const { slug } = Astro.props;
 ---
 
 {slug === 'safe-triangle' && <SafeTriangleDemo client:load />}
+{slug === 'tooltip-warmup' && <TooltipWarmupDemo client:load />}
+{slug === 'drag-dead-zone' && <DragDeadZoneDemo client:load />}
+{slug === 'interruptible-motion' && <InterruptibleMotionDemo client:load />}
+{slug === 'generous-hit-targets' && <GenerousHitTargetsDemo client:load />}
+{slug === 'undo-over-confirm' && <UndoOverConfirmDemo client:load />}
 {slug === 'optimistic-updates' && <OptimisticUpdatesDemo client:load />}
 {slug === 'forgiving-inputs' && <ForgivingInputsDemo client:load />}
-{slug === 'undo-over-confirm' && <UndoOverConfirmDemo client:load />}
-{slug === 'generous-hit-targets' && <GenerousHitTargetsDemo client:load />}
 {slug === 'skeleton-screens' && <SkeletonScreensDemo client:load />}

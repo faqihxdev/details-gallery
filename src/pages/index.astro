@@ -2,6 +2,9 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { EXHIBITS } from '@/exhibits/registry';
 import { POINTER_PATH as POINTER } from '@/exhibits/mini';
+import TooltipWarmupMini from '@/exhibits/tooltip-warmup/Mini.astro';
+import DragDeadZoneMini from '@/exhibits/drag-dead-zone/Mini.astro';
+import InterruptibleMotionMini from '@/exhibits/interruptible-motion/Mini.astro';
 import UndoOverConfirmMini from '@/exhibits/undo-over-confirm/Mini.astro';
 import GenerousHitTargetsMini from '@/exhibits/generous-hit-targets/Mini.astro';
 import SkeletonScreensMini from '@/exhibits/skeleton-screens/Mini.astro';
@@ -41,11 +44,18 @@ const jsonLd = [
 
 const padIndex = (index: number) => String(index + 1).padStart(2, '0');
 
-// The miniatures share one 7.2s clock; each card starts a third of a cycle
-// after the one before it, so the action travels across the catalog.
+// The miniatures share one 7.2s clock. Along a row each card starts a third of
+// a cycle after the one before it, and each row trails the row above by a
+// ninth, so the action sweeps across the catalog and no two cards move in step.
 const SIM_CYCLE = 7.2;
-const SIM_STEP = SIM_CYCLE / 3;
-const simDelay = (index: number) => `--sim-delay:${((index % 3) * SIM_STEP - SIM_CYCLE).toFixed(1)}s`;
+const SIM_COLUMNS = 3;
+const SIM_COLUMN_STEP = SIM_CYCLE / SIM_COLUMNS;
+const SIM_ROW_STEP = SIM_COLUMN_STEP / SIM_COLUMNS;
+const simDelay = (index: number) => {
+  const column = index % SIM_COLUMNS;
+  const row = Math.floor(index / SIM_COLUMNS) % SIM_COLUMNS;
+  return `--sim-delay:${(column * SIM_COLUMN_STEP + row * SIM_ROW_STEP - SIM_CYCLE).toFixed(1)}s`;
+};
 
 const ST_ROWS = ['Fruit', 'Vegetables', 'Bakery', 'Dairy'];
 const CHEVRON = 'M4.5 2.5 8 6 4.5 9.5';
@@ -53,6 +63,9 @@ const CHECK = 'M3 7.3 5.7 10 11 4.4';
 
 const BESPOKE_MINIS = new Set([
   'safe-triangle',
+  'tooltip-warmup',
+  'drag-dead-zone',
+  'interruptible-motion',
   'optimistic-updates',
   'forgiving-inputs',
   'undo-over-confirm',
@@ -72,6 +85,9 @@ const BESPOKE_MINIS = new Set([
     'UX micro-interactions',
     'interface design gallery',
     'safe triangle',
+    'tooltip delay',
+    'drag threshold',
+    'interruptible animation',
     'optimistic updates',
     'forgiving inputs',
     'undo over confirm',
@@ -270,6 +286,18 @@ const BESPOKE_MINIS = new Set([
                         </div>
                       </div>
                     </div>
+                  )}
+
+                  {exhibit.slug === 'tooltip-warmup' && (
+                    <TooltipWarmupMini simStyle={simDelay(index)} />
+                  )}
+
+                  {exhibit.slug === 'drag-dead-zone' && (
+                    <DragDeadZoneMini simStyle={simDelay(index)} />
+                  )}
+
+                  {exhibit.slug === 'interruptible-motion' && (
+                    <InterruptibleMotionMini simStyle={simDelay(index)} />
                   )}
 
                   {exhibit.slug === 'undo-over-confirm' && (

@@ -1,4 +1,10 @@
-export type ExhibitCategory = 'Navigation' | 'Feedback' | 'Forms' | 'Actions' | 'Controls';
+export type ExhibitCategory =
+  | 'Navigation'
+  | 'Feedback'
+  | 'Forms'
+  | 'Actions'
+  | 'Controls'
+  | 'Motion';
 
 export interface ExhibitA11yNotes {
   keyboard: string[];

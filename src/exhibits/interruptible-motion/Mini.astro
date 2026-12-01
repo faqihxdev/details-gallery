@@ -1,0 +1,426 @@
+---
+import { POINTER_PATH } from '../mini';
+import { stepSpring, type Body } from './spring';
+
+interface Props {
+  /** Inline custom properties that place this model on the shared catalog clock. */
+  simStyle: string;
+}
+
+const { simStyle } = Astro.props;
+
+// The model replays the exhibit's own spring at slow motion: one tap opens the
+// shutter, a second tap two thirds of the way across sends it back. Positions
+// are in percent of the shared 7.2s clock.
+const CYCLE_S = 7.2;
+const SLOW_MOTION = 0.3;
+const TAP_OPEN = 16;
+const TAP_CLOSE = 25.75;
+const REST = 52;
+const FRAME = 0.75;
+const TRAVEL_PX = 106;
+const TRAIL_FULL_SPEED = 3.6;
+const PLOT = { width: 110, height: 24, inset: 3 };
+
+const body: Body = { x: 0, v: 0 };
+const frames: { at: number; x: number; v: number }[] = [];
+for (let at = TAP_OPEN; at <= REST + 1e-6; at += FRAME) {
+  frames.push({ at, x: body.x, v: body.v });
+  stepSpring(body, at >= TAP_CLOSE ? 0 : 1, (FRAME / 100) * CYCLE_S * SLOW_MOTION);
+}
+frames[frames.length - 1] = { at: REST, x: 0, v: 0 };
+
+const num = (value: number) => String(Number(value.toFixed(3)));
+const strength = (speed: number) => Math.min(1, Math.max(0, speed) / TRAIL_FULL_SPEED);
+const keyframes = (name: string, rule: (frame: (typeof frames)[number]) => string) =>
+  `@keyframes ${name}{0%{${rule(frames[0])}}${frames
+    .map((frame) => `${num(frame.at)}%{${rule(frame)}}`)
+    .join('')}100%{${rule(frames[frames.length - 1])}}}`;
+const trail = (speed: number) =>
+  `opacity:${num(strength(speed) * 0.9)};transform:scaleX(${num(0.25 + strength(speed) * 0.75)})`;
+
+const SPRING_KEYFRAMES = [
+  keyframes('fn-im-shutter', (frame) => `transform:translateX(${num(frame.x * TRAVEL_PX)}px)`),
+  keyframes('fn-im-trail-out', (frame) => trail(frame.v)),
+  keyframes('fn-im-trail-back', (frame) => trail(-frame.v)),
+  `@keyframes fn-im-trace{0%,${TAP_OPEN}%{opacity:1;clip-path:inset(0 100% 0 0)}${REST}%,86%{opacity:1;clip-path:inset(0 0 0 0)}90%{opacity:0;clip-path:inset(0 0 0 0)}90.01%,100%{opacity:0;clip-path:inset(0 100% 0 0)}}`,
+].join('');
+
+const plotY = (x: number) => PLOT.height - PLOT.inset - x * (PLOT.height - PLOT.inset * 2);
+const TRACE_POINTS = frames
+  .map(
+    (frame) =>
+      `${num(((frame.at - TAP_OPEN) / (REST - TAP_OPEN)) * PLOT.width)},${num(plotY(frame.x))}`,
+  )
+  .join(' ');
+
+const REST_FRAME = frames.find((frame) => frame.at >= TAP_CLOSE) ?? frames[0];
+const restStyle = `--rest-x:${num(REST_FRAME.x * TRAVEL_PX)}px;--rest-trail:${num(strength(REST_FRAME.v))}`;
+---
+
+<style is:inline set:html={SPRING_KEYFRAMES}></style>
+
+<div class="fn-sim fn-sim-im" style={`${simStyle};${restStyle}`}>
+  <div class="fn-mini fn-im-deck">
+    <div class="fn-im-track">
+      <span class="fn-im-window">
+        <span class="fn-im-lens"></span>
+        <span class="fn-im-lens"></span>
+        <span class="fn-im-lens"></span>
+      </span>
+      <div class="fn-im-shutter">
+        <span class="fn-im-trail fn-im-trail-out"></span>
+        <span class="fn-im-trail fn-im-trail-back"></span>
+        <span class="fn-im-slab"><span class="fn-im-grip"></span></span>
+      </div>
+    </div>
+
+    <div class="fn-im-foot">
+      <span class="fn-im-key">
+        <span class="fn-im-lamp"></span>
+        Toggle
+      </span>
+      <span class="fn-im-scope">
+        <svg class="fn-im-trace" viewBox={`0 0 ${PLOT.width} ${PLOT.height}`} preserveAspectRatio="none">
+          <polyline points={TRACE_POINTS}></polyline>
+        </svg>
+      </span>
+    </div>
+
+    <div class="fn-fly fn-im-fly">
+      <div class="fn-cursor fn-im-cursor">
+        <svg viewBox="0 0 20 24">
+          <path
+            d={POINTER_PATH}
+            fill="#191a1c"
+            stroke="#ffffff"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* A 212px track holds a 98px shutter with 4px to spare at each stop, which
+     leaves the 106px of travel the generated keyframes are scaled to. */
+  .fn-im-deck {
+    display: grid;
+    gap: 10px;
+    max-width: 232px;
+    padding: 10px;
+  }
+
+  .fn-im-track {
+    position: relative;
+    height: 50px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #dcd7cc 0%, #e6e2d9 40%, #ebe8e0 100%);
+    box-shadow:
+      inset 0 1px 0 hsl(var(--fn-shadow-hue) / 0.18),
+      inset 0 2px 4px -1px hsl(var(--fn-shadow-hue) / 0.16),
+      inset 0 -1px 0 rgb(255 255 255 / 0.7);
+    overflow: hidden;
+  }
+
+  .fn-im-window {
+    position: absolute;
+    top: 9px;
+    left: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 88px;
+    height: 32px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #17181b 0%, #26282c 100%);
+    box-shadow:
+      inset 0 2px 3px rgb(0 0 0 / 0.6),
+      0 1px 0 rgb(255 255 255 / 0.8);
+  }
+
+  .fn-im-lens {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--fn-led-coral-bg);
+    box-shadow:
+      0 0 0 1px rgb(90 14 4 / 0.7),
+      0 0 5px 1px rgb(220 59 36 / 0.6);
+  }
+
+  .fn-im-shutter {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 98px;
+    height: 42px;
+    animation-name: fn-im-shutter;
+    animation-timing-function: linear;
+  }
+
+  .fn-im-slab {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 100%;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #ffffff 0%, #fbf9f5 58%, #f3f0e9 100%);
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 0 0 1px hsl(var(--fn-shadow-hue) / 0.09),
+      0 1.5px 0 0.5px #cdc8bd,
+      0 3px 3px -1px hsl(var(--fn-shadow-hue) / 0.24),
+      0 7px 9px -5px hsl(var(--fn-shadow-hue) / 0.22);
+  }
+
+  .fn-im-grip {
+    width: 17px;
+    height: 19px;
+    background: repeating-linear-gradient(
+      90deg,
+      hsl(var(--fn-shadow-hue) / 0.3) 0 1px,
+      rgb(255 255 255 / 0.95) 1px 2px,
+      transparent 2px 7px
+    );
+  }
+
+  /* The streak hangs off whichever edge is trailing, and stretches with speed. */
+  .fn-im-trail {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    width: 46px;
+    border-radius: 4px;
+    opacity: 0;
+    animation-timing-function: linear;
+  }
+
+  .fn-im-trail-out {
+    right: calc(100% - 6px);
+    background: linear-gradient(90deg, rgb(86 132 244 / 0) 0%, rgb(86 132 244 / 0.62) 100%);
+    transform-origin: right center;
+    animation-name: fn-im-trail-out;
+  }
+
+  .fn-im-trail-back {
+    left: calc(100% - 6px);
+    background: linear-gradient(270deg, rgb(86 132 244 / 0) 0%, rgb(86 132 244 / 0.62) 100%);
+    transform-origin: left center;
+    animation-name: fn-im-trail-back;
+  }
+
+  .fn-im-foot {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .fn-im-key {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    height: 27px;
+    padding: 0 11px 0 9px;
+    border-radius: 8px;
+    background: var(--fn-keycap-bg);
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 0 0 1px hsl(var(--fn-shadow-hue) / 0.09),
+      0 1.5px 0 0.5px #cdc8bd,
+      0 3px 3px -1px hsl(var(--fn-shadow-hue) / 0.2);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    animation-name: fn-im-key;
+  }
+
+  .fn-im-lamp {
+    position: relative;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--fn-led-off-bg);
+    box-shadow:
+      inset 0 1px 1px hsl(var(--fn-shadow-hue) / 0.4),
+      0 0 0 1px hsl(var(--fn-shadow-hue) / 0.14);
+  }
+
+  .fn-im-lamp::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--fn-led-coral-bg);
+    box-shadow:
+      0 0 0 1px rgb(150 26 10 / 0.34),
+      0 0 5px 1px rgb(220 59 36 / 0.45);
+    opacity: 0;
+    animation-name: fn-im-lamp;
+  }
+
+  .fn-im-scope {
+    flex: 1;
+    min-width: 0;
+    height: 27px;
+    padding: 1px 7px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #e3dfd5 0%, #ebe8e0 60%, #efece5 100%);
+    box-shadow:
+      inset 0 1px 0 hsl(var(--fn-shadow-hue) / 0.16),
+      inset 0 2px 3px -1px hsl(var(--fn-shadow-hue) / 0.13),
+      inset 0 -1px 0 rgb(255 255 255 / 0.6);
+  }
+
+  .fn-im-trace {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    animation-name: fn-im-trace;
+    animation-timing-function: linear;
+  }
+
+  .fn-im-trace polyline {
+    fill: none;
+    stroke: var(--aim);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .fn-im-fly {
+    animation-name: fn-im-fly;
+  }
+
+  .fn-im-cursor {
+    top: 88px;
+    left: 54px;
+    animation-name: fn-im-click;
+  }
+
+  @keyframes fn-im-fly {
+    0%,
+    4% {
+      transform: translate(-40px, 30px);
+      animation-timing-function: linear(
+        0, 0.002 6.25%, 0.016 12.5%, 0.049 18.75%, 0.104 25%, 0.18 31.25%,
+        0.275 37.5%, 0.384 43.75%, 0.5 50%, 0.616 56.25%, 0.725 62.5%,
+        0.82 68.75%, 0.896 75%, 0.951 81.25%, 0.984 87.5%, 0.998 93.75%, 1
+      );
+    }
+    13.5%,
+    36% {
+      transform: translate(0, 0);
+      animation-timing-function: linear(
+        0, 0.002 6.25%, 0.016 12.5%, 0.049 18.75%, 0.104 25%, 0.18 31.25%,
+        0.275 37.5%, 0.384 43.75%, 0.5 50%, 0.616 56.25%, 0.725 62.5%,
+        0.82 68.75%, 0.896 75%, 0.951 81.25%, 0.984 87.5%, 0.998 93.75%, 1
+      );
+    }
+    50%,
+    100% {
+      transform: translate(-40px, 30px);
+    }
+  }
+
+  /* Two taps: 16% and 25.75%, the same instants the spring is given its targets. */
+  @keyframes fn-im-click {
+    0%,
+    15.2% {
+      transform: scale(1);
+    }
+    16% {
+      transform: scale(0.84);
+      animation-timing-function: linear(
+        0, 0.012 1.8%, 0.049 3.8%, 0.193 8.2%, 0.592 17.5%, 0.822 24.4%,
+        0.962 30.8%, 1.028 36.8%, 1.044 42.6%, 1.031 50.2%, 1.006 60.4%,
+        0.996 71.2%, 1.001 84.5%, 1
+      );
+    }
+    19.5%,
+    24.95% {
+      transform: scale(1);
+    }
+    25.75% {
+      transform: scale(0.84);
+      animation-timing-function: linear(
+        0, 0.012 1.8%, 0.049 3.8%, 0.193 8.2%, 0.592 17.5%, 0.822 24.4%,
+        0.962 30.8%, 1.028 36.8%, 1.044 42.6%, 1.031 50.2%, 1.006 60.4%,
+        0.996 71.2%, 1.001 84.5%, 1
+      );
+    }
+    29.25%,
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes fn-im-key {
+    0%,
+    15.2% {
+      transform: translateY(0);
+    }
+    16% {
+      transform: translateY(1.5px);
+      animation-timing-function: linear(
+        0, 0.012 1.8%, 0.049 3.8%, 0.193 8.2%, 0.592 17.5%, 0.822 24.4%,
+        0.962 30.8%, 1.028 36.8%, 1.044 42.6%, 1.031 50.2%, 1.006 60.4%,
+        0.996 71.2%, 1.001 84.5%, 1
+      );
+    }
+    19.5%,
+    24.95% {
+      transform: translateY(0);
+    }
+    25.75% {
+      transform: translateY(1.5px);
+      animation-timing-function: linear(
+        0, 0.012 1.8%, 0.049 3.8%, 0.193 8.2%, 0.592 17.5%, 0.822 24.4%,
+        0.962 30.8%, 1.028 36.8%, 1.044 42.6%, 1.031 50.2%, 1.006 60.4%,
+        0.996 71.2%, 1.001 84.5%, 1
+      );
+    }
+    29.25%,
+    100% {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fn-im-lamp {
+    0%,
+    15.9% {
+      opacity: 0;
+    }
+    16.3%,
+    25.7% {
+      opacity: 1;
+    }
+    26.1%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* Resting frame: the instant of the second tap, mid-flight and still moving. */
+  @media (prefers-reduced-motion: reduce) {
+    .fn-im-shutter {
+      transform: translateX(var(--rest-x));
+    }
+
+    .fn-im-trail-out {
+      opacity: var(--rest-trail);
+    }
+
+    .fn-im-lamp::after {
+      opacity: 1;
+    }
+  }
+</style>

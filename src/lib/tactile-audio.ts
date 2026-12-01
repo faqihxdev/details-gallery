@@ -25,7 +25,10 @@ export type Voice =
   | 'select'
   | 'miss'
   | 'drawer-open'
-  | 'drawer-close';
+  | 'drawer-close'
+  | 'tip'
+  | 'lift'
+  | 'drop';
 
 const STORAGE_KEY = 'dg-tactile-sound';
 const TACTILE_EVENT = 'dg:tactile';
@@ -282,6 +285,20 @@ class HardwareAudioSynth {
         thump(t + 0.065, 170, 70, 0.15, 0.036);
         tick(t + 0.065, 2600, 1.1, 0.06, 0.006);
         ring(t + 0.065, 1050, 0.016, 0.018);
+        break;
+      case 'tip':
+        tick(t, 3900, 4, 0.028, 0.003);
+        ring(t, 2700, 0.007, 0.008);
+        break;
+      case 'lift':
+        slide(t, 1500, 0.014, 0.04);
+        tick(t, 3400, 2, 0.034, 0.004);
+        ring(t, 1900, 0.01, 0.012);
+        break;
+      case 'drop':
+        thump(t, 165, 66, 0.14, 0.032);
+        tick(t, 2200, 1, 0.05, 0.006);
+        ring(t, 940, 0.014, 0.016);
         break;
     }
   }
