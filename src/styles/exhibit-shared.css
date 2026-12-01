@@ -1,0 +1,60 @@
+/* Shared primitives for isolated Without vs. With exhibit stages */
+
+.exhibit-plinth {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.exhibit-try {
+  max-width: 44em;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.exhibit-pair {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 720px) {
+  .exhibit-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.specimen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.specimen figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  font-weight: 700;
+}
+
+.specimen-mark {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.specimen-without .specimen-mark {
+  border: 1.5px solid var(--muted);
+}
+
+.specimen-with .specimen-mark {
+  background: var(--dot);
+}

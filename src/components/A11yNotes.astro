@@ -1,0 +1,125 @@
+---
+import type { ExhibitA11yNotes } from '@/exhibits/types';
+
+interface Props {
+  notes: ExhibitA11yNotes;
+}
+
+const { notes } = Astro.props;
+---
+
+<section class="a11y-section" aria-labelledby="a11y-heading">
+  <div class="a11y-header">
+    <h2 id="a11y-heading">Accessibility, keyboard &amp; touch</h2>
+    <p class="a11y-sub">How the improved pattern behaves across input devices and assistive technology.</p>
+  </div>
+
+  <div class="a11y-grid">
+    <div class="a11y-group">
+      <h3>Keyboard</h3>
+      <ul>
+        {notes.keyboard.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+
+    <div class="a11y-group">
+      <h3>Pointer &amp; touch</h3>
+      <ul>
+        {notes.pointerAndTouch.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+
+    <div class="a11y-group">
+      <h3>Screen readers</h3>
+      <ul>
+        {notes.screenReader.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+  </div>
+
+  {notes.motion && <p class="a11y-motion"><strong>Motion:</strong> {notes.motion}</p>}
+</section>
+
+<style>
+  .a11y-section {
+    margin-top: 48px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+  }
+
+  .a11y-header {
+    max-width: 42em;
+    margin-bottom: 24px;
+  }
+
+  .a11y-header h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.375rem;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+
+  .a11y-sub {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .a11y-grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  @media (min-width: 720px) {
+    .a11y-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .a11y-group {
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+  }
+
+  .a11y-group h3 {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .a11y-group ul {
+    display: grid;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .a11y-group li {
+    position: relative;
+    padding-left: 14px;
+  }
+
+  .a11y-group li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--line);
+  }
+
+  .a11y-motion {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .a11y-motion strong {
+    color: var(--ink);
+  }
+</style>

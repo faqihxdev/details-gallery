@@ -1,0 +1,26 @@
+import type { ExhibitMeta } from './types';
+import { meta as safeTriangle } from './safe-triangle/meta';
+import { meta as optimisticUpdates } from './optimistic-updates/meta';
+import { meta as forgivingInputs } from './forgiving-inputs/meta';
+
+export const EXHIBITS: readonly ExhibitMeta[] = [
+  safeTriangle,
+  optimisticUpdates,
+  forgivingInputs,
+];
+
+export function getExhibitBySlug(slug: string): ExhibitMeta | undefined {
+  return EXHIBITS.find((exhibit) => exhibit.slug === slug);
+}
+
+export function getAdjacentExhibits(slug: string): {
+  prev: ExhibitMeta | null;
+  next: ExhibitMeta | null;
+} {
+  const index = EXHIBITS.findIndex((exhibit) => exhibit.slug === slug);
+  if (index === -1) return { prev: null, next: null };
+  return {
+    prev: index > 0 ? EXHIBITS[index - 1] : null,
+    next: index < EXHIBITS.length - 1 ? EXHIBITS[index + 1] : null,
+  };
+}

@@ -1,0 +1,254 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { EXHIBITS } from '@/exhibits/registry';
+
+const siteUrl = Astro.site ?? new URL('https://details.gallery');
+
+const title = 'details.gallery — Small interface details, without and with';
+const description =
+  'Interactive Without vs. With exhibits of small UI/UX decisions — like safe triangles, optimistic updates, and forgiving inputs — so you can feel the difference.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'details.gallery',
+    url: siteUrl.href,
+    description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'details.gallery',
+    url: siteUrl.href,
+    description,
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: EXHIBITS.map((exhibit, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: exhibit.title,
+        description: exhibit.cardSummary,
+        url: new URL(`/details/${exhibit.slug}`, siteUrl).href,
+      })),
+    },
+  },
+];
+---
+
+<BaseLayout
+  {title}
+  {description}
+  canonicalPath="/"
+  ogImagePath="/og/index.png"
+  ogImageAlt="details.gallery — Small interface details, felt side by side."
+  keywords={[
+    'UI details',
+    'UX micro-interactions',
+    'interface design gallery',
+    'safe triangle',
+    'optimistic updates',
+    'forgiving inputs',
+  ]}
+  {jsonLd}
+>
+  <header class="masthead page">
+    <h1 class="wordmark">
+      details<span class="vh">.</span><span class="wordmark-dot" aria-hidden="true"></span>gallery
+    </h1>
+    <p class="lede">
+      Good interfaces are built from small decisions that nobody notices until one is missing. Each
+      exhibit isolates one detail, without and with, so you can feel the difference.
+    </p>
+  </header>
+
+  <main id="main" class="page">
+    <section class="gallery-section" aria-labelledby="gallery-heading">
+      <div class="gallery-bar">
+        <h2 id="gallery-heading">Exhibits</h2>
+        <p class="gallery-count">{EXHIBITS.length} interactive studies</p>
+      </div>
+
+      <ul class="exhibit-grid">
+        {
+          EXHIBITS.map((exhibit) => (
+            <li>
+              <a class="exhibit-card" href={`/details/${exhibit.slug}`}>
+                <div class="card-top">
+                  <span class="card-category">{exhibit.category}</span>
+                  <span class="card-dots" aria-hidden="true">
+                    <span class="dot-without" />
+                    <span class="dot-with" />
+                  </span>
+                </div>
+                <h3 class="card-title">{exhibit.title}</h3>
+                <p class="card-medium">{exhibit.medium}</p>
+                <p class="card-summary">{exhibit.cardSummary}</p>
+                <span class="card-cta">
+                  Open exhibit <span aria-hidden="true">→</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .masthead {
+    padding-block: 56px 48px;
+  }
+
+  .wordmark {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(3.25rem, 13vw, 9.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+    overflow-wrap: anywhere;
+  }
+
+  .lede {
+    max-width: 36em;
+    margin-top: 28px;
+    font-size: 1.25rem;
+    line-height: 1.5;
+  }
+
+  .gallery-section {
+    padding-block: 36px 72px;
+    border-top: 1px solid var(--line);
+  }
+
+  .gallery-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 24px;
+  }
+
+  .gallery-bar h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .gallery-count {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .exhibit-grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  @media (min-width: 720px) {
+    .exhibit-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1040px) {
+    .exhibit-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .exhibit-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    text-decoration: none;
+    transition:
+      border-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  .exhibit-card:hover {
+    border-color: var(--ink);
+    transform: translateY(-2px);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .card-category {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .card-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dot-without,
+  .dot-with {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+
+  .dot-without {
+    border: 1.5px solid var(--muted);
+  }
+
+  .dot-with {
+    background: var(--dot);
+  }
+
+  .card-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.625rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .card-medium {
+    margin-top: 4px;
+    color: var(--muted);
+    font-style: italic;
+    font-size: 0.9375rem;
+  }
+
+  .card-summary {
+    margin-top: 14px;
+    color: var(--ink);
+    font-size: 0.9375rem;
+  }
+
+  .card-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 20px;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .exhibit-card:hover .card-cta {
+    text-decoration-color: var(--dot);
+  }
+</style>

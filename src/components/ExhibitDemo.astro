@@ -1,0 +1,15 @@
+---
+import SafeTriangleDemo from '@/exhibits/safe-triangle/Demo.svelte';
+import OptimisticUpdatesDemo from '@/exhibits/optimistic-updates/Demo.svelte';
+import ForgivingInputsDemo from '@/exhibits/forgiving-inputs/Demo.svelte';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+---
+
+{slug === 'safe-triangle' && <SafeTriangleDemo client:load />}
+{slug === 'optimistic-updates' && <OptimisticUpdatesDemo client:load />}
+{slug === 'forgiving-inputs' && <ForgivingInputsDemo client:load />}

@@ -1,0 +1,319 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ExhibitDemo from '@/components/ExhibitDemo.astro';
+import A11yNotes from '@/components/A11yNotes.astro';
+import { EXHIBITS, getAdjacentExhibits } from '@/exhibits/registry';
+import type { ExhibitMeta } from '@/exhibits/types';
+
+export const getStaticPaths: GetStaticPaths = () =>
+  EXHIBITS.map((exhibit) => ({
+    params: { slug: exhibit.slug },
+    props: { exhibit },
+  }));
+
+const { exhibit } = Astro.props as { exhibit: ExhibitMeta };
+const { prev, next } = getAdjacentExhibits(exhibit.slug);
+
+const siteUrl = Astro.site ?? new URL('https://details.gallery');
+const canonicalPath = `/details/${exhibit.slug}`;
+const canonicalUrl = new URL(canonicalPath, siteUrl).href;
+const ogImagePath = `/og/${exhibit.slug}.png`;
+const ogImageUrl = new URL(ogImagePath, siteUrl).href;
+
+const title = `${exhibit.title} — details.gallery`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'details.gallery',
+        item: siteUrl.href,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: exhibit.title,
+        item: canonicalUrl,
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: exhibit.title,
+    description: exhibit.seoDescription,
+    url: canonicalUrl,
+    image: ogImageUrl,
+    datePublished: exhibit.publishedAt,
+    dateModified: exhibit.updatedAt,
+    keywords: exhibit.keywords.join(', '),
+    about: {
+      '@type': 'Thing',
+      name: exhibit.category,
+    },
+    isPartOf: {
+      '@type': 'WebSite',
+      name: 'details.gallery',
+      url: siteUrl.href,
+    },
+  },
+];
+---
+
+<BaseLayout
+  {title}
+  description={exhibit.seoDescription}
+  {canonicalPath}
+  {ogImagePath}
+  ogImageAlt={`${exhibit.title} — Without vs. With interactive exhibit on details.gallery`}
+  ogType="article"
+  keywords={exhibit.keywords}
+  {jsonLd}
+>
+  <header class="topbar page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a class="brand" href="/">
+        details<span class="vh">.</span><span class="wordmark-dot" aria-hidden="true"></span>gallery
+      </a>
+      <span class="crumb-sep" aria-hidden="true">/</span>
+      <span class="crumb-current" aria-current="page">{exhibit.title}</span>
+    </nav>
+    <a class="back-link" href="/">All exhibits</a>
+  </header>
+
+  <main id="main" class="page exhibit-page">
+    <article class="exhibit" aria-labelledby="exhibit-title">
+      <div class="placard">
+        <p class="category">{exhibit.category}</p>
+        <h1 id="exhibit-title">{exhibit.title}</h1>
+        <p class="medium">{exhibit.medium}</p>
+        <p class="body">{exhibit.description}</p>
+
+        <dl class="rules">
+          <div class="rule rule-do">
+            <dt>Do</dt>
+            <dd>{exhibit.doRule}</dd>
+          </div>
+          <div class="rule rule-dont">
+            <dt>Don’t</dt>
+            <dd>{exhibit.dontRule}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="stage-column">
+        <ExhibitDemo slug={exhibit.slug} />
+      </div>
+    </article>
+
+    <A11yNotes notes={exhibit.a11y} />
+
+    <nav class="exhibit-pager" aria-label="Other exhibits">
+      <div class="pager-slot">
+        {
+          prev && (
+            <a class="pager-link" href={`/details/${prev.slug}`}>
+              <span class="pager-dir">Previous exhibit</span>
+              <span class="pager-title">← {prev.title}</span>
+            </a>
+          )
+        }
+      </div>
+      <div class="pager-slot pager-next">
+        {
+          next && (
+            <a class="pager-link" href={`/details/${next.slug}`}>
+              <span class="pager-dir">Next exhibit</span>
+              <span class="pager-title">{next.title} →</span>
+            </a>
+          )
+        }
+      </div>
+    </nav>
+  </main>
+</BaseLayout>
+
+<style>
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding-block: 24px;
+  }
+
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .brand {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.375rem;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+  }
+
+  .crumb-sep,
+  .crumb-current {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .back-link {
+    font-size: 0.9375rem;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .back-link:hover {
+    text-decoration-color: var(--dot);
+  }
+
+  .exhibit-page {
+    padding-bottom: 64px;
+  }
+
+  .exhibit {
+    display: grid;
+    gap: 28px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 1000px) {
+    .exhibit {
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 48px;
+      padding-top: 44px;
+    }
+
+    .placard {
+      position: sticky;
+      top: 24px;
+      align-self: start;
+    }
+  }
+
+  .placard {
+    max-width: 36em;
+  }
+
+  .category {
+    color: var(--muted);
+    font-size: 0.875rem;
+    margin-bottom: 6px;
+  }
+
+  .placard h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2rem, 4vw, 2.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+
+  .medium {
+    margin-top: 6px;
+    margin-bottom: 16px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .rules {
+    display: grid;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 0.9375rem;
+  }
+
+  .rule {
+    display: grid;
+    grid-template-columns: 4.25em 1fr;
+    gap: 8px;
+  }
+
+  .rule dt {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    font-weight: 700;
+  }
+
+  .rule dt::before {
+    content: '';
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    transform: translateY(-1px);
+  }
+
+  .rule-do dt::before {
+    background: var(--dot);
+  }
+
+  .rule-dont dt::before {
+    border: 1.5px solid var(--muted);
+  }
+
+  .stage-column {
+    min-width: 0;
+  }
+
+  .exhibit-pager {
+    display: grid;
+    gap: 16px;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 640px) {
+    .exhibit-pager {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .pager-next {
+    text-align: right;
+  }
+
+  .pager-link {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    text-decoration: none;
+  }
+
+  .pager-dir {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .pager-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.125rem;
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .pager-link:hover .pager-title {
+    text-decoration-color: var(--dot);
+  }
+</style>
