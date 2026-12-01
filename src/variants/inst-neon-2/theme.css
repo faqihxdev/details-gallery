@@ -1,0 +1,451 @@
+/* Variant inst-neon-2: Field Synth — Matte Obsidian Aluminum Hardware Console */
+/* Strictly scoped under [data-variant="inst-neon-2"] to prevent cross-variant leakage. */
+
+:root[data-variant="inst-neon-2"],
+:root[data-variant="inst-neon-2"][data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Core obsidian anodized hardware palette */
+  --wall: #111215;
+  --surface: #1a1c21;
+  --sunken: #0b0c0e;
+  --ink: #f1f2f5;
+  --muted: #989fa9;
+  --line: #2a2d35;
+
+  /* Optical & LED semantic signals */
+  --dot: #ff5c28;
+  --aim: #4dc8ff;
+  --aim-soft: rgb(77 200 255 / 0.14);
+  --aim-strong: rgb(77 200 255 / 0.28);
+  --error: #ff7e6d;
+  --ok: #46df87;
+
+  /* Typography */
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-body: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --in2-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Industrial geometry */
+  --gutter: 16px;
+  --page-max: 1200px;
+  --radius-card: 12px;
+  --radius-control: 7px;
+  --radius-pill: 999px;
+
+  /* Material finish & physical depth tokens */
+  --in2-chassis-hi: #16181d;
+  --in2-module-top: #1f2228;
+  --in2-key: #23262e;
+  --in2-key-hover: #2b2f39;
+  --in2-line-strong: #414654;
+  --in2-specular: rgb(255 255 255 / 0.08);
+  --in2-specular-strong: rgb(255 255 255 / 0.13);
+  --in2-seam-dark: rgb(0 0 0 / 0.55);
+
+  /* Milled recessed well shadow */
+  --in2-well-shadow:
+    inset 0 2px 6px rgb(0 0 0 / 0.78),
+    inset 0 1px 0 rgb(0 0 0 / 0.6),
+    0 1px 0 rgb(255 255 255 / 0.055);
+
+  /* Raised chamfered aluminum module shadow */
+  --in2-module-shadow:
+    0 1px 0 rgb(0 0 0 / 0.7),
+    0 10px 24px -10px rgb(0 0 0 / 0.68),
+    0 3px 8px rgb(0 0 0 / 0.42),
+    inset 0 1px 0 var(--in2-specular);
+
+  --in2-module-shadow-hover:
+    0 1px 0 rgb(0 0 0 / 0.75),
+    0 16px 32px -10px rgb(0 0 0 / 0.8),
+    0 4px 12px rgb(0 0 0 / 0.5),
+    inset 0 1px 0 var(--in2-specular-strong);
+
+  /* Sculpted mechanical keycap shadows */
+  --in2-key-shadow:
+    0 2px 0 #07080a,
+    0 4px 10px rgb(0 0 0 / 0.48),
+    inset 0 1px 0 rgb(255 255 255 / 0.11);
+
+  --in2-key-shadow-press:
+    0 0 0 #07080a,
+    inset 0 2px 4px rgb(0 0 0 / 0.65);
+
+  /* Hardware LED optics */
+  --in2-led-on:
+    0 0 0 2px rgb(255 92 40 / 0.2),
+    0 0 10px rgb(255 92 40 / 0.45),
+    inset 0 1px 1px rgb(255 210 190 / 0.65),
+    inset 0 -1px 1.5px rgb(120 24 0 / 0.55);
+
+  --in2-led-off:
+    inset 0 1.5px 2.5px rgb(0 0 0 / 0.8),
+    0 1px 0 rgb(255 255 255 / 0.08);
+
+  --in2-led-cyan:
+    0 0 0 2px rgb(77 200 255 / 0.18),
+    0 0 10px rgb(77 200 255 / 0.42),
+    inset 0 1px 1px rgb(220 246 255 / 0.7);
+
+  --in2-led-ok:
+    0 0 0 2px rgb(70 223 135 / 0.2),
+    0 0 10px rgb(70 223 135 / 0.48),
+    inset 0 1px 1px rgb(225 255 236 / 0.7);
+}
+
+@media (min-width: 720px) {
+  :root[data-variant="inst-neon-2"],
+  :root[data-variant="inst-neon-2"][data-theme="dark"] {
+    --gutter: 32px;
+  }
+}
+
+[data-variant="inst-neon-2"] body {
+  background-color: var(--wall);
+  background-image:
+    radial-gradient(960px 540px at 50% -120px, rgb(255 255 255 / 0.032) 0%, transparent 72%),
+    radial-gradient(rgb(255 255 255 / 0.034) 0.75px, transparent 0.75px);
+  background-size: 100% 100%, 16px 16px;
+  background-repeat: no-repeat, repeat;
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[data-variant="inst-neon-2"] ::selection {
+  background: rgb(77 200 255 / 0.28);
+  color: #ffffff;
+}
+
+[data-variant="inst-neon-2"] :focus-visible {
+  outline: 2px solid var(--aim);
+  outline-offset: 2px;
+}
+
+[data-variant="inst-neon-2"] .wordmark-dot {
+  width: 0.22em;
+  height: 0.22em;
+  margin-inline: 0.07em 0.06em;
+  background: var(--dot);
+  box-shadow: var(--in2-led-on);
+  vertical-align: baseline;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Harmonized Dark Hardware Exhibit Plinth & Recessed Specimen Bays           */
+/* -------------------------------------------------------------------------- */
+
+[data-variant="inst-neon-2"] .exhibit-plinth {
+  gap: 14px;
+  padding: 12px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--in2-well-shadow);
+}
+
+@media (min-width: 720px) {
+  [data-variant="inst-neon-2"] .exhibit-plinth {
+    gap: 16px;
+    padding: 18px;
+  }
+}
+
+[data-variant="inst-neon-2"] .exhibit-try {
+  max-width: 56em;
+  padding: 11px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 2.5px solid var(--aim);
+  border-radius: var(--radius-control);
+  box-shadow:
+    inset 0 1px 0 var(--in2-specular),
+    0 2px 6px rgb(0 0 0 / 0.35);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+[data-variant="inst-neon-2"] .exhibit-pair {
+  gap: 12px;
+}
+
+@media (min-width: 720px) {
+  [data-variant="inst-neon-2"] .exhibit-pair {
+    gap: 16px;
+  }
+}
+
+[data-variant="inst-neon-2"] .specimen {
+  gap: 16px;
+  padding: 16px;
+  background: linear-gradient(180deg, var(--in2-module-top) 0%, var(--surface) 100%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--in2-module-shadow);
+}
+
+@media (min-width: 720px) {
+  [data-variant="inst-neon-2"] .specimen {
+    padding: 20px;
+  }
+}
+
+[data-variant="inst-neon-2"] .specimen-without {
+  background: linear-gradient(180deg, #17191e 0%, #14161a 100%);
+}
+
+[data-variant="inst-neon-2"] .specimen-with {
+  border-color: #343844;
+}
+
+[data-variant="inst-neon-2"] .specimen figcaption {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.04);
+  font-family: var(--in2-font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+[data-variant="inst-neon-2"] .specimen-mark {
+  width: 10px;
+  height: 10px;
+}
+
+[data-variant="inst-neon-2"] .specimen-without .specimen-mark {
+  background: var(--sunken);
+  border: 1.5px solid #596070;
+  box-shadow: var(--in2-led-off);
+}
+
+[data-variant="inst-neon-2"] .specimen-with .specimen-mark {
+  background: var(--dot);
+  box-shadow: var(--in2-led-on);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tactile Obsidian Polish for Svelte Exhibit Demo Controls                   */
+/* -------------------------------------------------------------------------- */
+
+/* Safe triangle menu & submenu */
+[data-variant="inst-neon-2"] .specimen .submenu {
+  background: var(--sunken);
+  border-color: var(--line);
+  box-shadow: var(--in2-well-shadow);
+}
+
+[data-variant="inst-neon-2"] .specimen .menu-item {
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  transition: background-color 110ms ease, color 110ms ease;
+}
+
+[data-variant="inst-neon-2"] .specimen .menu-item:hover {
+  background: rgb(255 255 255 / 0.06);
+}
+
+[data-variant="inst-neon-2"] .specimen .menu-item[aria-expanded="true"] {
+  background: var(--ink);
+  color: var(--sunken);
+  font-weight: 600;
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 0.45),
+    inset 0 1px 0 #ffffff;
+}
+
+[data-variant="inst-neon-2"] .specimen .sub-item {
+  color: var(--ink);
+}
+
+[data-variant="inst-neon-2"] .specimen .sub-item:hover {
+  background: var(--aim-soft);
+  color: #ffffff;
+}
+
+[data-variant="inst-neon-2"] .specimen .switch {
+  font-family: var(--font-body);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+[data-variant="inst-neon-2"] .specimen .switch-track {
+  background: var(--sunken);
+  border: 1px solid var(--in2-line-strong);
+  box-shadow: inset 0 1.5px 3px rgb(0 0 0 / 0.8);
+}
+
+[data-variant="inst-neon-2"] .specimen .switch-track::after {
+  top: 1px;
+  left: 1px;
+  background: #d5dae3;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.55);
+}
+
+[data-variant="inst-neon-2"] .specimen .switch input:checked + .switch-track {
+  background: var(--aim);
+  border-color: var(--aim);
+  box-shadow: 0 0 10px rgb(77 200 255 / 0.32);
+}
+
+[data-variant="inst-neon-2"] .specimen .switch input:checked + .switch-track::after {
+  background: #0b0c0e;
+}
+
+/* Optimistic updates network controls & like card */
+[data-variant="inst-neon-2"] .exhibit-plinth .controls,
+[data-variant="inst-neon-2"] .exhibit-plinth .samples {
+  padding: 11px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  box-shadow:
+    inset 0 1px 0 var(--in2-specular),
+    0 2px 6px rgb(0 0 0 / 0.35);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+[data-variant="inst-neon-2"] .exhibit-plinth .controls output {
+  font-family: var(--in2-font-mono);
+  font-weight: 600;
+  color: var(--aim);
+}
+
+[data-variant="inst-neon-2"] .specimen .avatar {
+  background: var(--sunken);
+  border-color: var(--in2-line-strong);
+  color: var(--ink);
+  font-family: var(--in2-font-mono);
+  box-shadow: var(--in2-well-shadow);
+}
+
+[data-variant="inst-neon-2"] .specimen .like {
+  background: var(--in2-key);
+  border-color: var(--in2-line-strong);
+  color: var(--ink);
+  box-shadow: var(--in2-key-shadow);
+  font-weight: 600;
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+[data-variant="inst-neon-2"] .specimen .like:hover {
+  background: var(--in2-key-hover);
+  border-color: #5b6274;
+}
+
+[data-variant="inst-neon-2"] .specimen .like[aria-pressed="true"] {
+  border-color: var(--dot);
+  background: rgb(255 92 40 / 0.14);
+}
+
+[data-variant="inst-neon-2"] .specimen .like:active {
+  transform: translateY(1.5px);
+  box-shadow: var(--in2-key-shadow-press);
+}
+
+[data-variant="inst-neon-2"] .specimen .like-count {
+  font-family: var(--in2-font-mono);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+[data-variant="inst-neon-2"] .specimen .spinner {
+  border-color: #343946;
+  border-top-color: var(--aim);
+}
+
+[data-variant="inst-neon-2"] .specimen .retry {
+  color: var(--aim);
+  text-decoration-color: rgb(77 200 255 / 0.55);
+}
+
+/* Forgiving inputs sample keycaps, OLED field & save keycap */
+[data-variant="inst-neon-2"] .exhibit-plinth .sample {
+  border-radius: var(--radius-control);
+  background: var(--in2-key);
+  border-color: var(--in2-line-strong);
+  color: var(--ink);
+  box-shadow: var(--in2-key-shadow);
+  font-family: var(--in2-font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+[data-variant="inst-neon-2"] .exhibit-plinth .sample:hover {
+  background: var(--in2-key-hover);
+  border-color: var(--aim);
+}
+
+[data-variant="inst-neon-2"] .exhibit-plinth .sample:active {
+  transform: translateY(1.5px);
+  box-shadow: var(--in2-key-shadow-press);
+}
+
+[data-variant="inst-neon-2"] .specimen .field {
+  background: var(--sunken);
+  border-color: var(--in2-line-strong);
+  color: var(--ink);
+  box-shadow: var(--in2-well-shadow);
+  font-family: var(--in2-font-mono);
+  font-size: 0.9375rem;
+  transition: border-color 130ms ease, box-shadow 130ms ease;
+}
+
+[data-variant="inst-neon-2"] .specimen .field:focus-visible {
+  border-color: var(--aim);
+  box-shadow:
+    var(--in2-well-shadow),
+    0 0 0 3px rgb(77 200 255 / 0.16);
+}
+
+[data-variant="inst-neon-2"] .specimen .field[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+[data-variant="inst-neon-2"] .specimen .save {
+  background: var(--ink);
+  color: var(--sunken);
+  border: 1px solid #ffffff;
+  box-shadow:
+    0 2px 0 #050607,
+    0 4px 10px rgb(0 0 0 / 0.5),
+    inset 0 1px 0 #ffffff;
+  font-family: var(--in2-font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    background-color 120ms ease;
+}
+
+[data-variant="inst-neon-2"] .specimen .save:hover {
+  background: #ffffff;
+}
+
+[data-variant="inst-neon-2"] .specimen .save:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 0 0 #050607;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-variant="inst-neon-2"] .exhibit-plinth .sample:active,
+  [data-variant="inst-neon-2"] .specimen .like:active,
+  [data-variant="inst-neon-2"] .specimen .save:active {
+    transform: none;
+  }
+}

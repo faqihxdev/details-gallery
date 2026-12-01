@@ -1,0 +1,412 @@
+/* Kiln — ceramic and stoneware instrument. Every selector is scoped to data-variant="inst-fable-2". */
+
+:root[data-variant="inst-fable-2"] {
+  color-scheme: light;
+
+  --wall: #d9d6cf;
+  --surface: #f6f5f1;
+  --sunken: #cac6bd;
+  --ink: #1b2030;
+  --muted: #474b58;
+  --line: #b8b4aa;
+
+  --dot: #e2553d;
+  --aim: #2438b5;
+  --aim-soft: rgb(36 56 181 / 0.12);
+  --aim-strong: rgb(36 56 181 / 0.24);
+  --error: #a12519;
+  --ok: #1c6646;
+
+  --font-display: "Commissioner", "Optima", "Candara", "Segoe UI", sans-serif;
+  --font-body: "Commissioner", "Segoe UI", system-ui, sans-serif;
+  --if2-font-mono: "DM Mono", ui-monospace, "Cascadia Mono", Menlo, monospace;
+
+  --page-max: 1180px;
+  --radius-card: 20px;
+  --radius-control: 11px;
+  --radius-pill: 999px;
+
+  --if2-flare: "FLAR" 100, "VOLM" 36;
+  --if2-plain: "FLAR" 0, "VOLM" 0;
+
+  --if2-ink-soft: #343949;
+  --if2-stone: #e3e0d9;
+  --if2-bisque: #e6e3dc;
+  --if2-glaze: #fdfcfa;
+  --if2-line-strong: #74716a;
+  --if2-shade: 27 32 48;
+  --if2-dot-halo: rgb(226 85 61 / 0.2);
+  --if2-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --if2-bead-glaze: radial-gradient(circle at 34% 28%, #f8a998 0%, #e2553d 46%, #b53a26 100%);
+  --if2-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.12 0 0 0 0 0.17 1.5 0 0 0 -0.84'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* Light falls from above: wells darken under their top lip, raised parts catch it on theirs. */
+  --if2-well:
+    inset 0 1px 1px rgb(var(--if2-shade) / 0.2),
+    inset 0 3px 6px -1px rgb(var(--if2-shade) / 0.16),
+    inset 0 -1px 0 rgb(255 255 255 / 0.35),
+    0 1px 0 rgb(255 255 255 / 0.75);
+  --if2-well-deep:
+    inset 0 1px 1px rgb(var(--if2-shade) / 0.26),
+    inset 0 5px 9px -2px rgb(var(--if2-shade) / 0.2),
+    inset 0 18px 26px -18px rgb(var(--if2-shade) / 0.3),
+    inset 0 -1px 0 rgb(255 255 255 / 0.4),
+    0 1px 0 rgb(255 255 255 / 0.8),
+    0 -1px 0 rgb(var(--if2-shade) / 0.06);
+  --if2-raise:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -3px 4px -2px rgb(var(--if2-shade) / 0.08),
+    0 0 0 1px rgb(var(--if2-shade) / 0.05),
+    0 1px 1px rgb(var(--if2-shade) / 0.14),
+    0 8px 12px -6px rgb(var(--if2-shade) / 0.22),
+    0 22px 30px -20px rgb(var(--if2-shade) / 0.32);
+  --if2-raise-matte:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 0 0 1px rgb(var(--if2-shade) / 0.06),
+    0 1px 1px rgb(var(--if2-shade) / 0.12),
+    0 6px 10px -6px rgb(var(--if2-shade) / 0.2);
+  --if2-key:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -2px 3px -1px rgb(var(--if2-shade) / 0.1),
+    0 0 0 1px rgb(var(--if2-shade) / 0.1),
+    0 1px 1px rgb(var(--if2-shade) / 0.16),
+    0 4px 6px -3px rgb(var(--if2-shade) / 0.3);
+  --if2-key-press:
+    inset 0 1px 3px rgb(var(--if2-shade) / 0.22),
+    0 0 0 1px rgb(var(--if2-shade) / 0.12);
+}
+
+:root[data-variant="inst-fable-2"] body {
+  background-color: var(--wall);
+  background-image:
+    var(--if2-grain),
+    radial-gradient(1300px 680px at 28% -180px, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0));
+  background-repeat: repeat, no-repeat;
+  font-family: var(--font-body);
+  font-variation-settings: var(--if2-plain);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+:root[data-variant="inst-fable-2"] ::selection {
+  background: var(--aim-strong);
+}
+
+[data-variant="inst-fable-2"] :focus-visible {
+  outline: 2px solid var(--aim);
+  outline-offset: 3px;
+}
+
+[data-variant="inst-fable-2"] .wordmark-dot {
+  width: 0.2em;
+  height: 0.2em;
+  margin-inline: 0.07em 0.06em;
+  background: var(--if2-bead-glaze);
+  box-shadow:
+    0 0 0 0.035em rgb(var(--if2-shade) / 0.1),
+    0 0.03em 0.05em rgb(var(--if2-shade) / 0.45);
+}
+
+/* ---------- Shared furniture: indicator lamps and the one-line colophon ---------- */
+
+[data-variant="inst-fable-2"] .if2-lamp {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+[data-variant="inst-fable-2"] .if2-lamp-off {
+  border: 1.5px solid var(--if2-line-strong);
+  background: var(--sunken);
+  box-shadow:
+    inset 0 1px 2px rgb(var(--if2-shade) / 0.35),
+    0 1px 0 rgb(255 255 255 / 0.8);
+}
+
+[data-variant="inst-fable-2"] .if2-lamp-on {
+  background: var(--if2-bead-glaze);
+  box-shadow:
+    0 0 0 3px var(--if2-dot-halo),
+    0 1px 2px rgb(var(--if2-shade) / 0.4);
+}
+
+[data-variant="inst-fable-2"] .if2-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 24px;
+  padding-block: 18px 28px;
+  border-top: 1px solid rgb(var(--if2-shade) / 0.14);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6);
+  color: var(--muted);
+  font-family: var(--if2-font-mono);
+  font-size: 0.8125rem;
+}
+
+[data-variant="inst-fable-2"] .if2-foot-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+[data-variant="inst-fable-2"] .if2-foot-legend .if2-lamp + .if2-lamp,
+[data-variant="inst-fable-2"] .if2-foot-legend span + .if2-lamp {
+  margin-left: 10px;
+}
+
+/* ---------- Exhibit stage: the shared Without / With primitives ---------- */
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth {
+  --if2-plinth-pad: 10px;
+  gap: var(--if2-plinth-pad);
+  padding: var(--if2-plinth-pad);
+  border-radius: calc(var(--radius-card) + var(--if2-plinth-pad));
+  background:
+    var(--if2-grain),
+    linear-gradient(180deg, #bdb8af 0%, #cac6bd 20%, #d1cdc5 100%);
+  box-shadow: var(--if2-well-deep);
+}
+
+@media (min-width: 720px) {
+  :root[data-variant="inst-fable-2"] .exhibit-plinth {
+    --if2-plinth-pad: clamp(14px, 1.7vw, 22px);
+  }
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-try {
+  max-width: 62em;
+  padding: 6px 8px 2px;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-pair {
+  gap: var(--if2-plinth-pad);
+}
+
+:root[data-variant="inst-fable-2"] .specimen {
+  gap: 16px;
+  padding: clamp(14px, 2vw, 22px);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: linear-gradient(176deg, var(--if2-glaze) 0%, var(--surface) 55%, #efede8 100%);
+  box-shadow: var(--if2-raise);
+}
+
+:root[data-variant="inst-fable-2"] .specimen-without {
+  background:
+    var(--if2-grain),
+    linear-gradient(176deg, #eae7e1 0%, var(--if2-bisque) 100%);
+  box-shadow: var(--if2-raise-matte);
+}
+
+:root[data-variant="inst-fable-2"] .specimen figcaption {
+  gap: 10px;
+  min-height: 28px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgb(var(--if2-shade) / 0.14);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.7);
+  font-family: var(--font-display);
+  font-variation-settings: var(--if2-flare);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+:root[data-variant="inst-fable-2"] .specimen-mark {
+  width: 11px;
+  height: 11px;
+}
+
+:root[data-variant="inst-fable-2"] .specimen-without .specimen-mark {
+  border: 1.5px solid var(--if2-line-strong);
+  background: var(--sunken);
+  box-shadow:
+    inset 0 1px 2px rgb(var(--if2-shade) / 0.35),
+    0 1px 0 rgb(255 255 255 / 0.8);
+}
+
+:root[data-variant="inst-fable-2"] .specimen-with .specimen-mark {
+  background: var(--if2-bead-glaze);
+  box-shadow:
+    0 0 0 3px var(--if2-dot-halo),
+    0 1px 2px rgb(var(--if2-shade) / 0.4);
+}
+
+/* ---------- Demo interiors: controls rendered by the Svelte exhibits ---------- */
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .controls,
+:root[data-variant="inst-fable-2"] .exhibit-plinth .samples {
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: linear-gradient(176deg, var(--if2-glaze), var(--surface));
+  box-shadow: var(--if2-raise-matte);
+  color: var(--if2-ink-soft);
+  font-size: 0.875rem;
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .controls output {
+  color: var(--ink);
+  font-family: var(--if2-font-mono);
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .sample {
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--if2-glaze), #f1efea);
+  box-shadow: var(--if2-key);
+  font-family: var(--if2-font-mono);
+  font-size: 0.8125rem;
+  transition:
+    transform 90ms ease,
+    box-shadow 90ms ease;
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .sample:hover {
+  background: #fff;
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .sample:active {
+  transform: translateY(1px);
+  box-shadow: var(--if2-key-press);
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .switch {
+  color: var(--if2-ink-soft);
+  font-family: var(--font-body);
+  font-variation-settings: var(--if2-plain);
+  font-weight: 450;
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .switch-track {
+  background: var(--if2-line-strong);
+  box-shadow:
+    inset 0 1px 2px rgb(var(--if2-shade) / 0.45),
+    0 1px 0 rgb(255 255 255 / 0.75);
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .switch-track::after {
+  background: var(--if2-glaze);
+  box-shadow: 0 1px 2px rgb(var(--if2-shade) / 0.45);
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .switch input:checked + .switch-track {
+  background: var(--aim);
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .menu-item {
+  border-radius: 9px;
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .menu-item[aria-expanded="true"] {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 1px 2px rgb(var(--if2-shade) / 0.35);
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .control {
+  flex-wrap: wrap;
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .submenu {
+  border-color: rgb(var(--if2-shade) / 0.12);
+  background: #dbd8d1;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 2px 4px -1px rgb(var(--if2-shade) / 0.22),
+    0 1px 0 rgb(255 255 255 / 0.75);
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .avatar {
+  border-color: transparent;
+  box-shadow: var(--if2-well);
+  font-family: var(--if2-font-mono);
+  font-weight: 500;
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .like {
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--if2-glaze), #f1efea);
+  box-shadow: var(--if2-key);
+  transition:
+    transform 90ms ease,
+    box-shadow 90ms ease,
+    border-color 150ms ease;
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .like:hover {
+  background: #fff;
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .like[aria-pressed="true"] {
+  border-color: var(--dot);
+  background: linear-gradient(180deg, #fff6f3, #fde9e4);
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .like:active {
+  transform: translateY(1px);
+  box-shadow: var(--if2-key-press);
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .like-count {
+  font-family: var(--if2-font-mono);
+  font-size: 0.875rem;
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .field {
+  border-color: var(--if2-line-strong);
+  background: var(--if2-glaze);
+  box-shadow:
+    inset 0 2px 3px rgb(var(--if2-shade) / 0.13),
+    0 1px 0 rgb(255 255 255 / 0.8);
+  font-family: var(--if2-font-mono);
+  transition: border-color 150ms ease;
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .field:focus-visible {
+  border-color: var(--aim);
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .field[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .save {
+  background: linear-gradient(180deg, #2c42c4, var(--aim));
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    inset 0 -2px 3px rgb(0 0 0 / 0.2),
+    0 1px 1px rgb(var(--if2-shade) / 0.3),
+    0 6px 9px -5px rgb(36 56 181 / 0.6);
+  font-weight: 600;
+  transition:
+    transform 90ms ease,
+    box-shadow 90ms ease,
+    filter 150ms ease;
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .save:hover {
+  filter: brightness(1.08);
+}
+
+:root[data-variant="inst-fable-2"] .exhibit-plinth .save:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgb(0 0 0 / 0.3),
+    0 0 0 rgb(0 0 0 / 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-variant="inst-fable-2"] .exhibit-plinth .sample:active,
+  :root[data-variant="inst-fable-2"] .exhibit-plinth .like:active,
+  :root[data-variant="inst-fable-2"] .exhibit-plinth .save:active {
+    transform: none;
+  }
+}

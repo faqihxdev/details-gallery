@@ -1,0 +1,390 @@
+/* Variant inst-neon-1: Studio Deck — Warm Putty Hardware Deck */
+/* Every selector is strictly scoped under [data-variant="inst-neon-1"]. */
+
+:root[data-variant="inst-neon-1"] {
+  color-scheme: light;
+
+  /* Core warm matte putty hardware palette */
+  --wall: #e5e1d8;
+  --surface: #f6f4ee;
+  --sunken: #d5d0c4;
+  --ink: #181917;
+  --muted: #4f5048;
+  --line: #c1bcb0;
+
+  /* Physical LED & semantic signals */
+  --dot: #e84c18;
+  --aim: #24564b;
+  --aim-soft: rgb(36 86 75 / 0.14);
+  --aim-strong: rgb(36 86 75 / 0.25);
+  --error: #a82814;
+  --ok: #1f6241;
+
+  /* Typography */
+  --font-display: "Archivo", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-body: "Archivo", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --i1-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Machined geometry */
+  --gutter: 16px;
+  --page-max: 1200px;
+  --radius-card: 12px;
+  --radius-control: 6px;
+  --radius-pill: 999px;
+
+  /* Tactile depth & material tokens */
+  --i1-surface-bright: #fbfaf6;
+  --i1-surface-muted: #eeeae1;
+  --i1-well-deep: #cbc5b8;
+  --i1-line-strong: #8f8a7d;
+  --i1-bevel-hi: rgb(255 255 255 / 0.9);
+  --i1-seam-hi: rgb(255 255 255 / 0.68);
+  --i1-dot-text: #b5360c;
+
+  --i1-well-shadow:
+    inset 0 2px 5px rgb(24 25 23 / 0.14),
+    inset 0 1px 1.5px rgb(24 25 23 / 0.08),
+    0 1px 0 rgb(255 255 255 / 0.72);
+
+  --i1-well-inner:
+    inset 0 2px 6px rgb(24 25 23 / 0.16),
+    inset 0 0 0 1px rgb(24 25 23 / 0.06),
+    0 1px 0 rgb(255 255 255 / 0.78);
+
+  --i1-module-shadow:
+    0 1px 0 rgb(24 25 23 / 0.1),
+    0 4px 12px -2px rgb(24 25 23 / 0.08),
+    0 1px 2px rgb(24 25 23 / 0.06),
+    inset 0 1px 0 rgb(255 255 255 / 0.92),
+    inset 0 -1px 0 rgb(24 25 23 / 0.04);
+
+  --i1-module-hover:
+    0 2px 0 rgb(24 25 23 / 0.12),
+    0 12px 24px -6px rgb(24 25 23 / 0.13),
+    inset 0 1px 0 rgb(255 255 255 / 0.96);
+
+  --i1-key-shadow:
+    0 2px 0 #b2aca0,
+    0 3px 6px rgb(24 25 23 / 0.1),
+    inset 0 1px 0 rgb(255 255 255 / 0.92);
+
+  --i1-key-press:
+    0 0 0 #b2aca0,
+    inset 0 1.5px 3px rgb(24 25 23 / 0.16);
+
+  --i1-led-on:
+    0 0 0 2.5px rgb(232 76 24 / 0.2),
+    0 0 8px rgb(232 76 24 / 0.35),
+    inset 0 1.5px 1.5px rgb(255 255 255 / 0.55),
+    inset 0 -1.5px 1.5px rgb(125 32 4 / 0.45);
+
+  --i1-led-ok:
+    0 0 0 2.5px rgb(31 98 65 / 0.2),
+    0 0 8px rgb(31 98 65 / 0.32),
+    inset 0 1.5px 1.5px rgb(255 255 255 / 0.5),
+    inset 0 -1.5px 1.5px rgb(10 48 28 / 0.45);
+
+  --i1-led-off:
+    inset 0 1.5px 2.5px rgb(24 25 23 / 0.24),
+    0 1px 0 rgb(255 255 255 / 0.78);
+}
+
+@media (min-width: 720px) {
+  :root[data-variant="inst-neon-1"] {
+    --gutter: 32px;
+  }
+}
+
+[data-variant="inst-neon-1"] body {
+  background-color: var(--wall);
+  background-image:
+    radial-gradient(960px 480px at 50% -120px, rgb(255 253 248 / 0.55) 0%, transparent 100%),
+    radial-gradient(rgb(24 25 23 / 0.045) 0.75px, transparent 0.75px);
+  background-size: 100% 100%, 14px 14px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+[data-variant="inst-neon-1"] ::selection {
+  background: var(--aim-strong);
+  color: var(--ink);
+}
+
+[data-variant="inst-neon-1"] :focus-visible {
+  outline: 2px solid var(--aim);
+  outline-offset: 2px;
+}
+
+[data-variant="inst-neon-1"] .wordmark-dot {
+  width: 0.2em;
+  height: 0.2em;
+  margin-inline: 0.07em 0.06em;
+  background: radial-gradient(circle at 35% 32%, #ff8559 0%, var(--dot) 55%, #b83308 100%);
+  box-shadow: var(--i1-led-on);
+  vertical-align: baseline;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Hardware exhibit plinth & specimen bays (mounted into studio deck)         */
+/* -------------------------------------------------------------------------- */
+
+[data-variant="inst-neon-1"] .exhibit-plinth {
+  gap: 14px;
+  padding: 12px;
+  background: var(--sunken);
+  border: 1px solid #bbb5a8;
+  border-radius: 16px;
+  box-shadow: var(--i1-well-shadow);
+}
+
+@media (min-width: 720px) {
+  [data-variant="inst-neon-1"] .exhibit-plinth {
+    gap: 16px;
+    padding: 18px;
+  }
+}
+
+[data-variant="inst-neon-1"] .exhibit-try {
+  max-width: none;
+  padding: 11px 15px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--aim);
+  border-radius: var(--radius-control);
+  box-shadow:
+    0 1px 2px rgb(24 25 23 / 0.05),
+    inset 0 1px 0 var(--i1-bevel-hi);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+[data-variant="inst-neon-1"] .exhibit-pair {
+  gap: 12px;
+}
+
+@media (min-width: 720px) {
+  [data-variant="inst-neon-1"] .exhibit-pair {
+    gap: 16px;
+  }
+}
+
+[data-variant="inst-neon-1"] .specimen {
+  gap: 16px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--i1-module-shadow);
+}
+
+@media (min-width: 720px) {
+  [data-variant="inst-neon-1"] .specimen {
+    padding: 20px 22px;
+  }
+}
+
+[data-variant="inst-neon-1"] .specimen-without {
+  background: var(--i1-surface-muted);
+  border-color: #c4bfb3;
+}
+
+[data-variant="inst-neon-1"] .specimen-with {
+  background: var(--surface);
+  border-color: #b4afa2;
+}
+
+[data-variant="inst-neon-1"] .specimen figcaption {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 0 var(--i1-seam-hi);
+  font-family: var(--i1-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+[data-variant="inst-neon-1"] .specimen-mark {
+  width: 10px;
+  height: 10px;
+}
+
+[data-variant="inst-neon-1"] .specimen-without .specimen-mark {
+  background: var(--sunken);
+  border: 1.5px solid var(--i1-line-strong);
+  box-shadow: var(--i1-led-off);
+}
+
+[data-variant="inst-neon-1"] .specimen-with .specimen-mark {
+  background: radial-gradient(circle at 35% 32%, #ff8559 0%, var(--dot) 55%, #b83308 100%);
+  box-shadow: var(--i1-led-on);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Harmonized tactile Svelte demo controls                                    */
+/* -------------------------------------------------------------------------- */
+
+[data-variant="inst-neon-1"] .exhibit-plinth .controls,
+[data-variant="inst-neon-1"] .exhibit-plinth .samples {
+  padding: 11px 15px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  box-shadow:
+    0 1px 2px rgb(24 25 23 / 0.05),
+    inset 0 1px 0 var(--i1-bevel-hi);
+  font-size: 0.875rem;
+}
+
+[data-variant="inst-neon-1"] .exhibit-plinth .controls output {
+  font-family: var(--i1-mono);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+[data-variant="inst-neon-1"] .exhibit-plinth .sample {
+  border-radius: var(--radius-control);
+  background: var(--i1-surface-bright);
+  border: 1px solid var(--line);
+  box-shadow: var(--i1-key-shadow);
+  font-family: var(--i1-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink);
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    border-color 120ms ease;
+}
+
+[data-variant="inst-neon-1"] .exhibit-plinth .sample:hover {
+  border-color: var(--i1-line-strong);
+}
+
+[data-variant="inst-neon-1"] .exhibit-plinth .sample:active {
+  transform: translateY(1.5px);
+  box-shadow: var(--i1-key-press);
+}
+
+[data-variant="inst-neon-1"] .specimen .submenu {
+  background: var(--sunken);
+  border-color: #bbb5a8;
+  box-shadow: var(--i1-well-inner);
+}
+
+[data-variant="inst-neon-1"] .specimen .menu-item {
+  border-radius: var(--radius-control);
+  font-weight: 500;
+}
+
+[data-variant="inst-neon-1"] .specimen .menu-item[aria-expanded="true"] {
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow:
+    0 1px 3px rgb(24 25 23 / 0.2),
+    inset 0 1px 0 rgb(255 255 255 / 0.16);
+}
+
+[data-variant="inst-neon-1"] .specimen .switch {
+  font-family: var(--font-body);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+[data-variant="inst-neon-1"] .specimen .switch-track {
+  background: #b9b3a6;
+  box-shadow: inset 0 1.5px 2.5px rgb(24 25 23 / 0.25);
+}
+
+[data-variant="inst-neon-1"] .specimen .switch input:checked + .switch-track {
+  background: var(--aim);
+}
+
+[data-variant="inst-neon-1"] .specimen .like {
+  background: var(--i1-surface-bright);
+  border-color: var(--line);
+  box-shadow: var(--i1-key-shadow);
+  font-weight: 600;
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+[data-variant="inst-neon-1"] .specimen .like:hover {
+  border-color: var(--i1-line-strong);
+}
+
+[data-variant="inst-neon-1"] .specimen .like[aria-pressed="true"] {
+  border-color: var(--dot);
+  background: #fdf4ef;
+}
+
+[data-variant="inst-neon-1"] .specimen .like:active {
+  transform: translateY(1.5px);
+  box-shadow: var(--i1-key-press);
+}
+
+[data-variant="inst-neon-1"] .specimen .like-count {
+  font-family: var(--i1-mono);
+  font-size: 0.875rem;
+}
+
+[data-variant="inst-neon-1"] .specimen .avatar {
+  font-family: var(--i1-mono);
+  box-shadow: var(--i1-well-shadow);
+}
+
+[data-variant="inst-neon-1"] .specimen .field {
+  background: var(--i1-surface-bright);
+  border-color: var(--line);
+  box-shadow:
+    inset 0 1.5px 3px rgb(24 25 23 / 0.1),
+    0 1px 0 var(--i1-bevel-hi);
+  font-family: var(--i1-mono);
+  font-size: 0.9375rem;
+}
+
+[data-variant="inst-neon-1"] .specimen .field:focus-visible {
+  border-color: var(--aim);
+}
+
+[data-variant="inst-neon-1"] .specimen .save {
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow:
+    0 2px 0 #070807,
+    0 3px 7px rgb(24 25 23 / 0.16),
+    inset 0 1px 0 rgb(255 255 255 / 0.22);
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    background-color 120ms ease;
+}
+
+[data-variant="inst-neon-1"] .specimen .save:hover {
+  background: #2b2d29;
+}
+
+[data-variant="inst-neon-1"] .specimen .save:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 0 0 #070807;
+}
+
+[data-variant="inst-neon-1"] .specimen .retry {
+  color: var(--ink);
+  text-decoration-color: var(--i1-line-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-variant="inst-neon-1"] .exhibit-plinth .sample:active,
+  [data-variant="inst-neon-1"] .specimen .like:active,
+  [data-variant="inst-neon-1"] .specimen .save:active {
+    transform: none;
+  }
+}

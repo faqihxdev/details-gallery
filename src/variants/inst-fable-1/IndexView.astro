@@ -1,0 +1,1472 @@
+---
+import type { ExhibitMeta } from '@/exhibits/types';
+import './theme.css';
+
+interface Props {
+  exhibits: readonly ExhibitMeta[];
+  basePath: string;
+}
+
+const { exhibits, basePath } = Astro.props;
+
+const detailHref = (slug: string) => `${basePath}/details/${slug}`;
+const codeFor = (index: number) => String(index + 1).padStart(2, '0');
+
+const BESPOKE = new Set(['safe-triangle', 'optimistic-updates', 'forgiving-inputs']);
+const PHONE_PARTS = [
+  { text: '+65', x: 30, length: 34.5, motion: 'fi-drop' },
+  { text: '9123', x: 76, length: 46, motion: 'fi-slide' },
+  { text: '-', x: 122, length: 11.5, motion: 'fi-drop' },
+  { text: '4567', x: 133.5, length: 46, motion: 'fi-slide' },
+];
+const CURSOR = 'M0 0v15.2l4.1-3.6 2.9 6.3 2.6-1.2-2.9-6.2h5.5Z';
+const HEART =
+  'M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z';
+---
+
+<header class="if1-hero">
+  <div class="page if1-hero-inner">
+    <h1 class="if1-wordmark">
+      details<span class="vh">.</span><span class="wordmark-dot" aria-hidden="true"></span>gallery
+    </h1>
+
+    <div class="if1-plate if1-rig">
+      <span class="if1-screw if1-screw-tl" aria-hidden="true"></span>
+      <span class="if1-screw if1-screw-tr" aria-hidden="true"></span>
+      <span class="if1-screw if1-screw-bl" aria-hidden="true"></span>
+      <span class="if1-screw if1-screw-br" aria-hidden="true"></span>
+
+      <figure
+        class="if1-rig-screens"
+        role="img"
+        aria-label="Two displays show the same click on a switch. Without, the switch waits behind a spinner and gets clicked twice. With, it moves at once."
+      >
+        <div class="if1-glass if1-rig-glass">
+          <svg viewBox="0 0 240 120" preserveAspectRatio="xMidYMid slice">
+            <rect class="sc-track" x="84" y="42" width="72" height="36" rx="18"></rect>
+            <rect class="sc-fill sc-fill-late" x="84" y="42" width="72" height="36" rx="18"></rect>
+            <g class="sc-knob sc-knob-late">
+              <circle class="sc-cap" cx="102" cy="60" r="13"></circle>
+              <g class="sc-spin-wrap">
+                <circle class="sc-spin" cx="102" cy="60" r="6.5"></circle>
+              </g>
+            </g>
+            <circle class="sc-ring sc-ring-first" cx="104" cy="64" r="12"></circle>
+            <circle class="sc-ring sc-ring-again" cx="104" cy="64" r="12"></circle>
+            <g class="sc-cursor sc-cursor-late"><path d={CURSOR}></path></g>
+          </svg>
+        </div>
+
+        <span class="if1-rig-spine"></span>
+
+        <div class="if1-glass if1-rig-glass">
+          <svg viewBox="0 0 240 120" preserveAspectRatio="xMidYMid slice">
+            <rect class="sc-track" x="84" y="42" width="72" height="36" rx="18"></rect>
+            <rect class="sc-fill sc-fill-now" x="84" y="42" width="72" height="36" rx="18"></rect>
+            <circle class="sc-ring sc-ring-glow" cx="138" cy="60" r="16"></circle>
+            <g class="sc-knob sc-knob-now">
+              <circle class="sc-cap" cx="102" cy="60" r="13"></circle>
+            </g>
+            <circle class="sc-ring sc-ring-first" cx="104" cy="64" r="12"></circle>
+            <g class="sc-cursor sc-cursor-now"><path d={CURSOR}></path></g>
+          </svg>
+        </div>
+      </figure>
+
+      <div class="if1-rig-strip">
+        <p class="if1-legend if1-rig-tag">
+          <span class="if1-led" aria-hidden="true"></span>Without
+        </p>
+        <a class="if1-key if1-jump" href="#catalog">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6"></path></svg>
+          Catalog
+        </a>
+        <p class="if1-legend if1-rig-tag if1-rig-tag-end">
+          <span class="if1-led if1-led-lit" aria-hidden="true"></span>With
+        </p>
+      </div>
+    </div>
+
+    <span class="if1-rule" aria-hidden="true"></span>
+  </div>
+</header>
+
+<main id="main" class="page">
+  <section id="catalog" class="if1-catalog" aria-labelledby="if1-catalog-heading">
+    <div class="if1-catalog-bar">
+      <h2 id="if1-catalog-heading">Catalog</h2>
+      <p class="if1-legend if1-count">
+        <span class="vh">Exhibits: </span>{String(exhibits.length).padStart(2, '0')}
+      </p>
+    </div>
+
+    <ul class="if1-grid">
+      {
+        exhibits.map((exhibit, index) => (
+          <li>
+            <a class="if1-plate if1-module" href={detailHref(exhibit.slug)}>
+              <div class="if1-glass if1-module-glass">
+                {exhibit.slug === 'safe-triangle' && (
+                  <svg viewBox="0 0 240 150" aria-hidden="true">
+                    <rect class="g-panel" x="14" y="14" width="92" height="122" rx="8" />
+                    <rect class="g-on" x="20" y="20" width="80" height="24" rx="5" />
+                    <path class="g-on-label" d="M28 32h28m33-4 4 4-4 4" />
+                    <path class="g-line" d="M28 60h38M28 88h30M28 116h42" />
+                    <rect class="g-held st-held" x="20" y="48" width="80" height="24" rx="5" />
+                    <rect class="g-panel" x="134" y="14" width="92" height="122" rx="8" />
+                    <path class="g-line" d="M146 32h44M146 60h34M146 88h50" />
+                    <rect class="g-target st-target" x="140" y="104" width="80" height="24" rx="5" />
+                    <path class="g-line g-line-bright" d="M146 116h38" />
+                    <path class="g-tri st-tri" d="M60 32 134 14v122Z" />
+                    <circle class="g-ring st-ring" cx="176" cy="118" r="11" />
+                    <circle class="g-dot st-hit" cx="209" cy="116" r="4" />
+                    <g class="g-cursor st-cursor">
+                      <path d={CURSOR} />
+                    </g>
+                  </svg>
+                )}
+
+                {exhibit.slug === 'optimistic-updates' && (
+                  <svg viewBox="0 0 240 150" aria-hidden="true">
+                    <path class="g-divide" d="M120 18v114" />
+
+                    <circle class="g-lamp-off" cx="30" cy="27" r="4" />
+                    <g class="op-press">
+                      <rect class="g-panel" x="24" y="53" width="84" height="44" rx="22" />
+                      <g transform="translate(34 61)">
+                        <path class="g-heart-outline op-outline" d={HEART} />
+                        <path class="g-heart-fill op-late-fill" d={HEART} />
+                      </g>
+                      <g class="op-spin-wrap">
+                        <circle class="g-spin-rail" cx="46" cy="75" r="8" />
+                        <circle class="g-spin op-spin" cx="46" cy="75" r="8" />
+                      </g>
+                      <path class="g-line" d="M66 75h28" />
+                    </g>
+
+                    <circle class="g-dot" cx="138" cy="27" r="4" />
+                    <g class="op-press">
+                      <rect class="g-panel" x="132" y="53" width="84" height="44" rx="22" />
+                      <g transform="translate(142 61)">
+                        <path class="g-heart-outline op-outline" d={HEART} />
+                        <path class="g-heart-fill op-now-fill" d={HEART} />
+                      </g>
+                      <path class="g-line" d="M174 75h28" />
+                    </g>
+                    <path class="g-sync-rail" d="M146 118h46" />
+                    <circle class="g-sync-dot op-sync-dot" cx="146" cy="118" r="2.5" />
+                    <circle class="g-lamp-off" cx="203" cy="118" r="5" />
+                    <circle class="g-ok op-sync-ok" cx="203" cy="118" r="5" />
+                  </svg>
+                )}
+
+                {exhibit.slug === 'forgiving-inputs' && (
+                  <svg viewBox="0 0 240 150" aria-hidden="true">
+                    <path class="g-line" d="M20 30h44" />
+                    <rect class="g-panel" x="16" y="46" width="208" height="56" rx="9" />
+                    <rect class="g-focus fi-focus" x="16" y="46" width="208" height="56" rx="9" />
+                    <g class="fi-text">
+                      {PHONE_PARTS.map((part) => (
+                        <text
+                          class={`g-text ${part.motion}`}
+                          x={part.x}
+                          y="80"
+                          textLength={part.length}
+                          lengthAdjust="spacingAndGlyphs"
+                        >{part.text}</text>
+                      ))}
+                    </g>
+                    <rect class="g-cover fi-cover" x="29" y="60" width="152" height="30" />
+                    <rect class="g-caret fi-caret" x="30" y="63" width="1.5" height="24" />
+                    <circle class="g-lamp-off" cx="204" cy="74" r="5" />
+                    <circle class="g-ok-halo fi-ok" cx="204" cy="74" r="10" />
+                    <circle class="g-ok fi-ok" cx="204" cy="74" r="5" />
+                    <path class="g-line" d="M20 120h72" />
+                  </svg>
+                )}
+
+                {!BESPOKE.has(exhibit.slug) && (
+                  <svg viewBox="0 0 240 150" aria-hidden="true">
+                    <circle class="g-lamp-off" cx="78" cy="75" r="17" />
+                    <path class="g-sync-rail" d="M106 75h28" />
+                    <circle class="g-sync-dot fb-dot" cx="106" cy="75" r="2.5" />
+                    <circle class="g-ring fb-ring" cx="162" cy="75" r="17" />
+                    <circle class="g-dot fb-lit" cx="162" cy="75" r="17" />
+                  </svg>
+                )}
+              </div>
+
+              <div class="if1-module-info">
+                <p class="if1-legend if1-module-code">
+                  {codeFor(index)} · {exhibit.category}
+                </p>
+                <h3 class="if1-module-title">{exhibit.title}</h3>
+                <span class="if1-led if1-module-led" aria-hidden="true" />
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</main>
+
+<footer class="page">
+  <p class="if1-colophon if1-legend">details.gallery — small interface details, without and with</p>
+</footer>
+
+<style>
+  /* ---------- Landing hero ---------- */
+
+  .if1-hero-inner {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: clamp(20px, 3.5vw, 36px);
+    min-height: min(90dvh, 820px);
+    padding-top: clamp(28px, 5vw, 52px);
+  }
+
+  .if1-wordmark {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(2.3rem, 10vw, 6.5rem);
+    font-weight: 600;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    text-shadow: 0 1px 0 rgb(255 255 255 / 0.7);
+  }
+
+  .if1-rig {
+    position: relative;
+    align-self: center;
+    min-width: 0;
+    padding: 10px 10px 8px;
+    border-radius: 16px;
+  }
+
+  .if1-rig > .if1-screw,
+  .if1-rig-spine {
+    display: none;
+  }
+
+  .if1-rig-screens {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .if1-rig-glass {
+    aspect-ratio: 5 / 6;
+  }
+
+  .if1-rig-strip {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 12px 4px 4px;
+  }
+
+  .if1-rig-tag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .if1-rig-tag-end {
+    justify-content: flex-end;
+  }
+
+  .if1-jump {
+    min-height: 44px;
+    padding-inline: 12px 16px;
+  }
+
+  @media (min-width: 560px) {
+    .if1-rig-glass {
+      aspect-ratio: 2 / 1;
+    }
+  }
+
+  @media (min-width: 720px) {
+    .if1-rig {
+      padding: 30px 34px 14px;
+      border-radius: 22px;
+    }
+
+    .if1-rig-screens {
+      grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .if1-rig > .if1-screw {
+      position: absolute;
+      display: block;
+    }
+
+    .if1-screw-tl {
+      top: 10px;
+      left: 11px;
+      --if1-screw-turn: 24deg;
+    }
+
+    .if1-screw-tr {
+      top: 10px;
+      right: 11px;
+      --if1-screw-turn: 112deg;
+    }
+
+    .if1-screw-bl {
+      bottom: 10px;
+      left: 11px;
+      --if1-screw-turn: 78deg;
+    }
+
+    .if1-screw-br {
+      right: 11px;
+      bottom: 10px;
+      --if1-screw-turn: 151deg;
+    }
+
+    .if1-rig-spine {
+      display: block;
+      margin-block: 4px;
+      background:
+        repeating-linear-gradient(180deg, rgb(20 24 30 / 0.46) 0 1px, transparent 1px 8px) center /
+          8px 100% no-repeat,
+        repeating-linear-gradient(180deg, rgb(20 24 30 / 0.46) 0 1px, transparent 1px 40px)
+          center / 18px 100% no-repeat;
+    }
+
+    .if1-rig-strip {
+      padding: 14px 4px 2px;
+    }
+
+    .if1-jump {
+      min-height: 46px;
+      padding-inline: 16px 22px;
+    }
+  }
+
+  .if1-rule {
+    width: 100%;
+    height: 11px;
+    border-bottom: 1px solid rgb(20 24 30 / 0.3);
+    background:
+      repeating-linear-gradient(90deg, rgb(20 24 30 / 0.42) 0 1px, transparent 1px 10px) left
+        bottom / 100% 5px no-repeat,
+      repeating-linear-gradient(90deg, rgb(20 24 30 / 0.42) 0 1px, transparent 1px 50px) left
+        bottom / 100% 10px no-repeat;
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.85);
+  }
+
+  /* Hero scene: one click, two responses */
+
+  .sc-track {
+    fill: var(--if1-glass-panel);
+    stroke: var(--if1-glass-edge);
+    stroke-width: 1.5px;
+  }
+
+  .sc-fill-late {
+    fill: #5a636e;
+    opacity: 0;
+  }
+
+  .sc-fill-now {
+    fill: var(--if1-glass-dot);
+  }
+
+  .sc-knob-now {
+    transform: translateX(36px);
+  }
+
+  .sc-cap {
+    fill: var(--if1-glass-ink);
+  }
+
+  .sc-spin {
+    fill: none;
+    stroke: var(--if1-glass);
+    stroke-width: 2.2px;
+    stroke-linecap: round;
+    stroke-dasharray: 15 26;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .sc-ring {
+    fill: none;
+    stroke: var(--if1-glass-ink);
+    stroke-width: 1.5px;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .sc-ring-glow {
+    stroke: var(--if1-glass-dot);
+  }
+
+  .sc-cursor {
+    transform: translate(104px, 64px);
+  }
+
+  .sc-cursor path,
+  .g-cursor path {
+    fill: #f6f7f8;
+    stroke: #0b0d10;
+    stroke-width: 1.2px;
+    stroke-linejoin: round;
+  }
+
+  /* ---------- Catalog ---------- */
+
+  .if1-catalog {
+    padding-block: clamp(28px, 4vw, 44px) clamp(48px, 7vw, 80px);
+    scroll-margin-top: 12px;
+  }
+
+  .if1-catalog-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .if1-catalog-bar h2 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-shadow: 0 1px 0 rgb(255 255 255 / 0.7);
+  }
+
+  .if1-count {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .if1-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 16px;
+  }
+
+  @media (min-width: 720px) {
+    .if1-grid {
+      gap: 22px;
+    }
+  }
+
+  .if1-module {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 10px;
+    border-radius: 15px;
+    text-decoration: none;
+    transition:
+      transform 140ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .if1-module-glass {
+    aspect-ratio: 8 / 5;
+  }
+
+  .if1-module-info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 3px 12px;
+    padding: 15px 6px 6px;
+  }
+
+  .if1-module-code {
+    grid-column: 1;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .if1-module-title {
+    grid-column: 1;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .if1-module-led {
+    grid-area: 1 / 2 / 3 / 3;
+    width: 10px;
+    height: 10px;
+    margin-right: 4px;
+    transition:
+      background-color 120ms ease,
+      box-shadow 120ms ease;
+  }
+
+  .if1-module:focus-visible {
+    outline-offset: 4px;
+  }
+
+  .if1-module:focus-visible .if1-module-led {
+    background: var(--if1-led-lit);
+    box-shadow: var(--if1-led-lit-shadow);
+  }
+
+  @media (hover: hover) {
+    .if1-module:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--if1-plate-shadow-high);
+    }
+
+    .if1-module:hover .if1-module-led {
+      background: var(--if1-led-lit);
+      box-shadow: var(--if1-led-lit-shadow);
+    }
+  }
+
+  .if1-module:active {
+    transform: translateY(1px);
+    box-shadow: var(--if1-plate-shadow-low);
+  }
+
+  /* Display drawing kit */
+
+  .g-panel {
+    fill: var(--if1-glass-panel);
+    stroke: var(--if1-glass-edge);
+    stroke-width: 1px;
+  }
+
+  .g-line {
+    fill: none;
+    stroke: var(--if1-glass-line);
+    stroke-width: 2px;
+    stroke-linecap: round;
+  }
+
+  .g-line-bright {
+    stroke: var(--if1-glass-ink);
+  }
+
+  .g-divide {
+    fill: none;
+    stroke: var(--if1-glass-edge);
+    stroke-width: 1px;
+    stroke-dasharray: 2 4;
+  }
+
+  .g-on {
+    fill: var(--if1-glass-ink);
+  }
+
+  .g-on-label {
+    fill: none;
+    stroke: var(--if1-glass);
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .g-held {
+    fill: none;
+    stroke: var(--if1-glass-aim);
+    stroke-width: 1.25px;
+    stroke-dasharray: 3 3;
+    opacity: 0;
+  }
+
+  .g-target {
+    fill: rgb(124 157 255 / 0.2);
+    stroke: var(--if1-glass-aim);
+    stroke-width: 1px;
+  }
+
+  .g-tri {
+    fill: rgb(124 157 255 / 0.2);
+    stroke: var(--if1-glass-aim);
+    stroke-width: 1.25px;
+    stroke-linejoin: round;
+  }
+
+  .g-ring {
+    fill: none;
+    stroke: var(--if1-glass-ink);
+    stroke-width: 1.5px;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .g-dot {
+    fill: var(--if1-glass-dot);
+  }
+
+  .g-lamp-off {
+    fill: var(--if1-glass);
+    stroke: var(--if1-glass-line);
+    stroke-width: 1.5px;
+  }
+
+  .g-ok {
+    fill: var(--if1-glass-ok);
+  }
+
+  .g-ok-halo {
+    fill: var(--if1-glass-ok);
+    fill-opacity: 0.2;
+  }
+
+  .g-cursor {
+    transform: translate(176px, 118px);
+  }
+
+  .g-heart-outline {
+    fill: none;
+    stroke: var(--if1-glass-ink);
+    stroke-width: 1.7px;
+    stroke-linejoin: round;
+    opacity: 0;
+  }
+
+  .g-heart-fill {
+    fill: var(--if1-glass-dot);
+    stroke: var(--if1-glass-dot);
+    stroke-width: 1.7px;
+    stroke-linejoin: round;
+  }
+
+  .g-spin-rail {
+    fill: none;
+    stroke: var(--if1-glass-edge);
+    stroke-width: 2px;
+  }
+
+  .g-spin {
+    fill: none;
+    stroke: var(--if1-glass-ink);
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-dasharray: 14 37;
+  }
+
+  .g-sync-rail {
+    fill: none;
+    stroke: var(--if1-glass-line);
+    stroke-width: 1.5px;
+    stroke-linecap: round;
+    stroke-dasharray: 1 5;
+  }
+
+  .g-sync-dot {
+    fill: var(--if1-glass-ink);
+  }
+
+  .g-focus {
+    fill: none;
+    stroke: var(--if1-glass-aim);
+    stroke-width: 1.75px;
+    opacity: 0;
+  }
+
+  .g-text {
+    fill: var(--if1-glass-ink);
+    font-family: var(--if1-font-mono);
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .g-cover {
+    fill: var(--if1-glass-panel);
+  }
+
+  .g-caret {
+    fill: var(--if1-glass-aim);
+    opacity: 0;
+  }
+
+  .st-hit,
+  .op-press,
+  .op-spin,
+  .op-late-fill,
+  .op-now-fill,
+  .fi-ok,
+  .fb-lit {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* Resting frames: what each display shows when it does not animate. */
+
+  .op-late-fill,
+  .op-sync-ok,
+  .fi-drop {
+    opacity: 0;
+  }
+
+  .op-sync-dot {
+    transform: translateX(23px);
+  }
+
+  .fi-slide {
+    transform: translateX(-46px);
+  }
+
+  .fi-cover {
+    transform: scaleX(0);
+    transform-box: fill-box;
+    transform-origin: 100% 50%;
+  }
+
+  .fb-dot {
+    transform: translateX(14px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sc-cursor-now {
+      animation: if1-cursor-now 4400ms ease-in-out infinite;
+    }
+
+    .sc-cursor-late {
+      animation: if1-cursor-late 4400ms ease-in-out infinite;
+    }
+
+    .sc-knob-now {
+      animation: if1-knob-now 4400ms ease-out infinite;
+    }
+
+    .sc-knob-late {
+      animation: if1-knob-late 4400ms linear infinite;
+    }
+
+    .sc-fill-now {
+      animation: if1-fill-now 4400ms ease-out infinite;
+    }
+
+    .sc-fill-late {
+      animation: if1-fill-late 4400ms linear infinite;
+    }
+
+    .sc-spin-wrap {
+      animation: if1-spin-wrap 4400ms linear infinite;
+    }
+
+    .sc-spin,
+    .op-spin {
+      animation: if1-turn 760ms linear infinite;
+    }
+
+    .sc-ring-first {
+      animation: if1-click-first 4400ms ease-out infinite;
+    }
+
+    .sc-ring-again {
+      animation: if1-click-again 4400ms ease-out infinite;
+    }
+
+    .sc-ring-glow {
+      animation: if1-glow 4400ms ease-out infinite;
+    }
+
+    .st-cursor {
+      animation: if1-st-cursor 4800ms ease-in-out infinite;
+    }
+
+    .st-tri {
+      animation: if1-st-tri 4800ms ease infinite;
+    }
+
+    .st-held {
+      animation: if1-st-held 4800ms ease infinite;
+    }
+
+    .st-target {
+      animation: if1-st-target 4800ms ease infinite;
+    }
+
+    .st-ring {
+      animation: if1-st-ring 4800ms ease-out infinite;
+    }
+
+    .st-hit {
+      animation: if1-st-hit 4800ms ease-out infinite;
+    }
+
+    .op-press {
+      animation: if1-op-press 4600ms ease infinite;
+    }
+
+    .op-outline {
+      animation: if1-op-outline 4600ms linear infinite;
+    }
+
+    .op-late-fill {
+      animation: if1-op-late-fill 4600ms linear infinite;
+    }
+
+    .op-spin-wrap {
+      animation: if1-op-spin-wrap 4600ms linear infinite;
+    }
+
+    .op-now-fill {
+      animation: if1-op-now-fill 4600ms ease-out infinite;
+    }
+
+    .op-sync-dot {
+      animation: if1-op-sync-dot 4600ms linear infinite;
+    }
+
+    .op-sync-ok {
+      animation: if1-op-sync-ok 4600ms ease infinite;
+    }
+
+    .fi-text {
+      animation: if1-fi-text 5400ms ease infinite;
+    }
+
+    .fi-cover {
+      animation: if1-fi-cover 5400ms linear infinite;
+    }
+
+    .fi-caret {
+      animation: if1-fi-caret 5400ms linear infinite;
+    }
+
+    .fi-focus {
+      animation: if1-fi-focus 5400ms ease infinite;
+    }
+
+    .fi-drop {
+      animation: if1-fi-drop 5400ms ease infinite;
+    }
+
+    .fi-slide {
+      animation: if1-fi-slide 5400ms cubic-bezier(0.5, 0, 0.2, 1) infinite;
+    }
+
+    .fi-ok {
+      animation: if1-fi-ok 5400ms ease-out infinite;
+    }
+
+    .fb-dot {
+      animation: if1-fb-dot 3600ms linear infinite;
+    }
+
+    .fb-lit {
+      animation: if1-fb-lit 3600ms ease infinite;
+    }
+
+    .fb-ring {
+      animation: if1-fb-ring 3600ms ease-out infinite;
+    }
+  }
+
+  @keyframes if1-turn {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  @keyframes if1-cursor-now {
+    0% {
+      opacity: 0;
+      transform: translate(168px, 104px) scale(1);
+    }
+    5% {
+      opacity: 1;
+    }
+    19% {
+      transform: translate(104px, 64px) scale(1);
+    }
+    21% {
+      transform: translate(104px, 64px) scale(0.84);
+    }
+    24%,
+    86% {
+      opacity: 1;
+      transform: translate(104px, 64px) scale(1);
+    }
+    93% {
+      opacity: 0;
+      transform: translate(104px, 64px) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(168px, 104px) scale(1);
+    }
+  }
+
+  @keyframes if1-cursor-late {
+    0% {
+      opacity: 0;
+      transform: translate(168px, 104px) scale(1);
+    }
+    5% {
+      opacity: 1;
+    }
+    19% {
+      transform: translate(104px, 64px) scale(1);
+    }
+    21% {
+      transform: translate(104px, 64px) scale(0.84);
+    }
+    24%,
+    44% {
+      transform: translate(104px, 64px) scale(1);
+    }
+    46% {
+      transform: translate(104px, 64px) scale(0.84);
+    }
+    49%,
+    86% {
+      opacity: 1;
+      transform: translate(104px, 64px) scale(1);
+    }
+    93% {
+      opacity: 0;
+      transform: translate(104px, 64px) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(168px, 104px) scale(1);
+    }
+  }
+
+  @keyframes if1-knob-now {
+    0%,
+    21% {
+      transform: translateX(0);
+    }
+    25% {
+      transform: translateX(39px);
+    }
+    29%,
+    89% {
+      transform: translateX(36px);
+    }
+    95%,
+    100% {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes if1-fill-now {
+    0%,
+    21% {
+      opacity: 0;
+    }
+    26%,
+    89% {
+      opacity: 1;
+    }
+    95%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes if1-knob-late {
+    0% {
+      transform: translateX(0);
+      animation-timing-function: steps(1, end);
+    }
+    66%,
+    89% {
+      transform: translateX(36px);
+      animation-timing-function: ease;
+    }
+    95%,
+    100% {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes if1-fill-late {
+    0% {
+      opacity: 0;
+      animation-timing-function: steps(1, end);
+    }
+    66%,
+    89% {
+      opacity: 1;
+      animation-timing-function: ease;
+    }
+    95%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes if1-spin-wrap {
+    0% {
+      opacity: 0;
+      animation-timing-function: steps(1, end);
+    }
+    24% {
+      opacity: 1;
+      animation-timing-function: steps(1, end);
+    }
+    66%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes if1-click-first {
+    0%,
+    20% {
+      opacity: 0;
+      transform: scale(0.35);
+    }
+    21% {
+      opacity: 0.85;
+      transform: scale(0.35);
+    }
+    33%,
+    100% {
+      opacity: 0;
+      transform: scale(1.5);
+    }
+  }
+
+  @keyframes if1-click-again {
+    0%,
+    45% {
+      opacity: 0;
+      transform: scale(0.35);
+    }
+    46% {
+      opacity: 0.85;
+      transform: scale(0.35);
+    }
+    58%,
+    100% {
+      opacity: 0;
+      transform: scale(1.5);
+    }
+  }
+
+  @keyframes if1-glow {
+    0%,
+    22% {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    25% {
+      opacity: 0.9;
+      transform: scale(0.8);
+    }
+    42%,
+    100% {
+      opacity: 0;
+      transform: scale(1.9);
+    }
+  }
+
+  @keyframes if1-st-cursor {
+    0% {
+      opacity: 0;
+      transform: translate(60px, 32px) scale(1);
+    }
+    6%,
+    16% {
+      opacity: 1;
+      transform: translate(60px, 32px) scale(1);
+    }
+    52% {
+      transform: translate(176px, 118px) scale(1);
+    }
+    56% {
+      transform: translate(176px, 118px) scale(0.84);
+    }
+    60%,
+    88% {
+      opacity: 1;
+      transform: translate(176px, 118px) scale(1);
+    }
+    95%,
+    100% {
+      opacity: 0;
+      transform: translate(176px, 118px) scale(1);
+    }
+  }
+
+  @keyframes if1-st-tri {
+    0% {
+      opacity: 0;
+    }
+    8%,
+    48% {
+      opacity: 1;
+    }
+    56%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes if1-st-held {
+    0%,
+    24% {
+      opacity: 0;
+    }
+    27%,
+    34% {
+      opacity: 1;
+    }
+    39%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes if1-st-target {
+    0%,
+    48% {
+      opacity: 0;
+    }
+    54%,
+    88% {
+      opacity: 1;
+    }
+    95%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes if1-st-ring {
+    0%,
+    55% {
+      opacity: 0;
+      transform: scale(0.35);
+    }
+    56% {
+      opacity: 0.85;
+      transform: scale(0.35);
+    }
+    68%,
+    100% {
+      opacity: 0;
+      transform: scale(1.6);
+    }
+  }
+
+  @keyframes if1-st-hit {
+    0%,
+    57% {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+    63% {
+      opacity: 1;
+      transform: scale(1.35);
+    }
+    68%,
+    88% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    95%,
+    100% {
+      opacity: 0;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes if1-op-press {
+    0%,
+    7% {
+      transform: scale(1);
+    }
+    10% {
+      transform: scale(0.95);
+    }
+    14%,
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes if1-op-outline {
+    0%,
+    11% {
+      opacity: 1;
+      animation-timing-function: steps(1, end);
+    }
+    12%,
+    95% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes if1-op-spin-wrap {
+    0% {
+      opacity: 0;
+      animation-timing-function: steps(1, end);
+    }
+    12% {
+      opacity: 1;
+      animation-timing-function: steps(1, end);
+    }
+    64%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes if1-op-late-fill {
+    0% {
+      opacity: 0;
+      animation-timing-function: steps(1, end);
+    }
+    64%,
+    90% {
+      opacity: 1;
+      animation-timing-function: ease;
+    }
+    96%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes if1-op-now-fill {
+    0%,
+    11% {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+    12% {
+      opacity: 1;
+      transform: scale(0.5);
+    }
+    18% {
+      transform: scale(1.42);
+    }
+    24%,
+    90% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    96%,
+    100% {
+      opacity: 0;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes if1-op-sync-dot {
+    0%,
+    13% {
+      opacity: 0;
+      transform: translateX(0);
+    }
+    16% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    60% {
+      opacity: 1;
+      transform: translateX(46px);
+    }
+    63%,
+    100% {
+      opacity: 0;
+      transform: translateX(46px);
+    }
+  }
+
+  @keyframes if1-op-sync-ok {
+    0%,
+    61% {
+      opacity: 0;
+    }
+    65%,
+    90% {
+      opacity: 1;
+    }
+    96%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes if1-fi-text {
+    0%,
+    90% {
+      opacity: 1;
+    }
+    96%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes if1-fi-cover {
+    0%,
+    6% {
+      transform: scaleX(1);
+      animation-timing-function: steps(13, end);
+    }
+    36%,
+    97% {
+      transform: scaleX(0);
+      animation-timing-function: steps(1, end);
+    }
+    100% {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes if1-fi-caret {
+    0%,
+    6% {
+      opacity: 1;
+      transform: translateX(0);
+      animation-timing-function: steps(13, end);
+    }
+    36% {
+      opacity: 1;
+      transform: translateX(149.5px);
+      animation-timing-function: steps(1, end);
+    }
+    49%,
+    100% {
+      opacity: 0;
+      transform: translateX(149.5px);
+    }
+  }
+
+  @keyframes if1-fi-focus {
+    0%,
+    48% {
+      opacity: 1;
+    }
+    53%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes if1-fi-drop {
+    0%,
+    48% {
+      opacity: 1;
+    }
+    54%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes if1-fi-slide {
+    0%,
+    49% {
+      transform: translateX(0);
+    }
+    58%,
+    100% {
+      transform: translateX(-46px);
+    }
+  }
+
+  @keyframes if1-fi-ok {
+    0%,
+    57% {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    62% {
+      opacity: 1;
+      transform: scale(1.3);
+    }
+    66%,
+    90% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    96%,
+    100% {
+      opacity: 0;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes if1-fb-dot {
+    0%,
+    10% {
+      opacity: 0;
+      transform: translateX(0);
+    }
+    14% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    40% {
+      opacity: 1;
+      transform: translateX(28px);
+    }
+    44%,
+    100% {
+      opacity: 0;
+      transform: translateX(28px);
+    }
+  }
+
+  @keyframes if1-fb-lit {
+    0%,
+    40% {
+      opacity: 0.18;
+      transform: scale(0.94);
+    }
+    46% {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+    52%,
+    86% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    96%,
+    100% {
+      opacity: 0.18;
+      transform: scale(0.94);
+    }
+  }
+
+  @keyframes if1-fb-ring {
+    0%,
+    43% {
+      opacity: 0;
+      transform: scale(1);
+    }
+    45% {
+      opacity: 0.8;
+      transform: scale(1);
+    }
+    62%,
+    100% {
+      opacity: 0;
+      transform: scale(1.5);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .if1-module:hover,
+    .if1-module:active {
+      transform: none;
+    }
+  }
+</style>

@@ -1,0 +1,735 @@
+---
+import ExhibitDemo from '@/components/ExhibitDemo.astro';
+import type { ExhibitMeta } from '@/exhibits/types';
+import './theme.css';
+
+interface Props {
+  exhibit: ExhibitMeta;
+  prev: ExhibitMeta | null;
+  next: ExhibitMeta | null;
+  basePath: string;
+}
+
+const { exhibit, prev, next, basePath } = Astro.props;
+const indexHref = basePath || '/';
+const detailHref = (slug: string) => `${basePath}/details/${slug}`;
+
+const CODE_MAP: Record<string, string> = {
+  'safe-triangle': '01',
+  'optimistic-updates': '02',
+  'forgiving-inputs': '03',
+};
+const exhibitCode = CODE_MAP[exhibit.slug] ?? 'EX';
+---
+
+<header class="in2-topbar page">
+  <div class="in2-topbar-left">
+    <a class="in2-brand" href={indexHref}>
+      details<span class="vh">.</span><span class="wordmark-dot" aria-hidden="true"></span>gallery
+    </a>
+    <span class="in2-sep" aria-hidden="true">/</span>
+    <span class="in2-code">{exhibitCode} · {exhibit.category}</span>
+  </div>
+
+  <div class="in2-topbar-right">
+    <a class="in2-key-btn" href="#exhibit-spec" data-in2-open-spec>
+      <svg class="in2-icon" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="2.25" y="2.25" width="11.5" height="11.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.4" />
+        <path d="M5 5.75h6M5 8.25h6M5 10.75h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+      </svg>
+      Spec
+    </a>
+  </div>
+</header>
+
+<main id="main" class="page in2-exhibit-page">
+  <article aria-labelledby="exhibit-title">
+    <header class="in2-head">
+      <div class="in2-head-title">
+        <h1 id="exhibit-title" class="in2-title">{exhibit.title}</h1>
+        <p class="in2-medium">{exhibit.medium}</p>
+      </div>
+      <div class="in2-head-leds" aria-hidden="true">
+        <span class="in2-led in2-led-off"></span>
+        <span class="in2-led in2-led-on"></span>
+      </div>
+    </header>
+
+    <section class="in2-stage" aria-label="Interactive comparison">
+      <ExhibitDemo slug={exhibit.slug} />
+    </section>
+
+    <details id="exhibit-spec" class="in2-spec">
+      <summary class="in2-spec-summary">
+        <span class="in2-spec-left">
+          <span class="in2-spec-screw" aria-hidden="true"></span>
+          <span class="in2-spec-label">Service manual &amp; specification</span>
+        </span>
+        <span class="in2-spec-right">
+          <span class="in2-spec-tags">Notes · Rules · A11y</span>
+          <span class="in2-spec-toggle" aria-hidden="true">
+            <svg class="in2-spec-chev" viewBox="0 0 16 16">
+              <path
+                d="M4 6 8 10l4-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+        </span>
+      </summary>
+
+      <div class="in2-spec-body">
+        <div class="in2-spec-overview">
+          <p class="in2-spec-desc">{exhibit.description}</p>
+
+          <dl class="in2-rules">
+            <div class="in2-rule">
+              <dt>
+                <span class="in2-led in2-led-on" aria-hidden="true"></span>
+                Do
+              </dt>
+              <dd>{exhibit.doRule}</dd>
+            </div>
+            <div class="in2-rule">
+              <dt>
+                <span class="in2-led in2-led-off" aria-hidden="true"></span>
+                Don’t
+              </dt>
+              <dd>{exhibit.dontRule}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="in2-a11y-grid">
+          <div class="in2-a11y-plate">
+            <h2>Keyboard</h2>
+            <ul>
+              {exhibit.a11y.keyboard.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+
+          <div class="in2-a11y-plate">
+            <h2>Pointer &amp; touch</h2>
+            <ul>
+              {exhibit.a11y.pointerAndTouch.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+
+          <div class="in2-a11y-plate">
+            <h2>Screen readers</h2>
+            <ul>
+              {exhibit.a11y.screenReader.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        </div>
+
+        {
+          exhibit.a11y.motion && (
+            <p class="in2-a11y-motion">
+              <span class="in2-motion-label">Motion</span>
+              <span>{exhibit.a11y.motion}</span>
+            </p>
+          )
+        }
+      </div>
+    </details>
+  </article>
+
+  <nav class="in2-pager" aria-label="Other exhibits">
+    <div class="in2-pager-slot">
+      {
+        prev && (
+          <a class="in2-pager-key" href={detailHref(prev.slug)}>
+            <span class="in2-pager-dir">
+              <svg class="in2-chev" viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d="M10 3.5 5.5 8l4.5 4.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              Previous
+            </span>
+            <span class="in2-pager-title">{prev.title}</span>
+          </a>
+        )
+      }
+    </div>
+
+    <div class="in2-pager-slot in2-pager-next">
+      {
+        next && (
+          <a class="in2-pager-key in2-pager-key-next" href={detailHref(next.slug)}>
+            <span class="in2-pager-dir">
+              Next
+              <svg class="in2-chev" viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d="M6 3.5 10.5 8 6 12.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <span class="in2-pager-title">{next.title}</span>
+          </a>
+        )
+      }
+    </div>
+  </nav>
+</main>
+
+<footer class="in2-footer page">
+  <div class="in2-footer-inner">
+    <span>details.gallery</span>
+    <span>{exhibitCode} · {exhibit.category}</span>
+  </div>
+</footer>
+
+<script>
+  function wireSpecButton() {
+    const btn = document.querySelector<HTMLAnchorElement>('[data-in2-open-spec]');
+    const spec = document.getElementById('exhibit-spec');
+    if (!btn || !(spec instanceof HTMLDetailsElement)) return;
+    if (btn.dataset.wired === 'true') return;
+    btn.dataset.wired = 'true';
+    btn.addEventListener('click', () => {
+      spec.open = true;
+    });
+  }
+
+  wireSpecButton();
+  document.addEventListener('astro:page-load', wireSpecButton);
+</script>
+
+<style>
+  /* ------------------------------------------------------------------------ */
+  /* Compact Dark Hardware Top Bar                                            */
+  /* ------------------------------------------------------------------------ */
+
+  .in2-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+    padding-block: 16px;
+  }
+
+  .in2-topbar-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 10px;
+    min-width: 0;
+  }
+
+  .in2-brand {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .in2-sep {
+    font-family: var(--in2-font-mono);
+    font-size: 0.875rem;
+    color: var(--in2-line-strong);
+  }
+
+  .in2-code {
+    font-family: var(--in2-font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  .in2-key-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 0 13px;
+    background: var(--in2-key);
+    border: 1px solid var(--in2-line-strong);
+    border-radius: var(--radius-control);
+    box-shadow: var(--in2-key-shadow);
+    font-family: var(--in2-font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      transform 80ms ease,
+      box-shadow 80ms ease;
+  }
+
+  .in2-key-btn:hover {
+    background: var(--in2-key-hover);
+    border-color: var(--aim);
+  }
+
+  .in2-key-btn:active {
+    transform: translateY(1.5px);
+    box-shadow: var(--in2-key-shadow-press);
+  }
+
+  .in2-icon {
+    width: 14px;
+    height: 14px;
+    color: var(--aim);
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Minimal Exhibit Header & Immediate Front-and-Center Stage                */
+  /* ------------------------------------------------------------------------ */
+
+  .in2-exhibit-page {
+    padding-bottom: 44px;
+  }
+
+  .in2-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding-block: 18px 20px;
+    border-top: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  }
+
+  .in2-head-title {
+    min-width: 0;
+  }
+
+  .in2-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.85rem, 4.4vw, 2.75rem);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+  }
+
+  .in2-medium {
+    margin-top: 6px;
+    font-family: var(--in2-font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .in2-head-leds {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    background: var(--sunken);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--in2-well-shadow);
+  }
+
+  .in2-led {
+    display: inline-block;
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+
+  .in2-led-off {
+    background: var(--sunken);
+    border: 1.5px solid #596070;
+    box-shadow: var(--in2-led-off);
+  }
+
+  .in2-led-on {
+    background: var(--dot);
+    box-shadow: var(--in2-led-on);
+  }
+
+  .in2-stage {
+    min-width: 0;
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Engraved Rear Service Manual Bay (<details> — SEO-safe, zero JS)         */
+  /* ------------------------------------------------------------------------ */
+
+  .in2-spec {
+    margin-top: 24px;
+    background: var(--sunken);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--in2-well-shadow);
+    scroll-margin-top: 20px;
+    overflow: hidden;
+  }
+
+  .in2-spec-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 14px 16px;
+    background: linear-gradient(180deg, #1d2027 0%, var(--surface) 100%);
+    box-shadow: inset 0 1px 0 var(--in2-specular);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    transition: background-color 120ms ease;
+  }
+
+  .in2-spec-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .in2-spec-summary:hover {
+    background: linear-gradient(180deg, #22262f 0%, #1d2027 100%);
+  }
+
+  .in2-spec[open] .in2-spec-summary {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .in2-spec-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .in2-spec-screw {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #0d0e11;
+    border: 1px solid #3c4250;
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.9);
+  }
+
+  .in2-spec-label {
+    font-family: var(--in2-font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+  }
+
+  .in2-spec-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .in2-spec-tags {
+    font-family: var(--in2-font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .in2-spec-toggle {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    background: var(--in2-key);
+    border: 1px solid var(--in2-line-strong);
+    border-radius: 6px;
+    box-shadow: var(--in2-key-shadow);
+    color: var(--aim);
+  }
+
+  .in2-spec-chev {
+    width: 14px;
+    height: 14px;
+    transition: transform 160ms ease;
+  }
+
+  .in2-spec[open] .in2-spec-chev {
+    transform: rotate(180deg);
+  }
+
+  .in2-spec-body {
+    display: grid;
+    gap: 14px;
+    padding: 14px;
+  }
+
+  @media (min-width: 720px) {
+    .in2-spec-body {
+      gap: 16px;
+      padding: 18px;
+    }
+  }
+
+  .in2-spec-overview {
+    display: grid;
+    gap: 16px;
+    padding: 18px;
+    background: linear-gradient(180deg, var(--in2-module-top) 0%, var(--surface) 100%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--in2-module-shadow);
+  }
+
+  .in2-spec-desc {
+    max-width: 64ch;
+    font-size: 0.96875rem;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+
+  .in2-rules {
+    display: grid;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 760px) {
+    .in2-rules {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+
+  .in2-rule {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .in2-rule dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--in2-font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .in2-rule dd {
+    color: var(--muted);
+  }
+
+  .in2-a11y-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  @media (min-width: 780px) {
+    .in2-a11y-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+  }
+
+  .in2-a11y-plate {
+    padding: 16px;
+    background: linear-gradient(180deg, var(--in2-module-top) 0%, var(--surface) 100%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--in2-module-shadow);
+  }
+
+  .in2-a11y-plate h2 {
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--in2-font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .in2-a11y-plate ul {
+    display: grid;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .in2-a11y-plate li {
+    position: relative;
+    padding-left: 14px;
+  }
+
+  .in2-a11y-plate li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.56em;
+    width: 5px;
+    height: 5px;
+    border-radius: 1px;
+    background: var(--aim);
+  }
+
+  .in2-a11y-motion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    box-shadow: inset 0 1px 0 var(--in2-specular);
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .in2-motion-label {
+    font-family: var(--in2-font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Compact Tactile Prev / Next Hardware Keys                                */
+  /* ------------------------------------------------------------------------ */
+
+  .in2-pager {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  }
+
+  @media (min-width: 640px) {
+    .in2-pager {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .in2-pager-slot {
+    display: flex;
+  }
+
+  .in2-pager-next {
+    justify-content: flex-end;
+  }
+
+  .in2-pager-key {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+    padding: 13px 16px;
+    background: var(--in2-key);
+    border: 1px solid var(--in2-line-strong);
+    border-radius: var(--radius-card);
+    box-shadow: var(--in2-key-shadow);
+    text-decoration: none;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      transform 80ms ease,
+      box-shadow 80ms ease;
+  }
+
+  @media (min-width: 640px) {
+    .in2-pager-key {
+      width: auto;
+      min-width: 220px;
+    }
+  }
+
+  .in2-pager-key-next {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .in2-pager-key:hover {
+    background: var(--in2-key-hover);
+    border-color: var(--aim);
+  }
+
+  .in2-pager-key:active {
+    transform: translateY(1.5px);
+    box-shadow: var(--in2-key-shadow-press);
+  }
+
+  .in2-pager-dir {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--in2-font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .in2-chev {
+    width: 13px;
+    height: 13px;
+    color: var(--aim);
+  }
+
+  .in2-pager-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.0625rem;
+    color: var(--ink);
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Minimal 1-Line Hardware Footer                                           */
+  /* ------------------------------------------------------------------------ */
+
+  .in2-footer {
+    padding-bottom: 32px;
+  }
+
+  .in2-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+    font-family: var(--in2-font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .in2-key-btn:active,
+    .in2-pager-key:active {
+      transform: none;
+    }
+
+    .in2-spec-chev {
+      transition: none;
+    }
+  }
+</style>
