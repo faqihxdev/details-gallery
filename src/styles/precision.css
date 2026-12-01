@@ -269,7 +269,8 @@
   display: inline-block;
   width: 0.215em;
   height: 0.215em;
-  margin-inline: 0.055em 0.06em;
+  /* Compensate for -0.042em letter-spacing after "s" and the open left curve of "g". */
+  margin-inline: 0.1em 0.042em;
   border-radius: 50%;
   background: radial-gradient(
     circle at 42% 30%,
@@ -647,33 +648,88 @@
 
 :root[data-theme="light"] .fn-exhibit {
   display: grid;
-  gap: clamp(22px, 3vw, 32px);
-  padding-top: clamp(24px, 3.4vw, 40px);
+  gap: clamp(20px, 2.8vw, 28px);
+  padding-top: clamp(28px, 4.2vw, 48px);
   padding-bottom: clamp(44px, 5vw, 64px);
 }
 
 :root[data-theme="light"] .fn-exhibit-title-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 6px 24px;
+  gap: 12px 24px;
   padding-inline: 2px;
+}
+
+:root[data-theme="light"] .fn-exhibit-title-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+:root[data-theme="light"] .fn-back-key {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background:
+    var(--fn-keycap-bg) padding-box,
+    var(--fn-keycap-rim) border-box;
+  box-shadow: var(--fn-shadow-keycap);
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 360ms var(--fn-spring),
+    box-shadow 200ms var(--fn-settle);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="light"] .fn-back-key:hover {
+    transform: translateY(-0.5px);
+    background:
+      var(--fn-keycap-hover-bg) padding-box,
+      var(--fn-keycap-rim) border-box;
+    box-shadow: var(--fn-shadow-keycap-hover);
+  }
+
+  :root[data-theme="light"] .fn-back-key:hover .fn-back-arrow {
+    transform: translateX(-2px);
+    color: var(--ink);
+  }
+}
+
+:root[data-theme="light"] .fn-back-key:active {
+  transform: translateY(1.5px);
+  box-shadow: var(--fn-shadow-keycap-press);
+  transition:
+    transform 60ms var(--fn-press-ease),
+    box-shadow 60ms var(--fn-press-ease);
 }
 
 :root[data-theme="light"] .fn-exhibit-title {
   font-family: var(--font-display);
-  font-size: clamp(1.875rem, 3.5vw, 2.625rem);
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 1.08;
   letter-spacing: -0.036em;
   color: var(--ink);
 }
 
-:root[data-theme="light"] .fn-exhibit-medium {
-  font-size: 0.9375rem;
+:root[data-theme="light"] .fn-exhibit-index {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--fn-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
-  letter-spacing: -0.008em;
 }
 
 /* ========================================================================

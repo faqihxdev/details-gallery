@@ -77,38 +77,29 @@ const jsonLd = [
   keywords={exhibit.keywords}
   {jsonLd}
 >
-  <header class="fn-topbar">
-    <div class="fn-page fn-topbar-inner">
-      <a class="fn-brand-link" href="/" aria-label="Back to details.gallery catalog">
-        <svg class="fn-back-arrow" viewBox="0 0 16 16" aria-hidden="true">
-          <path
-            d="M10 3.5 5.5 8 10 12.5"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-        <span class="fn-brand-text">
-          details<span class="vh">.</span><span class="fn-wordmark-dot" aria-hidden="true"></span>gallery
-        </span>
-      </a>
-
-      <div class="fn-topbar-meta">
-        <span class="fn-topbar-code">{codeNumber}</span>
-        <span class="fn-topbar-sep" aria-hidden="true">/</span>
-        <span class="fn-topbar-name">{exhibit.title}</span>
-      </div>
-    </div>
-  </header>
-
   <main id="main" class="fn-page fn-exhibit">
-    <section class="fn-exhibit-head">
+    <header class="fn-exhibit-head">
       <div class="fn-exhibit-title-row">
-        <h1 class="fn-exhibit-title">{exhibit.title}</h1>
+        <div class="fn-exhibit-title-group">
+          <a class="fn-back-key" href="/" aria-label="Back to details.gallery">
+            <svg class="fn-back-arrow" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M10 3.5 5.5 8 10 12.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+          <h1 class="fn-exhibit-title">{exhibit.title}</h1>
+        </div>
+        <span class="fn-exhibit-index" aria-label={`Exhibit ${Number(codeNumber)} of ${EXHIBITS.length}`}>
+          {codeNumber}<span class="fn-topbar-sep" aria-hidden="true">/</span>{String(EXHIBITS.length).padStart(2, '0')}
+        </span>
       </div>
-    </section>
+    </header>
 
     <section class="fn-demo-stage" aria-label="Interactive comparison">
       <ExhibitDemo slug={exhibit.slug} />

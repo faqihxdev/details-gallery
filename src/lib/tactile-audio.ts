@@ -34,7 +34,7 @@ const STORAGE_KEY = 'dg-tactile-sound';
 const TACTILE_EVENT = 'dg:tactile';
 
 const KEY_SELECTOR =
-  '.fn-module-card, .fn-brand-link, .fn-paddle, .sample, .save, .key, .sub-item, .menu-item, .retry, .like, [data-sound-toggle]';
+  '.fn-module-card, .fn-brand-link, .fn-back-key, .fn-paddle, .sample, .save, .key, .sub-item, .menu-item, .retry, .like, [data-sound-toggle]';
 const DARK_CAP_SELECTOR = '.save, .key-dark, .key-danger';
 const DARK_KEY_SELECTOR = `${DARK_CAP_SELECTOR}, .menu-item[aria-expanded="true"]`;
 
