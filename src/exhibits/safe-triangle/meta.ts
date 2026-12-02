@@ -23,7 +23,6 @@ export const meta: ExhibitMeta = {
     'Hold the submenu open while the pointer travels inside the triangle. Let go once it leaves the triangle or rests for a moment.',
   dontRule:
     'Make people trace an L-shaped path around other items. Don’t add a fixed delay to every hover either, which makes the whole menu feel slow.',
-  tryPrompt: 'Point at Fruit, then move straight to Passionfruit.',
   a11y: {
     keyboard: [
       'The category list is one tab stop: ArrowUp and ArrowDown switch categories, and Tab or ArrowRight enters the open submenu.',

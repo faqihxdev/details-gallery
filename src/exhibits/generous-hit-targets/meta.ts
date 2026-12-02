@@ -22,7 +22,6 @@ export const meta: ExhibitMeta = {
     'Extend the clickable area of small controls to at least 44 by 44 px with padding or a pseudo-element, and space neighbours so their areas don’t overlap.',
   dontRule:
     'Make the hit area the size of the glyph. Don’t enlarge the icon to compensate either, which only adds visual weight.',
-  tryPrompt: 'Press or tap each icon slightly off-centre.',
   a11y: {
     keyboard: [
       'Every icon is a real button: Tab reaches it, and Space or Enter toggles it.',

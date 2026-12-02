@@ -23,7 +23,6 @@ export const meta: ExhibitMeta = {
     'Animate from the element’s current position and velocity toward the newest target, so input is accepted at any moment and the motion never restarts or jumps.',
   dontRule:
     'Block input until a transition finishes, or restart it from one end. Don’t reverse a fixed-duration tween by snapping its velocity to zero either, which shows as a hitch.',
-  tryPrompt: 'Press Toggle twice rapidly while the panel is mid-flight.',
   a11y: {
     keyboard: [
       'Each Toggle is a button: Space or Enter works at any moment, including while the panel is moving.',

@@ -23,7 +23,6 @@ export const meta: ExhibitMeta = {
     'Share one delay across a group of tooltips. Wait before the first, show the rest at once while the group is warm, and let it cool about a third of a second after the pointer leaves.',
   dontRule:
     'Charge the full delay on every icon. Don’t drop the delay altogether either, which makes tooltips flash under every passing pointer.',
-  tryPrompt: 'Point at or tap one icon until its label appears, then sweep across.',
   a11y: {
     keyboard: [
       'Each toolbar is one tab stop: Left and Right Arrow move between tools, and Home and End jump to the ends.',

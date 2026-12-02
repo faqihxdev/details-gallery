@@ -78,6 +78,7 @@
 
   function leave() {
     hoverIndex = null;
+    suppressTouchToggle = false;
     clearTimeout(openTimer);
     clearTimeout(touchTimer);
     openIndex = null;
@@ -141,8 +142,9 @@
   }
 
   function toggle(e: MouseEvent, index: number) {
-    if (suppressTouchToggle) {
-      suppressTouchToggle = false;
+    const suppress = suppressTouchToggle;
+    suppressTouchToggle = false;
+    if (suppress && e.detail !== 0) {
       return;
     }
     const tool = TOOLS[index];
@@ -169,6 +171,9 @@
         onpointerenter={(e) => e.pointerType !== 'touch' && enter(index)}
         onpointerleave={(e) => e.pointerType !== 'touch' && leave()}
         onpointerdown={(e) => onPointerDown(e, index)}
+        onpointercancel={() => {
+          suppressTouchToggle = false;
+        }}
       >
         <button
           type="button"

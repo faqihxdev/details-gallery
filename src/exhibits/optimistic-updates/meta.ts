@@ -23,7 +23,6 @@ export const meta: ExhibitMeta = {
     'Update instantly for actions that nearly always succeed and are easy to take back. When one fails, say so and offer a retry.',
   dontRule:
     'Use it for payments, sending messages or anything people can’t undo. Never roll back without telling them.',
-  tryPrompt: 'Press Like with a slow network, then make requests fail.',
   a11y: {
     keyboard: [
       'Space or Enter toggles the like button immediately without losing focus while the request is in flight.',

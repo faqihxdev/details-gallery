@@ -27,7 +27,6 @@ export interface ExhibitMeta {
   keywords: string[];
   doRule: string;
   dontRule: string;
-  tryPrompt?: string;
   a11y: ExhibitA11yNotes;
   publishedAt: string;
   updatedAt: string;

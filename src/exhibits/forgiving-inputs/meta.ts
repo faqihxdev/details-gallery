@@ -23,7 +23,6 @@ export const meta: ExhibitMeta = {
     'Accept common formats and tidy them up. Show an error when the person leaves the field, then clear it as soon as the number is fixed.',
   dontRule:
     'Reject spaces, cut pasted text short with a hard length limit, or flag an error on the first keystroke.',
-  tryPrompt: 'Try each sample in both fields, then press Save number.',
   a11y: {
     keyboard: [
       'Tabbing out of the forgiving field triggers blur validation without interrupting typing mid-entry.',
