@@ -7,12 +7,6 @@
   min-width: 0;
 }
 
-.exhibit-try {
-  max-width: 44em;
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
 .exhibit-pair {
   display: grid;
   gap: 16px;

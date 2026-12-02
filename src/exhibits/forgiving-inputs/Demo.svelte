@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { meta } from './meta';
   import { PHONE_SAMPLES, readPhone } from './phone';
 
   const STRICT_MAX_LENGTH = 8;
@@ -96,10 +95,6 @@
 </script>
 
 <div class="exhibit-plinth">
-  {#if meta.tryPrompt}
-    <p class="exhibit-try">{meta.tryPrompt}</p>
-  {/if}
-
   <div class="samples">
     <p id="samples-label">Fill both fields with</p>
     <ul class="sample-list" aria-labelledby="samples-label">
@@ -141,10 +136,10 @@
           class="status form-result"
           class:is-hit={strictResultState === 'hit'}
           class:is-miss={strictResultState === 'miss'}
-          role="status"
         >
-          {strictResult}
+          {strictResult || 'Try a sample above, then press Save number.'}
         </p>
+        <p class="vh" role="status">{strictResult}</p>
       </form>
     </figure>
 
@@ -180,10 +175,10 @@
           class="status form-result"
           class:is-hit={goodResultState === 'hit'}
           class:is-miss={goodResultState === 'miss'}
-          role="status"
         >
-          {goodResult}
+          {goodResult || 'Try a sample above, then press Save number.'}
         </p>
+        <p class="vh" role="status">{goodResult}</p>
       </form>
     </figure>
   </div>

@@ -189,47 +189,41 @@ const jsonLd = [
 
     {
       (prev || next) && (
-        <nav class="fn-paddles" aria-label="Adjacent exhibits">
-          {prev ? (
-            <a class="fn-paddle fn-paddle-prev" href={`/details/${prev.slug}`}>
-              <span class="fn-paddle-dir">
-                <svg viewBox="0 0 16 16" aria-hidden="true">
+        <nav class="fn-paddles" aria-label="More exhibits">
+          {prev && (
+            <a class="fn-paddle fn-paddle-prev" href={`/details/${prev.slug}`} rel="prev">
+              <span class="fn-paddle-key" aria-hidden="true">
+                <svg viewBox="0 0 16 16">
                   <path
                     d="M10 3.5 5.5 8 10 12.5"
                     fill="none"
                     stroke="currentColor"
-                    stroke-width="1.6"
+                    stroke-width="1.75"
                     stroke-linecap="round"
                     stroke-linejoin="round"
                   />
                 </svg>
-                Previous
               </span>
               <span class="fn-paddle-title">{prev.title}</span>
             </a>
-          ) : (
-            <span class="fn-paddle-spacer" aria-hidden="true" />
           )}
 
-          {next ? (
-            <a class="fn-paddle fn-paddle-next" href={`/details/${next.slug}`}>
-              <span class="fn-paddle-dir">
-                Next
-                <svg viewBox="0 0 16 16" aria-hidden="true">
+          {next && (
+            <a class="fn-paddle fn-paddle-next" href={`/details/${next.slug}`} rel="next">
+              <span class="fn-paddle-title">{next.title}</span>
+              <span class="fn-paddle-key" aria-hidden="true">
+                <svg viewBox="0 0 16 16">
                   <path
                     d="M6 3.5 10.5 8 6 12.5"
                     fill="none"
                     stroke="currentColor"
-                    stroke-width="1.6"
+                    stroke-width="1.75"
                     stroke-linecap="round"
                     stroke-linejoin="round"
                   />
                 </svg>
               </span>
-              <span class="fn-paddle-title">{next.title}</span>
             </a>
-          ) : (
-            <span class="fn-paddle-spacer" aria-hidden="true" />
           )}
         </nav>
       )

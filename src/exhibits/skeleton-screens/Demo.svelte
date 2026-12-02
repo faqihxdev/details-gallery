@@ -1,6 +1,5 @@
 <script lang="ts">
   import LoadCard from './LoadCard.svelte';
-  import { meta } from './meta';
   import { LOAD_TIME } from './post';
 
   let delay = $state(LOAD_TIME.initial);
@@ -12,10 +11,6 @@
 </script>
 
 <div class="exhibit-plinth">
-  {#if meta.tryPrompt}
-    <p class="exhibit-try">{meta.tryPrompt}</p>
-  {/if}
-
   <div class="controls" role="group" aria-label="Simulated loading">
     <label class="control" for="load-time">
       Load time

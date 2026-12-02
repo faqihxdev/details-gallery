@@ -30,6 +30,7 @@
   let dialogEl: HTMLDivElement | undefined = $state();
   let cancelEl: HTMLButtonElement | undefined = $state();
   let confirmEl: HTMLButtonElement | undefined = $state();
+  let toastEl: HTMLDivElement | undefined = $state();
   let undoEl: HTMLButtonElement | undefined = $state();
   let resetEl: HTMLButtonElement | undefined = $state();
 
@@ -112,6 +113,12 @@
 
     await tick();
     if (isUndo && stageEl) playTactile(stageEl, 'drawer-open', 0.5);
+    if (isUndo && toastEl) {
+      const rect = toastEl.getBoundingClientRect();
+      if (rect.bottom > window.innerHeight - 12 || rect.top < 12) {
+        toastEl.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+      }
+    }
     if (!moveFocus) return;
     const neighbour = notes[index] ?? notes[index - 1];
     if (neighbour) document.getElementById(deleteId(neighbour))?.focus();
@@ -262,6 +269,7 @@
         class="toast"
         role="group"
         aria-label="Undo delete"
+        bind:this={toastEl}
         transition:fly={{ y: 14, duration: ms(300), easing: backOut }}
         onpointerenter={() => (hovering = true)}
         onpointerleave={() => (hovering = false)}
@@ -296,7 +304,16 @@
 
   <div class="notes-foot" class:has-removed={removedCount > 0} inert={asking}>
     <p class="status notes-status" aria-hidden={isUndo && trash.length > 0 ? 'true' : undefined}>
-      {isUndo && trash.length > 0 ? 'Undo window open.' : statusText}
+      {#if isUndo && trash.length > 0}
+        Undo window open.
+      {:else if statusText}
+        {statusText}
+      {:else if isUndo}
+        <span class="status-idle-pointer">Delete a note, then restore with Undo or {shortcut}.</span>
+        <span class="status-idle-touch">Delete a note, then restore it with Undo.</span>
+      {:else}
+        Delete a note to see the confirmation dialog.
+      {/if}
     </p>
     {#if removedCount > 0}
       <button type="button" class="key key-small notes-reset" bind:this={resetEl} onclick={reset}>

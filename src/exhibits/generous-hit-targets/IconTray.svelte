@@ -172,10 +172,15 @@
   class="status"
   class:is-hit={statusState === 'hit'}
   class:is-miss={statusState === 'miss'}
-  aria-live="polite"
 >
-  {statusText}
+  {#if statusText}
+    {statusText}
+  {:else}
+    <span class="status-idle-pointer">Click slightly beside an icon rather than dead centre.</span>
+    <span class="status-idle-touch">Tap slightly beside an icon rather than dead centre.</span>
+  {/if}
 </p>
+<p class="vh" aria-live="polite">{statusText}</p>
 
 <style>
   .tray-bed {

@@ -152,17 +152,14 @@
   </div>
 
   <div class="post-foot" class:has-retry={retryTarget !== null}>
-    <p
-      class="status post-error"
-      class:is-miss={Boolean(errorMessage)}
-      aria-live="polite"
-    >
-      {errorMessage}
+    <p class="status post-error" class:is-miss={Boolean(errorMessage)}>
+      {errorMessage || 'Press Like, or turn on failure above to test rollback.'}
     </p>
     {#if retryTarget !== null}
       <button type="button" class="key key-small retry" onclick={onRetry}>Try again</button>
     {/if}
   </div>
+  <p class="vh" aria-live="polite">{errorMessage}</p>
 </article>
 
 <style>

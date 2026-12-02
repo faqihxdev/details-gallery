@@ -220,7 +220,15 @@
   <span class="tally-item">Waited <span class="readout">{(waited / 1000).toFixed(1)} s</span></span>
 </p>
 
-<p class="status" class:is-hit={statusInstant}>{statusText}</p>
+<p class="status" class:is-hit={statusInstant}>
+  {#if statusText}
+    {statusText}
+  {:else}
+    <span class="status-idle-pointer">Point at one icon until its label appears, then sweep across.</span>
+    <span class="status-idle-touch">Tap one icon to reveal its label, then tap across.</span>
+  {/if}
+</p>
+<p class="vh" aria-live="polite">{statusText}</p>
 
 <style>
   /* The headroom above the toolbar is where labels open. */

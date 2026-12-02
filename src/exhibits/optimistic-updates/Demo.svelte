@@ -1,6 +1,5 @@
 <script lang="ts">
   import LikeCard from './LikeCard.svelte';
-  import { meta } from './meta';
 
   let delay = $state(1200);
   let fail = $state(false);
@@ -9,10 +8,6 @@
 </script>
 
 <div class="exhibit-plinth">
-  {#if meta.tryPrompt}
-    <p class="exhibit-try">{meta.tryPrompt}</p>
-  {/if}
-
   <div class="controls" role="group" aria-label="Simulated network">
     <label class="control" for="net-delay">
       Network delay

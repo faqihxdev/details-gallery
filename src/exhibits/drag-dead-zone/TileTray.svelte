@@ -371,10 +371,10 @@
   class="status"
   class:is-hit={statusState === 'hit'}
   class:is-miss={statusState === 'miss'}
-  aria-live="polite"
 >
-  {statusText}
+  {statusText || 'Click a tile with a slight wiggle, or drag one to reorder.'}
 </p>
+<p class="vh" aria-live="polite">{statusText}</p>
 
 <style>
   .tray-bed {

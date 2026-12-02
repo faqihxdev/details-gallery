@@ -1,6 +1,5 @@
 <script lang="ts">
   import Shutter from './Shutter.svelte';
-  import { meta } from './meta';
 
   const SPEED = { min: 25, max: 100, step: 25, initial: 50 };
 
@@ -14,10 +13,6 @@
 </script>
 
 <div class="exhibit-plinth">
-  {#if meta.tryPrompt}
-    <p class="exhibit-try">{meta.tryPrompt}</p>
-  {/if}
-
   <div class="controls" role="group" aria-label="Playback">
     <label class="control" for="motion-speed">
       Speed

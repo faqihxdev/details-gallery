@@ -1,15 +1,10 @@
 <script lang="ts">
   import IconTray from './IconTray.svelte';
-  import { meta } from './meta';
 
   let showPads = $state(true);
 </script>
 
 <div class="exhibit-plinth">
-  {#if meta.tryPrompt}
-    <p class="exhibit-try">{meta.tryPrompt}</p>
-  {/if}
-
   <div class="exhibit-pair">
     <figure class="specimen specimen-without">
       <figcaption>

@@ -42,8 +42,12 @@
 
   const plotY = (x: number) => PLOT.height - PLOT.inset - x * (PLOT.height - PLOT.inset * 2);
 
+  const TRAVEL_RATIO = ((1 - SHUTTER_SHARE) / SHUTTER_SHARE) * 100;
+
   function render() {
-    railEl?.style.setProperty('--x', body.x.toFixed(4));
+    if (shutterEl) {
+      shutterEl.style.transform = `translateX(${(body.x * TRAVEL_RATIO).toFixed(3)}%)`;
+    }
     if (!plotEl) return;
     trace.push(body.x);
     trace.shift();
@@ -191,10 +195,10 @@
   class="status"
   class:is-hit={statusState === 'hit'}
   class:is-miss={statusState === 'miss'}
-  aria-live="polite"
 >
-  {statusText}
+  {statusText || 'Press Toggle twice quickly while the panel is moving.'}
 </p>
+<p class="vh" aria-live="polite">{statusText}</p>
 
 <style>
   /* A milled channel. The window on its floor is uncovered as the shutter
@@ -211,11 +215,9 @@
     background: linear-gradient(180deg, #e8e4db 0%, #efece5 32%, #f3f0e9 100%);
   }
 
-  /* The rail's width is the unit of travel: 100cqw from stop to stop. */
   .rail {
     position: absolute;
     inset: 8px;
-    container-type: inline-size;
   }
 
   .window {
@@ -262,7 +264,7 @@
       0 3px 2px hsl(var(--fn-shadow-hue) / 0.2),
       0 7px 10px -3px hsl(var(--fn-shadow-hue) / 0.17),
       0 15px 18px -12px hsl(var(--fn-shadow-hue) / 0.22);
-    transform: translateX(calc(var(--x, 0) * (1 - var(--share)) * 100cqw));
+    transform: translateX(0%);
     will-change: transform;
   }
 

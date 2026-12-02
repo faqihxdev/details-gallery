@@ -408,11 +408,17 @@
     class="status"
     class:is-hit={statusState === 'hit'}
     class:is-miss={statusState === 'miss'}
-    aria-live="polite"
   >
-    {statusText}
+    {#if statusText}
+      {statusText}
+    {:else}
+      <span class="status-idle-pointer">Point at Fruit, then move straight to Passionfruit.</span>
+      <span class="status-idle-touch">Press Replay path to see the diagonal sweep.</span>
+    {/if}
   </p>
 </div>
+
+<p class="vh" aria-live="polite">{statusText}</p>
 
 <style>
   .stage {

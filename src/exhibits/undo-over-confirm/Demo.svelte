@@ -1,16 +1,8 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import NoteList from './NoteList.svelte';
 
   let confirmOpen = $state(false);
-  let isMac = $state(false);
   let withoutBayEl: HTMLElement | undefined = $state();
-
-  const shortcut = $derived(isMac ? '⌘Z' : 'Ctrl+Z');
-
-  onMount(() => {
-    isMac = /Mac|iPhone|iPad/.test(navigator.userAgent);
-  });
 
   function refocusModal() {
     const dialog = withoutBayEl?.querySelector<HTMLElement>('[role="alertdialog"]');
@@ -21,7 +13,7 @@
   $effect(() => {
     if (!confirmOpen || typeof document === 'undefined') return;
     const targets = document.querySelectorAll<HTMLElement>(
-      '.skip, .fn-exhibit-head, .exhibit-try, .fn-spec-section, .fn-paddles, .fn-colophon',
+      '.skip, .fn-exhibit-head, .fn-spec-section, .fn-paddles, .fn-colophon',
     );
     const previous = Array.from(targets, (el) => [el, el.inert] as const);
     for (const el of targets) el.inert = true;
@@ -37,13 +29,6 @@
 {/if}
 
 <div class="exhibit-plinth">
-  <p class="exhibit-try exhibit-try-pointer">
-    Delete notes on both sides; restore with Undo or {shortcut}.
-  </p>
-  <p class="exhibit-try exhibit-try-touch">
-    Delete notes on both sides, then restore them with Undo.
-  </p>
-
   <div class="exhibit-pair">
     <figure
       class="specimen specimen-without"
@@ -80,19 +65,5 @@
   .is-modal-host {
     position: relative;
     z-index: 41;
-  }
-
-  .exhibit-try-touch {
-    display: none;
-  }
-
-  @media (hover: none) {
-    .exhibit-try-pointer {
-      display: none;
-    }
-
-    .exhibit-try-touch {
-      display: block;
-    }
   }
 </style>
