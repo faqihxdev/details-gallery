@@ -18,8 +18,8 @@
   --ok: #2c6a3c;
 
   /* Typography */
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
 
   /* Geometry & layout */
   --gutter: 16px;
@@ -27,40 +27,6 @@
   --radius-card: 14px;
   --radius-control: 8px;
   --radius-pill: 999px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --wall: #1d1f22;
-    --surface: #282b2f;
-    --sunken: #222428;
-    --ink: #ebece8;
-    --muted: #a2a7ae;
-    --line: #3d4147;
-    --dot: #f0533f;
-    --aim: #85a2ff;
-    --aim-soft: rgb(133 162 255 / 0.14);
-    --aim-strong: rgb(133 162 255 / 0.26);
-    --error: #ff8a7a;
-    --ok: #7fcf93;
-  }
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --wall: #1d1f22;
-  --surface: #282b2f;
-  --sunken: #222428;
-  --ink: #ebece8;
-  --muted: #a2a7ae;
-  --line: #3d4147;
-  --dot: #f0533f;
-  --aim: #85a2ff;
-  --aim-soft: rgb(133 162 255 / 0.14);
-  --aim-strong: rgb(133 162 255 / 0.26);
-  --error: #ff8a7a;
-  --ok: #7fcf93;
 }
 
 @media (min-width: 720px) {

@@ -28,6 +28,13 @@
   animation-fill-mode: both;
 }
 
+:root[data-theme="light"] .fn-sim[data-offscreen="true"],
+:root[data-theme="light"] .fn-sim[data-offscreen="true"] *,
+:root[data-theme="light"] .fn-sim[data-offscreen="true"] *::before,
+:root[data-theme="light"] .fn-sim[data-offscreen="true"] *::after {
+  animation-play-state: paused !important;
+}
+
 /* Model body: a white moulded slab resting on the well floor */
 
 :root[data-theme="light"] .fn-mini {
@@ -534,17 +541,20 @@
 
 :root[data-theme="light"] .fn-fi-typed {
   display: inline-block;
-  width: 0;
+  width: 13ch;
   white-space: pre;
-  overflow: hidden;
+  clip-path: inset(0 13ch 0 0);
   animation-name: fn-fi-type;
   animation-timing-function: step-end;
 }
 
 :root[data-theme="light"] .fn-fi-caret {
-  flex: none;
+  position: absolute;
+  left: 0;
+  top: 50%;
   width: 1.5px;
   height: 15px;
+  margin-top: -7.5px;
   margin-left: 1px;
   border-radius: 1px;
   background: var(--aim);
@@ -564,7 +574,7 @@
     0 2.5px 3px hsl(var(--fn-shadow-hue) / 0.14);
   font-family: var(--fn-mono);
   font-size: 0.6875rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
   color: var(--muted);
   opacity: 0;
@@ -585,7 +595,7 @@
   left: 0;
   font-family: var(--fn-mono);
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -616,48 +626,6 @@
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation-name: fn-fi-check-draw;
-}
-
-/* ---------- Fallback model for exhibits without a bespoke miniature ---------- */
-
-:root[data-theme="light"] .fn-fb-module {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  width: auto;
-  padding: 14px 18px;
-}
-
-:root[data-theme="light"] .fn-fb-channel {
-  position: relative;
-  width: 52px;
-  height: 26px;
-  border-radius: 999px;
-  background: var(--fn-well-bg);
-  box-shadow: var(--fn-shadow-well-shallow);
-}
-
-:root[data-theme="light"] .fn-fb-knob {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--fn-keycap-bg);
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 1px 0 var(--fn-chamfer-deep),
-    0 2px 3px hsl(var(--fn-shadow-hue) / 0.3);
-  animation-name: fn-fb-slide;
-}
-
-:root[data-theme="light"] .fn-fb-led {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #bdb7ab;
-  animation-name: fn-fb-led;
 }
 
 /* ==========================================================================
@@ -1239,78 +1207,142 @@
 /* Forgiving inputs: type it the way it was written down, leave, watch it tidy */
 @keyframes fn-fi-type {
   0% {
-    width: 0;
+    clip-path: inset(0 13ch 0 0);
   }
   5% {
-    width: 1ch;
+    clip-path: inset(0 12ch 0 0);
   }
   7.2% {
-    width: 2ch;
+    clip-path: inset(0 11ch 0 0);
   }
   9% {
-    width: 3ch;
+    clip-path: inset(0 10ch 0 0);
   }
   11.2% {
-    width: 4ch;
+    clip-path: inset(0 9ch 0 0);
   }
   14.6% {
-    width: 5ch;
+    clip-path: inset(0 8ch 0 0);
   }
   16.4% {
-    width: 6ch;
+    clip-path: inset(0 7ch 0 0);
   }
   18.4% {
-    width: 7ch;
+    clip-path: inset(0 6ch 0 0);
   }
   20.2% {
-    width: 8ch;
+    clip-path: inset(0 5ch 0 0);
   }
   23.2% {
-    width: 9ch;
+    clip-path: inset(0 4ch 0 0);
   }
   25.6% {
-    width: 10ch;
+    clip-path: inset(0 3ch 0 0);
   }
   27.4% {
-    width: 11ch;
+    clip-path: inset(0 2ch 0 0);
   }
   29.4% {
-    width: 12ch;
+    clip-path: inset(0 1ch 0 0);
   }
   31.2%,
   91% {
-    width: 13ch;
+    clip-path: inset(0 0 0 0);
   }
   92%,
   100% {
-    width: 0;
+    clip-path: inset(0 13ch 0 0);
   }
 }
 
 @keyframes fn-fi-caret {
   0% {
     opacity: 1;
+    transform: translateX(0ch);
   }
   2.4% {
     opacity: 0;
+    transform: translateX(0ch);
   }
-  4.8%,
+  4.8% {
+    opacity: 1;
+    transform: translateX(0ch);
+  }
+  5% {
+    opacity: 1;
+    transform: translateX(1ch);
+  }
+  7.2% {
+    opacity: 1;
+    transform: translateX(2ch);
+  }
+  9% {
+    opacity: 1;
+    transform: translateX(3ch);
+  }
+  11.2% {
+    opacity: 1;
+    transform: translateX(4ch);
+  }
+  14.6% {
+    opacity: 1;
+    transform: translateX(5ch);
+  }
+  16.4% {
+    opacity: 1;
+    transform: translateX(6ch);
+  }
+  18.4% {
+    opacity: 1;
+    transform: translateX(7ch);
+  }
+  20.2% {
+    opacity: 1;
+    transform: translateX(8ch);
+  }
+  23.2% {
+    opacity: 1;
+    transform: translateX(9ch);
+  }
+  25.6% {
+    opacity: 1;
+    transform: translateX(10ch);
+  }
+  27.4% {
+    opacity: 1;
+    transform: translateX(11ch);
+  }
+  29.4% {
+    opacity: 1;
+    transform: translateX(12ch);
+  }
+  31.2%,
   33.5% {
     opacity: 1;
+    transform: translateX(13ch);
   }
   36.5% {
     opacity: 0;
+    transform: translateX(13ch);
   }
   39.5% {
     opacity: 1;
+    transform: translateX(13ch);
   }
   42.5%,
+  91.9% {
+    opacity: 0;
+    transform: translateX(13ch);
+  }
+  92%,
   93.5% {
     opacity: 0;
+    transform: translateX(0ch);
   }
   94%,
   100% {
     opacity: 1;
+    transform: translateX(0ch);
   }
 }
 
@@ -1512,71 +1544,6 @@
   }
 }
 
-@keyframes fn-fb-slide {
-  0%,
-  12% {
-    transform: translateX(0);
-    animation-timing-function: linear(
-      0,
-      0.012 1.8%,
-      0.049 3.8%,
-      0.193 8.2%,
-      0.592 17.5%,
-      0.822 24.4%,
-      0.962 30.8%,
-      1.028 36.8%,
-      1.044 42.6%,
-      1.031 50.2%,
-      1.006 60.4%,
-      0.996 71.2%,
-      1.001 84.5%,
-      1
-    );
-  }
-  22%,
-  76% {
-    transform: translateX(26px);
-    animation-timing-function: linear(
-      0,
-      0.012 1.8%,
-      0.049 3.8%,
-      0.193 8.2%,
-      0.592 17.5%,
-      0.822 24.4%,
-      0.962 30.8%,
-      1.028 36.8%,
-      1.044 42.6%,
-      1.031 50.2%,
-      1.006 60.4%,
-      0.996 71.2%,
-      1.001 84.5%,
-      1
-    );
-  }
-  86%,
-  100% {
-    transform: translateX(0);
-  }
-}
-
-@keyframes fn-fb-led {
-  0%,
-  16% {
-    background-color: #bdb7ab;
-    box-shadow: 0 0 0 0 rgb(220 59 36 / 0);
-  }
-  22%,
-  76% {
-    background-color: #dc3b24;
-    box-shadow: 0 0 7px 1px rgb(220 59 36 / 0.45);
-  }
-  82%,
-  100% {
-    background-color: #bdb7ab;
-    box-shadow: 0 0 0 0 rgb(220 59 36 / 0);
-  }
-}
-
 /* ==========================================================================
    Reduced motion: each model holds its most explanatory frame
    ========================================================================== */
@@ -1669,14 +1636,5 @@
 
   :root[data-theme="light"] .fn-sim .fn-fi-badge-text {
     color: var(--ok);
-  }
-
-  :root[data-theme="light"] .fn-sim .fn-fb-knob {
-    transform: translateX(26px);
-  }
-
-  :root[data-theme="light"] .fn-sim .fn-fb-led {
-    background: var(--dot);
-    box-shadow: 0 0 7px 1px rgb(220 59 36 / 0.45);
   }
 }

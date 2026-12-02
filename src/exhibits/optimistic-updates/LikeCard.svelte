@@ -290,9 +290,9 @@
   .post-error {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 10px;
-    min-height: 1.55em;
+    align-items: center;
+    gap: 8px 10px;
+    min-height: 44px;
     color: var(--error);
     font-size: 0.9375rem;
   }

@@ -9,6 +9,8 @@
   interface Props {
     mode: 'confirm' | 'undo';
     idPrefix: string;
+    modalOpen?: boolean;
+    externalModalOpen?: boolean;
   }
 
   interface Deleted {
@@ -16,7 +18,12 @@
     index: number;
   }
 
-  let { mode, idPrefix }: Props = $props();
+  let {
+    mode,
+    idPrefix,
+    modalOpen = $bindable(false),
+    externalModalOpen = false,
+  }: Props = $props();
 
   let rootEl: HTMLDivElement | undefined = $state();
   let stageEl: HTMLDivElement | undefined = $state();
@@ -136,6 +143,7 @@
     askedNote = note;
     openerEl = opener;
     asking = true;
+    modalOpen = true;
     await tick();
     cancelEl?.focus();
     if (stageEl) playTactile(stageEl, 'drawer-open', 0.45);
@@ -144,6 +152,7 @@
   async function cancel() {
     const refocus = Boolean(dialogEl?.contains(document.activeElement));
     asking = false;
+    modalOpen = false;
     statusText = `Kept “${askedNote.title}”.`;
     await tick();
     if (refocus) openerEl?.focus();
@@ -151,12 +160,14 @@
 
   function confirmDelete() {
     asking = false;
+    modalOpen = false;
     void remove(askedNote, true);
   }
 
   function onDelete(e: MouseEvent, note: Note) {
     const button = e.currentTarget as HTMLButtonElement;
-    if (isUndo) void remove(note, document.activeElement === button);
+    const fromKeyboard = e.detail === 0 || button.matches(':focus-visible');
+    if (isUndo) void remove(note, fromKeyboard);
     else void ask(note, button);
   }
 
@@ -165,6 +176,7 @@
     notes = [...NOTES];
     trash = [];
     asking = false;
+    modalOpen = false;
     stopTimer();
     statusText = 'List reset.';
     await tick();
@@ -177,13 +189,15 @@
       if (e.key === 'Escape') {
         e.preventDefault();
         void cancel();
-      } else if (e.key === 'Tab' && (active === cancelEl || active === confirmEl)) {
+      } else if (e.key === 'Tab') {
         e.preventDefault();
-        (active === cancelEl ? confirmEl : cancelEl)?.focus();
+        if (active === cancelEl) confirmEl?.focus();
+        else cancelEl?.focus();
       }
       return;
     }
 
+    if (externalModalOpen) return;
     if (!isUndo || trash.length === 0) return;
     if (e.key.toLowerCase() !== 'z' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
     if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) {
@@ -193,16 +207,24 @@
     void undo();
   }
 
+  function onWindowFocusIn(e: FocusEvent) {
+    if (!asking || !dialogEl) return;
+    if (e.target instanceof Node && !dialogEl.contains(e.target)) {
+      cancelEl?.focus();
+    }
+  }
+
   onMount(() => {
     isMac = /Mac|iPhone|iPad/.test(navigator.userAgent);
   });
 
   onDestroy(() => {
     if (frame) cancelAnimationFrame(frame);
+    modalOpen = false;
   });
 </script>
 
-<svelte:window onkeydown={onWindowKeydown} />
+<svelte:window onkeydown={onWindowKeydown} onfocusin={onWindowFocusIn} />
 
 <div class="notes-root" bind:this={rootEl}>
   <div class="notes-stage" style:--rows={NOTES.length} bind:this={stageEl}>
@@ -215,15 +237,17 @@
           </div>
           <button
             type="button"
-            class="key key-round note-delete"
+            class="note-delete"
             id={deleteId(note)}
             aria-label={`Delete ${note.title}`}
             aria-haspopup={isUndo ? undefined : 'dialog'}
             onclick={(e) => onDelete(e, note)}
           >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.9 7v3.8M9.1 7v3.8" />
-            </svg>
+            <span class="key key-round note-delete-cap" aria-hidden="true">
+              <svg viewBox="0 0 16 16">
+                <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.9 7v3.8M9.1 7v3.8" />
+              </svg>
+            </span>
           </button>
         </li>
       {/each}
@@ -293,17 +317,18 @@
     {/if}
   </div>
 
-  <div class="notes-foot">
-    <p class="notes-status" aria-live="polite">{statusText}</p>
-    <button
-      type="button"
-      class="key key-small notes-reset"
-      class:is-idle={removedCount === 0}
-      bind:this={resetEl}
-      onclick={reset}
-    >
-      Reset list
-    </button>
+  <div class="notes-foot" class:has-removed={removedCount > 0}>
+    <p class:vh={isUndo && trash.length > 0} class="status notes-status" aria-live="polite">
+      {statusText}
+    </p>
+    {#if isUndo && trash.length > 0}
+      <span class="notes-status-spacer" aria-hidden="true"></span>
+    {/if}
+    {#if removedCount > 0}
+      <button type="button" class="key key-small notes-reset" bind:this={resetEl} onclick={reset}>
+        Reset list
+      </button>
+    {/if}
   </div>
 </div>
 
@@ -339,9 +364,9 @@
   .note {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 6px;
     height: var(--note-h);
-    padding: 0 8px 0 14px;
+    padding: 0 2px 0 14px;
   }
 
   .note + .note {
@@ -380,12 +405,41 @@
 
   .note-delete {
     flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
     color: var(--muted);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .note-delete:hover,
   .note-delete:focus-visible {
+    outline: none;
+  }
+
+  .note-delete:focus-visible .note-delete-cap {
+    outline: 2px solid var(--aim);
+    outline-offset: 2px;
+  }
+
+  .note-delete:hover .note-delete-cap,
+  .note-delete:focus-visible .note-delete-cap {
     color: var(--error);
+  }
+
+  .note-delete:active .note-delete-cap {
+    transform: translateY(1.5px);
+    box-shadow: var(--fn-shadow-keycap-press);
+  }
+
+  .note-delete-cap {
+    color: inherit;
+    pointer-events: none;
   }
 
   .notes-empty {
@@ -492,7 +546,16 @@
   .toast-undo {
     flex: none;
     gap: 7px;
-    padding-right: 6px;
+    min-height: 32px;
+    padding: 0 6px 0 12px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+  }
+
+  .toast-undo::before {
+    content: '';
+    position: absolute;
+    inset: -6px -4px;
   }
 
   .toast-kbd {
@@ -539,34 +602,29 @@
 
   .notes-foot {
     display: grid;
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 10px 12px;
+    min-height: 44px;
+  }
+
+  .notes-foot.has-removed {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .notes-status {
-    min-height: 2.9em;
+    margin-top: 0;
+    min-height: 44px;
     color: var(--muted);
-    font-size: 0.9rem;
-    line-height: 1.45;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .notes-status-spacer {
+    min-width: 0;
   }
 
   .notes-reset {
     justify-self: end;
-  }
-
-  .notes-reset.is-idle {
-    visibility: hidden;
-  }
-
-  @media (min-width: 720px) {
-    .notes-foot {
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: start;
-      gap: 14px;
-      min-height: 44px;
-    }
-
-    .notes-status {
-      min-height: 1.45em;
-    }
   }
 </style>

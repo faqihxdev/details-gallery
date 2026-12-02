@@ -170,11 +170,13 @@
           onkeydown={(e) => onKeydown(e, index)}
           onclick={(e) => toggle(e, index)}
         >
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            {#each tool.paths as d}
-              <path {d} />
-            {/each}
-          </svg>
+          <span class="tool-cap">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              {#each tool.paths as d}
+                <path {d} />
+              {/each}
+            </svg>
+          </span>
         </button>
 
         {#if openIndex === index}
@@ -237,29 +239,58 @@
     position: relative;
     display: grid;
     place-items: center;
-    width: 40px;
+    width: 44px;
     height: 46px;
   }
 
   .tool {
     display: grid;
     place-items: center;
-    width: 34px;
-    height: 34px;
+    width: 44px;
+    height: 44px;
     padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #46484d;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tool-cap {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
     border: 1px solid transparent;
     border-radius: 9px;
     background:
       var(--fn-keycap-bg) padding-box,
       var(--fn-keycap-rim) border-box;
     box-shadow: var(--fn-shadow-keycap);
-    color: #46484d;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
     transition:
       transform 380ms var(--fn-spring),
       box-shadow 200ms var(--fn-settle),
       color 120ms ease;
+  }
+
+  @media (max-width: 359px) {
+    .toolbar {
+      padding: 0 4px;
+    }
+
+    .tool-slot {
+      width: 40px;
+    }
+
+    .tool {
+      width: 40px;
+    }
+
+    .tool-cap {
+      width: 34px;
+      height: 34px;
+    }
   }
 
   .tool svg {
@@ -275,26 +306,32 @@
 
   @media (hover: hover) and (pointer: fine) {
     .tool:hover {
+      color: var(--ink);
+    }
+
+    .tool:hover .tool-cap {
       transform: translateY(-0.5px);
       background:
         var(--fn-keycap-hover-bg) padding-box,
         var(--fn-keycap-rim) border-box;
       box-shadow: var(--fn-shadow-keycap-hover);
-      color: var(--ink);
     }
   }
 
   .tool[aria-pressed='true'] {
+    color: var(--dot);
+  }
+
+  .tool[aria-pressed='true'] .tool-cap {
     transform: translateY(1px);
     background:
       linear-gradient(180deg, #f3f0e9 0%, #f8f5ef 100%) padding-box,
       var(--fn-keycap-rim) border-box;
     box-shadow: var(--fn-shadow-keycap-press);
-    color: var(--dot);
   }
 
-  .tool:active,
-  .tool[aria-pressed='true']:active {
+  .tool:active .tool-cap,
+  .tool[aria-pressed='true']:active .tool-cap {
     transform: translateY(1.5px);
     box-shadow: var(--fn-shadow-keycap-press);
     transition:
@@ -303,13 +340,17 @@
   }
 
   .tool:focus-visible {
+    outline: none;
+  }
+
+  .tool:focus-visible .tool-cap {
     outline: 2px solid var(--aim);
-    outline-offset: 3px;
+    outline-offset: 2px;
   }
 
   .tip {
     position: absolute;
-    bottom: calc(100% + 2px);
+    bottom: calc(100% + 7px);
     left: 50%;
     z-index: 2;
     padding: 5px 9px 6px;
@@ -342,7 +383,7 @@
     top: 100%;
     right: 0;
     left: 0;
-    height: 9px;
+    height: 14px;
   }
 
   .tip::after {

@@ -12,6 +12,10 @@
 </script>
 
 <div class="exhibit-plinth">
+  {#if meta.tryPrompt}
+    <p class="exhibit-try">{meta.tryPrompt}</p>
+  {/if}
+
   <div class="controls" role="group" aria-label="Simulated loading">
     <label class="control" for="load-time">
       Load time
@@ -36,10 +40,6 @@
       Reload both
     </button>
   </div>
-
-  {#if meta.tryPrompt}
-    <p class="exhibit-try">{meta.tryPrompt}</p>
-  {/if}
 
   <div class="exhibit-pair">
     <figure class="specimen specimen-without">

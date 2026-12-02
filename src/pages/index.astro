@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { EXHIBITS } from '@/exhibits/registry';
 import { POINTER_PATH as POINTER } from '@/exhibits/mini';
+import '@/styles/precision-minis.css';
 import TooltipWarmupMini from '@/exhibits/tooltip-warmup/Mini.astro';
 import DragDeadZoneMini from '@/exhibits/drag-dead-zone/Mini.astro';
 import InterruptibleMotionMini from '@/exhibits/interruptible-motion/Mini.astro';
@@ -60,18 +61,6 @@ const simDelay = (index: number) => {
 const ST_ROWS = ['Fruit', 'Vegetables', 'Bakery', 'Dairy'];
 const CHEVRON = 'M4.5 2.5 8 6 4.5 9.5';
 const CHECK = 'M3 7.3 5.7 10 11 4.4';
-
-const BESPOKE_MINIS = new Set([
-  'safe-triangle',
-  'tooltip-warmup',
-  'drag-dead-zone',
-  'interruptible-motion',
-  'optimistic-updates',
-  'forgiving-inputs',
-  'undo-over-confirm',
-  'generous-hit-targets',
-  'skeleton-screens',
-]);
 ---
 
 <BaseLayout
@@ -95,11 +84,12 @@ const BESPOKE_MINIS = new Set([
     'skeleton screens',
   ]}
   {jsonLd}
+  showFooterHomeLink={false}
 >
   <main id="main" class="fn-page fn-index">
     <header class="fn-index-header">
       <h1 class="fn-wordmark">
-        details<span class="vh">.</span><span class="fn-wordmark-dot" aria-hidden="true"></span>gallery
+        <span class="vh">details.gallery</span><span aria-hidden="true">details<span class="fn-wordmark-dot"></span>gallery</span>
       </h1>
     </header>
 
@@ -309,17 +299,6 @@ const BESPOKE_MINIS = new Set([
 
                   {exhibit.slug === 'skeleton-screens' && (
                     <SkeletonScreensMini simStyle={simDelay(index)} />
-                  )}
-
-                  {!BESPOKE_MINIS.has(exhibit.slug) && (
-                    <div class="fn-sim fn-sim-fallback" style={simDelay(index)}>
-                      <div class="fn-mini fn-fb-module">
-                        <div class="fn-fb-channel">
-                          <span class="fn-fb-knob" />
-                        </div>
-                        <span class="fn-fb-led" />
-                      </div>
-                    </div>
                   )}
                 </div>
 

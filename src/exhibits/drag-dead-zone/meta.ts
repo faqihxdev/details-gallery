@@ -23,7 +23,7 @@ export const meta: ExhibitMeta = {
     'Start a drag only after the pointer has moved about 8 px from where it went down, measured as a radius. Treat anything shorter as a click.',
   dontRule:
     'Begin dragging on the first pixel of movement. Don’t make the zone so wide that a real drag feels stuck before it lets go either.',
-  tryPrompt: 'Click tiles quickly, then drag one cleanly across the tray.',
+  tryPrompt: 'Press tiles quickly, then drag one cleanly across the tray.',
   a11y: {
     keyboard: [
       'Every tile is a button: Space or Enter opens it, and Left and Right Arrow move between tiles.',

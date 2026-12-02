@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { meta } from './meta';
   import { PHONE_SAMPLES, readPhone } from './phone';
 
   const STRICT_MAX_LENGTH = 8;
@@ -61,9 +62,9 @@
   function onGoodSubmit(e: SubmitEvent) {
     e.preventDefault();
     const result = readPhone(goodValue);
-    if (result.error) {
+    if (result.error || !result.formatted) {
       goodShowing = true;
-      goodError = result.error;
+      goodError = result.error ?? 'Enter a valid Singapore phone number.';
       goodInputEl?.focus();
       return;
     }
@@ -83,6 +84,10 @@
 </script>
 
 <div class="exhibit-plinth">
+  {#if meta.tryPrompt}
+    <p class="exhibit-try">{meta.tryPrompt}</p>
+  {/if}
+
   <div class="samples">
     <p id="samples-label">Fill both fields with</p>
     <ul class="sample-list" aria-labelledby="samples-label">
@@ -116,7 +121,9 @@
           bind:value={strictValue}
           oninput={() => checkStrict(strictValue)}
         />
-        <p class="field-error" id="phone-strict-error" aria-live="polite">{strictError}</p>
+        <div class="field-feedback">
+          <p class="field-error" id="phone-strict-error" aria-live="polite">{strictError}</p>
+        </div>
         <button type="submit" class="save">Save number</button>
         <p class="form-result" role="status">{strictResult}</p>
       </form>
@@ -129,9 +136,6 @@
       </figcaption>
       <form class="phone-form" novalidate onsubmit={onGoodSubmit}>
         <label class="field-label" for="phone-good">Phone number</label>
-        <p class="field-hint" id="phone-good-hint">
-          Singapore number. Spaces, dashes and +65 are fine.
-        </p>
         <input
           class="field"
           id="phone-good"
@@ -146,7 +150,12 @@
           onblur={settleGood}
           oninput={onGoodInput}
         />
-        <p class="field-error" id="phone-good-error" aria-live="polite">{goodError}</p>
+        <div class="field-feedback">
+          <p class="field-hint" id="phone-good-hint">
+            Singapore number. Spaces, dashes and +65 are fine.
+          </p>
+          <p class="field-error" id="phone-good-error" aria-live="polite">{goodError}</p>
+        </div>
         <button type="submit" class="save">Save number</button>
         <p class="form-result" role="status">{goodResult}</p>
       </form>
@@ -220,16 +229,29 @@
     border-color: var(--error);
   }
 
-  .field-error {
-    min-height: 1.55em;
+  .field-feedback {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    width: 100%;
     margin-top: 6px;
+  }
+
+  @media (min-width: 720px) {
+    .field-feedback {
+      min-height: 46px;
+    }
+  }
+
+  .field-error {
+    min-height: 1.45em;
     color: var(--error);
     font-size: 0.9375rem;
   }
 
   .save {
-    min-height: 42px;
-    margin-top: 8px;
+    min-height: 44px;
+    margin-top: 10px;
     padding: 0 18px;
     border: 0;
     border-radius: var(--radius-control);

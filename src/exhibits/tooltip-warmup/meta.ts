@@ -23,19 +23,19 @@ export const meta: ExhibitMeta = {
     'Share one delay across a group of tooltips. Wait before the first, show the rest at once while the group is warm, and let it cool about a third of a second after the pointer leaves.',
   dontRule:
     'Charge the full delay on every icon. Don’t drop the delay altogether either, which makes tooltips flash under every passing pointer.',
-  tryPrompt: 'Hover one icon until its label appears, then sweep across.',
+  tryPrompt: 'Point at or tap one icon until its label appears, then sweep across.',
   a11y: {
     keyboard: [
       'Each toolbar is one tab stop: Left and Right Arrow move between tools, and Home and End jump to the ends.',
       'Keyboard focus shows a label at once on both toolbars, because moving focus is deliberate. Escape dismisses it.',
     ],
     pointerAndTouch: [
-      'Labels stay open while the pointer is over them, and each tool’s hover area is 40 by 44 px with no gaps to fall through.',
+      'Labels stay open while the pointer is over them, and each tool button has a 44 by 44 px hit area with no gaps to fall through.',
       'Touch has no hover, so a tap shows the label under the same rule: every tap waits on the Without toolbar, and only the first on the With toolbar.',
     ],
     screenReader: [
       'Every tool is a button with its own accessible name and aria-pressed state, so the visual label is hidden from assistive technology instead of being read twice.',
-      'The warm state and the counters are plain text, not live regions, so hovering never interrupts a screen reader.',
+      'The status readout, warm state and counters are plain text, not live regions, so hovering never interrupts a screen reader.',
     ],
     motion:
       'The first label’s short fade and the warmup bar’s fill are skipped under prefers-reduced-motion. Labels appear at once and the bar steps between empty and full.',

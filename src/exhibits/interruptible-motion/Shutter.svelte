@@ -170,7 +170,7 @@
   <button
     type="button"
     class="key shutter-key"
-    aria-label="Toggle panel"
+    aria-label={isSpring ? 'Toggle panel, interruptible' : 'Toggle panel, locked'}
     aria-pressed={open}
     bind:this={keyEl}
     onclick={toggle}
@@ -360,14 +360,8 @@
   }
 
   .status {
-    min-height: 3.1em;
+    min-height: 36px;
     color: var(--muted);
-  }
-
-  @media (min-width: 1000px) {
-    .status {
-      min-height: 1.55em;
-    }
   }
 
   .status.is-hit {

@@ -34,7 +34,7 @@ const STORAGE_KEY = 'dg-tactile-sound';
 const TACTILE_EVENT = 'dg:tactile';
 
 const KEY_SELECTOR =
-  '.fn-module-card, .fn-brand-link, .fn-back-key, .fn-paddle, .sample, .save, .key, .sub-item, .menu-item, .retry, .like, [data-sound-toggle]';
+  '.fn-module-card, .fn-brand-link, .fn-back-key, .fn-paddle, .sample, .save, .key, .note-delete, .sub-item, .menu-item, .retry, .like';
 const DARK_CAP_SELECTOR = '.save, .key-dark, .key-danger';
 const DARK_KEY_SELECTOR = `${DARK_CAP_SELECTOR}, .menu-item[aria-expanded="true"]`;
 
@@ -329,9 +329,6 @@ export function initPrecisionHardware(): void {
     const enabled = synth.isEnabled();
     document.querySelectorAll<HTMLButtonElement>('[data-sound-toggle]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(enabled));
-      btn.setAttribute('aria-label', enabled ? 'Mute hardware clicks' : 'Enable hardware clicks');
-      const label = btn.querySelector('.fn-sound-label');
-      if (label) label.textContent = enabled ? 'Sound on' : 'Sound off';
     });
   };
 
@@ -457,8 +454,13 @@ export function initPrecisionHardware(): void {
     lastDetentAt = now;
     const min = Number(input.min) || 0;
     const max = Number(input.max) || 100;
-    const position = (Number(input.value) - min) / Math.max(1, max - min);
-    const major = Number(input.value) % 500 === 0;
+    const step = Number(input.step) || 1;
+    const val = Number(input.value);
+    const position = (val - min) / Math.max(1, max - min);
+    const stepIndex = Math.round((val - min) / step);
+    const totalSteps = Math.max(1, Math.round((max - min) / step));
+    const major =
+      val === min || val === max || (totalSteps >= 10 ? stepIndex % 5 === 0 : stepIndex % 2 === 0);
     synth.play('detent', panOf(input), (major ? 1.25 : 0.8) * (0.9 + position * 0.2));
   });
 
@@ -559,12 +561,31 @@ export function initPrecisionHardware(): void {
   window.addEventListener('scroll', dropLight, { passive: true });
   window.addEventListener('resize', dropLight, { passive: true });
 
+  // --- Pause off-screen catalog miniatures so hidden cards burn no CPU -------
+  let simObserver: IntersectionObserver | null = null;
+  const observeMiniatures = () => {
+    simObserver?.disconnect();
+    simObserver = null;
+    const sims = document.querySelectorAll<HTMLElement>('.fn-sim');
+    if (sims.length === 0 || typeof IntersectionObserver === 'undefined') return;
+    simObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          (entry.target as HTMLElement).dataset.offscreen = entry.isIntersecting ? 'false' : 'true';
+        }
+      },
+      { rootMargin: '64px 0px' },
+    );
+    sims.forEach((sim) => simObserver!.observe(sim));
+  };
+
   const onPageLoad = () => {
     heldKey = null;
     touchKey = null;
     dropLight();
     syncSoundButtons();
     observeExhibit();
+    observeMiniatures();
   };
 
   document.addEventListener('astro:page-load', onPageLoad);

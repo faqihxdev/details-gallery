@@ -36,7 +36,7 @@
     return Math.abs(footOffset() - before);
   }
 
-  async function load() {
+  async function load(userTriggered = true) {
     const id = ++latest;
     clearTimeout(timer);
     announcement = '';
@@ -52,17 +52,19 @@
       moved = Math.max(moved, await setLoading(false));
       if (id !== latest) return;
       shift = Math.round(moved);
-      announcement =
-        shift > 0
-          ? `Post loaded. The layout shifted ${shift} pixels.`
-          : 'Post loaded. Nothing moved.';
-      if (cardEl) playTactile(cardEl, shift > 0 ? 'miss' : 'select', shift > 0 ? 0.9 : 1.4);
+      if (userTriggered) {
+        announcement =
+          shift > 0
+            ? `Post loaded. The layout shifted ${shift} pixels.`
+            : 'Post loaded. Nothing moved.';
+        if (cardEl) playTactile(cardEl, shift > 0 ? 'miss' : 'select', shift > 0 ? 0.9 : 1.4);
+      }
     }, delay);
   }
 
   $effect(() => {
-    void run;
-    untrack(() => void load());
+    const currentRun = run;
+    untrack(() => void load(currentRun > 0));
   });
 
   onDestroy(() => {
@@ -96,7 +98,7 @@
     </article>
 
     <div class="load-foot" bind:this={footEl}>
-      <button type="button" class="key key-small" onclick={load}>
+      <button type="button" class="key key-small" onclick={() => load(true)}>
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.6v2.8h-2.8" />
         </svg>

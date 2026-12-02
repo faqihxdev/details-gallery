@@ -71,6 +71,9 @@ a {
   position: absolute;
   left: var(--gutter);
   top: -100px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 8px 14px;
   background: var(--ink);
   color: var(--wall);
@@ -81,38 +84,6 @@ a {
 
 .skip:focus {
   top: 12px;
-}
-
-.page {
-  width: 100%;
-  max-width: var(--page-max);
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-
-.wordmark-dot {
-  display: inline-block;
-  width: 0.2em;
-  height: 0.2em;
-  margin-inline: 0.06em 0.05em;
-  border-radius: 50%;
-  background: var(--dot);
-  vertical-align: baseline;
-}
-
-.colophon {
-  padding-bottom: 48px;
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-.colophon-inner {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 24px;
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
 }
 
 @media (prefers-reduced-motion: reduce) {

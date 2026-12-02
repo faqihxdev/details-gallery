@@ -26,11 +26,11 @@ export const meta: ExhibitMeta = {
   tryPrompt: 'Point at Fruit, then move straight to Passionfruit.',
   a11y: {
     keyboard: [
-      'ArrowUp and ArrowDown move through top-level items, opening each category’s submenu on focus.',
-      'ArrowRight moves focus into the open submenu; ArrowLeft or Escape returns focus to the parent category.',
+      'The category list is one tab stop: ArrowUp and ArrowDown switch categories, and Tab or ArrowRight enters the open submenu.',
+      'ArrowLeft or Escape returns focus from the submenu to its parent category.',
     ],
     pointerAndTouch: [
-      'Touch pointers skip aim geometry completely so tapping a category switches the submenu immediately.',
+      'Touch pointers skip aim geometry on direct taps and show a Replay path button so coarse-pointer visitors can see the diagonal sweep.',
       'Resting inside the triangle for 350 ms releases the hold so deliberate pauses on a sibling item still switch.',
     ],
     screenReader: [

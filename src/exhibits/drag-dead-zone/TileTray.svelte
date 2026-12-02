@@ -410,7 +410,7 @@
     min-width: 0;
     padding: 0;
     border: 0;
-    border-radius: 12px;
+    border-radius: 10px;
     background: none;
     cursor: pointer;
     touch-action: none;
@@ -436,7 +436,7 @@
     gap: 6px;
     height: 66px;
     border: 1px solid transparent;
-    border-radius: 12px;
+    border-radius: 10px;
     background:
       var(--fn-keycap-bg) padding-box,
       var(--fn-keycap-rim) border-box;
@@ -607,14 +607,8 @@
   }
 
   .status {
-    min-height: 3.1em;
+    min-height: 36px;
     color: var(--muted);
-  }
-
-  @media (min-width: 1000px) {
-    .status {
-      min-height: 1.55em;
-    }
   }
 
   .status.is-hit {

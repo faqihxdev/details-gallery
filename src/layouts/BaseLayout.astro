@@ -4,15 +4,10 @@ import '@fontsource/instrument-sans/400.css';
 import '@fontsource/instrument-sans/500.css';
 import '@fontsource/instrument-sans/600.css';
 import '@fontsource/instrument-sans/700.css';
-import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
-import '@fontsource/ibm-plex-mono/600.css';
 import '@/styles/tokens.css';
 import '@/styles/base.css';
-import '@/styles/exhibit-shared.css';
 import '@/styles/precision.css';
-import '@/styles/precision-minis.css';
-import '@/styles/precision-controls.css';
 
 interface Props {
   title: string;
@@ -24,6 +19,7 @@ interface Props {
   keywords?: string[];
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   noindex?: boolean;
+  showFooterHomeLink?: boolean;
 }
 
 const {
@@ -36,6 +32,7 @@ const {
   keywords,
   jsonLd,
   noindex = false,
+  showFooterHomeLink = true,
 } = Astro.props;
 
 const siteUrl = Astro.site ?? new URL('https://details.gallery');
@@ -94,18 +91,16 @@ const structuredData = jsonLd
     <slot />
 
     <footer class="fn-colophon">
-      <div class="fn-page fn-colophon-inner">
-        <span>details.gallery</span>
-        <button
-          type="button"
-          class="fn-sound-btn"
-          data-sound-toggle
-          aria-pressed="true"
-          aria-label="Mute hardware clicks"
-        >
-          <span class="fn-sound-led" aria-hidden="true"></span>
-          <span class="fn-sound-label">Sound on</span>
-        </button>
+      <div class="fn-page">
+        <div class:list={['fn-colophon-inner', !showFooterHomeLink && 'fn-colophon-end']}>
+          {showFooterHomeLink && <a class="fn-footer-mark" href="/">details.gallery</a>}
+          <button type="button" class="fn-sound-btn" data-sound-toggle aria-pressed="true">
+            <span class="fn-sound-cap">
+              <span class="fn-sound-led" aria-hidden="true"></span>
+              <span class="fn-sound-label">Sound</span>
+            </span>
+          </button>
+        </div>
       </div>
     </footer>
 

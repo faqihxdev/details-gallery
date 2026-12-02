@@ -1,21 +1,23 @@
 ---
-import type { GetStaticPaths } from 'astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import ExhibitDemo from '@/components/ExhibitDemo.astro';
-import { EXHIBITS, getAdjacentExhibits } from '@/exhibits/registry';
-import type { ExhibitMeta } from '@/exhibits/types';
+import { EXHIBITS, getAdjacentExhibits, getExhibitBySlug } from '@/exhibits/registry';
+import '@/styles/exhibit-shared.css';
+import '@/styles/precision-controls.css';
 
-export const getStaticPaths: GetStaticPaths = () =>
-  EXHIBITS.map((exhibit) => ({
-    params: { slug: exhibit.slug },
-    props: { exhibit },
-  }));
+interface Props {
+  slug: string;
+}
 
-const { exhibit } = Astro.props as { exhibit: ExhibitMeta };
+const { slug } = Astro.props;
+const exhibit = getExhibitBySlug(slug);
+if (!exhibit) {
+  throw new Error(`Unknown exhibit slug: ${slug}`);
+}
+
 const { prev, next } = getAdjacentExhibits(exhibit.slug);
-
 const exhibitIndex = EXHIBITS.findIndex((item) => item.slug === exhibit.slug);
 const codeNumber = exhibitIndex >= 0 ? String(exhibitIndex + 1).padStart(2, '0') : '00';
+const totalCode = String(EXHIBITS.length).padStart(2, '0');
 
 const siteUrl = Astro.site ?? new URL('https://details.gallery');
 const canonicalPath = `/details/${exhibit.slug}`;
@@ -95,21 +97,21 @@ const jsonLd = [
           </a>
           <h1 class="fn-exhibit-title">{exhibit.title}</h1>
         </div>
-        <span class="fn-exhibit-index" aria-label={`Exhibit ${Number(codeNumber)} of ${EXHIBITS.length}`}>
-          {codeNumber}<span class="fn-topbar-sep" aria-hidden="true">/</span>{String(EXHIBITS.length).padStart(2, '0')}
-        </span>
+        <p class="fn-exhibit-index">
+          <span class="vh">Exhibit </span>{codeNumber}<span class="fn-index-sep" aria-hidden="true">/</span><span class="vh"> of </span>{totalCode}
+        </p>
       </div>
     </header>
 
     <section class="fn-demo-stage" aria-label="Interactive comparison">
-      <ExhibitDemo slug={exhibit.slug} />
+      <slot />
     </section>
 
     <section class="fn-spec-section" aria-label="Specification and accessibility notes">
       <details class="fn-spec-drawer">
         <summary class="fn-spec-summary">
           <span class="fn-spec-summary-left">
-            <span class="fn-spec-summary-code">{codeNumber} · {exhibit.category}</span>
+            <span class="fn-spec-summary-code">{exhibit.category}</span>
             <span class="fn-spec-summary-title">Notes, rules &amp; accessibility</span>
           </span>
           <span class="fn-spec-toggle" aria-hidden="true">
@@ -143,7 +145,7 @@ const jsonLd = [
 
           <div class="fn-a11y-block">
             <h2 class="fn-a11y-heading">Accessibility</h2>
-            <div class="fn-a11y-grid">
+            <div class="fn-a11y-grid" data-cols={exhibit.a11y.motion ? '4' : '3'}>
               <div class="fn-a11y-col">
                 <h3>Keyboard</h3>
                 <ul>

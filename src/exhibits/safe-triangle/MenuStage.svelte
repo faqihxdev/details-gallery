@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import { playTactile } from '../../lib/tactile-audio';
   import { GROCERIES, REST_MS, TARGET, inTriangle, type Point, type Triangle } from './data';
 
   interface Props {
@@ -22,8 +23,11 @@
   let heldIndex = $state(-1);
   let statusText = $state('');
   let statusState = $state<'hit' | 'miss' | null>(null);
+  let ghost = $state<Point | null>(null);
+  let replaying = $state(false);
 
   let restTimer: ReturnType<typeof setTimeout> | undefined;
+  let replayFrame = 0;
 
   const isAim = $derived(mode === 'aim');
   const currentGroup = $derived(GROCERIES[active]);
@@ -64,6 +68,15 @@
     }
   }
 
+  function stopReplay() {
+    if (replayFrame) {
+      cancelAnimationFrame(replayFrame);
+      replayFrame = 0;
+    }
+    replaying = false;
+    ghost = null;
+  }
+
   function endGrace() {
     grace = null;
     clearRestTimer();
@@ -76,19 +89,11 @@
     return index >= 0 ? 'other' : 'gap';
   }
 
-  function onPointerMove(e: PointerEvent) {
-    if (e.pointerType === 'touch' || !stageEl || !subEl) return;
-    const target = e.target as HTMLElement | null;
-    const trigger = target?.closest<HTMLElement>('.menu-item');
-    const index = trigger ? Number(trigger.dataset.index) : -1;
-    const overSub = target ? subEl.contains(target) : false;
-
+  function processPoint(p: Point, index: number, overSub: boolean) {
     if (!isAim) {
       if (index >= 0) open(index);
       return;
     }
-
-    const p = toLocal(e);
 
     if (overSub || index === active) {
       endGrace();
@@ -117,10 +122,109 @@
     lastPoint = p;
   }
 
+  function onPointerMove(e: PointerEvent) {
+    if (e.pointerType === 'touch' || !stageEl || !subEl) return;
+    if (replaying) stopReplay();
+    const target = e.target as HTMLElement | null;
+    const trigger = target?.closest<HTMLElement>('.menu-item');
+    const index = trigger ? Number(trigger.dataset.index) : -1;
+    const overSub = target ? subEl.contains(target) : false;
+    processPoint(toLocal(e), index, overSub);
+  }
+
   function onPointerLeave() {
+    if (replaying) return;
     endGrace();
     zone = null;
     lastPoint = null;
+  }
+
+  function replaySweep() {
+    if (!stageEl || !subEl) return;
+    stopReplay();
+    endGrace();
+    active = 0;
+    zone = null;
+    lastPoint = null;
+    statusText = '';
+    statusState = null;
+
+    const sRect = stageEl.getBoundingClientRect();
+    const fruitRect = triggerEls[0]?.getBoundingClientRect();
+    const subRect = subEl.getBoundingClientRect();
+    if (!fruitRect) return;
+
+    const start: Point = {
+      x: fruitRect.left - sRect.left + fruitRect.width * 0.42,
+      y: fruitRect.top - sRect.top + fruitRect.height * 0.5,
+    };
+    const end: Point = {
+      x: subRect.left - sRect.left + subRect.width * 0.42,
+      y: subRect.bottom - sRect.top - 22,
+    };
+
+    const duration = 900;
+    const startAt = performance.now();
+    replaying = true;
+    ghost = start;
+    processPoint(start, 0, false);
+
+    const step = (now: number) => {
+      const t = Math.min(1, (now - startAt) / duration);
+      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const p: Point = {
+        x: start.x + (end.x - start.x) * eased,
+        y: start.y + (end.y - start.y) * eased,
+      };
+      ghost = p;
+
+      let hitIndex = -1;
+      for (let i = 0; i < triggerEls.length; i++) {
+        const tr = triggerEls[i]?.getBoundingClientRect();
+        if (!tr) continue;
+        const lx = p.x + sRect.left;
+        const ly = p.y + sRect.top;
+        if (lx >= tr.left && lx <= tr.right && ly >= tr.top && ly <= tr.bottom) {
+          hitIndex = i;
+          break;
+        }
+      }
+      const overSub =
+        p.x + sRect.left >= subRect.left &&
+        p.x + sRect.left <= subRect.right &&
+        p.y + sRect.top >= subRect.top &&
+        p.y + sRect.top <= subRect.bottom;
+
+      processPoint(p, hitIndex, overSub);
+
+      if (t < 1) {
+        replayFrame = requestAnimationFrame(step);
+        return;
+      }
+
+      replayFrame = 0;
+      replaying = false;
+      const landed = GROCERIES[active].items.at(-1) ?? TARGET;
+      if (landed === TARGET) {
+        statusText = `Picked ${TARGET}.`;
+        statusState = 'hit';
+        if (stageEl) playTactile(stageEl, 'select', 1.2);
+      } else {
+        statusText = `Swapped to ${GROCERIES[active].name} before reaching ${TARGET}.`;
+        statusState = 'miss';
+        if (stageEl) playTactile(stageEl, 'miss', 1);
+      }
+      setTimeout(() => {
+        if (!replaying) {
+          ghost = null;
+          endGrace();
+          zone = null;
+          lastPoint = null;
+        }
+      }, 650);
+    };
+
+    replayFrame = requestAnimationFrame(step);
   }
 
   function onTriggerKeydown(e: KeyboardEvent, index: number) {
@@ -128,6 +232,7 @@
       e.preventDefault();
       const step = e.key === 'ArrowDown' ? 1 : -1;
       const next = (index + step + GROCERIES.length) % GROCERIES.length;
+      open(next);
       triggerEls[next]?.focus();
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
@@ -155,11 +260,14 @@
 
   onDestroy(() => {
     clearRestTimer();
+    stopReplay();
   });
 </script>
 
 <div
   class="stage"
+  role="group"
+  aria-label={isAim ? 'Safe triangle menu' : 'Instant swap menu'}
   bind:this={stageEl}
   onpointermove={onPointerMove}
   onpointerleave={onPointerLeave}
@@ -172,6 +280,7 @@
           class="menu-item"
           class:is-held={isAim && showAim && heldIndex === i}
           data-index={i}
+          tabindex={active === i ? 0 : -1}
           aria-expanded={active === i}
           aria-controls={`${idPrefix}-sub`}
           bind:this={triggerEls[i]}
@@ -234,16 +343,38 @@
       {/if}
     </svg>
   {/if}
+
+  {#if ghost}
+    <span
+      class="ghost-pointer"
+      style:transform={`translate(${ghost.x.toFixed(1)}px, ${ghost.y.toFixed(1)}px)`}
+      aria-hidden="true"
+    ></span>
+  {/if}
 </div>
 
-<p
-  class="status"
-  class:is-hit={statusState === 'hit'}
-  class:is-miss={statusState === 'miss'}
-  aria-live="polite"
->
-  {statusText}
-</p>
+<div class="stage-foot">
+  <button
+    type="button"
+    class="key key-small replay-btn"
+    disabled={replaying}
+    onclick={replaySweep}
+  >
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M5 3.5 12.5 8 5 12.5Z" />
+    </svg>
+    Replay path
+  </button>
+
+  <p
+    class="status"
+    class:is-hit={statusState === 'hit'}
+    class:is-miss={statusState === 'miss'}
+    aria-live="polite"
+  >
+    {statusText}
+  </p>
+</div>
 
 <style>
   .stage {
@@ -273,7 +404,7 @@
     display: flex;
     align-items: center;
     width: 100%;
-    height: 40px;
+    height: 44px;
     padding: 0 10px 0 12px;
     border: 0;
     background: transparent;
@@ -354,10 +485,42 @@
     fill: var(--aim);
   }
 
+  .ghost-pointer {
+    position: absolute;
+    top: -6px;
+    left: -6px;
+    z-index: 3;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    background: var(--ink);
+    box-shadow: 0 2px 5px rgb(0 0 0 / 0.35);
+    pointer-events: none;
+  }
+
+  .stage-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: auto;
+  }
+
+  .replay-btn {
+    display: none;
+    align-self: flex-start;
+  }
+
+  @media (hover: none) {
+    .replay-btn {
+      display: inline-flex;
+    }
+  }
+
   .status {
-    min-height: 1.55em;
+    min-height: 36px;
     color: var(--muted);
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
   }
 
   .status.is-hit {

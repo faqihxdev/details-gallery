@@ -23,13 +23,14 @@ export const meta: ExhibitMeta = {
     'Update instantly for actions that nearly always succeed and are easy to take back. When one fails, say so and offer a retry.',
   dontRule:
     'Use it for payments, sending messages or anything people can’t undo. Never roll back without telling them.',
+  tryPrompt: 'Press Like with a slow network, then make requests fail.',
   a11y: {
     keyboard: [
       'Space or Enter toggles the like button immediately without losing focus while the request is in flight.',
       'Activating the rollback “Try again” button retries the intended state and moves focus back to Like.',
     ],
     pointerAndTouch: [
-      'The like pill keeps at least a 40 px height for comfortable touch targets and uses tabular numerals to avoid count jitter.',
+      'The like pill keeps at least a 44 px height for comfortable touch targets and uses tabular numerals to avoid count jitter.',
       'Rapid repeated taps stay responsive; a sequence ID ensures older out-of-order failures cannot overwrite newer intent.',
     ],
     screenReader: [

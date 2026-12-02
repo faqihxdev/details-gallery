@@ -23,7 +23,7 @@ export const meta: ExhibitMeta = {
     'Animate from the element’s current position and velocity toward the newest target, so input is accepted at any moment and the motion never restarts or jumps.',
   dontRule:
     'Block input until a transition finishes, or restart it from one end. Don’t reverse a fixed-duration tween by snapping its velocity to zero either, which shows as a hitch.',
-  tryPrompt: 'Click Toggle twice rapidly while the panel is mid-flight.',
+  tryPrompt: 'Press Toggle twice rapidly while the panel is mid-flight.',
   a11y: {
     keyboard: [
       'Each Toggle is a button: Space or Enter works at any moment, including while the panel is moving.',
@@ -31,7 +31,7 @@ export const meta: ExhibitMeta = {
     ],
     pointerAndTouch: [
       'The With panel accepts every tap, so a double tap reads as “open, then close” instead of losing the second one.',
-      'Toggle keys are 40 px tall and sit outside the moving panel, so the target never travels away from the pointer.',
+      'Toggle keys are 44 px tall and sit outside the moving panel, so the target never travels away from the pointer.',
     ],
     screenReader: [
       'Each Toggle exposes the panel’s target state through aria-pressed. The panel itself is decorative and hidden from assistive technology.',

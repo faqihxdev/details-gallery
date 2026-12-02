@@ -7,7 +7,8 @@
 
 <div class="exhibit-plinth">
   {#if meta.tryPrompt}
-    <p class="exhibit-try">{meta.tryPrompt}</p>
+    <p class="exhibit-try exhibit-try-pointer">{meta.tryPrompt}</p>
+    <p class="exhibit-try exhibit-try-touch">Press Replay path on both sides to see the diagonal sweep.</p>
   {/if}
 
   <div class="exhibit-pair">
@@ -35,54 +36,17 @@
 </div>
 
 <style>
-  .switch {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-left: auto;
-    font-weight: 400;
-    font-size: 0.875rem;
-    cursor: pointer;
+  .exhibit-try-touch {
+    display: none;
   }
 
-  .switch input {
-    position: absolute;
-    opacity: 0;
-    width: 1px;
-    height: 1px;
-  }
+  @media (hover: none) {
+    .exhibit-try-pointer {
+      display: none;
+    }
 
-  .switch-track {
-    position: relative;
-    width: 32px;
-    height: 18px;
-    border-radius: 9px;
-    background: var(--line);
-    transition: background-color 150ms ease;
-  }
-
-  .switch-track::after {
-    content: '';
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: var(--surface);
-    transition: transform 150ms ease;
-  }
-
-  .switch input:checked + .switch-track {
-    background: var(--aim);
-  }
-
-  .switch input:checked + .switch-track::after {
-    transform: translateX(14px);
-  }
-
-  .switch input:focus-visible + .switch-track {
-    outline: 2px solid var(--aim);
-    outline-offset: 2px;
+    .exhibit-try-touch {
+      display: block;
+    }
   }
 </style>

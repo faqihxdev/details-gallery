@@ -348,4 +348,29 @@ const BOOKMARK = 'M4.5 2.75h7v10.5L8 10.6l-3.5 2.65Z';
         0 0 5px 1px rgb(36 86 214 / 0.45);
     }
   }
+
+  /* Resting frame: header and title resolved in ink above putty skeleton rows below. */
+  @media (prefers-reduced-motion: reduce) {
+    .fn-sk-bones {
+      opacity: 1;
+      clip-path: inset(56% 0 0 0);
+    }
+
+    .fn-sk-band {
+      display: none;
+    }
+
+    .fn-sk-post {
+      opacity: 1;
+      clip-path: inset(0 0 44% 0);
+    }
+
+    .fn-sk-lamp {
+      background-color: #24904f;
+      box-shadow:
+        inset 0 0.5px 0.5px rgb(255 255 255 / 0.6),
+        0 0 0 1px rgb(14 70 38 / 0.3),
+        0 0 5px 1px rgb(31 122 68 / 0.38);
+    }
+  }
 </style>
