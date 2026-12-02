@@ -371,8 +371,14 @@
   class="status"
   class:is-hit={statusState === 'hit'}
   class:is-miss={statusState === 'miss'}
+  aria-hidden={statusText ? 'true' : undefined}
 >
-  {statusText || 'Click a tile with a slight wiggle, or drag one to reorder.'}
+  {#if statusText}
+    {statusText}
+  {:else}
+    <span class="status-idle-pointer">Click a tile with a slight wiggle, or drag one to reorder.</span>
+    <span class="status-idle-touch">Tap a tile with a slight wiggle, or drag one to reorder.</span>
+  {/if}
 </p>
 <p class="vh" aria-live="polite">{statusText}</p>
 

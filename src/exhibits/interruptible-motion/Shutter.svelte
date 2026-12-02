@@ -111,7 +111,7 @@
     if (moving && !isSpring) {
       count += 1;
       statusState = 'miss';
-      statusText = `Click ignored at ${at}%. Locked until it stops.`;
+      statusText = `Press ignored at ${at}%. Locked until it stops.`;
       if (keyEl) playTactile(keyEl, 'miss');
       return;
     }
@@ -195,6 +195,7 @@
   class="status"
   class:is-hit={statusState === 'hit'}
   class:is-miss={statusState === 'miss'}
+  aria-hidden={statusText ? 'true' : undefined}
 >
   {statusText || 'Press Toggle twice quickly while the panel is moving.'}
 </p>

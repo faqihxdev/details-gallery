@@ -152,7 +152,11 @@
   </div>
 
   <div class="post-foot" class:has-retry={retryTarget !== null}>
-    <p class="status post-error" class:is-miss={Boolean(errorMessage)}>
+    <p
+      class="status post-error"
+      class:is-miss={Boolean(errorMessage)}
+      aria-hidden={errorMessage ? 'true' : undefined}
+    >
       {errorMessage || 'Press Like, or turn on failure above to test rollback.'}
     </p>
     {#if retryTarget !== null}

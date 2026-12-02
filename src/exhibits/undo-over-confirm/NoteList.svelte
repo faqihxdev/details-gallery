@@ -303,7 +303,10 @@
   </div>
 
   <div class="notes-foot" class:has-removed={removedCount > 0} inert={asking}>
-    <p class="status notes-status" aria-hidden={isUndo && trash.length > 0 ? 'true' : undefined}>
+    <p
+      class="status notes-status"
+      aria-hidden={(isUndo && trash.length > 0) || Boolean(statusText) ? 'true' : undefined}
+    >
       {#if isUndo && trash.length > 0}
         Undo window open.
       {:else if statusText}

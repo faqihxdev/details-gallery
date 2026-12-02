@@ -228,7 +228,6 @@
     <span class="status-idle-touch">Tap one icon to reveal its label, then tap across.</span>
   {/if}
 </p>
-<p class="vh" aria-live="polite">{statusText}</p>
 
 <style>
   /* The headroom above the toolbar is where labels open. */

@@ -172,6 +172,7 @@
   class="status"
   class:is-hit={statusState === 'hit'}
   class:is-miss={statusState === 'miss'}
+  aria-hidden={statusText ? 'true' : undefined}
 >
   {#if statusText}
     {statusText}

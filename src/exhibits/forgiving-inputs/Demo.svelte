@@ -136,6 +136,7 @@
           class="status form-result"
           class:is-hit={strictResultState === 'hit'}
           class:is-miss={strictResultState === 'miss'}
+          aria-hidden={strictResult ? 'true' : undefined}
         >
           {strictResult || 'Try a sample above, then press Save number.'}
         </p>
@@ -175,6 +176,7 @@
           class="status form-result"
           class:is-hit={goodResultState === 'hit'}
           class:is-miss={goodResultState === 'miss'}
+          aria-hidden={goodResult ? 'true' : undefined}
         >
           {goodResult || 'Try a sample above, then press Save number.'}
         </p>
