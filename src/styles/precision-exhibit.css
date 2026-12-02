@@ -12,7 +12,7 @@
 }
 
 :root[data-theme="light"] .fn-index-sep {
-  opacity: 0.72;
+  color: var(--muted);
 }
 
 :root[data-theme="light"] .fn-exhibit {

@@ -160,13 +160,31 @@
     const subRect = subEl.getBoundingClientRect();
     if (!fruitRect) return;
 
+    const triggerBoxes = triggerEls.map((el) => {
+      const tr = el?.getBoundingClientRect();
+      return tr
+        ? {
+            left: tr.left - sRect.left,
+            right: tr.right - sRect.left,
+            top: tr.top - sRect.top,
+            bottom: tr.bottom - sRect.top,
+          }
+        : null;
+    });
+    const subBox = {
+      left: subRect.left - sRect.left,
+      right: subRect.right - sRect.left,
+      top: subRect.top - sRect.top,
+      bottom: subRect.bottom - sRect.top,
+    };
+
     const start: Point = {
       x: fruitRect.left - sRect.left + fruitRect.width * 0.42,
       y: fruitRect.top - sRect.top + fruitRect.height * 0.5,
     };
     const end: Point = {
-      x: subRect.left - sRect.left + subRect.width * 0.42,
-      y: subRect.bottom - sRect.top - 22,
+      x: subBox.left + (subBox.right - subBox.left) * 0.42,
+      y: subBox.bottom - 22,
     };
 
     if (prefersReducedMotion.current) {
@@ -203,21 +221,16 @@
       ghost = p;
 
       let hitIndex = -1;
-      for (let i = 0; i < triggerEls.length; i++) {
-        const tr = triggerEls[i]?.getBoundingClientRect();
+      for (let i = 0; i < triggerBoxes.length; i++) {
+        const tr = triggerBoxes[i];
         if (!tr) continue;
-        const lx = p.x + sRect.left;
-        const ly = p.y + sRect.top;
-        if (lx >= tr.left && lx <= tr.right && ly >= tr.top && ly <= tr.bottom) {
+        if (p.x >= tr.left && p.x <= tr.right && p.y >= tr.top && p.y <= tr.bottom) {
           hitIndex = i;
           break;
         }
       }
       const overSub =
-        p.x + sRect.left >= subRect.left &&
-        p.x + sRect.left <= subRect.right &&
-        p.y + sRect.top >= subRect.top &&
-        p.y + sRect.top <= subRect.bottom;
+        p.x >= subBox.left && p.x <= subBox.right && p.y >= subBox.top && p.y <= subBox.bottom;
 
       processPoint(p, hitIndex, overSub);
 

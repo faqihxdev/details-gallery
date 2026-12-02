@@ -19,13 +19,20 @@ const TAPPED = 'star';
         TRAY_ICONS.map((icon) => (
           <span class:list={['fn-ht-pad', icon.id === TAPPED && 'fn-ht-pad-hot']}>
             <svg
-              class:list={['fn-ht-icon', icon.id === TAPPED && 'fn-ht-icon-hot']}
+              class:list={['fn-ht-icon', icon.id === TAPPED && 'fn-ht-icon-rest']}
               viewBox="0 0 16 16"
             >
               {icon.paths.map((d) => (
                 <path d={d} />
               ))}
             </svg>
+            {icon.id === TAPPED && (
+              <svg class="fn-ht-icon fn-ht-icon-lit" viewBox="0 0 16 16">
+                {icon.paths.map((d) => (
+                  <path d={d} />
+                ))}
+              </svg>
+            )}
           </span>
         ))
       }
@@ -74,6 +81,7 @@ const TAPPED = 'star';
   }
 
   .fn-ht-pad {
+    position: relative;
     display: grid;
     place-items: center;
     aspect-ratio: 1;
@@ -83,11 +91,22 @@ const TAPPED = 'star';
     outline-offset: -1px;
   }
 
-  .fn-ht-pad.fn-ht-pad-hot {
+  .fn-ht-pad.fn-ht-pad-hot::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: rgb(36 86 214 / 0.24);
+    outline: 1px dashed rgb(36 86 214 / 1);
+    outline-offset: -1px;
+    opacity: 0;
     animation-name: fn-ht-pad;
   }
 
   .fn-ht-icon {
+    position: relative;
+    z-index: 1;
+    grid-area: 1 / 1;
     width: 16px;
     height: 16px;
     fill: rgb(220 59 36 / 0);
@@ -97,7 +116,15 @@ const TAPPED = 'star';
     stroke-linejoin: round;
   }
 
-  .fn-ht-icon.fn-ht-icon-hot {
+  .fn-ht-icon-rest {
+    animation-name: fn-ht-rest;
+  }
+
+  .fn-ht-icon-lit {
+    fill: rgb(220 59 36 / 0.3);
+    stroke: #dc3b24;
+    filter: drop-shadow(0 0 4px rgb(220 59 36 / 0.5));
+    opacity: 0;
     animation-name: fn-ht-wake;
   }
 
@@ -197,27 +224,22 @@ const TAPPED = 'star';
   @keyframes fn-ht-pad {
     0%,
     18.5% {
-      background-color: rgb(36 86 214 / 0.07);
-      outline-color: rgb(36 86 214 / 0.7);
+      opacity: 0;
     }
     21%,
     24.8% {
-      background-color: rgb(36 86 214 / 0.14);
-      outline-color: rgb(36 86 214 / 0.95);
+      opacity: 0.42;
     }
     25.4% {
-      background-color: rgb(36 86 214 / 0.3);
-      outline-color: rgb(36 86 214 / 1);
+      opacity: 1;
     }
     30%,
     43% {
-      background-color: rgb(36 86 214 / 0.14);
-      outline-color: rgb(36 86 214 / 0.95);
+      opacity: 0.42;
     }
     47%,
     100% {
-      background-color: rgb(36 86 214 / 0.07);
-      outline-color: rgb(36 86 214 / 0.7);
+      opacity: 0;
     }
   }
 
@@ -239,19 +261,30 @@ const TAPPED = 'star';
     }
   }
 
+  @keyframes fn-ht-rest {
+    0%,
+    25.2% {
+      opacity: 1;
+    }
+    25.6%,
+    88% {
+      opacity: 0;
+    }
+    92.5%,
+    100% {
+      opacity: 1;
+    }
+  }
+
   @keyframes fn-ht-wake {
     0%,
     25.2% {
-      fill: rgb(220 59 36 / 0);
-      stroke: #46484d;
+      opacity: 0;
       transform: scale(1);
-      filter: drop-shadow(0 0 0 rgb(220 59 36 / 0));
     }
     25.6% {
-      fill: rgb(220 59 36 / 0.3);
-      stroke: #dc3b24;
+      opacity: 1;
       transform: scale(0.45);
-      filter: drop-shadow(0 0 4px rgb(220 59 36 / 0.5));
       animation-timing-function: linear(
         0, 0.035 2.2%, 0.141 4.6%, 0.527 10.4%, 0.938 17.2%, 1.133 22.4%,
         1.211 27.6%, 1.2 33.2%, 1.119 40.2%, 1.032 48.4%, 0.985 56.6%,
@@ -260,31 +293,28 @@ const TAPPED = 'star';
     }
     32.5%,
     88% {
-      fill: rgb(220 59 36 / 0.3);
-      stroke: #dc3b24;
+      opacity: 1;
       transform: scale(1);
-      filter: drop-shadow(0 0 4px rgb(220 59 36 / 0.5));
     }
     92.5%,
     100% {
-      fill: rgb(220 59 36 / 0);
-      stroke: #46484d;
+      opacity: 0;
       transform: scale(1);
-      filter: drop-shadow(0 0 0 rgb(220 59 36 / 0));
     }
   }
 
   /* Resting frame: the pointer sits on the off-centre tap and the star is lit. */
   @media (prefers-reduced-motion: reduce) {
-    .fn-ht-pad.fn-ht-pad-hot {
-      background-color: rgb(36 86 214 / 0.14);
-      outline-color: rgb(36 86 214 / 0.95);
+    .fn-ht-pad.fn-ht-pad-hot::before {
+      opacity: 0.42;
     }
 
-    .fn-ht-icon.fn-ht-icon-hot {
-      fill: rgb(220 59 36 / 0.3);
-      stroke: var(--dot);
-      filter: drop-shadow(0 0 4px rgb(220 59 36 / 0.5));
+    .fn-ht-icon-rest {
+      opacity: 0;
+    }
+
+    .fn-ht-icon-lit {
+      opacity: 1;
     }
   }
 </style>

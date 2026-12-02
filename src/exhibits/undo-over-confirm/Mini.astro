@@ -27,16 +27,30 @@ const TRASH = 'M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.9 7v3.8M9.1
             ]}
           >
             <span>{row}</span>
-            <svg class="fn-uc-trash" viewBox="0 0 16 16">
-              <path
-                d={TRASH}
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
+            <span class="fn-uc-trash-wrap">
+              <svg class="fn-uc-trash" viewBox="0 0 16 16">
+                <path
+                  d={TRASH}
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              {index === DELETED_ROW && (
+                <svg class="fn-uc-trash fn-uc-trash-lit" viewBox="0 0 16 16">
+                  <path
+                    d={TRASH}
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              )}
+            </span>
           </div>
         ))
       }
@@ -106,23 +120,57 @@ const TRASH = 'M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.9 7v3.8M9.1
 
   .fn-uc-row.fn-uc-row-gone {
     top: 33px;
-    transform-origin: top center;
+    z-index: 1;
     animation-name: fn-uc-row;
+  }
+
+  .fn-uc-row.fn-uc-row-gone::before,
+  .fn-uc-row.fn-uc-row-gone::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .fn-uc-row.fn-uc-row-gone::before {
+    background-color: #f6e2dd;
+    animation-name: fn-uc-row-del;
+  }
+
+  .fn-uc-row.fn-uc-row-gone::after {
+    background-color: #dfeee4;
+    animation-name: fn-uc-row-ok;
+  }
+
+  .fn-uc-row.fn-uc-row-gone > * {
+    position: relative;
+    z-index: 1;
   }
 
   .fn-uc-row-after {
     top: 66px;
+    z-index: 2;
     animation-name: fn-uc-row-after;
   }
 
-  .fn-uc-trash {
+  .fn-uc-trash-wrap {
+    display: grid;
     flex: none;
+    place-items: center;
+  }
+
+  .fn-uc-trash {
+    grid-area: 1 / 1;
     width: 12px;
     height: 12px;
     color: #8d8a82;
   }
 
-  .fn-uc-row-gone .fn-uc-trash {
+  .fn-uc-trash-lit {
+    color: #b3261e;
+    opacity: 0;
     animation-name: fn-uc-trash;
   }
 
@@ -269,41 +317,51 @@ const TRASH = 'M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.9 7v3.8M9.1
 
   @keyframes fn-uc-row {
     0%,
-    15.5% {
-      clip-path: inset(0 0 0 0);
-      opacity: 1;
-      background-color: #f1eee7;
-    }
-    17.5%,
     21.6% {
-      clip-path: inset(0 0 0 0);
       opacity: 1;
-      background-color: #f6e2dd;
+      transform: translateY(0) scale(1);
       animation-timing-function: cubic-bezier(0.3, 0.86, 0.26, 1);
     }
     27.5%,
-    61% {
-      clip-path: inset(0 0 100% 0);
-      opacity: 0;
-      background-color: #f6e2dd;
-    }
     61.1% {
-      clip-path: inset(0 0 100% 0);
       opacity: 0;
-      background-color: #dfeee4;
+      transform: translateY(-6px) scale(0.97);
       animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
     }
     67.5%,
-    74% {
-      clip-path: inset(0 0 0 0);
+    100% {
       opacity: 1;
-      background-color: #dfeee4;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes fn-uc-row-del {
+    0%,
+    15.5% {
+      opacity: 0;
+    }
+    17.5%,
+    61% {
+      opacity: 1;
+    }
+    61.1%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fn-uc-row-ok {
+    0%,
+    61% {
+      opacity: 0;
+    }
+    61.1%,
+    74% {
+      opacity: 1;
     }
     82%,
     100% {
-      clip-path: inset(0 0 0 0);
-      opacity: 1;
-      background-color: #f1eee7;
+      opacity: 0;
     }
   }
 
@@ -327,15 +385,15 @@ const TRASH = 'M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.9 7v3.8M9.1
   @keyframes fn-uc-trash {
     0%,
     15.5% {
-      color: #8d8a82;
+      opacity: 0;
     }
     17.5%,
     61% {
-      color: #b3261e;
+      opacity: 1;
     }
     61.1%,
     100% {
-      color: #8d8a82;
+      opacity: 0;
     }
   }
 
@@ -367,17 +425,9 @@ const TRASH = 'M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.9 7v3.8M9.1
     0%,
     59.6% {
       transform: translateY(0);
-      box-shadow:
-        inset 0 1px 0 #ffffff,
-        0 1px 0 #cdc8bd,
-        0 2px 2px rgb(0 0 0 / 0.45);
     }
     60.2% {
       transform: translateY(1px);
-      box-shadow:
-        inset 0 1px 2px rgb(60 50 40 / 0.22),
-        0 0 0 #cdc8bd,
-        0 1px 1px rgb(0 0 0 / 0.4);
       animation-timing-function: linear(
         0, 0.012 1.8%, 0.049 3.8%, 0.193 8.2%, 0.592 17.5%, 0.822 24.4%,
         0.962 30.8%, 1.028 36.8%, 1.044 42.6%, 1.031 50.2%, 1.006 60.4%,
@@ -387,10 +437,6 @@ const TRASH = 'M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.9 7v3.8M9.1
     63.5%,
     100% {
       transform: translateY(0);
-      box-shadow:
-        inset 0 1px 0 #ffffff,
-        0 1px 0 #cdc8bd,
-        0 2px 2px rgb(0 0 0 / 0.45);
     }
   }
 
@@ -413,7 +459,6 @@ const TRASH = 'M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.9 7v3.8M9.1
   @media (prefers-reduced-motion: reduce) {
     .fn-uc-row.fn-uc-row-gone {
       opacity: 0;
-      clip-path: inset(0 0 100% 0);
     }
 
     .fn-uc-row-after {

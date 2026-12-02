@@ -110,7 +110,11 @@
         class:is-moved={shift !== null && shift > 0}
       >
         Shift
-        <span class="readout">{shift === null ? '—' : `${shift} px`}</span>
+        <span class="readout" aria-label={shift === null ? 'Measuring' : undefined}>
+          <span aria-hidden={shift === null ? 'true' : undefined}>
+            {shift === null ? '—' : `${shift} px`}
+          </span>
+        </span>
       </p>
     </div>
   </div>

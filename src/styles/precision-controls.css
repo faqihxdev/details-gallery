@@ -35,7 +35,7 @@
 
 @media (max-width: 359px) {
   :root[data-theme="light"] .exhibit-plinth .specimen {
-    padding-inline: 12px;
+    padding-inline: 11px;
   }
 }
 
@@ -121,11 +121,11 @@
 
 /* ---------- Milled readout strip ---------- */
 
-:root[data-theme="light"] .exhibit-plinth .specimen .status {
+:where(:root[data-theme="light"] .exhibit-plinth .specimen) .status {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 8px 9px;
+  gap: 9px;
   margin-top: auto;
   min-height: 36px;
   padding: 7px 12px;
@@ -137,27 +137,27 @@
   line-height: 1.35;
 }
 
-:root[data-theme="light"] .exhibit-plinth .specimen-with .status {
+:where(:root[data-theme="light"] .exhibit-plinth .specimen-with) .status {
   background: linear-gradient(180deg, #e7e3da 0%, #eeebe4 40%, #f2efe8 100%);
 }
 
-:root[data-theme="light"] .exhibit-plinth .specimen .status:empty::after,
-:root[data-theme="light"] .exhibit-plinth .specimen .status.is-empty::after {
+:where(:root[data-theme="light"] .exhibit-plinth .specimen) .status:empty::after,
+:where(:root[data-theme="light"] .exhibit-plinth .specimen) .status.is-empty::after {
   content: "—" / "";
   color: var(--muted);
   opacity: 0.65;
 }
 
-:root[data-theme="light"] .exhibit-plinth .specimen .status.is-hit {
+:where(:root[data-theme="light"] .exhibit-plinth .specimen) .status.is-hit {
   color: var(--ok);
 }
 
-:root[data-theme="light"] .exhibit-plinth .specimen .status.is-miss {
+:where(:root[data-theme="light"] .exhibit-plinth .specimen) .status.is-miss {
   color: var(--error);
 }
 
-:root[data-theme="light"] .exhibit-plinth .specimen .status.is-hit::before,
-:root[data-theme="light"] .exhibit-plinth .specimen .status.is-miss::before {
+:where(:root[data-theme="light"] .exhibit-plinth .specimen) .status.is-hit::before,
+:where(:root[data-theme="light"] .exhibit-plinth .specimen) .status.is-miss::before {
   content: "";
   flex: none;
   width: 8px;
@@ -165,12 +165,12 @@
   border-radius: 50%;
 }
 
-:root[data-theme="light"] .exhibit-plinth .specimen .status.is-hit::before {
+:where(:root[data-theme="light"] .exhibit-plinth .specimen) .status.is-hit::before {
   background: var(--fn-led-ok-bg);
   box-shadow: var(--fn-led-ok-shadow);
 }
 
-:root[data-theme="light"] .exhibit-plinth .specimen .status.is-miss::before {
+:where(:root[data-theme="light"] .exhibit-plinth .specimen) .status.is-miss::before {
   background: radial-gradient(
     circle at 46% 30%,
     #ffd4cf 0%,

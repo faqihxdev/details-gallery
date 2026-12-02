@@ -429,7 +429,12 @@
     outline-offset: 2px;
   }
 
-  .note-delete:hover .note-delete-cap,
+  @media (hover: hover) and (pointer: fine) {
+    .note-delete:hover .note-delete-cap {
+      color: var(--error);
+    }
+  }
+
   .note-delete:focus-visible .note-delete-cap {
     color: var(--error);
   }
@@ -643,10 +648,6 @@
     color: var(--muted);
     font-size: 0.875rem;
     line-height: 1.35;
-  }
-
-  .notes-status-spacer {
-    min-width: 0;
   }
 
   .notes-reset {

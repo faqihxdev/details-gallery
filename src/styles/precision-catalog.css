@@ -73,8 +73,6 @@
 :root[data-theme="light"] .fn-catalog-item {
   min-width: 0;
   scroll-margin-top: 28px;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 340px;
 }
 
 /* Hardware module card. The top face takes a pointer-tracked sheen and rim

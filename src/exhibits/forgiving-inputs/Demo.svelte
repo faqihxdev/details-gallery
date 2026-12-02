@@ -8,11 +8,13 @@
   let strictValue = $state('');
   let strictError = $state('');
   let strictResult = $state('');
+  let strictResultState = $state<'hit' | 'miss' | null>(null);
 
   const isStrictValid = (val: string) => /^\d{8}$/.test(val);
 
   function checkStrict(val: string) {
     strictResult = '';
+    strictResultState = null;
     strictError = isStrictValid(val) ? '' : 'Invalid phone number';
   }
 
@@ -21,6 +23,10 @@
     checkStrict(strictValue);
     if (isStrictValid(strictValue)) {
       strictResult = `Saved ${strictValue}.`;
+      strictResultState = 'hit';
+    } else {
+      strictResult = 'Not saved.';
+      strictResultState = 'miss';
     }
   }
 
@@ -29,10 +35,12 @@
   let goodValue = $state('');
   let goodError = $state('');
   let goodResult = $state('');
+  let goodResultState = $state<'hit' | 'miss' | null>(null);
   let goodShowing = $state(false);
 
   function settleGood() {
     goodResult = '';
+    goodResultState = null;
     if (!goodValue.trim()) {
       goodShowing = false;
       goodError = '';
@@ -48,6 +56,7 @@
 
   function onGoodInput() {
     goodResult = '';
+    goodResultState = null;
     if (!goodValue.trim()) {
       goodShowing = false;
       goodError = '';
@@ -65,6 +74,8 @@
     if (result.error || !result.formatted) {
       goodShowing = true;
       goodError = result.error ?? 'Enter a valid Singapore phone number.';
+      goodResult = 'Not saved.';
+      goodResultState = 'miss';
       goodInputEl?.focus();
       return;
     }
@@ -72,6 +83,7 @@
     goodError = '';
     goodShowing = false;
     goodResult = `Saved as +65 ${result.formatted}.`;
+    goodResultState = 'hit';
   }
 
   function applySample(sample: string) {
@@ -125,7 +137,12 @@
           <p class="field-error" id="phone-strict-error" aria-live="polite">{strictError}</p>
         </div>
         <button type="submit" class="save">Save number</button>
-        <p class="status form-result" class:is-hit={Boolean(strictResult)} role="status">
+        <p
+          class="status form-result"
+          class:is-hit={strictResultState === 'hit'}
+          class:is-miss={strictResultState === 'miss'}
+          role="status"
+        >
           {strictResult}
         </p>
       </form>
@@ -159,7 +176,12 @@
           <p class="field-error" id="phone-good-error" aria-live="polite">{goodError}</p>
         </div>
         <button type="submit" class="save">Save number</button>
-        <p class="status form-result" class:is-hit={Boolean(goodResult)} role="status">
+        <p
+          class="status form-result"
+          class:is-hit={goodResultState === 'hit'}
+          class:is-miss={goodResultState === 'miss'}
+          role="status"
+        >
           {goodResult}
         </p>
       </form>
@@ -305,7 +327,13 @@
     margin-top: 6px;
   }
 
-  @media (min-width: 720px) {
+  @media (min-width: 720px) and (max-width: 1099px) {
+    .field-feedback {
+      min-height: 66px;
+    }
+  }
+
+  @media (min-width: 1100px) {
     .field-feedback {
       min-height: 46px;
     }

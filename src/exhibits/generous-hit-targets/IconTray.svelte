@@ -241,8 +241,10 @@
       fill 120ms ease;
   }
 
-  .icon-btn:hover {
-    color: var(--ink);
+  @media (hover: hover) and (pointer: fine) {
+    .icon-btn:hover {
+      color: var(--ink);
+    }
   }
 
   .icon-btn:active svg {
@@ -289,8 +291,10 @@
     background-color: rgb(36 86 214 / 0.07);
   }
 
-  .show-pads .icon-btn:hover::after {
-    background-color: var(--aim-soft);
+  @media (hover: hover) and (pointer: fine) {
+    .show-pads .icon-btn:hover::after {
+      background-color: var(--aim-soft);
+    }
   }
 
   .show-pads .icon-btn:active::after {

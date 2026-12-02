@@ -97,6 +97,7 @@
 }
 
 :root[data-theme="light"] .fn-st-row {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -107,8 +108,6 @@
   line-height: 1;
   letter-spacing: -0.01em;
   color: #33353a;
-  outline: 1.25px dashed transparent;
-  outline-offset: -2.5px;
 }
 
 :root[data-theme="light"] .fn-st-row-active {
@@ -133,7 +132,16 @@
   opacity: 0.85;
 }
 
-:root[data-theme="light"] .fn-st-row-veg {
+:root[data-theme="light"] .fn-st-row-veg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  outline: 1.25px dashed rgb(36 86 214 / 0.7);
+  outline-offset: -2.5px;
+  background-color: rgb(36 86 214 / 0.06);
+  opacity: 0;
+  pointer-events: none;
   animation-name: fn-st-hold;
 }
 
@@ -147,6 +155,7 @@
 }
 
 :root[data-theme="light"] .fn-st-sub-item {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -163,12 +172,43 @@
   box-shadow: inset 0 1px 0 hsl(var(--fn-shadow-hue) / 0.075);
 }
 
-:root[data-theme="light"] .fn-st-sub-mid {
+:root[data-theme="light"] .fn-st-sub-mid::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: rgb(36 86 214 / 0.1);
+  opacity: 0;
+  pointer-events: none;
   animation-name: fn-st-mid;
 }
 
-:root[data-theme="light"] .fn-st-sub-target {
+:root[data-theme="light"] .fn-st-sub-target::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: rgb(36 86 214 / 0.27);
+  opacity: 0;
+  pointer-events: none;
   animation-name: fn-st-target;
+}
+
+:root[data-theme="light"] .fn-st-target-label {
+  position: relative;
+  display: inline-grid;
+}
+
+:root[data-theme="light"] .fn-st-target-label > span {
+  grid-area: 1 / 1;
+}
+
+:root[data-theme="light"] .fn-st-target-rest {
+  animation-name: fn-st-target-rest;
+}
+
+:root[data-theme="light"] .fn-st-target-lit {
+  color: #163b9e;
+  opacity: 0;
+  animation-name: fn-st-target-lit;
 }
 
 :root[data-theme="light"] .fn-st-pick {
@@ -317,13 +357,38 @@
 }
 
 :root[data-theme="light"] .fn-ou-sync-led {
+  position: relative;
   flex: none;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: #bdb7ab;
   box-shadow: inset 0 1px 1px hsl(var(--fn-shadow-hue) / 0.3);
-  animation-name: fn-ou-led;
+}
+
+:root[data-theme="light"] .fn-ou-sync-led::before,
+:root[data-theme="light"] .fn-ou-sync-led::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+}
+
+:root[data-theme="light"] .fn-ou-sync-led::before {
+  background: #2456d6;
+  box-shadow:
+    inset 0 0.5px 0.5px rgb(255 255 255 / 0.5),
+    0 0 5px 1px rgb(36 86 214 / 0.5);
+  animation-name: fn-ou-led-busy;
+}
+
+:root[data-theme="light"] .fn-ou-sync-led::after {
+  background: #24904f;
+  box-shadow:
+    inset 0 0.5px 0.5px rgb(255 255 255 / 0.6),
+    0 0 5px 1px rgb(31 122 68 / 0.38);
+  animation-name: fn-ou-led-done;
 }
 
 :root[data-theme="light"] .fn-ou-sync-labels {
@@ -400,6 +465,25 @@
   animation-name: fn-ou-pill;
 }
 
+:root[data-theme="light"] .fn-ou-pill::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid rgb(220 59 36 / 0.52);
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 1),
+    inset 0 -1px 0 rgb(220 59 36 / 0.06),
+    0 1px 0 #f0c2b8,
+    0 2px 0 #e2a195,
+    0 2.5px 1.5px rgb(150 40 22 / 0.2),
+    0 5px 8px -2px rgb(190 50 28 / 0.16),
+    0 11px 16px -8px rgb(190 50 28 / 0.14);
+  opacity: 0;
+  pointer-events: none;
+  animation-name: fn-ou-pill-lit;
+}
+
 :root[data-theme="light"] .fn-ou-ripple {
   position: absolute;
   left: 10px;
@@ -413,14 +497,30 @@
   animation-name: fn-ou-ripple;
 }
 
+:root[data-theme="light"] .fn-ou-heart-wrap {
+  display: grid;
+  place-items: center;
+}
+
 :root[data-theme="light"] .fn-ou-heart {
+  grid-area: 1 / 1;
   width: 15px;
   height: 15px;
   fill: transparent;
   stroke: #46484d;
   stroke-width: 1.9;
   stroke-linejoin: round;
-  animation-name: fn-ou-heart;
+}
+
+:root[data-theme="light"] .fn-ou-heart-rest {
+  animation-name: fn-ou-heart-rest;
+}
+
+:root[data-theme="light"] .fn-ou-heart-lit {
+  fill: #dc3b24;
+  stroke: #dc3b24;
+  opacity: 0;
+  animation-name: fn-ou-heart-lit;
 }
 
 :root[data-theme="light"] .fn-ou-count {
@@ -442,6 +542,10 @@
   display: flex;
   flex-direction: column;
   animation-name: fn-ou-count;
+}
+
+:root[data-theme="light"] .fn-ou-count-reel > span:last-child {
+  color: var(--ink);
 }
 
 :root[data-theme="light"] .fn-ou-fly {
@@ -490,22 +594,49 @@
 }
 
 :root[data-theme="light"] .fn-fi-led {
+  position: relative;
   flex: none;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: #bdb7ab;
   box-shadow: inset 0 1px 1px hsl(var(--fn-shadow-hue) / 0.3);
+}
+
+:root[data-theme="light"] .fn-fi-led::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #24904f;
+  box-shadow:
+    inset 0 0.5px 0.5px rgb(255 255 255 / 0.6),
+    0 0 5px 1px rgb(31 122 68 / 0.38);
+  opacity: 0;
   animation-name: fn-fi-led;
 }
 
 :root[data-theme="light"] .fn-fi-badge-text {
+  display: inline-grid;
   font-family: var(--fn-mono);
   font-size: 0.5625rem;
   font-weight: 500;
   line-height: 1;
+}
+
+:root[data-theme="light"] .fn-fi-badge-text > span {
+  grid-area: 1 / 1;
+}
+
+:root[data-theme="light"] .fn-fi-badge-rest {
   color: #8d8a82;
-  animation-name: fn-fi-badge-text;
+  animation-name: fn-fi-badge-rest;
+}
+
+:root[data-theme="light"] .fn-fi-badge-ok {
+  color: #1f7a44;
+  opacity: 0;
+  animation-name: fn-fi-badge-ok;
 }
 
 :root[data-theme="light"] .fn-fi-field {
@@ -521,7 +652,25 @@
   box-shadow:
     inset 0 1px 2px hsl(var(--fn-shadow-hue) / 0.1),
     0 0 0 3px rgb(36 86 214 / 0.14);
+}
+
+:root[data-theme="light"] .fn-fi-field::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid rgb(31 122 68 / 0.46);
+  border-radius: inherit;
+  background: #f7f6f1;
+  box-shadow:
+    inset 0 1.5px 3px hsl(30deg 26% 14% / 0.1),
+    0 0 0 3px rgb(31 122 68 / 0.1);
+  opacity: 0;
+  pointer-events: none;
   animation-name: fn-fi-field;
+}
+
+:root[data-theme="light"] .fn-fi-field > * {
+  z-index: 1;
 }
 
 :root[data-theme="light"] .fn-fi-raw {
@@ -530,11 +679,13 @@
   top: 50%;
   display: inline-flex;
   align-items: center;
+  padding-right: 3px;
   font-family: var(--fn-mono);
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1;
   color: #3d3f45;
+  overflow: hidden;
   transform: translateY(-50%);
   animation-name: fn-fi-raw;
 }
@@ -543,7 +694,13 @@
   display: inline-block;
   width: 13ch;
   white-space: pre;
-  clip-path: inset(0 13ch 0 0);
+}
+
+:root[data-theme="light"] .fn-fi-mask {
+  position: absolute;
+  inset: -2px 0;
+  background: #ffffff;
+  transform: translateX(0ch);
   animation-name: fn-fi-type;
   animation-timing-function: step-end;
 }
@@ -552,6 +709,7 @@
   position: absolute;
   left: 0;
   top: 50%;
+  z-index: 2;
   width: 1.5px;
   height: 15px;
   margin-top: -7.5px;
@@ -563,6 +721,7 @@
 }
 
 :root[data-theme="light"] .fn-fi-prefix {
+  position: relative;
   flex: none;
   padding: 4px 6px;
   border-radius: 6px;
@@ -605,6 +764,7 @@
 }
 
 :root[data-theme="light"] .fn-fi-check {
+  position: relative;
   flex: none;
   display: grid;
   place-items: center;
@@ -620,12 +780,6 @@
 :root[data-theme="light"] .fn-fi-check svg {
   width: 11px;
   height: 11px;
-}
-
-:root[data-theme="light"] .fn-fi-check path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation-name: fn-fi-check-draw;
 }
 
 /* ==========================================================================
@@ -767,60 +921,82 @@
 @keyframes fn-st-hold {
   0%,
   15% {
-    outline-color: transparent;
-    background-color: rgb(36 86 214 / 0);
+    opacity: 0;
   }
   15.8%,
   19% {
-    outline-color: rgb(36 86 214 / 0.7);
-    background-color: rgb(36 86 214 / 0.06);
+    opacity: 1;
   }
   20.6%,
   100% {
-    outline-color: transparent;
-    background-color: rgb(36 86 214 / 0);
+    opacity: 0;
   }
 }
 
 @keyframes fn-st-mid {
   0%,
   20% {
-    background-color: rgb(36 86 214 / 0);
+    opacity: 0;
   }
   21%,
   25.2% {
-    background-color: rgb(36 86 214 / 0.1);
+    opacity: 1;
   }
   26.6%,
   100% {
-    background-color: rgb(36 86 214 / 0);
+    opacity: 0;
   }
 }
 
 @keyframes fn-st-target {
   0%,
   25.4% {
-    background-color: rgb(36 86 214 / 0);
-    color: #2f3136;
+    opacity: 0;
   }
   26.6%,
   39.6% {
-    background-color: rgb(36 86 214 / 0.13);
-    color: #163b9e;
+    opacity: 0.48;
   }
   40.4% {
-    background-color: rgb(36 86 214 / 0.27);
-    color: #163b9e;
+    opacity: 1;
   }
   44%,
   77% {
-    background-color: rgb(36 86 214 / 0.13);
-    color: #163b9e;
+    opacity: 0.48;
   }
   80.5%,
   100% {
-    background-color: rgb(36 86 214 / 0);
-    color: #2f3136;
+    opacity: 0;
+  }
+}
+
+@keyframes fn-st-target-rest {
+  0%,
+  25.4% {
+    opacity: 1;
+  }
+  26.6%,
+  77% {
+    opacity: 0;
+  }
+  80.5%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes fn-st-target-lit {
+  0%,
+  25.4% {
+    opacity: 0;
+  }
+  26.6%,
+  77% {
+    opacity: 1;
+  }
+  80.5%,
+  100% {
+    opacity: 0;
   }
 }
 
@@ -965,19 +1141,13 @@
   0%,
   17.5% {
     transform: translateY(0);
-    border-color: hsl(30deg 26% 14% / 0.14);
-    box-shadow: var(--fn-shadow-keycap);
   }
   20%,
   24.2% {
     transform: translateY(-0.5px);
-    border-color: hsl(30deg 26% 14% / 0.14);
-    box-shadow: var(--fn-shadow-keycap-hover);
   }
   25.4% {
     transform: translateY(1.5px);
-    border-color: rgb(220 59 36 / 0.5);
-    box-shadow: var(--fn-shadow-keycap-press);
     animation-timing-function: linear(
       0,
       0.012 1.8%,
@@ -996,36 +1166,49 @@
     );
   }
   30%,
-  89% {
-    transform: translateY(0);
-    border-color: rgb(220 59 36 / 0.52);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 1),
-      inset 0 -1px 0 rgb(220 59 36 / 0.06),
-      0 1px 0 #f0c2b8,
-      0 2px 0 #e2a195,
-      0 2.5px 1.5px rgb(150 40 22 / 0.2),
-      0 5px 8px -2px rgb(190 50 28 / 0.16),
-      0 11px 16px -8px rgb(190 50 28 / 0.14);
-  }
-  93%,
   100% {
     transform: translateY(0);
-    border-color: hsl(30deg 26% 14% / 0.14);
-    box-shadow: var(--fn-shadow-keycap);
   }
 }
 
-@keyframes fn-ou-heart {
+@keyframes fn-ou-pill-lit {
   0%,
   24.8% {
-    fill: transparent;
-    stroke: #46484d;
+    opacity: 0;
+  }
+  25.4%,
+  89% {
+    opacity: 1;
+  }
+  93%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes fn-ou-heart-rest {
+  0%,
+  24.8% {
+    opacity: 1;
+  }
+  25.4%,
+  89% {
+    opacity: 0;
+  }
+  93%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes fn-ou-heart-lit {
+  0%,
+  24.8% {
+    opacity: 0;
     transform: scale(1);
   }
   25.4% {
-    fill: #dc3b24;
-    stroke: #dc3b24;
+    opacity: 1;
     transform: scale(0.4);
     animation-timing-function: linear(
       0,
@@ -1047,14 +1230,12 @@
   }
   32%,
   89% {
-    fill: #dc3b24;
-    stroke: #dc3b24;
+    opacity: 1;
     transform: scale(1);
   }
   93%,
   100% {
-    fill: transparent;
-    stroke: #46484d;
+    opacity: 0;
     transform: scale(1);
   }
 }
@@ -1081,7 +1262,6 @@
   0%,
   25.2% {
     transform: translateY(0);
-    color: #57595e;
     animation-timing-function: linear(
       0,
       0.012 1.8%,
@@ -1102,60 +1282,44 @@
   30.5%,
   89% {
     transform: translateY(-50%);
-    color: #191a1c;
   }
   93%,
   100% {
     transform: translateY(0);
-    color: #57595e;
   }
 }
 
-@keyframes fn-ou-led {
+@keyframes fn-ou-led-busy {
   0%,
-  25.6% {
-    background-color: #bdb7ab;
-    box-shadow:
-      inset 0 1px 1px hsl(30deg 26% 14% / 0.3),
-      0 0 0 0 rgb(36 86 214 / 0);
+  25.6%,
+  59%,
+  100% {
+    opacity: 0;
   }
   27.5%,
   35.5%,
   43.5%,
   51.5% {
-    background-color: #2456d6;
-    box-shadow:
-      inset 0 0.5px 0.5px rgb(255 255 255 / 0.5),
-      0 0 5px 1px rgb(36 86 214 / 0.5);
+    opacity: 1;
   }
   31.5%,
   39.5%,
   47.5%,
   55.5% {
-    background-color: #9db3ea;
-    box-shadow:
-      inset 0 0.5px 0.5px rgb(255 255 255 / 0.5),
-      0 0 0 0 rgb(36 86 214 / 0);
+    opacity: 0.35;
   }
-  59.5% {
-    background-color: #2fa35d;
-    box-shadow:
-      inset 0 0.5px 0.5px rgb(255 255 255 / 0.6),
-      0 0 8px 3px rgb(31 122 68 / 0.5);
-  }
-  66%,
-  89% {
-    background-color: #24904f;
-    box-shadow:
-      inset 0 0.5px 0.5px rgb(255 255 255 / 0.6),
-      0 0 5px 1px rgb(31 122 68 / 0.38);
-  }
+}
+
+@keyframes fn-ou-led-done {
+  0%,
+  57.5%,
   93%,
   100% {
-    background-color: #bdb7ab;
-    box-shadow:
-      inset 0 1px 1px hsl(30deg 26% 14% / 0.3),
-      0 0 0 0 rgb(31 122 68 / 0);
+    opacity: 0;
+  }
+  59.5%,
+  89% {
+    opacity: 1;
   }
 }
 
@@ -1207,51 +1371,51 @@
 /* Forgiving inputs: type it the way it was written down, leave, watch it tidy */
 @keyframes fn-fi-type {
   0% {
-    clip-path: inset(0 13ch 0 0);
+    transform: translateX(0ch);
   }
   5% {
-    clip-path: inset(0 12ch 0 0);
+    transform: translateX(1ch);
   }
   7.2% {
-    clip-path: inset(0 11ch 0 0);
+    transform: translateX(2ch);
   }
   9% {
-    clip-path: inset(0 10ch 0 0);
+    transform: translateX(3ch);
   }
   11.2% {
-    clip-path: inset(0 9ch 0 0);
+    transform: translateX(4ch);
   }
   14.6% {
-    clip-path: inset(0 8ch 0 0);
+    transform: translateX(5ch);
   }
   16.4% {
-    clip-path: inset(0 7ch 0 0);
+    transform: translateX(6ch);
   }
   18.4% {
-    clip-path: inset(0 6ch 0 0);
+    transform: translateX(7ch);
   }
   20.2% {
-    clip-path: inset(0 5ch 0 0);
+    transform: translateX(8ch);
   }
   23.2% {
-    clip-path: inset(0 4ch 0 0);
+    transform: translateX(9ch);
   }
   25.6% {
-    clip-path: inset(0 3ch 0 0);
+    transform: translateX(10ch);
   }
   27.4% {
-    clip-path: inset(0 2ch 0 0);
+    transform: translateX(11ch);
   }
   29.4% {
-    clip-path: inset(0 1ch 0 0);
+    transform: translateX(12ch);
   }
   31.2%,
   91% {
-    clip-path: inset(0 0 0 0);
+    transform: translateX(13ch);
   }
   92%,
   100% {
-    clip-path: inset(0 13ch 0 0);
+    transform: translateX(0ch);
   }
 }
 
@@ -1349,27 +1513,15 @@
 @keyframes fn-fi-field {
   0%,
   43% {
-    background-color: #ffffff;
-    border-color: rgb(36 86 214 / 0.6);
-    box-shadow:
-      inset 0 1px 2px hsl(30deg 26% 14% / 0.1),
-      0 0 0 3px rgb(36 86 214 / 0.14);
+    opacity: 0;
   }
   49%,
   89% {
-    background-color: #f7f6f1;
-    border-color: rgb(31 122 68 / 0.46);
-    box-shadow:
-      inset 0 1.5px 3px hsl(30deg 26% 14% / 0.1),
-      0 0 0 3px rgb(31 122 68 / 0.1);
+    opacity: 1;
   }
   93.5%,
   100% {
-    background-color: #ffffff;
-    border-color: rgb(36 86 214 / 0.6);
-    box-shadow:
-      inset 0 1px 2px hsl(30deg 26% 14% / 0.1),
-      0 0 0 3px rgb(36 86 214 / 0.14);
+    opacity: 0;
   }
 }
 
@@ -1484,63 +1636,48 @@
   }
 }
 
-@keyframes fn-fi-check-draw {
-  0%,
-  50.5% {
-    stroke-dashoffset: 1;
-  }
-  54.5%,
-  92% {
-    stroke-dashoffset: 0;
-  }
-  92.1%,
-  100% {
-    stroke-dashoffset: 1;
-  }
-}
-
 @keyframes fn-fi-led {
   0%,
   49.5% {
-    background-color: #bdb7ab;
-    box-shadow:
-      inset 0 1px 1px hsl(30deg 26% 14% / 0.3),
-      0 0 0 0 rgb(31 122 68 / 0);
-  }
-  51.5% {
-    background-color: #2fa35d;
-    box-shadow:
-      inset 0 0.5px 0.5px rgb(255 255 255 / 0.6),
-      0 0 8px 3px rgb(31 122 68 / 0.5);
-  }
-  58%,
-  89% {
-    background-color: #24904f;
-    box-shadow:
-      inset 0 0.5px 0.5px rgb(255 255 255 / 0.6),
-      0 0 5px 1px rgb(31 122 68 / 0.38);
-  }
-  92.5%,
-  100% {
-    background-color: #bdb7ab;
-    box-shadow:
-      inset 0 1px 1px hsl(30deg 26% 14% / 0.3),
-      0 0 0 0 rgb(31 122 68 / 0);
-  }
-}
-
-@keyframes fn-fi-badge-text {
-  0%,
-  49.5% {
-    color: #8d8a82;
+    opacity: 0;
   }
   51.5%,
   89% {
-    color: #1f7a44;
+    opacity: 1;
   }
   92.5%,
   100% {
-    color: #8d8a82;
+    opacity: 0;
+  }
+}
+
+@keyframes fn-fi-badge-rest {
+  0%,
+  49.5% {
+    opacity: 1;
+  }
+  51.5%,
+  89% {
+    opacity: 0;
+  }
+  92.5%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes fn-fi-badge-ok {
+  0%,
+  49.5% {
+    opacity: 0;
+  }
+  51.5%,
+  89% {
+    opacity: 1;
+  }
+  92.5%,
+  100% {
+    opacity: 0;
   }
 }
 
@@ -1568,9 +1705,8 @@
     transform: translate(18%, 24%);
   }
 
-  :root[data-theme="light"] .fn-sim .fn-st-row-veg {
-    outline-color: rgb(36 86 214 / 0.7);
-    background-color: rgb(36 86 214 / 0.06);
+  :root[data-theme="light"] .fn-sim .fn-st-row-veg::before {
+    opacity: 1;
   }
 
   /* Optimistic updates: liked, 129, saved */
@@ -1578,23 +1714,24 @@
     transform: translate(-35%, 30%);
   }
 
-  :root[data-theme="light"] .fn-sim .fn-ou-pill {
-    border-color: rgb(220 59 36 / 0.52);
+  :root[data-theme="light"] .fn-sim .fn-ou-pill::before {
+    opacity: 1;
   }
 
-  :root[data-theme="light"] .fn-sim .fn-ou-heart {
-    fill: var(--dot);
-    stroke: var(--dot);
+  :root[data-theme="light"] .fn-sim .fn-ou-heart-rest {
+    opacity: 0;
+  }
+
+  :root[data-theme="light"] .fn-sim .fn-ou-heart-lit {
+    opacity: 1;
   }
 
   :root[data-theme="light"] .fn-sim .fn-ou-count-reel {
     transform: translateY(-50%);
-    color: var(--ink);
   }
 
-  :root[data-theme="light"] .fn-sim .fn-ou-sync-led {
-    background: #24904f;
-    box-shadow: 0 0 5px 1px rgb(31 122 68 / 0.38);
+  :root[data-theme="light"] .fn-sim .fn-ou-sync-led::after {
+    opacity: 1;
   }
 
   :root[data-theme="light"] .fn-sim .fn-ou-sync-idle,
@@ -1607,12 +1744,8 @@
   }
 
   /* Forgiving inputs: tidied number, valid */
-  :root[data-theme="light"] .fn-sim .fn-fi-field {
-    background: #f7f6f1;
-    border-color: rgb(31 122 68 / 0.46);
-    box-shadow:
-      inset 0 1.5px 3px hsl(var(--fn-shadow-hue) / 0.1),
-      0 0 0 3px rgb(31 122 68 / 0.1);
+  :root[data-theme="light"] .fn-sim .fn-fi-field::before {
+    opacity: 1;
   }
 
   :root[data-theme="light"] .fn-sim .fn-fi-raw {
@@ -1625,16 +1758,15 @@
     opacity: 1;
   }
 
-  :root[data-theme="light"] .fn-sim .fn-fi-check path {
-    stroke-dashoffset: 0;
+  :root[data-theme="light"] .fn-sim .fn-fi-led::after {
+    opacity: 1;
   }
 
-  :root[data-theme="light"] .fn-sim .fn-fi-led {
-    background: #24904f;
-    box-shadow: 0 0 5px 1px rgb(31 122 68 / 0.38);
+  :root[data-theme="light"] .fn-sim .fn-fi-badge-rest {
+    opacity: 0;
   }
 
-  :root[data-theme="light"] .fn-sim .fn-fi-badge-text {
-    color: var(--ok);
+  :root[data-theme="light"] .fn-sim .fn-fi-badge-ok {
+    opacity: 1;
   }
 }

@@ -151,17 +151,16 @@
     <span class="like-count">{likeCount} likes</span>
   </div>
 
-  <div
-    class="status post-error"
-    class:is-miss={Boolean(errorMessage)}
-    class:is-empty={!errorMessage && retryTarget === null}
-    aria-live="polite"
-  >
-    {#if errorMessage}
-      <span class="post-error-text">{errorMessage}</span>
-    {/if}
+  <div class="post-foot" class:has-retry={retryTarget !== null}>
+    <p
+      class="status post-error"
+      class:is-miss={Boolean(errorMessage)}
+      aria-live="polite"
+    >
+      {errorMessage}
+    </p>
     {#if retryTarget !== null}
-      <button type="button" class="retry" onclick={onRetry}>Try again</button>
+      <button type="button" class="key key-small retry" onclick={onRetry}>Try again</button>
     {/if}
   </div>
 </article>
@@ -369,44 +368,36 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .post-error {
+  .post-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 10px 12px;
+    min-height: 44px;
     margin-top: auto;
   }
 
-  .post-error-text {
-    flex: 1 1 180px;
+  .post-foot.has-retry {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .post-error {
+    margin-top: 0;
+    min-height: 44px;
   }
 
   .retry {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    margin-left: auto;
-    padding: 0 14px;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    background:
-      var(--fn-keycap-bg) padding-box,
-      var(--fn-keycap-rim) border-box;
-    box-shadow: var(--fn-shadow-keycap);
-    color: var(--ink);
-    font-size: 0.84rem;
-    font-weight: 600;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      transform 360ms var(--fn-spring),
-      box-shadow 200ms var(--fn-settle);
+    justify-self: end;
   }
 
-  .retry:active {
-    transform: translateY(1.5px);
-    box-shadow: var(--fn-shadow-keycap-press);
-    transition:
-      transform 60ms var(--fn-press-ease),
-      box-shadow 60ms var(--fn-press-ease);
+  @media (max-width: 399px) {
+    .post-foot.has-retry {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .retry {
+      justify-self: start;
+    }
   }
 
   @keyframes spin {

@@ -138,7 +138,10 @@ const CHECK = 'M3 7.3 5.7 10 11 4.4';
                             <div class="fn-st-sub-item">Apples</div>
                             <div class="fn-st-sub-item fn-st-sub-mid">Mangoes</div>
                             <div class="fn-st-sub-item fn-st-sub-target">
-                              <span>Passionfruit</span>
+                              <span class="fn-st-target-label">
+                                <span class="fn-st-target-rest">Passionfruit</span>
+                                <span class="fn-st-target-lit">Passionfruit</span>
+                              </span>
                               <svg class="fn-st-pick" viewBox="0 0 14 14">
                                 <path
                                   d={CHECK}
@@ -214,9 +217,14 @@ const CHECK = 'M3 7.3 5.7 10 11 4.4';
                         <div class="fn-ou-bar">
                           <div class="fn-ou-pill">
                             <span class="fn-ou-ripple" />
-                            <svg class="fn-ou-heart" viewBox="0 0 24 24">
-                              <path d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z" />
-                            </svg>
+                            <span class="fn-ou-heart-wrap">
+                              <svg class="fn-ou-heart fn-ou-heart-rest" viewBox="0 0 24 24">
+                                <path d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z" />
+                              </svg>
+                              <svg class="fn-ou-heart fn-ou-heart-lit" viewBox="0 0 24 24">
+                                <path d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z" />
+                              </svg>
+                            </span>
                             <span class="fn-ou-pill-label">Like</span>
                             <span class="fn-ou-count">
                               <span class="fn-ou-count-reel">
@@ -251,12 +259,15 @@ const CHECK = 'M3 7.3 5.7 10 11 4.4';
                           <span class="fn-fi-label">Phone</span>
                           <span class="fn-fi-badge">
                             <span class="fn-fi-led" />
-                            <span class="fn-fi-badge-text">Valid</span>
+                            <span class="fn-fi-badge-text">
+                              <span class="fn-fi-badge-rest">Valid</span>
+                              <span class="fn-fi-badge-ok">Valid</span>
+                            </span>
                           </span>
                         </div>
 
                         <div class="fn-fi-field">
-                          <span class="fn-fi-raw"><span class="fn-fi-typed">+65 9123-4567</span><span class="fn-fi-caret" /></span>
+                          <span class="fn-fi-raw"><span class="fn-fi-typed">+65 9123-4567</span><span class="fn-fi-mask" /><span class="fn-fi-caret" /></span>
                           <span class="fn-fi-prefix">+65</span>
                           <div class="fn-fi-track">
                             <span class="fn-fi-clean">9123 4567</span>

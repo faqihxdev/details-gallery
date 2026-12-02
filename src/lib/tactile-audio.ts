@@ -561,8 +561,9 @@ export function initPrecisionHardware(): void {
   window.addEventListener('scroll', dropLight, { passive: true });
   window.addEventListener('resize', dropLight, { passive: true });
 
-  // --- Back key preserves catalog scroll when returning to the home page -----
+  // --- Back key preserves catalog scroll & focus when returning to home ------
   let cameFromCatalog = false;
+  let pendingReturnSlug: string | null = null;
   let lastPathname = window.location.pathname;
   document.addEventListener('astro:before-preparation', () => {
     lastPathname = window.location.pathname;
@@ -576,11 +577,25 @@ export function initPrecisionHardware(): void {
     if (cameFromCatalog && window.history.length > 1) {
       e.preventDefault();
       cameFromCatalog = false;
+      pendingReturnSlug = back.dataset.backToCatalog ?? null;
       window.history.back();
     }
   });
 
-  // --- Pause off-screen catalog miniatures and re-sync the shared 7.2s clock -
+  // --- Pause off-screen catalog miniatures and lock all visible sims to t=0 --
+  const syncSimClock = (el: HTMLElement) => {
+    if (typeof el.getAnimations !== 'function') return;
+    for (const anim of el.getAnimations({ subtree: true })) {
+      void anim.ready
+        .then(() => {
+          if (el.isConnected && el.dataset.offscreen !== 'true' && anim.startTime !== 0) {
+            anim.startTime = 0;
+          }
+        })
+        .catch(() => {});
+    }
+  };
+
   let simObserver: IntersectionObserver | null = null;
   const observeMiniatures = () => {
     simObserver?.disconnect();
@@ -591,18 +606,18 @@ export function initPrecisionHardware(): void {
       (entries) => {
         for (const entry of entries) {
           const el = entry.target as HTMLElement;
-          const wasPaused = el.dataset.offscreen === 'true';
           el.dataset.offscreen = entry.isIntersecting ? 'false' : 'true';
-          if (entry.isIntersecting && wasPaused && typeof el.getAnimations === 'function') {
-            for (const anim of el.getAnimations({ subtree: true })) {
-              anim.startTime = 0;
-            }
-          }
+          if (entry.isIntersecting) syncSimClock(el);
         }
       },
       { rootMargin: '64px 0px' },
     );
     sims.forEach((sim) => simObserver!.observe(sim));
+    requestAnimationFrame(() => {
+      sims.forEach((sim) => {
+        if (sim.dataset.offscreen !== 'true') syncSimClock(sim);
+      });
+    });
   };
 
   const onPageLoad = () => {
@@ -610,6 +625,15 @@ export function initPrecisionHardware(): void {
       cameFromCatalog = true;
     } else if (window.location.pathname === '/') {
       cameFromCatalog = false;
+      if (pendingReturnSlug) {
+        const slug = pendingReturnSlug;
+        pendingReturnSlug = null;
+        requestAnimationFrame(() => {
+          document
+            .querySelector<HTMLElement>(`[data-catalog-slug="${slug}"]`)
+            ?.focus({ preventScroll: true });
+        });
+      }
     } else {
       cameFromCatalog = false;
     }
