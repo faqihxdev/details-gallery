@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { EXHIBITS, getAdjacentExhibits, getExhibitBySlug } from '@/exhibits/registry';
+import '@/styles/precision-exhibit.css';
 import '@/styles/exhibit-shared.css';
 import '@/styles/precision-controls.css';
 
@@ -83,7 +84,12 @@ const jsonLd = [
     <header class="fn-exhibit-head">
       <div class="fn-exhibit-title-row">
         <div class="fn-exhibit-title-group">
-          <a class="fn-back-key" href="/" aria-label="Back to details.gallery">
+          <a
+            class="fn-back-key"
+            href={`/#exhibit-${exhibit.slug}`}
+            data-back-to-catalog={exhibit.slug}
+            aria-label="Back to details.gallery"
+          >
             <svg class="fn-back-arrow" viewBox="0 0 16 16" aria-hidden="true">
               <path
                 d="M10 3.5 5.5 8 10 12.5"

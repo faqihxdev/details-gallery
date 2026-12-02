@@ -30,7 +30,7 @@
         style:--ticks={detents}
         aria-valuetext={formattedDelay}
       />
-      <output for="load-time">{formattedDelay}</output>
+      <output for="load-time" aria-hidden="true">{formattedDelay}</output>
     </label>
 
     <button type="button" class="key reload" onclick={() => (run += 1)}>

@@ -270,38 +270,38 @@ const TRASH = 'M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.9 7v3.8M9.1
   @keyframes fn-uc-row {
     0%,
     15.5% {
-      transform: scaleY(1);
+      clip-path: inset(0 0 0 0);
       opacity: 1;
       background-color: #f1eee7;
     }
     17.5%,
     21.6% {
-      transform: scaleY(1);
+      clip-path: inset(0 0 0 0);
       opacity: 1;
       background-color: #f6e2dd;
       animation-timing-function: cubic-bezier(0.3, 0.86, 0.26, 1);
     }
     27.5%,
     61% {
-      transform: scaleY(0.12);
+      clip-path: inset(0 0 100% 0);
       opacity: 0;
       background-color: #f6e2dd;
     }
     61.1% {
-      transform: scaleY(0.12);
+      clip-path: inset(0 0 100% 0);
       opacity: 0;
       background-color: #dfeee4;
       animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
     }
     67.5%,
     74% {
-      transform: scaleY(1);
+      clip-path: inset(0 0 0 0);
       opacity: 1;
       background-color: #dfeee4;
     }
     82%,
     100% {
-      transform: scaleY(1);
+      clip-path: inset(0 0 0 0);
       opacity: 1;
       background-color: #f1eee7;
     }
@@ -413,7 +413,7 @@ const TRASH = 'M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.9 7v3.8M9.1
   @media (prefers-reduced-motion: reduce) {
     .fn-uc-row.fn-uc-row-gone {
       opacity: 0;
-      transform: scaleY(0.12);
+      clip-path: inset(0 0 100% 0);
     }
 
     .fn-uc-row-after {

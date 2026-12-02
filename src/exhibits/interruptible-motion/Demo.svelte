@@ -32,7 +32,7 @@
         style:--ticks={detents}
         aria-valuetext={`${formattedSpeed} speed`}
       />
-      <output for="motion-speed">{formattedSpeed}</output>
+      <output for="motion-speed" aria-hidden="true">{formattedSpeed}</output>
     </label>
   </div>
 

@@ -251,12 +251,35 @@ const BOOKMARK = 'M4.5 2.75h7v10.5L8 10.6l-3.5 2.65Z';
     width: 7px;
     height: 7px;
     border-radius: 50%;
+    background-color: #9db3ea;
+    box-shadow: inset 0 0.5px 0.5px rgb(255 255 255 / 0.5), 0 0 0 1px rgb(16 44 120 / 0.18);
+  }
+
+  .fn-sk-lamp::before,
+  .fn-sk-lamp::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .fn-sk-lamp::before {
     background-color: #2456d6;
     box-shadow:
       inset 0 0.5px 0.5px rgb(255 255 255 / 0.5),
       0 0 0 1px rgb(16 44 120 / 0.3),
       0 0 5px 1px rgb(36 86 214 / 0.45);
-    animation-name: fn-sk-lamp;
+    animation-name: fn-sk-lamp-busy;
+  }
+
+  .fn-sk-lamp::after {
+    background-color: #24904f;
+    box-shadow:
+      inset 0 0.5px 0.5px rgb(255 255 255 / 0.6),
+      0 0 0 1px rgb(14 70 38 / 0.3),
+      0 0 5px 1px rgb(31 122 68 / 0.38);
+    opacity: 0;
+    animation-name: fn-sk-lamp-done;
   }
 
   @keyframes fn-sk-sweep {
@@ -299,18 +322,16 @@ const BOOKMARK = 'M4.5 2.75h7v10.5L8 10.6l-3.5 2.65Z';
     }
   }
 
-  @keyframes fn-sk-lamp {
+  @keyframes fn-sk-lamp-busy {
     0%,
     8.3%,
     16.6%,
     25%,
     33.3%,
-    41.6% {
-      background-color: #2456d6;
-      box-shadow:
-        inset 0 0.5px 0.5px rgb(255 255 255 / 0.5),
-        0 0 0 1px rgb(16 44 120 / 0.3),
-        0 0 5px 1px rgb(36 86 214 / 0.45);
+    41.6%,
+    92.5%,
+    100% {
+      opacity: 1;
     }
     4.15%,
     12.45%,
@@ -318,34 +339,24 @@ const BOOKMARK = 'M4.5 2.75h7v10.5L8 10.6l-3.5 2.65Z';
     29.15%,
     37.45%,
     45.5% {
-      background-color: #9db3ea;
-      box-shadow:
-        inset 0 0.5px 0.5px rgb(255 255 255 / 0.5),
-        0 0 0 1px rgb(16 44 120 / 0.18),
-        0 0 0 0 rgb(36 86 214 / 0);
+      opacity: 0;
     }
-    49.5% {
-      background-color: #2fa35d;
-      box-shadow:
-        inset 0 0.5px 0.5px rgb(255 255 255 / 0.6),
-        0 0 0 1px rgb(14 70 38 / 0.3),
-        0 0 8px 3px rgb(31 122 68 / 0.5);
-    }
-    56%,
+    49.5%,
     88% {
-      background-color: #24904f;
-      box-shadow:
-        inset 0 0.5px 0.5px rgb(255 255 255 / 0.6),
-        0 0 0 1px rgb(14 70 38 / 0.3),
-        0 0 5px 1px rgb(31 122 68 / 0.38);
+      opacity: 0;
     }
+  }
+
+  @keyframes fn-sk-lamp-done {
+    0%,
+    46%,
     92.5%,
     100% {
-      background-color: #2456d6;
-      box-shadow:
-        inset 0 0.5px 0.5px rgb(255 255 255 / 0.5),
-        0 0 0 1px rgb(16 44 120 / 0.3),
-        0 0 5px 1px rgb(36 86 214 / 0.45);
+      opacity: 0;
+    }
+    49.5%,
+    88% {
+      opacity: 1;
     }
   }
 
@@ -365,12 +376,12 @@ const BOOKMARK = 'M4.5 2.75h7v10.5L8 10.6l-3.5 2.65Z';
       clip-path: inset(0 0 44% 0);
     }
 
-    .fn-sk-lamp {
-      background-color: #24904f;
-      box-shadow:
-        inset 0 0.5px 0.5px rgb(255 255 255 / 0.6),
-        0 0 0 1px rgb(14 70 38 / 0.3),
-        0 0 5px 1px rgb(31 122 68 / 0.38);
+    .fn-sk-lamp::before {
+      opacity: 0;
+    }
+
+    .fn-sk-lamp::after {
+      opacity: 1;
     }
   }
 </style>

@@ -125,7 +125,9 @@
           <p class="field-error" id="phone-strict-error" aria-live="polite">{strictError}</p>
         </div>
         <button type="submit" class="save">Save number</button>
-        <p class="form-result" role="status">{strictResult}</p>
+        <p class="status form-result" class:is-hit={Boolean(strictResult)} role="status">
+          {strictResult}
+        </p>
       </form>
     </figure>
 
@@ -157,7 +159,9 @@
           <p class="field-error" id="phone-good-error" aria-live="polite">{goodError}</p>
         </div>
         <button type="submit" class="save">Save number</button>
-        <p class="form-result" role="status">{goodResult}</p>
+        <p class="status form-result" class:is-hit={Boolean(goodResult)} role="status">
+          {goodResult}
+        </p>
       </form>
     </figure>
   </div>
@@ -168,65 +172,129 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 12px;
+    gap: 10px 14px;
+    padding: 11px 14px 13px 18px;
+    border: 1px solid transparent;
+    border-radius: 18px;
+    background:
+      var(--fn-module-bg) padding-box,
+      var(--fn-bevel-rim) border-box;
+    box-shadow: var(--fn-shadow-strip);
     font-size: 0.9375rem;
+    letter-spacing: -0.008em;
     color: var(--muted);
   }
 
   .sample-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 9px;
   }
 
   .sample {
-    min-height: 36px;
-    padding: 0 12px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--surface);
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background:
+      var(--fn-keycap-bg) padding-box,
+      var(--fn-keycap-rim) border-box;
+    box-shadow: var(--fn-shadow-keycap);
     color: var(--ink);
+    font-family: var(--fn-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 360ms var(--fn-spring),
+      box-shadow 200ms var(--fn-settle);
   }
 
-  .sample:hover {
-    border-color: var(--muted);
+  @media (hover: hover) and (pointer: fine) {
+    .sample:hover {
+      transform: translateY(-0.5px);
+      background:
+        var(--fn-keycap-hover-bg) padding-box,
+        var(--fn-keycap-rim) border-box;
+      box-shadow: var(--fn-shadow-keycap-hover);
+    }
+  }
+
+  .sample:active {
+    transform: translateY(1.5px);
+    box-shadow: var(--fn-shadow-keycap-press);
+    transition:
+      transform 60ms var(--fn-press-ease),
+      box-shadow 60ms var(--fn-press-ease);
   }
 
   .phone-form {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    flex: 1;
   }
 
   .field-label {
-    font-weight: 700;
+    font-weight: 600;
+    letter-spacing: -0.014em;
   }
 
   .field-hint {
     color: var(--muted);
-    font-size: 0.9375rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
   }
 
   .field {
     width: 100%;
-    height: 46px;
-    margin-top: 6px;
-    padding: 0 12px;
-    border: 1.5px solid var(--line);
-    border-radius: var(--radius-control);
-    background: var(--surface);
-    font-size: 1.0625rem;
+    height: 48px;
+    margin-top: 8px;
+    padding: 0 14px;
+    border: 1px solid hsl(var(--fn-shadow-hue) / 0.57);
+    border-radius: 11px;
+    background: linear-gradient(180deg, #e9e5dc 0%, #f1eee7 34%, #f5f2ec 100%);
+    box-shadow:
+      inset 0 3px 5px -1px hsl(var(--fn-shadow-hue) / 0.14),
+      inset 0 -1px 0 rgb(255 255 255 / 0.6),
+      0 1px 0 rgb(255 255 255 / 0.95);
+    font-family: var(--fn-mono);
+    font-size: 1rem;
     font-variant-numeric: tabular-nums;
+    caret-color: var(--aim);
+    transition:
+      border-color 140ms ease,
+      box-shadow 160ms ease;
   }
 
   .field:focus-visible {
-    outline-offset: 1px;
+    outline: none;
+    border-color: var(--aim);
+    background: #ffffff;
+    box-shadow:
+      inset 0 2px 3px -1px hsl(var(--fn-shadow-hue) / 0.12),
+      0 0 0 1px var(--aim),
+      0 0 0 4px rgb(36 86 214 / 0.18);
   }
 
   .field[aria-invalid='true'] {
     border-color: var(--error);
+    background: linear-gradient(180deg, #f3e3de 0%, #f8ece8 34%, #fbf1ee 100%);
+    box-shadow:
+      inset 0 3px 5px -1px rgb(120 24 16 / 0.14),
+      inset 0 -1px 0 rgb(255 255 255 / 0.6),
+      0 0 0 3px rgb(179 38 30 / 0.12);
+  }
+
+  .field[aria-invalid='true']:focus-visible {
+    outline: 2px solid var(--aim);
+    outline-offset: 2px;
+    background: #fffaf9;
+    box-shadow:
+      inset 0 2px 3px -1px rgb(120 24 16 / 0.12),
+      0 0 0 1px var(--error);
   }
 
   .field-feedback {
@@ -246,25 +314,72 @@
   .field-error {
     min-height: 1.45em;
     color: var(--error);
-    font-size: 0.9375rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .field[aria-invalid='true'] + .field-feedback .field-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .field[aria-invalid='true'] + .field-feedback .field-error::before {
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 46% 30%,
+      #ffd4cf 0%,
+      #e8554a 28%,
+      var(--error) 64%,
+      #7d1711 100%
+    );
+    box-shadow:
+      0 0 0 1px rgb(110 20 14 / 0.36),
+      0 0 5px 1px rgb(179 38 30 / 0.3);
   }
 
   .save {
     min-height: 44px;
     margin-top: 10px;
-    padding: 0 18px;
+    margin-bottom: 14px;
+    padding: 0 20px;
     border: 0;
-    border-radius: var(--radius-control);
-    background: var(--ink);
-    color: var(--surface);
-    font-weight: 700;
+    border-radius: 11px;
+    background: var(--fn-keycap-dark-bg);
+    box-shadow: var(--fn-shadow-keycap-dark);
+    color: #fcfbf8;
+    font-weight: 600;
+    letter-spacing: -0.012em;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 380ms var(--fn-spring),
+      box-shadow 200ms var(--fn-settle),
+      filter 140ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .save:hover {
+      transform: translateY(-0.5px);
+      filter: brightness(1.12);
+    }
+  }
+
+  .save:active {
+    transform: translateY(1.5px);
+    filter: brightness(0.96);
+    box-shadow: var(--fn-shadow-keycap-dark-press);
+    transition:
+      transform 60ms var(--fn-press-ease),
+      box-shadow 60ms var(--fn-press-ease);
   }
 
   .form-result {
-    min-height: 1.55em;
-    margin-top: 10px;
-    color: var(--ok);
-    font-size: 0.9375rem;
+    width: 100%;
+    margin-top: 14px;
   }
 </style>

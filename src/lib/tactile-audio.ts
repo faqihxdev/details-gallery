@@ -34,7 +34,7 @@ const STORAGE_KEY = 'dg-tactile-sound';
 const TACTILE_EVENT = 'dg:tactile';
 
 const KEY_SELECTOR =
-  '.fn-module-card, .fn-brand-link, .fn-back-key, .fn-paddle, .sample, .save, .key, .note-delete, .sub-item, .menu-item, .retry, .like';
+  '.fn-module-card, .fn-brand-link, .fn-back-key, .fn-paddle, .sample, .save, .key, .note-delete, .toast-undo, .sub-item, .menu-item, .retry, .like';
 const DARK_CAP_SELECTOR = '.save, .key-dark, .key-danger';
 const DARK_KEY_SELECTOR = `${DARK_CAP_SELECTOR}, .menu-item[aria-expanded="true"]`;
 
@@ -561,7 +561,26 @@ export function initPrecisionHardware(): void {
   window.addEventListener('scroll', dropLight, { passive: true });
   window.addEventListener('resize', dropLight, { passive: true });
 
-  // --- Pause off-screen catalog miniatures so hidden cards burn no CPU -------
+  // --- Back key preserves catalog scroll when returning to the home page -----
+  let cameFromCatalog = false;
+  let lastPathname = window.location.pathname;
+  document.addEventListener('astro:before-preparation', () => {
+    lastPathname = window.location.pathname;
+  });
+
+  document.addEventListener('click', (e) => {
+    const back =
+      e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('[data-back-to-catalog]') : null;
+    if (!back) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (cameFromCatalog && window.history.length > 1) {
+      e.preventDefault();
+      cameFromCatalog = false;
+      window.history.back();
+    }
+  });
+
+  // --- Pause off-screen catalog miniatures and re-sync the shared 7.2s clock -
   let simObserver: IntersectionObserver | null = null;
   const observeMiniatures = () => {
     simObserver?.disconnect();
@@ -571,7 +590,14 @@ export function initPrecisionHardware(): void {
     simObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          (entry.target as HTMLElement).dataset.offscreen = entry.isIntersecting ? 'false' : 'true';
+          const el = entry.target as HTMLElement;
+          const wasPaused = el.dataset.offscreen === 'true';
+          el.dataset.offscreen = entry.isIntersecting ? 'false' : 'true';
+          if (entry.isIntersecting && wasPaused && typeof el.getAnimations === 'function') {
+            for (const anim of el.getAnimations({ subtree: true })) {
+              anim.startTime = 0;
+            }
+          }
         }
       },
       { rootMargin: '64px 0px' },
@@ -580,6 +606,14 @@ export function initPrecisionHardware(): void {
   };
 
   const onPageLoad = () => {
+    if (window.location.pathname.startsWith('/details/') && lastPathname === '/') {
+      cameFromCatalog = true;
+    } else if (window.location.pathname === '/') {
+      cameFromCatalog = false;
+    } else {
+      cameFromCatalog = false;
+    }
+    lastPathname = window.location.pathname;
     heldKey = null;
     touchKey = null;
     dropLight();

@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { EXHIBITS } from '@/exhibits/registry';
 import { POINTER_PATH as POINTER } from '@/exhibits/mini';
+import '@/styles/precision-catalog.css';
 import '@/styles/precision-minis.css';
 import TooltipWarmupMini from '@/exhibits/tooltip-warmup/Mini.astro';
 import DragDeadZoneMini from '@/exhibits/drag-dead-zone/Mini.astro';
@@ -97,10 +98,11 @@ const CHECK = 'M3 7.3 5.7 10 11 4.4';
       <ul class="fn-catalog-grid">
         {
           EXHIBITS.map((exhibit, index) => (
-            <li class="fn-catalog-item">
+            <li class="fn-catalog-item" id={`exhibit-${exhibit.slug}`}>
               <a
                 class="fn-module-card"
                 href={`/details/${exhibit.slug}`}
+                data-catalog-slug={exhibit.slug}
                 aria-label={`${exhibit.title}, ${exhibit.category}`}
               >
                 <div class="fn-well" aria-hidden="true">

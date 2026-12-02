@@ -413,7 +413,7 @@
     border-radius: 10px;
     background: none;
     cursor: pointer;
-    touch-action: none;
+    touch-action: pan-y;
     -webkit-tap-highlight-color: transparent;
     transition: translate 320ms var(--fn-spring);
   }

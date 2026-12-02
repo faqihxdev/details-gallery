@@ -257,31 +257,6 @@
       <p class="notes-empty">No notes left.</p>
     {/if}
 
-    {#if asking}
-      <div class="confirm-scrim" transition:fade={{ duration: ms(140) }}>
-        <div
-          class="confirm"
-          role="alertdialog"
-          aria-modal="true"
-          aria-labelledby={`${idPrefix}-confirm-title`}
-          aria-describedby={`${idPrefix}-confirm-body`}
-          bind:this={dialogEl}
-          in:fly={{ y: 10, duration: ms(280), easing: backOut }}
-        >
-          <p class="confirm-title" id={`${idPrefix}-confirm-title`}>Delete this note?</p>
-          <p class="confirm-body" id={`${idPrefix}-confirm-body`}>
-            “{askedNote.title}” will be gone for good.
-          </p>
-          <div class="confirm-actions">
-            <button type="button" class="key" bind:this={cancelEl} onclick={cancel}>Cancel</button>
-            <button type="button" class="key key-danger" bind:this={confirmEl} onclick={confirmDelete}>
-              Delete
-            </button>
-          </div>
-        </div>
-      </div>
-    {/if}
-
     {#if trash.length > 0}
       <div
         class="toast"
@@ -301,13 +276,15 @@
         </span>
         <button
           type="button"
-          class="key key-small toast-undo"
+          class="toast-undo"
           aria-keyshortcuts="Control+Z Meta+Z"
           bind:this={undoEl}
           onclick={undo}
         >
-          Undo
-          <kbd class="toast-kbd">{shortcut}</kbd>
+          <span class="key toast-undo-cap">
+            Undo
+            <kbd class="toast-kbd">{shortcut}</kbd>
+          </span>
         </button>
         <span class="toast-timer" aria-hidden="true">
           <span class="toast-timer-fill" style:transform={`scaleX(${timerFraction.toFixed(4)})`}
@@ -317,23 +294,48 @@
     {/if}
   </div>
 
-  <div class="notes-foot" class:has-removed={removedCount > 0}>
-    <p class:vh={isUndo && trash.length > 0} class="status notes-status" aria-live="polite">
-      {statusText}
+  <div class="notes-foot" class:has-removed={removedCount > 0} inert={asking}>
+    <p class="status notes-status" aria-hidden={isUndo && trash.length > 0 ? 'true' : undefined}>
+      {isUndo && trash.length > 0 ? 'Undo window open.' : statusText}
     </p>
-    {#if isUndo && trash.length > 0}
-      <span class="notes-status-spacer" aria-hidden="true"></span>
-    {/if}
     {#if removedCount > 0}
       <button type="button" class="key key-small notes-reset" bind:this={resetEl} onclick={reset}>
         Reset list
       </button>
     {/if}
   </div>
+
+  <p class="vh" aria-live="polite">{statusText}</p>
+
+  {#if asking}
+    <div class="confirm-scrim" transition:fade={{ duration: ms(140) }}>
+      <div
+        class="confirm"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={`${idPrefix}-confirm-title`}
+        aria-describedby={`${idPrefix}-confirm-body`}
+        bind:this={dialogEl}
+        in:fly={{ y: 10, duration: ms(280), easing: backOut }}
+      >
+        <p class="confirm-title" id={`${idPrefix}-confirm-title`}>Delete this note?</p>
+        <p class="confirm-body" id={`${idPrefix}-confirm-body`}>
+          “{askedNote.title}” will be gone for good.
+        </p>
+        <div class="confirm-actions">
+          <button type="button" class="key" bind:this={cancelEl} onclick={cancel}>Cancel</button>
+          <button type="button" class="key key-danger" bind:this={confirmEl} onclick={confirmDelete}>
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  {/if}
 </div>
 
 <style>
   .notes-root {
+    position: relative;
     display: grid;
     gap: 14px;
     min-width: 0;
@@ -506,8 +508,8 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    height: 44px;
-    padding: 0 6px 3px 14px;
+    height: 48px;
+    padding: 0 4px 3px 14px;
     border-radius: 12px;
     background: var(--fn-keycap-dark-bg);
     box-shadow: var(--fn-shadow-keycap-dark);
@@ -545,17 +547,39 @@
 
   .toast-undo {
     flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .toast-undo:focus-visible {
+    outline: none;
+  }
+
+  .toast-undo:focus-visible .toast-undo-cap {
+    outline: 2px solid var(--aim);
+    outline-offset: 2px;
+  }
+
+  .toast-undo:active .toast-undo-cap {
+    transform: translateY(1.5px);
+    box-shadow: var(--fn-shadow-keycap-press);
+  }
+
+  .toast-undo-cap {
     gap: 7px;
     min-height: 32px;
     padding: 0 6px 0 12px;
     border-radius: 8px;
     font-size: 0.84rem;
-  }
-
-  .toast-undo::before {
-    content: '';
-    position: absolute;
-    inset: -6px -4px;
+    pointer-events: none;
   }
 
   .toast-kbd {
@@ -574,7 +598,7 @@
   }
 
   @media (hover: none) {
-    .toast-undo {
+    .toast-undo-cap {
       padding-right: 12px;
     }
 
@@ -590,6 +614,7 @@
     left: 0;
     height: 3px;
     background: rgb(0 0 0 / 0.42);
+    pointer-events: none;
   }
 
   .toast-timer-fill {

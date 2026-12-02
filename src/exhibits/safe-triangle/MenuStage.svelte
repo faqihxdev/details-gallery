@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import { prefersReducedMotion } from 'svelte/motion';
   import { playTactile } from '../../lib/tactile-audio';
   import { GROCERIES, REST_MS, TARGET, inTriangle, type Point, type Triangle } from './data';
 
@@ -27,6 +28,7 @@
   let replaying = $state(false);
 
   let restTimer: ReturnType<typeof setTimeout> | undefined;
+  let cleanupTimer: ReturnType<typeof setTimeout> | undefined;
   let replayFrame = 0;
 
   const isAim = $derived(mode === 'aim');
@@ -72,6 +74,10 @@
     if (replayFrame) {
       cancelAnimationFrame(replayFrame);
       replayFrame = 0;
+    }
+    if (cleanupTimer !== undefined) {
+      clearTimeout(cleanupTimer);
+      cleanupTimer = undefined;
     }
     replaying = false;
     ghost = null;
@@ -163,6 +169,24 @@
       y: subRect.bottom - sRect.top - 22,
     };
 
+    if (prefersReducedMotion.current) {
+      if (isAim) {
+        active = 0;
+        lastPoint = start;
+        grace = triangleFrom(start);
+        heldIndex = 1;
+        statusText = `Picked ${TARGET}.`;
+        statusState = 'hit';
+        if (stageEl) playTactile(stageEl, 'select', 1.2);
+      } else {
+        active = 3;
+        statusText = `Swapped to ${GROCERIES[3].name} before reaching ${TARGET}.`;
+        statusState = 'miss';
+        if (stageEl) playTactile(stageEl, 'miss', 1);
+      }
+      return;
+    }
+
     const duration = 900;
     const startAt = performance.now();
     replaying = true;
@@ -214,7 +238,8 @@
         statusState = 'miss';
         if (stageEl) playTactile(stageEl, 'miss', 1);
       }
-      setTimeout(() => {
+      cleanupTimer = setTimeout(() => {
+        cleanupTimer = undefined;
         if (!replaying) {
           ghost = null;
           endGrace();
@@ -381,7 +406,7 @@
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    gap: 6px;
+    gap: 8px;
     user-select: none;
     -webkit-user-select: none;
   }
@@ -392,11 +417,26 @@
     align-content: start;
   }
 
+  .menu {
+    gap: 3px;
+  }
+
   .submenu {
-    background: var(--sunken);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-control);
+    grid-auto-rows: 1fr;
+    align-content: stretch;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #dfdbd1 0%, #e6e2da 32%, #ebe8e0 100%);
+    box-shadow: var(--fn-shadow-well-shallow);
     overflow: hidden;
+  }
+
+  :global(.specimen-with) .submenu {
+    background: linear-gradient(180deg, #e8e4db 0%, #efece5 32%, #f3f0e9 100%);
+  }
+
+  .submenu li {
+    display: grid;
   }
 
   .menu-item,
@@ -409,34 +449,58 @@
     border: 0;
     background: transparent;
     text-align: left;
-    cursor: default;
+    font-weight: 500;
+    letter-spacing: -0.01em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .submenu li + li .sub-item {
-    border-top: 1px solid var(--line);
+    border-top: 0;
+    box-shadow:
+      inset 0 1px 0 hsl(var(--fn-shadow-hue) / 0.085),
+      inset 0 2px 0 rgb(255 255 255 / 0.4);
   }
 
   .menu-item {
     justify-content: space-between;
     gap: 8px;
-    border-radius: 7px;
+    border-radius: 9px;
+    cursor: default;
+    transition:
+      background-color 110ms ease,
+      color 110ms ease,
+      box-shadow 140ms ease;
   }
 
-  .menu-item:hover {
-    background: var(--sunken);
+  @media (hover: hover) and (pointer: fine) {
+    .menu-item:hover {
+      background: hsl(var(--fn-shadow-hue) / 0.06);
+    }
+
+    .sub-item:hover {
+      background-color: var(--aim-soft);
+      color: var(--aim-ink);
+    }
   }
 
   .menu-item[aria-expanded='true'] {
-    background: var(--ink);
-    color: var(--surface);
+    background: var(--fn-keycap-dark-bg);
+    color: #fcfbf8;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      inset 0 -1px 0 rgb(0 0 0 / 0.45),
+      0 1px 0 #0a0b0c,
+      0 2px 4px rgb(20 20 22 / 0.28),
+      0 5px 8px -4px rgb(20 20 22 / 0.3);
   }
 
   .menu-item.is-held {
     outline: 1.5px dashed var(--aim);
     outline-offset: -3px;
+    background: rgb(36 86 214 / 0.06);
   }
 
   .chev {
@@ -444,14 +508,32 @@
     width: 14px;
     height: 14px;
     opacity: 0.6;
+    transition:
+      transform 300ms var(--fn-spring),
+      opacity 110ms ease;
+  }
+
+  .menu-item[aria-expanded='true'] .chev {
+    transform: translateX(1.5px);
+    opacity: 0.9;
   }
 
   .sub-item {
+    height: 100%;
+    min-height: 44px;
     cursor: pointer;
+    transition:
+      background-color 100ms ease,
+      color 100ms ease;
   }
 
-  .sub-item:hover {
-    background: var(--aim-soft);
+  .sub-item:active {
+    background-color: var(--aim-strong);
+  }
+
+  .sub-item:focus-visible {
+    outline-offset: -3px;
+    border-radius: 10px;
   }
 
   .aim {
@@ -462,6 +544,7 @@
     overflow: visible;
     pointer-events: none;
     opacity: 0;
+    transition: opacity 120ms ease;
   }
 
   .aim.is-visible {
@@ -469,20 +552,28 @@
   }
 
   .aim-area {
-    fill: var(--aim-soft);
+    fill: rgb(36 86 214 / 0.08);
     stroke: var(--aim);
     stroke-width: 1.25;
-    stroke-dasharray: 4 3;
+    stroke-dasharray: 4 3.5;
     stroke-linejoin: round;
+  }
+
+  .aim.is-holding {
+    filter: drop-shadow(0 0 5px rgb(36 86 214 / 0.26));
   }
 
   .aim.is-holding .aim-area {
     fill: var(--aim-strong);
+    stroke-width: 1.5;
     stroke-dasharray: none;
   }
 
   .aim-apex {
     fill: var(--aim);
+    stroke: #ffffff;
+    stroke-width: 2;
+    paint-order: stroke;
   }
 
   .ghost-pointer {

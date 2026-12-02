@@ -31,7 +31,7 @@ export const meta: ExhibitMeta = {
     ],
     pointerAndTouch: [
       'Labels stay open while the pointer is over them, and each tool button has a 44 by 44 px hit area with no gaps to fall through.',
-      'Touch has no hover, so a tap shows the label under the same rule: every tap waits on the Without toolbar, and only the first on the With toolbar.',
+      'Touch has no hover, so a first tap shows the label under the same warmup rule without toggling formatting; tapping an already-labelled tool toggles it.',
     ],
     screenReader: [
       'Every tool is a button with its own accessible name and aria-pressed state, so the visual label is hidden from assistive technology instead of being read twice.',

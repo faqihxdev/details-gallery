@@ -28,6 +28,7 @@
 
   let hoverIndex: number | null = null;
   let focusOpen = false;
+  let suppressTouchToggle = false;
   let openTimer = 0;
   let coolTimer = 0;
   let touchTimer = 0;
@@ -91,7 +92,13 @@
   }
 
   function onPointerDown(e: PointerEvent, index: number) {
-    if (e.pointerType !== 'touch') return;
+    if (e.pointerType !== 'touch') {
+      suppressTouchToggle = false;
+      return;
+    }
+    // First tap on a tool reveals its label under the warmup delay without
+    // accidentally toggling formatting; a second tap while labelled toggles.
+    suppressTouchToggle = openIndex !== index;
     if (hoverIndex !== index) {
       if (hoverIndex !== null) leave();
       enter(index);
@@ -134,6 +141,10 @@
   }
 
   function toggle(e: MouseEvent, index: number) {
+    if (suppressTouchToggle) {
+      suppressTouchToggle = false;
+      return;
+    }
     const tool = TOOLS[index];
     const on = !pressed[tool.id];
     pressed[tool.id] = on;
@@ -276,15 +287,7 @@
 
   @media (max-width: 359px) {
     .toolbar {
-      padding: 0 4px;
-    }
-
-    .tool-slot {
-      width: 40px;
-    }
-
-    .tool {
-      width: 40px;
+      padding: 0;
     }
 
     .tool-cap {

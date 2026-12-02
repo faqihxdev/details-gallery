@@ -110,7 +110,7 @@
         class:is-moved={shift !== null && shift > 0}
       >
         Shift
-        <span class="readout">{shift === null ? '–' : `${shift} px`}</span>
+        <span class="readout">{shift === null ? '—' : `${shift} px`}</span>
       </p>
     </div>
   </div>
@@ -190,7 +190,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 36px;
+    min-height: 44px;
   }
 
   .load-shift {
