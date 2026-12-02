@@ -155,7 +155,9 @@
   min-height: 236px;
   padding: 18px;
   border-radius: var(--radius-well);
-  background: var(--fn-well-bg);
+  background-image: var(--fn-grain-fine), var(--fn-well-bg);
+  background-size: 120px 120px, auto;
+  background-repeat: repeat, no-repeat;
   box-shadow: var(--fn-shadow-well);
   overflow: hidden;
   contain: layout style paint;
