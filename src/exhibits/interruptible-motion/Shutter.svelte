@@ -293,7 +293,7 @@
   }
 
   .plot-rule {
-    stroke: hsl(var(--fn-shadow-hue) / 0.2);
+    stroke: rgb(32 40 28 / 0.2);
     stroke-width: 1;
     stroke-dasharray: 2 3;
     vector-effect: non-scaling-stroke;
@@ -301,7 +301,7 @@
 
   .plot-line {
     fill: none;
-    stroke: var(--aim);
+    stroke: var(--fn-lcd-aim);
     stroke-width: 1.75;
     stroke-linecap: round;
     stroke-linejoin: round;

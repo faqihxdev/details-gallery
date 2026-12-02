@@ -22,16 +22,17 @@
 
 :root[data-theme="light"] .exhibit-plinth .control output {
   min-width: 4.4em;
-  padding: 5px 9px;
+  padding: 4px 9px;
+  border: var(--fn-lcd-border);
   border-radius: 8px;
-  background: linear-gradient(180deg, #e3dfd5 0%, #ebe8e0 60%, #efece5 100%);
-  box-shadow: var(--fn-shadow-well-shallow);
+  background: var(--fn-lcd-bg);
+  box-shadow: var(--fn-lcd-shadow);
   font-family: var(--fn-mono);
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.2;
   text-align: center;
-  color: var(--ink);
+  color: var(--fn-lcd-ink);
 }
 
 :root[data-theme="light"] .exhibit-plinth .control input[type="range"] {

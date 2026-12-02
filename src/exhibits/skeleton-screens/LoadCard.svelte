@@ -223,6 +223,10 @@
     box-shadow: var(--fn-led-ok-shadow);
   }
 
+  .load-shift.is-still .readout {
+    color: var(--fn-lcd-ok);
+  }
+
   .load-shift.is-moved::before {
     background: radial-gradient(
       circle at 46% 30%,
@@ -236,6 +240,10 @@
       0 0 0 1px rgb(110 20 14 / 0.36),
       0 1px 0 1px rgb(255 255 255 / 0.9),
       0 0 5px 1px rgb(179 38 30 / 0.3);
+  }
+
+  .load-shift.is-moved .readout {
+    color: var(--fn-lcd-err);
   }
 
   @keyframes load-spin {

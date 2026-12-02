@@ -284,7 +284,7 @@
 
 :root[data-theme="light"] .fn-rules-grid {
   display: grid;
-  gap: 14px;
+  gap: 20px 28px;
 }
 
 @media (min-width: 720px) {
@@ -297,10 +297,6 @@
   display: grid;
   align-content: start;
   gap: 8px;
-  padding: 16px 18px 18px;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #ece8df 0%, #f1eee7 40%, #f4f1ea 100%);
-  box-shadow: var(--fn-shadow-well-shallow);
 }
 
 :root[data-theme="light"] .fn-rule-card p {
