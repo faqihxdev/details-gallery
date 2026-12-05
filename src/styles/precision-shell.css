@@ -3,6 +3,12 @@
    Warm matte studio hardware, light mode.
    ========================================================================== */
 
+@property --fn-sheen {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 :root[data-theme="light"] {
   color-scheme: light;
 
@@ -40,8 +46,10 @@
   --fn-shadow-hue: 30deg 26% 14%;
   --fn-hairline: hsl(var(--fn-shadow-hue) / 0.1);
   --fn-hairline-strong: hsl(var(--fn-shadow-hue) / 0.16);
-  --fn-chamfer: hsl(34deg 16% 81%);
-  --fn-chamfer-deep: hsl(34deg 14% 72%);
+  --fn-chamfer: #dcd7cd;
+  --fn-chamfer-mid: #cbc5b9;
+  --fn-chamfer-deep: #b8b1a3;
+  --fn-engrave-shadow: 0 0.75px 0 rgb(255 255 255 / 0.72);
   --fn-grain-fine: url("/grain-matte.png");
   --fn-grain-satin: url("/grain-satin.png");
 
@@ -101,44 +109,39 @@
     0.82 68.75%, 0.896 75%, 0.951 81.25%, 0.984 87.5%, 0.998 93.75%, 1
   );
 
-  /* Raised module: bevel, chamfer, contact AO, directional key, fill, ambient */
+  /* Raised 3D-chamfered module: exterior skirt, contact AO, unified 148deg directional softbox cast & fill */
   --fn-shadow-module:
-    inset 1px 1px 0 rgb(255 255 255 / 0.98),
-    inset -1px -1px 0 hsl(var(--fn-shadow-hue) / 0.045),
     0 1px 0 var(--fn-chamfer),
-    0 2px 0 hsl(34deg 14% 73% / 0.72),
-    1px 3px 2px hsl(var(--fn-shadow-hue) / 0.14),
-    2px 7px 11px -2px hsl(var(--fn-shadow-hue) / 0.11),
-    3px 16px 24px -8px hsl(var(--fn-shadow-hue) / 0.11),
-    4px 32px 46px -18px hsl(var(--fn-shadow-hue) / 0.14);
+    0 2.5px 0 hsl(34deg 14% 72% / 0.78),
+    1px 3.5px 2px hsl(var(--fn-shadow-hue) / 0.17),
+    2.5px 8px 12px -2px hsl(var(--fn-shadow-hue) / 0.12),
+    4.5px 18px 26px -8px hsl(var(--fn-shadow-hue) / 0.12),
+    7px 34px 48px -18px hsl(var(--fn-shadow-hue) / 0.15);
 
   --fn-shadow-module-hover:
-    inset 1px 1px 0 rgb(255 255 255 / 1),
-    inset -1px -1px 0 hsl(var(--fn-shadow-hue) / 0.045),
     0 1px 0 var(--fn-chamfer),
-    0 2px 0 hsl(34deg 14% 73% / 0.72),
-    1.5px 4px 3px hsl(var(--fn-shadow-hue) / 0.1),
-    3px 9px 14px -2px hsl(var(--fn-shadow-hue) / 0.1),
-    4px 22px 32px -8px hsl(var(--fn-shadow-hue) / 0.12),
-    6px 44px 62px -20px hsl(var(--fn-shadow-hue) / 0.16);
+    0 2.5px 0 hsl(34deg 14% 72% / 0.78),
+    1.5px 4.5px 3px hsl(var(--fn-shadow-hue) / 0.12),
+    3.5px 10px 15px -2px hsl(var(--fn-shadow-hue) / 0.11),
+    6px 24px 34px -8px hsl(var(--fn-shadow-hue) / 0.13),
+    9px 46px 64px -20px hsl(var(--fn-shadow-hue) / 0.17);
 
   --fn-shadow-module-active:
-    inset 0 1px 0 rgb(255 255 255 / 0.82),
-    inset 0 2px 5px hsl(var(--fn-shadow-hue) / 0.05),
     0 1px 0 var(--fn-chamfer),
-    0 1px 0 var(--fn-chamfer),
-    0 1.5px 1.5px hsl(var(--fn-shadow-hue) / 0.17),
-    0 3px 5px -1px hsl(var(--fn-shadow-hue) / 0.1),
-    0 6px 10px -4px hsl(var(--fn-shadow-hue) / 0.07),
-    0 10px 16px -8px hsl(var(--fn-shadow-hue) / 0.05);
+    0 1px 0 var(--fn-chamfer-mid),
+    0.5px 1.5px 1.5px hsl(var(--fn-shadow-hue) / 0.2),
+    1px 3px 5px -1px hsl(var(--fn-shadow-hue) / 0.11),
+    1.5px 6px 10px -4px hsl(var(--fn-shadow-hue) / 0.08),
+    2px 10px 16px -8px hsl(var(--fn-shadow-hue) / 0.06);
 
   --fn-shadow-strip:
     inset 0 1px 0 rgb(255 255 255 / 0.98),
-    inset 0 -1px 0 hsl(var(--fn-shadow-hue) / 0.04),
+    inset 0 -1px 0 hsl(var(--fn-shadow-hue) / 0.045),
     0 1px 0 var(--fn-chamfer),
-    0 2px 1.5px hsl(var(--fn-shadow-hue) / 0.12),
-    0 5px 8px -3px hsl(var(--fn-shadow-hue) / 0.09),
-    0 14px 22px -12px hsl(var(--fn-shadow-hue) / 0.1);
+    0 2px 0 hsl(34deg 14% 74% / 0.65),
+    0.75px 3px 2px hsl(var(--fn-shadow-hue) / 0.14),
+    2px 7px 11px -3px hsl(var(--fn-shadow-hue) / 0.1),
+    4px 16px 24px -12px hsl(var(--fn-shadow-hue) / 0.11);
 
   --fn-shadow-well:
     inset 1px 1.5px 0 hsl(var(--fn-shadow-hue) / 0.21),
@@ -157,35 +160,39 @@
     inset 0 -1px 0 rgb(255 255 255 / 0.6),
     0 1px 0 rgb(255 255 255 / 0.92);
 
+  /* Sculpted PBT keycap: 3px chamfered front skirt, dark switch cutout collar, 148deg directional cast */
   --fn-shadow-keycap:
     inset 0 1px 0.5px rgb(255 255 255 / 1),
-    inset 0 -1px 1px hsl(var(--fn-shadow-hue) / 0.065),
-    0 0 0 0.75px hsl(var(--fn-shadow-hue) / 0.2),
+    inset 0 -1px 1px hsl(var(--fn-shadow-hue) / 0.075),
+    0 0 0 0.75px hsl(var(--fn-shadow-hue) / 0.24),
     0 1px 0 var(--fn-chamfer),
-    0 2px 0 var(--fn-chamfer-deep),
-    0 2.5px 1.5px hsl(var(--fn-shadow-hue) / 0.24),
-    0 5px 8px -2px hsl(var(--fn-shadow-hue) / 0.14),
-    0 11px 16px -8px hsl(var(--fn-shadow-hue) / 0.11);
+    0 2px 0 var(--fn-chamfer-mid),
+    0 3px 0 var(--fn-chamfer-deep),
+    0.75px 4px 2px hsl(var(--fn-shadow-hue) / 0.26),
+    1.75px 7px 11px -2px hsl(var(--fn-shadow-hue) / 0.15),
+    3.5px 14px 20px -9px hsl(var(--fn-shadow-hue) / 0.12);
 
   --fn-shadow-keycap-hover:
     inset 0 1px 0.5px rgb(255 255 255 / 1),
-    inset 0 -1px 1px hsl(var(--fn-shadow-hue) / 0.06),
-    0 0 0 0.75px hsl(var(--fn-shadow-hue) / 0.22),
+    inset 0 -1px 1px hsl(var(--fn-shadow-hue) / 0.065),
+    0 0 0 0.75px hsl(var(--fn-shadow-hue) / 0.25),
     0 1px 0 var(--fn-chamfer),
-    0 2.5px 0 var(--fn-chamfer-deep),
-    0 3.5px 2px hsl(var(--fn-shadow-hue) / 0.2),
-    0 7px 11px -2px hsl(var(--fn-shadow-hue) / 0.14),
-    0 15px 20px -9px hsl(var(--fn-shadow-hue) / 0.12);
+    0 2px 0 var(--fn-chamfer-mid),
+    0 3.5px 0 var(--fn-chamfer-deep),
+    1px 4.5px 2.5px hsl(var(--fn-shadow-hue) / 0.22),
+    2.25px 9px 13px -2px hsl(var(--fn-shadow-hue) / 0.15),
+    4.5px 17px 23px -9px hsl(var(--fn-shadow-hue) / 0.13);
 
   --fn-shadow-keycap-press:
-    inset 0 1px 0 rgb(255 255 255 / 0.68),
-    inset 0 2px 3.5px hsl(var(--fn-shadow-hue) / 0.14),
-    0 0 0 0.75px hsl(var(--fn-shadow-hue) / 0.28),
+    inset 0 1px 0 rgb(255 255 255 / 0.65),
+    inset 0 2.5px 4px hsl(var(--fn-shadow-hue) / 0.16),
+    0 0 0 0.75px hsl(var(--fn-shadow-hue) / 0.32),
     0 0.5px 0 var(--fn-chamfer-deep),
     0 0.5px 0 var(--fn-chamfer-deep),
-    0 1px 1px hsl(var(--fn-shadow-hue) / 0.24),
-    0 2px 3px -1px hsl(var(--fn-shadow-hue) / 0.11),
-    0 3px 4px -3px hsl(var(--fn-shadow-hue) / 0.06);
+    0 0.75px 0 var(--fn-chamfer-deep),
+    0.5px 1.25px 1.25px hsl(var(--fn-shadow-hue) / 0.26),
+    1px 2.5px 3.5px -1px hsl(var(--fn-shadow-hue) / 0.12),
+    1.5px 4px 5px -3px hsl(var(--fn-shadow-hue) / 0.07);
 
   --fn-shadow-keycap-dark:
     inset 0 1px 0 rgb(255 255 255 / 0.26),
@@ -237,26 +244,26 @@
     0 0 12px 2px rgb(36 86 214 / 0.2),
     0 0 22px 6px rgb(36 86 214 / 0.09);
 
-  /* Integrated Reflective TN LCD display: diagonal AR sheen, metallic reflector grain, recessed bezel & parallax */
+  /* Integrated Reflective TN LCD display: two-step recessed bezel, AR softbox glaze, reflector grain & parallax */
   --fn-lcd-bg:
     linear-gradient(
-      126deg,
-      rgb(255 255 255 / 0.22) 0%,
-      rgb(255 255 255 / 0.06) 24%,
-      rgb(255 255 255 / 0) 44%,
-      rgb(255 255 255 / 0) 76%,
-      rgb(255 255 255 / 0.08) 100%
+      124deg,
+      rgb(255 255 255 / 0.28) 0%,
+      rgb(255 255 255 / 0.11) 19%,
+      rgb(255 255 255 / 0) 36%,
+      rgb(255 255 255 / 0) 74%,
+      rgb(255 255 255 / 0.09) 100%
     ),
     url("/grain-matte.png") 0 0 / 128px 128px repeat,
-    radial-gradient(120% 145% at 50% 42%, #e4e8df 0%, #dce1d6 68%, #d0d7c9 100%);
-  --fn-lcd-border: 1px solid hsl(86deg 11% 46% / 0.54);
+    radial-gradient(118% 148% at 50% 44%, #e5e9e0 0%, #dce1d6 66%, #cdd5c6 100%);
+  --fn-lcd-border: 1px solid hsl(86deg 12% 38% / 0.58);
   --fn-lcd-shadow:
-    inset 0 1.5px 1px rgb(24 32 20 / 0.26),
-    inset 1px 2.5px 5px rgb(24 32 20 / 0.16),
-    inset 0 -1px 1px rgb(255 255 255 / 0.36),
-    0 1px 0 rgb(255 255 255 / 0.94),
-    0 -0.5px 0 rgb(24 32 20 / 0.14);
-  --fn-lcd-text-shadow: 0.9px 1.25px 0.6px rgb(24 32 20 / 0.2);
+    inset 0 2px 1.5px rgb(20 28 16 / 0.3),
+    inset 1.5px 4px 7px -1px rgb(20 28 16 / 0.18),
+    inset 0 -1px 1px rgb(255 255 255 / 0.4),
+    0 1px 0 rgb(255 255 255 / 0.96),
+    0 -0.75px 0 rgb(20 28 16 / 0.18);
+  --fn-lcd-text-shadow: 0.9px 1.3px 0.6px rgb(20 28 16 / 0.22);
   --fn-lcd-ink: #1b1f19;
   --fn-lcd-muted: #31372e;
   --fn-lcd-ok: #14532d;
@@ -348,6 +355,7 @@
   align-items: center;
   min-height: 44px;
   color: var(--muted);
+  text-shadow: var(--fn-engrave-shadow);
   text-decoration: none;
   transition: color 160ms ease;
 }
@@ -412,7 +420,7 @@
 }
 
 :root[data-theme="light"] .fn-sound-btn:active .fn-sound-cap {
-  transform: translateY(1.5px) scale(0.99);
+  transform: translateY(2.2px) scale(0.99);
   box-shadow: var(--fn-shadow-keycap-press);
   transition:
     transform 60ms var(--fn-press-ease),

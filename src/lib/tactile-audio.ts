@@ -531,7 +531,9 @@ export function initPrecisionHardware(): void {
     (e) => {
       if (e.pointerType === 'touch' || !finePointer.matches) return;
       const card =
-        e.target instanceof Element ? e.target.closest<HTMLElement>('.fn-module-card') : null;
+        e.target instanceof Element
+          ? e.target.closest<HTMLElement>('.fn-module-card, .specimen-with')
+          : null;
       if (!card) {
         lightCard = null;
         return;

@@ -48,30 +48,77 @@
 }
 
 :root[data-theme="light"] .exhibit-plinth .specimen-without {
-  border: 1px solid hsl(var(--fn-shadow-hue) / 0.08);
-  background-image: var(--fn-grain-fine), var(--fn-without-bg);
-  background-size: 128px 128px, auto, auto;
-  background-repeat: repeat, no-repeat, no-repeat;
+  position: relative;
+  isolation: isolate;
+  border: 1px solid transparent;
+  border-image: url("/without-9slice.png") 64 fill / 32px stretch;
   box-shadow:
-    inset 1px 1.5px 0 hsl(var(--fn-shadow-hue) / 0.14),
-    inset 1px 3px 6px -1px hsl(var(--fn-shadow-hue) / 0.11),
-    inset 0 16px 24px -16px hsl(var(--fn-shadow-hue) / 0.16),
-    inset 1px 0 0 hsl(var(--fn-shadow-hue) / 0.035),
-    inset -1px 0 0 hsl(var(--fn-shadow-hue) / 0.035),
-    inset 0 -2px 4px rgb(255 252 246 / 0.55),
-    0 1px 0 rgb(255 255 255 / 0.94);
+    0 1px 0 rgb(255 255 255 / 0.94),
+    0 -0.75px 0 hsl(var(--fn-shadow-hue) / 0.12);
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen-without::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: url("/grain-matte.png") 0 0 / 128px 128px repeat;
+  pointer-events: none;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen-without > *,
+:root[data-theme="light"] .exhibit-plinth .specimen-with > * {
+  position: relative;
+  z-index: 1;
 }
 
 :root[data-theme="light"] .exhibit-plinth .specimen-without figcaption {
   color: var(--muted);
+  text-shadow: var(--fn-engrave-shadow);
 }
 
 :root[data-theme="light"] .exhibit-plinth .specimen-with {
+  position: relative;
+  isolation: isolate;
   border: 1px solid transparent;
-  background:
-    var(--fn-module-bg) padding-box,
-    var(--fn-bevel-rim) border-box;
+  border-image: url("/chassis-9slice.png") 64 fill / 32px stretch;
   box-shadow: var(--fn-shadow-module);
+  transition: --fn-sheen 260ms ease;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen-with::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background:
+    url("/grain-satin.png") 0 0 / 128px 128px repeat,
+    radial-gradient(110% 80% at 14% 0%, rgb(255 255 255 / 0.56) 0%, rgb(255 255 255 / 0) 58%);
+  pointer-events: none;
+}
+
+:root[data-theme="light"] .exhibit-plinth .specimen-with::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 0px),
+    rgb(255 255 255 / 0.42) 0%,
+    rgb(255 255 255 / 0.1) 42%,
+    rgb(255 255 255 / 0) 72%
+  );
+  opacity: var(--fn-sheen, 0);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="light"] .exhibit-plinth .specimen-with:hover {
+    --fn-sheen: 1;
+  }
 }
 
 /* Bay lamps: unlit ring for Without, lit coral lens for With */
@@ -230,7 +277,7 @@
 }
 
 :where(:root[data-theme="light"] .exhibit-plinth) .key:active {
-  transform: translateY(1.5px) scale(0.99);
+  transform: translateY(2.2px) scale(0.99);
   box-shadow: var(--fn-shadow-keycap-press);
   transition:
     transform 60ms var(--fn-press-ease),
@@ -292,4 +339,8 @@
   text-align: center;
   color: var(--fn-lcd-ink);
   text-shadow: var(--fn-lcd-text-shadow);
+}
+
+:where(:root[data-theme="light"] .exhibit-plinth) .tally-item {
+  text-shadow: var(--fn-engrave-shadow);
 }
