@@ -42,16 +42,31 @@
   --fn-hairline-strong: hsl(var(--fn-shadow-hue) / 0.16);
   --fn-chamfer: hsl(34deg 16% 81%);
   --fn-chamfer-deep: hsl(34deg 14% 72%);
-  --fn-grain-fine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.14 0 0 0 0 0.11 0 0 0 0 0.08 0.085 0 0 0 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  --fn-grain-fine: url("/grain-matte.png");
+  --fn-grain-satin: url("/grain-satin.png");
 
   --fn-module-bg:
-    radial-gradient(115% 85% at 18% 0%, rgb(255 255 255 / 0.96) 0%, rgb(255 255 255 / 0) 60%),
-    linear-gradient(162deg, #fcfbf7 0%, #f8f6f0 50%, #f1ede5 100%);
-  --fn-without-bg: linear-gradient(165deg, #e5e1d8 0%, #ebe7df 36%, #efece5 100%);
-  --fn-well-bg: linear-gradient(170deg, #d3cec3 0%, #dbd6cc 32%, #e4e0d7 100%);
-  --fn-keycap-bg: linear-gradient(180deg, #ffffff 0%, #f9f7f1 58%, #f0ece4 100%);
-  --fn-keycap-hover-bg: linear-gradient(180deg, #ffffff 0%, #fdfcf8 62%, #f5f2ea 100%);
-  --fn-keycap-dark-bg: linear-gradient(180deg, #3a3c42 0%, #232428 46%, #17181b 100%);
+    url("/grain-satin.png") 0 0 / 128px 128px repeat padding-box,
+    radial-gradient(115% 85% at 16% -4%, rgb(255 255 255 / 0.98) 0%, rgb(255 255 255 / 0) 58%) padding-box,
+    linear-gradient(162deg, #fcfbf7 0%, #f7f5ef 52%, #efebe2 100%);
+  --fn-without-bg:
+    radial-gradient(115% 115% at 50% 56%, rgb(255 253 248 / 0.24) 0%, rgb(255 253 248 / 0) 64%, hsl(32deg 22% 38% / 0.08) 100%),
+    linear-gradient(165deg, #e4e0d7 0%, #eae6de 38%, #efece5 100%);
+  --fn-well-bg:
+    radial-gradient(112% 112% at 50% 56%, rgb(255 253 248 / 0.16) 0%, rgb(255 253 248 / 0) 60%, hsl(30deg 24% 32% / 0.12) 100%),
+    linear-gradient(170deg, #d1ccc1 0%, #dad5cb 34%, #e4e0d7 100%);
+  /* Concave PBT finger-dish: top-left inner wall shades slightly, lower-right scoop catches light */
+  --fn-keycap-bg:
+    radial-gradient(88% 72% at 54% 90%, rgb(255 255 255 / 0.9) 0%, rgb(255 255 255 / 0) 64%) padding-box,
+    radial-gradient(84% 64% at 44% 16%, hsl(32deg 20% 46% / 0.085) 0%, hsl(32deg 20% 46% / 0) 66%) padding-box,
+    linear-gradient(180deg, #fbf9f4 0%, #f7f4ec 54%, #ede8de 100%);
+  --fn-keycap-hover-bg:
+    radial-gradient(88% 72% at 54% 90%, rgb(255 255 255 / 0.96) 0%, rgb(255 255 255 / 0) 66%) padding-box,
+    radial-gradient(84% 64% at 44% 16%, hsl(32deg 20% 46% / 0.06) 0%, hsl(32deg 20% 46% / 0) 66%) padding-box,
+    linear-gradient(180deg, #ffffff 0%, #fbf9f3 56%, #f2eee5 100%);
+  --fn-keycap-dark-bg:
+    radial-gradient(86% 68% at 54% 90%, rgb(255 255 255 / 0.09) 0%, rgb(255 255 255 / 0) 64%),
+    linear-gradient(180deg, #3a3c42 0%, #232428 46%, #17181b 100%);
 
   /* 1px bevel rims: top-left softbox catchlight, shaded lower-right edge */
   --fn-bevel-rim: linear-gradient(
@@ -143,30 +158,33 @@
     0 1px 0 rgb(255 255 255 / 0.92);
 
   --fn-shadow-keycap:
-    inset 0 1px 0 rgb(255 255 255 / 1),
-    inset 0 -1px 0 hsl(var(--fn-shadow-hue) / 0.05),
+    inset 0 1px 0.5px rgb(255 255 255 / 1),
+    inset 0 -1px 1px hsl(var(--fn-shadow-hue) / 0.065),
+    0 0 0 0.75px hsl(var(--fn-shadow-hue) / 0.2),
     0 1px 0 var(--fn-chamfer),
     0 2px 0 var(--fn-chamfer-deep),
-    0 2.5px 1.5px hsl(var(--fn-shadow-hue) / 0.2),
-    0 5px 8px -2px hsl(var(--fn-shadow-hue) / 0.13),
-    0 11px 16px -8px hsl(var(--fn-shadow-hue) / 0.1);
+    0 2.5px 1.5px hsl(var(--fn-shadow-hue) / 0.24),
+    0 5px 8px -2px hsl(var(--fn-shadow-hue) / 0.14),
+    0 11px 16px -8px hsl(var(--fn-shadow-hue) / 0.11);
 
   --fn-shadow-keycap-hover:
-    inset 0 1px 0 rgb(255 255 255 / 1),
-    inset 0 -1px 0 hsl(var(--fn-shadow-hue) / 0.05),
+    inset 0 1px 0.5px rgb(255 255 255 / 1),
+    inset 0 -1px 1px hsl(var(--fn-shadow-hue) / 0.06),
+    0 0 0 0.75px hsl(var(--fn-shadow-hue) / 0.22),
     0 1px 0 var(--fn-chamfer),
     0 2.5px 0 var(--fn-chamfer-deep),
-    0 3.5px 2px hsl(var(--fn-shadow-hue) / 0.17),
-    0 7px 11px -2px hsl(var(--fn-shadow-hue) / 0.13),
-    0 15px 20px -9px hsl(var(--fn-shadow-hue) / 0.11);
+    0 3.5px 2px hsl(var(--fn-shadow-hue) / 0.2),
+    0 7px 11px -2px hsl(var(--fn-shadow-hue) / 0.14),
+    0 15px 20px -9px hsl(var(--fn-shadow-hue) / 0.12);
 
   --fn-shadow-keycap-press:
-    inset 0 1px 0 rgb(255 255 255 / 0.7),
-    inset 0 2px 3px hsl(var(--fn-shadow-hue) / 0.1),
+    inset 0 1px 0 rgb(255 255 255 / 0.68),
+    inset 0 2px 3.5px hsl(var(--fn-shadow-hue) / 0.14),
+    0 0 0 0.75px hsl(var(--fn-shadow-hue) / 0.28),
     0 0.5px 0 var(--fn-chamfer-deep),
     0 0.5px 0 var(--fn-chamfer-deep),
-    0 1px 1px hsl(var(--fn-shadow-hue) / 0.22),
-    0 2px 3px -1px hsl(var(--fn-shadow-hue) / 0.1),
+    0 1px 1px hsl(var(--fn-shadow-hue) / 0.24),
+    0 2px 3px -1px hsl(var(--fn-shadow-hue) / 0.11),
     0 3px 4px -3px hsl(var(--fn-shadow-hue) / 0.06);
 
   --fn-shadow-keycap-dark:
@@ -187,46 +205,60 @@
     0 2px 3px -1px hsl(var(--fn-shadow-hue) / 0.16),
     0 3px 4px -3px hsl(var(--fn-shadow-hue) / 0.1);
 
-  /* LED optics: smoked lens in a countersunk socket */
-  --fn-led-off-bg: radial-gradient(circle at 50% 28%, #e9e5dc 0%, #cdc7bb 55%, #b4ae9f 100%);
+  /* LED optics: smoked lens in a countersunk machined socket */
+  --fn-led-off-bg: radial-gradient(circle at 48% 28%, #ebe7de 0%, #cbc5b8 56%, #aea898 100%);
   --fn-led-off-shadow:
-    inset 0 1px 1.5px hsl(var(--fn-shadow-hue) / 0.42),
-    inset 0 -0.5px 0.5px rgb(255 255 255 / 0.5),
-    0 0 0 1px hsl(var(--fn-shadow-hue) / 0.16),
-    0 1px 0 1px rgb(255 255 255 / 0.9);
-  --fn-led-coral-bg: radial-gradient(circle at 46% 30%, #ffd9cf 0%, #ff7a61 26%, var(--dot) 62%, #a72210 100%);
+    inset 0 1px 1.5px hsl(var(--fn-shadow-hue) / 0.48),
+    inset 0 -0.5px 0.5px rgb(255 255 255 / 0.52),
+    0 0 0 1px hsl(var(--fn-shadow-hue) / 0.24),
+    0 1px 0 1px rgb(255 255 255 / 0.92);
+  --fn-led-coral-bg: radial-gradient(circle at 46% 30%, #ffe6dd 0%, #ff7d63 26%, var(--dot) 60%, #991c0c 100%);
   --fn-led-coral-shadow:
-    inset 0 0.5px 0.5px rgb(255 255 255 / 0.6),
-    0 0 0 1px rgb(150 26 10 / 0.34),
-    0 1px 0 1px rgb(255 255 255 / 0.9),
-    0 0 5px 1px rgb(220 59 36 / 0.34),
+    inset 0 0.5px 0.5px rgb(255 255 255 / 0.68),
+    0 0 0 1px rgb(128 20 8 / 0.44),
+    0 1px 0 1px rgb(255 255 255 / 0.92),
+    0 0 5px 1px rgb(220 59 36 / 0.36),
     0 0 14px 3px rgb(220 59 36 / 0.2),
     0 0 26px 8px rgb(220 59 36 / 0.1);
-  --fn-led-ok-bg: radial-gradient(circle at 46% 30%, #d6fbe4 0%, #5fd08d 26%, #24904f 62%, #12522d 100%);
+  --fn-led-ok-bg: radial-gradient(circle at 46% 30%, #e0fde9 0%, #5fd08d 26%, #24904f 60%, #104a28 100%);
   --fn-led-ok-shadow:
-    inset 0 0.5px 0.5px rgb(255 255 255 / 0.6),
-    0 0 0 1px rgb(14 70 38 / 0.36),
-    0 1px 0 1px rgb(255 255 255 / 0.9),
-    0 0 5px 1px rgb(31 122 68 / 0.34),
+    inset 0 0.5px 0.5px rgb(255 255 255 / 0.68),
+    0 0 0 1px rgb(12 62 32 / 0.44),
+    0 1px 0 1px rgb(255 255 255 / 0.92),
+    0 0 5px 1px rgb(31 122 68 / 0.36),
     0 0 12px 2px rgb(31 122 68 / 0.18),
     0 0 20px 6px rgb(31 122 68 / 0.09);
-  --fn-led-aim-bg: radial-gradient(circle at 46% 30%, #dde7ff 0%, #7da0f5 26%, var(--aim) 62%, #12307f 100%);
+  --fn-led-aim-bg: radial-gradient(circle at 46% 30%, #e6eeff 0%, #7da0f5 26%, var(--aim) 60%, #0f2970 100%);
   --fn-led-aim-shadow:
-    inset 0 0.5px 0.5px rgb(255 255 255 / 0.6),
-    0 0 0 1px rgb(14 40 120 / 0.36),
-    0 1px 0 1px rgb(255 255 255 / 0.9),
-    0 0 5px 1px rgb(36 86 214 / 0.36),
+    inset 0 0.5px 0.5px rgb(255 255 255 / 0.68),
+    0 0 0 1px rgb(12 34 108 / 0.44),
+    0 1px 0 1px rgb(255 255 255 / 0.92),
+    0 0 5px 1px rgb(36 86 214 / 0.38),
     0 0 12px 2px rgb(36 86 214 / 0.2),
     0 0 22px 6px rgb(36 86 214 / 0.09);
 
-  /* Integrated Reflective E-Ink / Warm LCD display (Braun / Playdate readouts) */
-  --fn-lcd-bg: linear-gradient(180deg, #d7dcd1 0%, #dfe3d9 42%, #e4e8df 100%);
-  --fn-lcd-border: 1px solid hsl(88deg 10% 60% / 0.56);
+  /* Integrated Reflective TN LCD display: diagonal AR sheen, metallic reflector grain, recessed bezel & parallax */
+  --fn-lcd-bg:
+    linear-gradient(
+      126deg,
+      rgb(255 255 255 / 0.22) 0%,
+      rgb(255 255 255 / 0.06) 24%,
+      rgb(255 255 255 / 0) 44%,
+      rgb(255 255 255 / 0) 76%,
+      rgb(255 255 255 / 0.08) 100%
+    ),
+    url("/grain-matte.png") 0 0 / 128px 128px repeat,
+    radial-gradient(120% 145% at 50% 42%, #e4e8df 0%, #dce1d6 68%, #d0d7c9 100%);
+  --fn-lcd-border: 1px solid hsl(86deg 11% 46% / 0.54);
   --fn-lcd-shadow:
-    inset 0 1px 2px rgb(32 40 28 / 0.14),
-    0 1px 0 rgb(255 255 255 / 0.9);
-  --fn-lcd-ink: #1e221c;
-  --fn-lcd-muted: #353b32;
+    inset 0 1.5px 1px rgb(24 32 20 / 0.26),
+    inset 1px 2.5px 5px rgb(24 32 20 / 0.16),
+    inset 0 -1px 1px rgb(255 255 255 / 0.36),
+    0 1px 0 rgb(255 255 255 / 0.94),
+    0 -0.5px 0 rgb(24 32 20 / 0.14);
+  --fn-lcd-text-shadow: 0.9px 1.25px 0.6px rgb(24 32 20 / 0.2);
+  --fn-lcd-ink: #1b1f19;
+  --fn-lcd-muted: #31372e;
   --fn-lcd-ok: #14532d;
   --fn-lcd-err: #991b1b;
   --fn-lcd-aim: #1d4ed8;
@@ -244,7 +276,7 @@
     var(--fn-grain-fine),
     radial-gradient(ellipse 115% 680px at 14% -120px, #f7f4ee 0%, rgb(247 244 238 / 0) 64%),
     linear-gradient(155deg, #f0ede7 0%, #eae6df 46%, #e1ddd4 100%);
-  background-size: 120px 120px, auto, auto;
+  background-size: 128px 128px, auto, auto;
   background-repeat: repeat, no-repeat, no-repeat;
   color: var(--ink);
   font-family: var(--font-body);
@@ -380,7 +412,7 @@
 }
 
 :root[data-theme="light"] .fn-sound-btn:active .fn-sound-cap {
-  transform: translateY(1.5px);
+  transform: translateY(1.5px) scale(0.99);
   box-shadow: var(--fn-shadow-keycap-press);
   transition:
     transform 60ms var(--fn-press-ease),

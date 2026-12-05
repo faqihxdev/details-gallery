@@ -48,10 +48,10 @@
 }
 
 :root[data-theme="light"] .exhibit-plinth .specimen-without {
-  border: 1px solid hsl(var(--fn-shadow-hue) / 0.07);
+  border: 1px solid hsl(var(--fn-shadow-hue) / 0.08);
   background-image: var(--fn-grain-fine), var(--fn-without-bg);
-  background-size: 120px 120px, auto;
-  background-repeat: repeat, no-repeat;
+  background-size: 128px 128px, auto, auto;
+  background-repeat: repeat, no-repeat, no-repeat;
   box-shadow:
     inset 1px 1.5px 0 hsl(var(--fn-shadow-hue) / 0.14),
     inset 1px 3px 6px -1px hsl(var(--fn-shadow-hue) / 0.11),
@@ -126,6 +126,7 @@
   background: var(--fn-lcd-bg);
   box-shadow: var(--fn-lcd-shadow);
   color: var(--fn-lcd-muted);
+  text-shadow: var(--fn-lcd-text-shadow);
   font-family: var(--fn-mono);
   font-size: 0.75rem;
   font-weight: 500;
@@ -166,12 +167,16 @@
 
 :root[data-theme="light"] .exhibit-plinth .specimen .status.is-hit::before {
   background: #1f8a4c;
-  box-shadow: 0 0 0 1px rgb(20 83 45 / 0.3);
+  box-shadow:
+    0 0 0 1px rgb(20 83 45 / 0.34),
+    0.8px 1.2px 0.6px rgb(24 32 20 / 0.24);
 }
 
 :root[data-theme="light"] .exhibit-plinth .specimen .status.is-miss::before {
   background: #c82820;
-  box-shadow: 0 0 0 1px rgb(153 27 27 / 0.3);
+  box-shadow:
+    0 0 0 1px rgb(153 27 27 / 0.34),
+    0.8px 1.2px 0.6px rgb(24 32 20 / 0.24);
 }
 
 /* ---------- Shared parts: keycaps and numeric readouts ---------- */
@@ -225,7 +230,7 @@
 }
 
 :where(:root[data-theme="light"] .exhibit-plinth) .key:active {
-  transform: translateY(1.5px);
+  transform: translateY(1.5px) scale(0.99);
   box-shadow: var(--fn-shadow-keycap-press);
   transition:
     transform 60ms var(--fn-press-ease),
@@ -286,4 +291,5 @@
   font-variant-numeric: tabular-nums;
   text-align: center;
   color: var(--fn-lcd-ink);
+  text-shadow: var(--fn-lcd-text-shadow);
 }

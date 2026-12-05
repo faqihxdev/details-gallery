@@ -33,6 +33,7 @@
   line-height: 1.2;
   text-align: center;
   color: var(--fn-lcd-ink);
+  text-shadow: var(--fn-lcd-text-shadow);
 }
 
 :root[data-theme="light"] .exhibit-plinth .control input[type="range"] {
@@ -115,13 +116,15 @@
         rgb(25 26 28 / 0) calc(50% + 1px)
       )
       center / 100% 12px no-repeat,
-    linear-gradient(180deg, #ffffff 0%, #f8f5ef 50%, #e9e5dc 100%);
+    radial-gradient(90% 70% at 55% 88%, rgb(255 255 255 / 0.85) 0%, rgb(255 255 255 / 0) 64%),
+    radial-gradient(84% 62% at 44% 16%, hsl(32deg 20% 46% / 0.08) 0%, hsl(32deg 20% 46% / 0) 64%),
+    linear-gradient(180deg, #fbf9f4 0%, #f6f3eb 52%, #e8e3d9 100%);
   box-shadow:
     inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 hsl(var(--fn-shadow-hue) / 0.1),
-    0 0 0 1px hsl(var(--fn-shadow-hue) / 0.16),
+    inset 0 -1px 0 hsl(var(--fn-shadow-hue) / 0.12),
+    0 0 0 1px hsl(var(--fn-shadow-hue) / 0.22),
     0 2px 0 0.5px var(--fn-chamfer-deep),
-    0 3px 3px hsl(var(--fn-shadow-hue) / 0.3),
+    0 3px 3px hsl(var(--fn-shadow-hue) / 0.32),
     0 7px 9px -3px hsl(var(--fn-shadow-hue) / 0.24);
   transition:
     transform 260ms var(--fn-spring),
@@ -150,13 +153,15 @@
         rgb(25 26 28 / 0) calc(50% + 1px)
       )
       center / 100% 12px no-repeat,
-    linear-gradient(180deg, #ffffff 0%, #f8f5ef 50%, #e9e5dc 100%);
+    radial-gradient(90% 70% at 55% 88%, rgb(255 255 255 / 0.85) 0%, rgb(255 255 255 / 0) 64%),
+    radial-gradient(84% 62% at 44% 16%, hsl(32deg 20% 46% / 0.08) 0%, hsl(32deg 20% 46% / 0) 64%),
+    linear-gradient(180deg, #fbf9f4 0%, #f6f3eb 52%, #e8e3d9 100%);
   box-shadow:
     inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 hsl(var(--fn-shadow-hue) / 0.1),
-    0 0 0 1px hsl(var(--fn-shadow-hue) / 0.16),
+    inset 0 -1px 0 hsl(var(--fn-shadow-hue) / 0.12),
+    0 0 0 1px hsl(var(--fn-shadow-hue) / 0.22),
     0 2px 0 0.5px var(--fn-chamfer-deep),
-    0 3px 3px hsl(var(--fn-shadow-hue) / 0.3),
+    0 3px 3px hsl(var(--fn-shadow-hue) / 0.32),
     0 7px 9px -3px hsl(var(--fn-shadow-hue) / 0.24);
 }
 

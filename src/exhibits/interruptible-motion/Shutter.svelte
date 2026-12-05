@@ -256,29 +256,35 @@
     place-items: center;
     width: calc(var(--share) * 100%);
     border-radius: 10px;
-    background: linear-gradient(180deg, #ffffff 0%, #fbf9f5 58%, #f3f0e9 100%);
+    background:
+      url("/grain-satin.png") 0 0 / 128px 128px repeat,
+      radial-gradient(92% 74% at 54% 90%, rgb(255 255 255 / 0.78) 0%, rgb(255 255 255 / 0) 64%),
+      linear-gradient(180deg, #fdfcf8 0%, #f8f6f0 56%, #eeeae1 100%);
     box-shadow:
-      inset 0 1px 0 #ffffff,
-      inset 0 -1px 0 hsl(var(--fn-shadow-hue) / 0.05),
-      0 0 0 1px hsl(var(--fn-shadow-hue) / 0.075),
+      inset 0 1px 0.5px #ffffff,
+      inset 0 -1px 1px hsl(var(--fn-shadow-hue) / 0.065),
+      0 0 0 0.75px hsl(var(--fn-shadow-hue) / 0.16),
       0 1.5px 0 0.5px hsl(34deg 14% 70% / 0.85),
-      0 3px 2px hsl(var(--fn-shadow-hue) / 0.2),
-      0 7px 10px -3px hsl(var(--fn-shadow-hue) / 0.17),
+      0 3px 2px hsl(var(--fn-shadow-hue) / 0.22),
+      0 7px 10px -3px hsl(var(--fn-shadow-hue) / 0.18),
       0 15px 18px -12px hsl(var(--fn-shadow-hue) / 0.22);
     transform: translateX(0%);
     will-change: transform;
   }
 
-  /* Three milled ridges: a lit edge beside a shaded one. */
+  /* Three debossed CNC-milled grip grooves: deep shadow channel + lit catchlight lip */
   .shutter-grip {
-    width: 17px;
-    height: 24px;
+    width: 19px;
+    height: 26px;
     background: repeating-linear-gradient(
       90deg,
-      hsl(var(--fn-shadow-hue) / 0.3) 0 1px,
-      rgb(255 255 255 / 0.95) 1px 2px,
-      transparent 2px 7px
+      hsl(var(--fn-shadow-hue) / 0.42) 0 1px,
+      hsl(var(--fn-shadow-hue) / 0.14) 1px 2px,
+      rgb(255 255 255 / 0.98) 2px 3px,
+      transparent 3px 8px
     );
+    mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
   }
 
   .gauge {
@@ -306,6 +312,7 @@
     stroke-linecap: round;
     stroke-linejoin: round;
     vector-effect: non-scaling-stroke;
+    filter: drop-shadow(0.9px 1.25px 0.5px rgb(24 32 20 / 0.22));
   }
 
   .gauge-value {
