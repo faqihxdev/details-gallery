@@ -19,7 +19,7 @@
   display: grid;
   align-content: start;
   gap: clamp(20px, 2.8vw, 28px);
-  padding-top: clamp(28px, 4.2vw, 48px);
+  padding-top: clamp(24px, 3.2vw, 40px);
   padding-bottom: clamp(44px, 5vw, 64px);
 }
 
@@ -210,15 +210,11 @@
   :root[data-theme="light"] .fn-spec-summary-left {
     gap: 3px 10px;
   }
-
-  :root[data-theme="light"] .fn-spec-summary-title {
-    font-size: 0.9375rem;
-  }
 }
 
 :root[data-theme="light"] .fn-spec-summary-code {
   font-family: var(--fn-mono);
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -226,10 +222,10 @@
 
 :root[data-theme="light"] .fn-spec-summary-title {
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--ink);
-  letter-spacing: -0.018em;
+  letter-spacing: -0.016em;
 }
 
 :root[data-theme="light"] .fn-spec-toggle {
@@ -274,10 +270,11 @@
 
 :root[data-theme="light"] .fn-spec-desc {
   padding-top: 20px;
-  max-width: 66ch;
-  font-size: 1.0625rem;
+  max-width: 68ch;
+  font-size: 0.9375rem;
+  font-weight: 400;
   line-height: 1.6;
-  letter-spacing: -0.008em;
+  letter-spacing: -0.006em;
   color: var(--ink);
   text-wrap: pretty;
 }
@@ -296,11 +293,12 @@
 :root[data-theme="light"] .fn-rule-card {
   display: grid;
   align-content: start;
-  gap: 8px;
+  gap: 6px;
 }
 
 :root[data-theme="light"] .fn-rule-card p {
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
+  font-weight: 400;
   line-height: 1.55;
   color: var(--muted);
   text-wrap: pretty;
@@ -309,10 +307,10 @@
 :root[data-theme="light"] .fn-rule-heading {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   font-size: 0.9375rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: -0.012em;
   color: var(--ink);
 }
 
@@ -345,15 +343,15 @@
 
 :root[data-theme="light"] .fn-a11y-block {
   display: grid;
-  gap: 14px;
-  padding-top: 4px;
+  gap: 12px;
+  padding-top: 2px;
 }
 
 :root[data-theme="light"] .fn-a11y-heading {
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.012em;
 }
 
 :root[data-theme="light"] .fn-a11y-grid {
@@ -380,12 +378,13 @@
 :root[data-theme="light"] .fn-a11y-col {
   display: grid;
   align-content: start;
-  gap: 8px;
+  gap: 6px;
 }
 
 :root[data-theme="light"] .fn-a11y-col h3 {
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   font-weight: 600;
+  letter-spacing: -0.008em;
   color: var(--ink);
 }
 
@@ -396,8 +395,9 @@
 
 :root[data-theme="light"] .fn-a11y-col li,
 :root[data-theme="light"] .fn-a11y-col .fn-a11y-motion {
-  font-size: 0.885rem;
-  line-height: 1.52;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.55;
   color: var(--muted);
   text-wrap: pretty;
 }
