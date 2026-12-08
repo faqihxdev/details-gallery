@@ -9,6 +9,10 @@
 
 let generated = false;
 
+/** Every tile is drawn once and read straight back as an image. Drawn in memory, that
+ *  read is immediate; drawn on the GPU, it waits for the GPU to hand the pixels back. */
+const READ_BACK: CanvasRenderingContext2DSettings = { willReadFrequently: true };
+
 /** Makes the properties available to the whole document for as long as it lives. */
 function publish(vars: Map<string, string>): void {
   const css = `:root{${[...vars].map(([name, value]) => `${name}:${value}`).join(';')}}`;
@@ -40,7 +44,7 @@ export function initTextures(): void {
   // 1. Woven dark neoprene felt tile (192x192)
   const felt = document.createElement('canvas');
   felt.width = felt.height = 192;
-  const fg = felt.getContext('2d');
+  const fg = felt.getContext('2d', READ_BACK);
   if (fg) {
     const img = fg.createImageData(192, 192);
     for (let y = 0, p = 0; y < 192; y++) {
@@ -61,7 +65,7 @@ export function initTextures(): void {
   // 2. Diamond prism triangular facets tile (192x192)
   const diam = document.createElement('canvas');
   diam.width = diam.height = 192;
-  const dg = diam.getContext('2d');
+  const dg = diam.getContext('2d', READ_BACK);
   if (dg) {
     dg.fillStyle = '#000';
     dg.fillRect(0, 0, 192, 192);
@@ -96,7 +100,7 @@ export function initTextures(): void {
   // 3. Cosmos / starlight twinkling dot & 4-point star tile (192x192)
   const cos = document.createElement('canvas');
   cos.width = cos.height = 192;
-  const cg = cos.getContext('2d');
+  const cg = cos.getContext('2d', READ_BACK);
   if (cg) {
     cg.fillStyle = '#000';
     cg.fillRect(0, 0, 192, 192);
@@ -137,7 +141,7 @@ export function initTextures(): void {
   // 4. Cracked-ice crystal shards tile (192x192 jittered Voronoi-like polygon facets)
   const sh = document.createElement('canvas');
   sh.width = sh.height = 192;
-  const sg = sh.getContext('2d');
+  const sg = sh.getContext('2d', READ_BACK);
   if (sg) {
     sg.fillStyle = '#000';
     sg.fillRect(0, 0, 192, 192);

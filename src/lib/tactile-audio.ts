@@ -87,13 +87,21 @@ class TactileSynth {
     return this.enabled;
   }
 
-  /** Browsers only start audio after a gesture; nothing is created before one.
-   *  The first gesture starts the engine a moment after it, off the path of whatever
-   *  that press goes on to do, so the first sound of a visit costs the same as any other. */
+  /** Browsers only let audio sound after a gesture. The first one starts the engine
+   *  running; if it has not been built yet, it is built a moment later, off the path of
+   *  whatever that press goes on to do. */
   prime(): void {
     if (this.primed) return;
     this.primed = true;
-    if (this.enabled) window.setTimeout(() => this.output(), 0);
+    if (!this.enabled) return;
+    if (this.ctx) void this.ctx.resume();
+    else window.setTimeout(() => this.output(), 0);
+  }
+
+  /** Builds the engine without starting it. Building takes tens of milliseconds, so it is
+   *  done while the page is idle; a first press that had to wait for it would stutter. */
+  warm(): void {
+    if (this.enabled && !this.ctx) this.build();
   }
 
   setEnabled(next: boolean, pan = 0): void {
@@ -108,31 +116,35 @@ class TactileSynth {
   }
 
   private output(): { ctx: AudioContext; bus: GainNode } | null {
-    if (!this.ctx) {
-      const Ctor =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!Ctor) return null;
-      const ctx = new Ctor({ latencyHint: 'interactive' });
+    if (!this.ctx && !this.build()) return null;
+    const ctx = this.ctx!;
+    if (ctx.state === 'suspended') void ctx.resume();
+    return { ctx, bus: this.bus! };
+  }
 
-      // The enclosure: roll off fizz so clicks read as moulded plastic, not static.
-      const body = ctx.createBiquadFilter();
-      body.type = 'lowpass';
-      body.frequency.value = 7200;
-      body.Q.value = 0.4;
+  private build(): boolean {
+    const Ctor =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return false;
+    const ctx = new Ctor({ latencyHint: 'interactive' });
 
-      // No compressor on the bus: its look-ahead would add latency to every
-      // click. Voice levels are set so the loudest stack stays well below full scale.
-      const bus = ctx.createGain();
-      bus.gain.value = 1.3;
-      bus.connect(body);
-      body.connect(ctx.destination);
+    // The enclosure: roll off fizz so clicks read as moulded plastic, not static.
+    const body = ctx.createBiquadFilter();
+    body.type = 'lowpass';
+    body.frequency.value = 7200;
+    body.Q.value = 0.4;
 
-      this.ctx = ctx;
-      this.bus = bus;
-    }
-    if (this.ctx.state === 'suspended') void this.ctx.resume();
-    return { ctx: this.ctx, bus: this.bus! };
+    // No compressor on the bus: its look-ahead would add latency to every
+    // click. Voice levels are set so the loudest stack stays well below full scale.
+    const bus = ctx.createGain();
+    bus.gain.value = 1.3;
+    bus.connect(body);
+    body.connect(ctx.destination);
+
+    this.ctx = ctx;
+    this.bus = bus;
+    return true;
   }
 
   private noiseBuffer(ctx: AudioContext): AudioBuffer {
@@ -366,6 +378,23 @@ export function initTactileAudio(): void {
   window.__dgTactileInit = true;
 
   const synth = new TactileSynth();
+
+  // Build the engine once the page has a long quiet moment, so no press ever waits for it.
+  const warmWhenIdle = () => {
+    if (typeof window.requestIdleCallback !== 'function') {
+      window.setTimeout(() => synth.warm(), 2500);
+      return;
+    }
+    window.requestIdleCallback(
+      (deadline) => {
+        if (deadline.didTimeout || deadline.timeRemaining() >= 25) synth.warm();
+        else warmWhenIdle();
+      },
+      { timeout: 6000 },
+    );
+  };
+  if (document.readyState === 'complete') warmWhenIdle();
+  else window.addEventListener('load', warmWhenIdle, { once: true });
 
   const panOf = (el: Element | null): number => {
     if (!el) return 0;

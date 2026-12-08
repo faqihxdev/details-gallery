@@ -145,6 +145,16 @@
   opacity: 0.8;
 }
 
+/* A card that is not lit has foil layers that are fully transparent, yet each still costs
+   a blend on every frame the miniatures draw. They are taken out until light reaches the
+   card (deck.ts sets is-lit). The phone deck lights its cards another way and keeps them. */
+@media (min-width: 620px) and (scripting: enabled) {
+  .pm-cards .pm-card:not(.is-lit) :is(.pm-foil-glare, .pm-art-sheen, .pm-art-glint),
+  .pm-cards .pm-card:not(.is-lit):is(:not([data-finish]), [data-finish="diamond"], [data-finish="rainbow"], [data-finish="beam"]) .pm-foil-tex {
+    visibility: hidden;
+  }
+}
+
 .pm-slot.is-focus .pm-card {
   outline: 3px solid var(--mat-focus);
   outline-offset: 4px;

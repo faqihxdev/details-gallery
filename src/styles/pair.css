@@ -112,9 +112,12 @@
   }
 }
 
+/* will-change keeps each card on a layer of its own. Without it the card is drawn again
+   from nothing the moment its flight ends, which shows as a dropped frame on landing. */
 .pm-pair-card {
   position: relative;
   isolation: isolate;
+  will-change: transform;
   display: flex;
   flex-direction: column;
   min-width: 0;

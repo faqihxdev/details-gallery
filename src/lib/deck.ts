@@ -102,6 +102,7 @@ interface CardBody {
   lastF: string;
   lastO: number;
   lastCrisp: boolean;
+  lastLit: boolean;
 }
 
 interface Hay {
@@ -212,6 +213,7 @@ export function mountDeck(): void {
       lastF: '',
       lastO: -1,
       lastCrisp: false,
+      lastLit: false,
     };
     b.sp = [b.x, b.y, b.r, b.s, b.ox, b.oy, b.or, b.lift, b.pop, b.rx, b.ry, b.rz, b.foil];
     bodies.push(b);
@@ -374,7 +376,12 @@ export function mountDeck(): void {
     const sh = `${(L * 0.25).toFixed(1)},${(L * 0.95).toFixed(1)},${(1 + L * 0.003).toFixed(3)},${clamp(1 - L * 0.022, 0.4, 1).toFixed(2)}`;
     if (sh !== b.lastS) {
       const base = b.h * 0.025;
-      b.shadow.style.transform = `translate3d(${(L * 0.25).toFixed(1)}px,${(base + L * 0.95).toFixed(1)}px,0) scale(${(1 + L * 0.003).toFixed(3)})`;
+      // A shadow lying still is drawn into the mat. Only a moving one needs a layer of its
+      // own, and a layer with a blur is blurred again on every frame the deck draws.
+      b.shadow.style.transform =
+        Math.abs(L) < 0.05
+          ? `translate(0px,${base.toFixed(1)}px)`
+          : `translate3d(${(L * 0.25).toFixed(1)}px,${(base + L * 0.95).toFixed(1)}px,0) scale(${(1 + L * 0.003).toFixed(3)})`;
       b.shadow.style.opacity = clamp(1 - L * 0.022, 0.4, 1).toFixed(2);
       b.lastS = sh;
     }
@@ -387,6 +394,11 @@ export function mountDeck(): void {
 
     const px = clamp(50 - (ry / b.tiltY + b.gx) * 34, 2, 98);
     const py = clamp(50 + (rx / b.tiltX - b.gy) * 34, 2, 98);
+    const lit = b.foil.x > 0.002;
+    if (lit !== b.lastLit) {
+      b.card.classList.toggle('is-lit', lit);
+      b.lastLit = lit;
+    }
     const f = `${b.foil.x.toFixed(3)}|${px.toFixed(1)}|${py.toFixed(1)}|${b.mx.toFixed(3)}|${b.my.toFixed(3)}`;
     if (f !== b.lastF) {
       const foil = clamp(b.foil.x, 0, 1.25).toFixed(3);
@@ -891,6 +903,7 @@ export function mountDeck(): void {
         touched = c;
         aimLight(c, pe);
         b.foil.t = 1;
+        b.pop.t = -0.015;
         wake();
         return;
       }
@@ -913,6 +926,7 @@ export function mountDeck(): void {
         if (touched !== c) return;
         touched = null;
         c.body.foil.t = 0;
+        c.body.pop.t = 0;
         wake();
       });
     }
