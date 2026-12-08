@@ -267,7 +267,7 @@ const jsonLd = {
   keywords={['design language', 'design system', 'design tokens', 'holographic card UI', 'UI kit']}
   {jsonLd}
 >
-  <header class="pm-bar pm-bar-page">
+  <header class="pm-bar pm-bar-page" slot="bar">
     <div class="pm-bar-left">
       <BackChip />
     </div>
@@ -819,6 +819,11 @@ const jsonLd = {
           <p>Every action and link on the mat: Back to deck, Notes, Sound, the next card, a tray button.</p>
         </div>
       </div>
+      <ul class="dl-rules dl-note">
+        <li>Nothing has a scrollbar. Where there is more to see, the content fades out at that edge.</li>
+        <li>A thin rail appears at the edge while you scroll. Point at it and it widens; press or drag it to move.</li>
+        <li>On a wide screen the mat fills the window and its contents scroll inside it, so the bar and Notes stay put. On a phone the page scrolls.</li>
+      </ul>
     </section>
 
     <section class="dl-section" id="motion" aria-labelledby="h-motion">

@@ -411,8 +411,14 @@ export function mountDeck(): void {
     if (busy || Math.abs(ptr.vx) > 6) raf = requestAnimationFrame(tick);
   }
 
-  const fieldTop = () => field!.getBoundingClientRect().top + window.scrollY;
-  const minFieldH = () => Math.max(300, window.innerHeight - fieldTop() - 16);
+  const scroller = field.closest<HTMLElement>('[data-pm-scroll]');
+  const framed = () => Boolean(scroller) && getComputedStyle(scroller!).overflowY !== 'visible';
+  const viewH = () => (framed() ? scroller!.clientHeight : window.innerHeight - 16);
+  const fieldTop = () =>
+    framed()
+      ? field.getBoundingClientRect().top - scroller!.getBoundingClientRect().top + scroller!.scrollTop
+      : field.getBoundingClientRect().top + window.scrollY;
+  const minFieldH = () => Math.max(300, viewH() - fieldTop());
 
   function computeLayout() {
     const W = field!.clientWidth;
@@ -512,6 +518,7 @@ export function mountDeck(): void {
       flick?: boolean;
     } = {},
   ) {
+    field!.classList.toggle('is-live', !isMobile());
     if (isMobile()) {
       for (const c of cards) {
         c.slot.dataset.filtered = c.vis ? 'false' : 'true';
@@ -781,10 +788,18 @@ export function mountDeck(): void {
     });
   }
 
+  let seenW = field.clientWidth;
+  let seenH = minFieldH();
   const ro = new ResizeObserver(() => {
+    const w = field.clientWidth;
+    const h = minFieldH();
+    if (w === seenW && h === seenH) return;
+    seenW = w;
+    seenH = h;
     applyLayout({ instant: true });
   });
   ro.observe(field);
+  if (scroller) ro.observe(scroller);
 
   const onRmChange = (e: MediaQueryListEvent) => {
     reduce = e.matches;

@@ -85,7 +85,7 @@ const jsonLd = [
   {jsonLd}
   {cardTheme}
 >
-  <header class="pm-bar pm-bar-page">
+  <header class="pm-bar pm-bar-page" slot="bar">
     <div class="pm-bar-left">
       <BackChip href={`/#card-${card.slug}`} slug={card.slug} />
     </div>
@@ -109,7 +109,8 @@ const jsonLd = [
     </div>
   </header>
 
-  <aside id="pm-notes" class="pm-notes pm-panel" role="region" aria-label="Notes" hidden>
+  <aside id="pm-notes" class="pm-notes pm-panel" role="region" aria-label="Notes" slot="bar" hidden>
+    <div class="pm-notes-body" data-pm-scroll>
     <div class="pm-notes-head">
       <span class="pm-eyebrow is-card">{card.category}</span>
       <span class="pm-eyebrow">{codeNumber} / {totalCode}</span>
@@ -157,6 +158,7 @@ const jsonLd = [
           )
         }
       </div>
+    </div>
     </div>
   </aside>
 

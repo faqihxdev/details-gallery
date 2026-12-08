@@ -97,8 +97,15 @@ const matStyle = cardTheme
         <rect class="s2"></rect>
       </svg>
 
-      <slot />
+      <slot name="bar" />
+
+      <div class="pm-scroll" data-pm-scroll>
+        <slot />
+      </div>
     </div>
+
+    <i class="pm-edge pm-edge-top" aria-hidden="true"></i>
+    <i class="pm-edge pm-edge-bottom" aria-hidden="true"></i>
 
     <script>
       import { initTextures } from '@/lib/textures';
@@ -106,12 +113,14 @@ const matStyle = cardTheme
       import { mountDeck, unmountDeck } from '@/lib/deck';
       import { mountPair, unmountPair } from '@/lib/pair';
       import { mountLanguage, unmountLanguage } from '@/lib/language';
+      import { mountScroll, unmountScroll } from '@/lib/scroll';
 
       initTextures();
       initTactileAudio();
 
       const boot = () => {
         initTextures();
+        mountScroll();
         mountDeck();
         mountPair();
         mountLanguage();
@@ -121,9 +130,9 @@ const matStyle = cardTheme
         unmountDeck();
         unmountPair();
         unmountLanguage();
+        unmountScroll();
       });
       document.addEventListener('astro:page-load', boot);
-      boot();
     </script>
   </body>
 </html>

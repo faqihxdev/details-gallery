@@ -1,0 +1,319 @@
+/**
+ * Scrolling without scrollbars:
+ * - Edge fades show that there is more content in a direction
+ * - A thin indicator appears while scrolling and fades out when it stops;
+ *   hovering the edge widens it, and it can be pressed or dragged
+ * - On a framed mat (see mat.css) keys and the wheel reach the content from anywhere,
+ *   and the scroll position is restored on back and forward
+ */
+
+const IDLE_MS = 900;
+const MIN_THUMB = 28;
+const TRACK_INSET = 6;
+const STORE_KEY = 'dg-scroll';
+
+type Axis = 'x' | 'y';
+
+interface Tracked {
+  refresh: () => void;
+  destroy: () => void;
+}
+
+let cleanup: (() => void) | null = null;
+let lastNavigation: string | null = null;
+let listening = false;
+
+function readStore(): Record<string, number> {
+  try {
+    return JSON.parse(sessionStorage.getItem(STORE_KEY) || '{}') as Record<string, number>;
+  } catch {
+    return {};
+  }
+}
+
+function writeStore(store: Record<string, number>): void {
+  try {
+    sessionStorage.setItem(STORE_KEY, JSON.stringify(store));
+  } catch {
+    // Storage can be unavailable (private mode); positions then last for the page only.
+  }
+}
+
+const entryKey = () => `${(history.state as { index?: number } | null)?.index ?? 0}:${location.pathname}`;
+
+function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: AbortSignal): Tracked {
+  const isDocument = el === document.documentElement;
+  const vars = isDocument ? document.documentElement : el;
+  const startVar = axis === 'y' ? '--fade-top' : '--fade-left';
+  const endVar = axis === 'y' ? '--fade-bottom' : '--fade-right';
+
+  // The rail is the strip you can hover, press or drag; the thumb is what you see in it.
+  let rail: HTMLElement | null = null;
+  let thumb: HTMLElement | null = null;
+  if (axis === 'y' && host) {
+    rail = document.createElement('div');
+    rail.className = isDocument ? 'pm-rail pm-rail-fixed' : 'pm-rail';
+    rail.setAttribute('aria-hidden', 'true');
+    thumb = document.createElement('i');
+    thumb.className = 'pm-thumb';
+    rail.append(thumb);
+    host.append(rail);
+  }
+
+  let frame = 0;
+  let idle = 0;
+  let lastPos = -1;
+  let max = 0;
+  let travel = 0;
+  let length = 0;
+  let dragFrom: { y: number; pos: number } | null = null;
+
+  const measure = () => {
+    frame = 0;
+    const pos = axis === 'y' ? el.scrollTop : el.scrollLeft;
+    const view = axis === 'y' ? el.clientHeight : el.clientWidth;
+    const full = axis === 'y' ? el.scrollHeight : el.scrollWidth;
+    max = full - view;
+    const scrollable = max > 1 && (isDocument || getComputedStyle(el)[axis === 'y' ? 'overflowY' : 'overflowX'] !== 'visible');
+
+    vars.style.setProperty(startVar, scrollable && pos > 1 ? '1' : '0');
+    vars.style.setProperty(endVar, scrollable && pos < max - 1 ? '1' : '0');
+
+    if (!rail || !thumb) return;
+    if (!scrollable) {
+      rail.classList.remove('is-on');
+      rail.hidden = true;
+      lastPos = pos;
+      return;
+    }
+    rail.hidden = false;
+
+    let top = 0;
+    let right = 0;
+    let trackLen = view;
+    if (!isDocument && host) {
+      const a = el.getBoundingClientRect();
+      const b = host.getBoundingClientRect();
+      const under = parseFloat(getComputedStyle(el).scrollPaddingTop) || 0;
+      top = a.top - b.top + under;
+      right = b.right - a.right;
+      trackLen -= under;
+    }
+    trackLen -= TRACK_INSET * 2;
+    length = Math.max(MIN_THUMB, (trackLen * view) / full);
+    travel = trackLen - length;
+    rail.style.height = `${trackLen.toFixed(1)}px`;
+    rail.style.transform = `translate3d(${(-right).toFixed(1)}px, ${(top + TRACK_INSET).toFixed(1)}px, 0)`;
+    thumb.style.height = `${length.toFixed(1)}px`;
+    thumb.style.transform = `translate3d(0, ${((travel * pos) / max).toFixed(1)}px, 0)`;
+
+    if (lastPos !== -1 && pos !== lastPos) {
+      rail.classList.add('is-on');
+      window.clearTimeout(idle);
+      idle = window.setTimeout(() => rail?.classList.remove('is-on'), IDLE_MS);
+    }
+    lastPos = pos;
+  };
+
+  const refresh = () => {
+    if (!frame) frame = requestAnimationFrame(measure);
+  };
+
+  if (rail && thumb) {
+    const railEl = rail;
+    const thumbEl = thumb;
+    const setPos = (value: number) => {
+      el.scrollTop = Math.min(max, Math.max(0, value));
+    };
+
+    railEl.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (e.button !== 0 || travel <= 0) return;
+        e.preventDefault();
+        if (e.target !== thumbEl) {
+          // A press on the rail brings the thumb under the pointer, then carries on as a drag.
+          const y = e.clientY - railEl.getBoundingClientRect().top - length / 2;
+          setPos((y / travel) * max);
+        }
+        dragFrom = { y: e.clientY, pos: el.scrollTop };
+        railEl.setPointerCapture(e.pointerId);
+        railEl.classList.add('is-drag');
+      },
+      { signal },
+    );
+    railEl.addEventListener(
+      'pointermove',
+      (e) => {
+        if (!dragFrom) return;
+        setPos(dragFrom.pos + ((e.clientY - dragFrom.y) / travel) * max);
+      },
+      { signal },
+    );
+    const endDrag = () => {
+      dragFrom = null;
+      railEl.classList.remove('is-drag');
+    };
+    railEl.addEventListener('pointerup', endDrag, { signal });
+    railEl.addEventListener('pointercancel', endDrag, { signal });
+    railEl.addEventListener('lostpointercapture', endDrag, { signal });
+  }
+
+  (isDocument ? window : el).addEventListener('scroll', refresh, { passive: true, signal });
+  const observer = new ResizeObserver(refresh);
+  observer.observe(el);
+  for (const child of Array.from(el.children)) observer.observe(child);
+  window.addEventListener('resize', refresh, { passive: true, signal });
+  measure();
+
+  return {
+    refresh,
+    destroy: () => {
+      observer.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+      window.clearTimeout(idle);
+      rail?.remove();
+    },
+  };
+}
+
+export function mountScroll(): void {
+  unmountScroll();
+
+  if (!listening) {
+    listening = true;
+    document.addEventListener('astro:before-preparation', (e) => {
+      lastNavigation = (e as Event & { navigationType?: string }).navigationType ?? null;
+    });
+  }
+
+  const controller = new AbortController();
+  const { signal } = controller;
+  const tracked: Tracked[] = [];
+
+  const mat = document.querySelector<HTMLElement>('.pm-mat');
+  const main = document.querySelector<HTMLElement>('.pm-scroll');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const framed = () => Boolean(main) && getComputedStyle(main!).overflowY !== 'visible';
+
+  const bar = mat?.querySelector<HTMLElement>('.pm-bar');
+  let barObserver: ResizeObserver | null = null;
+  if (mat && bar) {
+    const setBar = () => mat.style.setProperty('--bar-h', `${bar.offsetHeight}px`);
+    barObserver = new ResizeObserver(setBar);
+    barObserver.observe(bar);
+    setBar();
+  }
+
+  tracked.push(track(document.documentElement, 'y', document.body, signal));
+  document.querySelectorAll<HTMLElement>('[data-pm-scroll]').forEach((el) => {
+    const axis: Axis = el.dataset.pmScroll === 'x' ? 'x' : 'y';
+    const host = el === main ? mat : el.parentElement;
+    tracked.push(track(el, axis, host, signal));
+  });
+
+  if (main) {
+    // Remember where each history entry was scrolled to.
+    const store = readStore();
+    let saveTimer = 0;
+    main.addEventListener(
+      'scroll',
+      () => {
+        if (!framed()) return;
+        store[entryKey()] = Math.round(main.scrollTop);
+        window.clearTimeout(saveTimer);
+        saveTimer = window.setTimeout(() => writeStore(store), 160);
+      },
+      { passive: true, signal },
+    );
+    window.addEventListener('pagehide', () => writeStore(store), { signal });
+
+    const loadType = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
+    const returning = lastNavigation === 'traverse' || (lastNavigation === null && loadType !== 'navigate');
+    const saved = store[entryKey()];
+    if (returning) {
+      if (framed() && saved) main.scrollTop = saved;
+    } else {
+      delete store[entryKey()];
+      if (framed() && location.hash.length > 1) {
+        document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+      }
+    }
+    lastNavigation = null;
+
+    // The page itself does not scroll on a framed mat, so keys pressed with nothing focused
+    // and the wheel over the bar would otherwise do nothing.
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+        const active = document.activeElement;
+        if (active && active !== document.body && active !== main) return;
+        if (!framed() || main.scrollHeight <= main.clientHeight) return;
+        const page = main.clientHeight * 0.88;
+        let top: number | null = null;
+        let to: number | null = null;
+        if (e.key === 'ArrowDown') top = 56;
+        else if (e.key === 'ArrowUp') top = -56;
+        else if (e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) top = page;
+        else if (e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) top = -page;
+        else if (e.key === 'Home') to = 0;
+        else if (e.key === 'End') to = main.scrollHeight;
+        if (top === null && to === null) return;
+        e.preventDefault();
+        const behavior: ScrollBehavior = reduce.matches ? 'auto' : 'smooth';
+        if (to !== null) main.scrollTo({ top: to, behavior });
+        else main.scrollBy({ top: top!, behavior });
+      },
+      { signal },
+    );
+
+    // Browsers differ on whether a wheel over the bar or the rail scrolls the content behind
+    // it. Step in only if the browser has not scrolled it, before the event or just after.
+    let owed = 0;
+    let owedTimer = 0;
+    const known = new Map<HTMLElement, number>();
+    const watch = (target: HTMLElement) => {
+      if (known.has(target)) return;
+      known.set(target, target.scrollTop);
+      target.addEventListener('scroll', () => known.set(target, target.scrollTop), { passive: true, signal });
+    };
+    watch(main);
+    mat?.addEventListener(
+      'wheel',
+      (e) => {
+        if (e.ctrlKey || !(e.target instanceof Element) || e.target.closest('[data-pm-scroll]')) return;
+        const notes = e.target.closest('.pm-notes')?.querySelector<HTMLElement>('[data-pm-scroll]');
+        if (!notes && !framed()) return;
+        const target = notes ?? main;
+        watch(target);
+        if (target.scrollTop !== known.get(target)) return;
+        const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? target.clientHeight : 1;
+        owed += e.deltaY * unit;
+        if (owedTimer) return;
+        const before = target.scrollTop;
+        owedTimer = window.setTimeout(() => {
+          owedTimer = 0;
+          if (target.scrollTop === before) target.scrollTop = before + owed;
+          owed = 0;
+        }, 90);
+      },
+      { passive: true, signal },
+    );
+    signal.addEventListener('abort', () => window.clearTimeout(owedTimer));
+  }
+
+  cleanup = () => {
+    controller.abort();
+    barObserver?.disconnect();
+    for (const item of tracked) item.destroy();
+    for (const name of ['--fade-top', '--fade-bottom']) document.documentElement.style.removeProperty(name);
+  };
+}
+
+export function unmountScroll(): void {
+  if (cleanup) {
+    cleanup();
+    cleanup = null;
+  }
+}

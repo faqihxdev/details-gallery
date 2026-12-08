@@ -527,3 +527,200 @@ body {
   color: var(--mat-ink);
   text-wrap: balance;
 }
+
+/* ---------- Scrolling: no scrollbars. Edges fade where there is more, and a thin
+   indicator shows only while the content is moving (see lib/scroll.ts). ---------- */
+@property --fade-top {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --fade-bottom {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --fade-left {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --fade-right {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+html,
+.pm-scroll,
+.pm-notes-body {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+.pm-scroll::-webkit-scrollbar,
+.pm-notes-body::-webkit-scrollbar {
+  display: none;
+}
+
+.pm-mat {
+  --bar-h: 0px;
+}
+
+.pm-scroll {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-width: 0;
+}
+
+/* Frame: on a screen with room, the mat fills the window and its contents scroll inside it,
+   so the stitching, the bar and Notes stay put. Phones scroll the page instead.
+   The scroll area runs up behind the bar, so a card dealt from the bar is not cut off;
+   once scrolled, the top fade keeps content out from under the bar. --bar-h is set by lib/scroll.ts. */
+@media (min-width: 720px) and (min-height: 600px) {
+  body {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .pm-mat {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .pm-scroll {
+    --fade-size: 48px;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin-top: calc(var(--bar-h) * -1);
+    padding-top: var(--bar-h);
+    scroll-padding-top: var(--bar-h);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / calc(1 - var(--fade-top))) 0,
+      rgb(0 0 0 / calc(1 - var(--fade-top))) calc(var(--bar-h) - 8px),
+      #000 calc(var(--bar-h) + var(--fade-size)),
+      #000 calc(100% - var(--fade-size)),
+      rgb(0 0 0 / calc(1 - var(--fade-bottom))) 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / calc(1 - var(--fade-top))) 0,
+      rgb(0 0 0 / calc(1 - var(--fade-top))) calc(var(--bar-h) - 8px),
+      #000 calc(var(--bar-h) + var(--fade-size)),
+      #000 calc(100% - var(--fade-size)),
+      rgb(0 0 0 / calc(1 - var(--fade-bottom))) 100%
+    );
+    transition:
+      --fade-top 180ms ease,
+      --fade-bottom 180ms ease;
+  }
+}
+
+/* Where the page itself scrolls, the fade is laid over the window's edges instead. */
+.pm-edge {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 65;
+  height: 48px;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.pm-edge-top {
+  top: 0;
+  background: linear-gradient(var(--mat-bg), transparent);
+  opacity: var(--fade-top);
+}
+
+.pm-edge-bottom {
+  bottom: 0;
+  background: linear-gradient(transparent, var(--mat-bg));
+  opacity: var(--fade-bottom);
+}
+
+/* The rail is the strip at the edge that can be hovered, pressed or dragged. */
+.pm-rail {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 40;
+  width: 16px;
+  touch-action: none;
+}
+
+.pm-rail[hidden] {
+  display: none;
+}
+
+.pm-rail-fixed {
+  position: fixed;
+  z-index: 70;
+}
+
+.pm-thumb {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  width: 3px;
+  border-radius: var(--r-pill);
+  background: var(--mat-ink-2);
+  opacity: 0;
+  transition:
+    opacity 420ms ease,
+    width var(--t-quick) var(--ease-settle),
+    right var(--t-quick) var(--ease-settle);
+}
+
+.pm-rail.is-on .pm-thumb {
+  opacity: 0.6;
+  transition-duration: 120ms, var(--t-quick), var(--t-quick);
+}
+
+.pm-rail:hover .pm-thumb,
+.pm-rail.is-drag .pm-thumb {
+  right: 3px;
+  width: 8px;
+  opacity: 0.82;
+  transition-duration: 120ms, var(--t-quick), var(--t-quick);
+}
+
+.pm-rail.is-drag .pm-thumb {
+  opacity: 1;
+}
+
+@media (max-width: 1180px) {
+  .pm-bar-deck .pm-bar-mid {
+    --fade-size: 28px;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      rgb(0 0 0 / calc(1 - var(--fade-left))) 0,
+      #000 var(--fade-size),
+      #000 calc(100% - var(--fade-size)),
+      rgb(0 0 0 / calc(1 - var(--fade-right))) 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      rgb(0 0 0 / calc(1 - var(--fade-left))) 0,
+      #000 var(--fade-size),
+      #000 calc(100% - var(--fade-size)),
+      rgb(0 0 0 / calc(1 - var(--fade-right))) 100%
+    );
+    transition:
+      --fade-left 180ms ease,
+      --fade-right 180ms ease;
+  }
+}
+
+/* A part that cannot be used right now steps back. */
+.pm-bar[inert] {
+  opacity: 0.35;
+  transition: opacity var(--t-quick) ease;
+}

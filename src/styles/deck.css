@@ -193,7 +193,7 @@
 }
 
 /* ---------- Static two-column grid under 620 px, and without JavaScript ---------- */
-@media (max-width: 619px) {
+@media (max-width: 619px), (scripting: none) {
   .pm-seg {
     display: none;
   }
@@ -212,7 +212,7 @@
     position: static;
     pointer-events: auto;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
     gap: 14px;
   }
 
@@ -250,6 +250,33 @@
 @media (min-width: 620px) {
   .pm-mobile-link {
     display: none;
+  }
+}
+
+/* Until the deck script lays the cards out they wait off the mat, so they never show piled in a corner. */
+@media (min-width: 620px) and (scripting: enabled) {
+  .pm-field:not(.is-live) .pm-cards {
+    visibility: hidden;
+  }
+}
+
+/* Without scripting the deck is a plain grid of links, and controls that need a script are left out. */
+@media (scripting: none) {
+  .pm-filters,
+  .pm-sound {
+    display: none;
+  }
+}
+
+@media (min-width: 620px) and (scripting: none) {
+  .pm-cards {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    max-width: 1120px;
+    margin-inline: auto;
+  }
+
+  .pm-mobile-link {
+    display: block;
   }
 }
 

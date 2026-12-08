@@ -65,12 +65,12 @@ const ALL_CATEGORIES = ['All', ...CATEGORIES] as const;
   ]}
   {jsonLd}
 >
-  <header class="pm-bar pm-bar-deck">
+  <header class="pm-bar pm-bar-deck" slot="bar">
     <div class="pm-bar-left" data-pm-brand>
       <h1 class="pm-brand">details.gallery</h1>
     </div>
 
-    <div class="pm-bar-mid">
+    <div class="pm-bar-mid" data-pm-scroll="x">
       <div class="pm-filters" data-pm-filters role="group" aria-label="Filter by category">
         {
           ALL_CATEGORIES.map((category, idx) => (
