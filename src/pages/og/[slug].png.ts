@@ -1,26 +1,26 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
-import { EXHIBITS } from '@/exhibits/registry';
-import { getCardTheme } from '@/exhibits/card-theme';
-import type { ExhibitMeta } from '@/exhibits/types';
+import { DECK } from '@/cards/deck';
+import { getCardTheme } from '@/cards/card-theme';
+import type { CardMeta } from '@/cards/types';
 import { renderOgPng } from '@/lib/og';
 
 export const prerender = true;
 
 export const getStaticPaths: GetStaticPaths = () =>
-  EXHIBITS.map((exhibit) => ({
-    params: { slug: exhibit.slug },
-    props: { exhibit },
+  DECK.map((card) => ({
+    params: { slug: card.slug },
+    props: { card },
   }));
 
 export const GET: APIRoute = async ({ props }) => {
-  const { exhibit } = props as { exhibit: ExhibitMeta };
+  const { card } = props as { card: CardMeta };
 
-  const theme = getCardTheme(exhibit);
+  const theme = getCardTheme(card);
   const png = await renderOgPng({
-    title: exhibit.title,
-    subtitle: exhibit.medium,
-    description: exhibit.cardSummary,
-    badge: exhibit.category,
+    title: card.title,
+    subtitle: card.medium,
+    description: card.cardSummary,
+    badge: card.category,
     accent: theme.c,
     accentHi: theme.hi,
   });

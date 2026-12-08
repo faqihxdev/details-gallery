@@ -1,11 +1,8 @@
 ---
-import ExhibitPage from '@/components/ExhibitPage.astro';
-import Demo from '@/exhibits/interruptible-motion/Demo.svelte';
-import '@/styles/precision-switch.css';
-import '@/styles/precision-gauge.css';
-import '@/styles/precision-fader.css';
+import CardPage from '@/components/CardPage.astro';
+import Demo from '@/cards/interruptible-motion/Demo.svelte';
 ---
 
-<ExhibitPage slug="interruptible-motion">
+<CardPage slug="interruptible-motion">
   <Demo client:load />
-</ExhibitPage>
+</CardPage>

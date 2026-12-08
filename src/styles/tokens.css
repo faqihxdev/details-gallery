@@ -1,0 +1,130 @@
+/* details.gallery design tokens. Values live here only; /design-language shows them. */
+
+:root {
+  color-scheme: dark;
+
+  /* Type */
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --fs-micro: 0.75rem;
+  --fs-label: 0.8125rem;
+  --fs-small: 0.875rem;
+  --fs-body: 0.9375rem;
+  --fs-card: 1.375rem;
+  --fs-title: clamp(1.15rem, 2.2vw, 1.45rem);
+  --fs-display: clamp(1.7rem, 4vw, 2.2rem);
+  --tracking-tight: -0.022em;
+
+  /* Mat: the dark surface and everything that sits directly on it */
+  --mat-bg: #070a0a;
+  --mat-felt-1: #1c2a28;
+  --mat-felt-2: #16201f;
+  --mat-felt-3: #101817;
+  --mat-thread: rgba(198, 221, 210, 0.48);
+  --mat-slot: rgba(198, 221, 210, 0.3);
+  --mat-ink: #f2f8f5;
+  --mat-ink-2: #d3e2db;
+  --mat-ink-3: #a9bcb4;
+  --mat-glass: rgba(255, 255, 255, 0.075);
+  --mat-glass-hover: rgba(255, 255, 255, 0.14);
+  --mat-glass-line: rgba(255, 255, 255, 0.1);
+  --mat-panel: rgba(9, 15, 14, 0.84);
+  --mat-panel-line: rgba(255, 255, 255, 0.11);
+  --mat-well: rgba(5, 9, 9, 0.55);
+  --mat-raised: linear-gradient(180deg, #ffffff, #e4ecef);
+  --mat-raised-ink: #10201c;
+  --mat-raised-edge: #a6b3bb;
+  --mat-focus: #ffffff;
+  --mat-signal: #45f0aa;
+
+  /* Card: one colour per card, four stops. Emerald is the site default. */
+  --card-c: #0fae6b;
+  --card-hi: #62e2a7;
+  --card-lo: #067a48;
+  --card-k: #078552;
+  --card-frame: #f6f9fb;
+  --card-plain-1: #a2aaaf;
+  --card-plain-2: #838b90;
+  --card-plain-3: #646c71;
+  --card-plain-frame: #dfe3e5;
+
+  /* Shape */
+  --r-mat: 24px;
+  --r-card: 26px;
+  --r-window: 16px;
+  --r-panel: 16px;
+  --r-well: 12px;
+  --r-control: 10px;
+  --r-chip: 6px;
+  --r-pill: 999px;
+
+  /* Space: 4 px grid */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --gutter: 16px;
+
+  /* Depth */
+  --shadow-card: 0 22px 42px rgba(0, 0, 0, 0.5);
+  --shadow-panel: inset 0 0 0 1px var(--mat-panel-line), 0 18px 44px rgba(0, 0, 0, 0.5);
+
+  /* Motion */
+  --t-press: 60ms;
+  --t-quick: 140ms;
+  --t-settle: 240ms;
+  --t-spring: 380ms;
+  --t-deal: 460ms;
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --ease-spring: linear(
+    0, 0.012 1.8%, 0.049 3.8%, 0.193 8.2%, 0.592 17.5%, 0.822 24.4%,
+    0.962 30.8%, 1.028 36.8%, 1.044 42.6%, 1.031 50.2%, 1.006 60.4%,
+    0.996 71.2%, 1.001 84.5%, 1
+  );
+  --ease-pop: linear(
+    0, 0.035 2.2%, 0.141 4.6%, 0.527 10.4%, 0.938 17.2%, 1.133 22.4%,
+    1.211 27.6%, 1.2 33.2%, 1.119 40.2%, 1.032 48.4%, 0.985 56.6%,
+    0.975 64.4%, 0.99 76%, 1.002 88%, 1
+  );
+}
+
+@media (min-width: 720px) {
+  :root {
+    --gutter: 28px;
+  }
+}
+
+/* Window: the light product UI inside a card. Resolved here so it follows the card's colour. */
+.pm-window {
+  color-scheme: light;
+  --ui-surface: #ffffff;
+  --ui-sunken: #f1f4f8;
+  --ui-line: #d9e0e9;
+  --ui-ink: #17191c;
+  --ui-muted: #566070;
+  --ui-accent: var(--card-k);
+  --ui-accent-vivid: var(--card-c);
+  --ui-accent-ink: var(--card-lo);
+  --ui-accent-soft: color-mix(in srgb, var(--card-c) 12%, transparent);
+  --ui-accent-strong: color-mix(in srgb, var(--card-c) 24%, transparent);
+  --ui-ok: #0f7644;
+  --ui-error: #c22820;
+  --ui-float: 0 0 0 1px rgba(16, 26, 40, 0.08), 0 12px 26px -8px rgba(16, 26, 40, 0.3);
+}
+
+/* Without: the same UI in matte graphite. No card colour reaches it. */
+.pm-without .pm-window {
+  --ui-surface: #eef0f2;
+  --ui-sunken: #e1e5e8;
+  --ui-line: #cbd1d7;
+  --ui-muted: #525a64;
+  --ui-accent: #59626a;
+  --ui-accent-vivid: #6b747c;
+  --ui-accent-ink: #3c444c;
+  --ui-accent-soft: rgba(90, 100, 110, 0.12);
+  --ui-accent-strong: rgba(90, 100, 110, 0.22);
+}

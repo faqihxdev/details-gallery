@@ -1,0 +1,846 @@
+/**
+ * Deck controller for the home page:
+ * - Spread layout (default) and fanned Hand layout
+ * - Velocity-coupled tilt, neighbour parting and pointer-tracked foil
+ * - Category filter pills that re-deal the deck with spring physics
+ * - Real <a href="/details/..."> links preserved for SEO, keyboard & native browser navigation
+ */
+
+import { playTactile } from './tactile-audio';
+
+const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+
+class Spring {
+  x: number;
+  t: number;
+  v = 0;
+  k: number;
+  d: number;
+  eps: number;
+
+  constructor(x: number, k: number, d: number, eps: number) {
+    this.x = x;
+    this.t = x;
+    this.k = k;
+    this.d = d;
+    this.eps = eps;
+  }
+
+  step(h: number): void {
+    this.v += (-this.k * (this.x - this.t) - this.d * this.v) * h;
+    this.x += this.v * h;
+  }
+
+  get rest(): boolean {
+    return Math.abs(this.x - this.t) < this.eps && Math.abs(this.v) < this.eps * 12;
+  }
+
+  snap(): void {
+    this.x = this.t;
+    this.v = 0;
+  }
+}
+
+interface Pose {
+  x: number;
+  y: number;
+  r: number;
+}
+
+interface QueueTarget {
+  at: number;
+  x: number;
+  y: number;
+  r: number;
+  s: number;
+  o: number;
+  kick?: { vx?: number; vy?: number; vr?: number; hop?: number };
+  fx?: (() => void) | null;
+}
+
+interface CardBody {
+  el: HTMLElement;
+  card: HTMLElement;
+  shadow: HTMLElement;
+  w: number;
+  h: number;
+  x: Spring;
+  y: Spring;
+  r: Spring;
+  s: Spring;
+  ox: Spring;
+  oy: Spring;
+  or: Spring;
+  lift: Spring;
+  pop: Spring;
+  rx: Spring;
+  ry: Spring;
+  rz: Spring;
+  foil: Spring;
+  sp: Spring[];
+  tiltX: number;
+  tiltY: number;
+  mx: number;
+  my: number;
+  o: number;
+  ot: number;
+  q: QueueTarget | null;
+  hover: boolean;
+  moving: boolean;
+  dirty: boolean;
+  lastT: string;
+  lastC: string;
+  lastS: string;
+  lastF: string;
+  lastO: number;
+  lastCrisp: boolean;
+}
+
+interface CardItem {
+  slug: string;
+  category: string;
+  index: number;
+  slot: HTMLElement;
+  hit: HTMLAnchorElement;
+  body: CardBody;
+  vis: boolean;
+  pose: Pose | null;
+  k: number;
+  zt: number;
+}
+
+const MODE_STORAGE_KEY = 'dg-playmat-mode';
+
+let activeCleanup: (() => void) | null = null;
+
+export function mountDeck(): void {
+  if (activeCleanup) {
+    activeCleanup();
+    activeCleanup = null;
+  }
+
+  const field = document.querySelector<HTMLElement>('[data-pm-field]');
+  if (!field) return;
+
+  const root = document.documentElement;
+  const zonesEl = field.querySelector<HTMLElement>('[data-pm-zones]');
+  const hitsEl = field.querySelector<HTMLElement>('[data-pm-hits]');
+  const filtersEl = document.querySelector<HTMLElement>('[data-pm-filters]');
+  const segEl = document.querySelector<HTMLElement>('[data-pm-seg]');
+  const brandEl = document.querySelector<HTMLElement>('[data-pm-brand]');
+  if (!zonesEl || !hitsEl || !filtersEl || !segEl) return;
+
+  const rmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let reduce = rmQuery.matches;
+
+  const slots = Array.from(field.querySelectorAll<HTMLElement>('.pm-slot'));
+  const hits = Array.from(hitsEl.querySelectorAll<HTMLAnchorElement>('.pm-hit'));
+  if (slots.length === 0 || slots.length !== hits.length) return;
+
+  const bodies: CardBody[] = [];
+
+  function mkBody(el: HTMLElement, card: HTMLElement, shadow: HTMLElement): CardBody {
+    const b: CardBody = {
+      el,
+      card,
+      shadow,
+      w: 0,
+      h: 0,
+      x: new Spring(0, 230, 25, 0.05),
+      y: new Spring(0, 230, 25, 0.05),
+      r: new Spring(0, 200, 20, 0.02),
+      s: new Spring(1, 240, 24, 0.0006),
+      ox: new Spring(0, 340, 26, 0.05),
+      oy: new Spring(0, 340, 26, 0.05),
+      or: new Spring(0, 300, 22, 0.02),
+      lift: new Spring(0, 460, 24, 0.05),
+      pop: new Spring(0, 460, 20, 0.0006),
+      rx: new Spring(0, 250, 11, 0.02),
+      ry: new Spring(0, 250, 11, 0.02),
+      rz: new Spring(0, 190, 10, 0.02),
+      foil: new Spring(0, 150, 22, 0.002),
+      sp: [],
+      tiltX: 9,
+      tiltY: 11,
+      mx: 0.5,
+      my: 0.5,
+      o: 1,
+      ot: 1,
+      q: null,
+      hover: false,
+      moving: true,
+      dirty: true,
+      lastT: '',
+      lastC: '',
+      lastS: '',
+      lastF: '',
+      lastO: -1,
+      lastCrisp: false,
+    };
+    b.sp = [b.x, b.y, b.r, b.s, b.ox, b.oy, b.or, b.lift, b.pop, b.rx, b.ry, b.rz, b.foil];
+    bodies.push(b);
+    return b;
+  }
+
+  function aimBody(
+    b: CardBody,
+    T: { x: number; y: number; r: number; s: number; o?: number; kick?: QueueTarget['kick'] },
+  ) {
+    b.x.t = T.x;
+    b.y.t = T.y;
+    b.r.t = T.r;
+    b.s.t = T.s;
+    if (T.o !== undefined) b.ot = T.o;
+    if (T.kick) {
+      b.x.v += T.kick.vx || 0;
+      b.y.v += T.kick.vy || 0;
+      b.r.v += T.kick.vr || 0;
+      b.oy.v += T.kick.hop || 0;
+    }
+  }
+
+  function placeBody(b: CardBody, T: { x: number; y: number; r: number; s: number }) {
+    b.x.x = b.x.t = T.x;
+    b.y.x = b.y.t = T.y;
+    b.r.x = b.r.t = T.r;
+    b.s.x = b.s.t = T.s;
+    b.x.v = b.y.v = b.r.v = b.s.v = 0;
+    b.dirty = true;
+  }
+
+  function snapBody(b: CardBody) {
+    if (b.q) {
+      const q = b.q;
+      b.q = null;
+      aimBody(b, q);
+    }
+    for (const s of b.sp) s.snap();
+    b.o = b.ot;
+    b.dirty = true;
+  }
+
+  const cards: CardItem[] = slots.map((slot, index) => {
+    const card = slot.querySelector<HTMLElement>('.pm-card')!;
+    const shadow = slot.querySelector<HTMLElement>('.pm-shadow')!;
+    const hit = hits[index];
+    return {
+      slug: slot.dataset.slug || '',
+      category: slot.dataset.category || '',
+      index,
+      slot,
+      hit,
+      body: mkBody(slot, card, shadow),
+      vis: true,
+      pose: null,
+      k: index,
+      zt: 0,
+    };
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  let savedMode: string | null = null;
+  try {
+    savedMode = sessionStorage.getItem(MODE_STORAGE_KEY);
+  } catch {
+    savedMode = null;
+  }
+  const initialMode =
+    params.get('mode') === 'hand' || (!params.has('mode') && savedMode === 'hand')
+      ? 'hand'
+      : 'spread';
+
+  let mode: 'spread' | 'hand' = initialMode;
+  let filter = 'All';
+  let hovered: CardItem | null = null;
+  let gal: ReturnType<typeof computeLayout> | null = null;
+  let raf = 0;
+  let lastTick = 0;
+  let destroyed = false;
+  const ptr = { vx: 0, vy: 0 };
+
+  const isMobile = () => window.innerWidth < 620;
+
+  function wake() {
+    if (destroyed || isMobile()) return;
+    if (!raf) {
+      lastTick = performance.now();
+      raf = requestAnimationFrame(tick);
+    }
+  }
+
+  function render(b: CardBody, crisp: boolean) {
+    const x = b.x.x + b.ox.x - b.w / 2;
+    const y = b.y.x + b.oy.x - b.h / 2;
+    const r = b.r.x + b.or.x;
+    const s = b.s.x;
+    let t: string;
+    if (crisp) {
+      t = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+      if (Math.abs(r) > 0.01) t += ` rotate(${r.toFixed(2)}deg)`;
+      if (Math.abs(s - 1) > 0.001) t += ` scale(${s.toFixed(3)})`;
+    } else {
+      t = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${r.toFixed(3)}deg) scale(${s.toFixed(4)})`;
+    }
+    if (t !== b.lastT) {
+      b.el.style.transform = t;
+      b.lastT = t;
+    }
+    if (crisp !== b.lastCrisp) {
+      b.el.style.willChange = crisp ? '' : 'transform';
+      b.lastCrisp = crisp;
+    }
+
+    const L = b.lift.x;
+    const P = b.pop.x;
+    const rx = b.rx.x;
+    const ry = b.ry.x;
+    const rz = b.rz.x;
+    const flat =
+      Math.abs(L) < 0.05 &&
+      Math.abs(P) < 0.0006 &&
+      Math.abs(rx) < 0.02 &&
+      Math.abs(ry) < 0.02 &&
+      Math.abs(rz) < 0.02;
+    const c =
+      crisp && flat
+        ? ''
+        : `perspective(900px) translate3d(0,${(-L).toFixed(2)}px,0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${(1 + P).toFixed(4)})`;
+    if (c !== b.lastC) {
+      b.card.style.transform = c;
+      b.lastC = c;
+    }
+
+    const sh = `${(L * 0.25).toFixed(1)},${(L * 0.95).toFixed(1)},${(1 + L * 0.003).toFixed(3)},${clamp(1 - L * 0.022, 0.4, 1).toFixed(2)}`;
+    if (sh !== b.lastS) {
+      const base = b.h * 0.025;
+      b.shadow.style.transform = `translate3d(${(L * 0.25).toFixed(1)}px,${(base + L * 0.95).toFixed(1)}px,0) scale(${(1 + L * 0.003).toFixed(3)})`;
+      b.shadow.style.opacity = clamp(1 - L * 0.022, 0.4, 1).toFixed(2);
+      b.lastS = sh;
+    }
+
+    if (b.o !== b.lastO) {
+      b.el.style.opacity = b.o.toFixed(3);
+      b.el.style.visibility = b.o <= 0.002 ? 'hidden' : 'visible';
+      b.lastO = b.o;
+    }
+
+    const px = clamp(50 - (ry / b.tiltY) * 34, 2, 98);
+    const py = clamp(50 + (rx / b.tiltX) * 34, 2, 98);
+    const f = `${b.foil.x.toFixed(3)}|${px.toFixed(1)}|${py.toFixed(1)}|${b.mx.toFixed(3)}|${b.my.toFixed(3)}`;
+    if (f !== b.lastF) {
+      const st = b.card.style;
+      st.setProperty('--foil', clamp(b.foil.x, 0, 1.25).toFixed(3));
+      st.setProperty('--px', `${px.toFixed(1)}%`);
+      st.setProperty('--py', `${py.toFixed(1)}%`);
+      st.setProperty('--mx', `${(b.mx * 100).toFixed(1)}%`);
+      st.setProperty('--my', `${(b.my * 100).toFixed(1)}%`);
+      b.lastF = f;
+    }
+  }
+
+  function tick(now: number) {
+    raf = 0;
+    if (destroyed) return;
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastTick) / 1000));
+    lastTick = now;
+    const decay = Math.exp(-dt * 9);
+    ptr.vx *= decay;
+    ptr.vy *= decay;
+    let busy = false;
+
+    for (const b of bodies) {
+      if (b.q) {
+        if (now >= b.q.at) {
+          const q = b.q;
+          b.q = null;
+          aimBody(b, q);
+          if (q.fx) q.fx();
+        } else {
+          busy = true;
+        }
+      }
+      if (b.hover) b.rz.t = clamp(ptr.vx * 0.0045, -4.5, 4.5);
+
+      let moving = false;
+      if (reduce) {
+        for (const s of b.sp) {
+          if (s.x !== s.t || s.v) {
+            s.snap();
+            b.dirty = true;
+          }
+        }
+        if (b.o !== b.ot) {
+          b.o = b.ot;
+          b.dirty = true;
+        }
+      } else {
+        const n = Math.ceil(dt / 0.008);
+        const h = dt / n;
+        for (const s of b.sp) {
+          if (s.rest) {
+            if (s.x !== s.t || s.v) {
+              s.snap();
+              b.dirty = true;
+            }
+            continue;
+          }
+          for (let i = 0; i < n; i++) s.step(h);
+          moving = true;
+        }
+        if (b.o !== b.ot) {
+          b.o += (b.ot - b.o) * Math.min(1, dt * (b.ot > b.o ? 20 : 10));
+          if (Math.abs(b.ot - b.o) < 0.012) b.o = b.ot;
+          moving = true;
+        }
+      }
+
+      if (moving) {
+        render(b, false);
+        b.moving = true;
+        busy = true;
+      } else if (b.moving || b.dirty) {
+        render(b, true);
+        b.moving = false;
+      }
+      b.dirty = false;
+    }
+
+    if (busy || Math.abs(ptr.vx) > 6) raf = requestAnimationFrame(tick);
+  }
+
+  const fieldTop = () => field!.getBoundingClientRect().top + window.scrollY;
+  const minFieldH = () => Math.max(300, window.innerHeight - fieldTop() - 16);
+
+  function computeLayout() {
+    const W = field!.clientWidth;
+    const minH = minFieldH();
+    const vis = cards.filter((c) => c.vis);
+    const n = vis.length;
+    const poses = new Map<CardItem, Pose>();
+    const zones: { x: number; y: number; w: number; h: number; r?: number }[] = [];
+    let cw: number;
+    let ch: number;
+    let H: number;
+    let spacing = 0;
+    let gap = 0;
+
+    // Graceful scaling: Hand fans cleanly up to 11 cards; larger sets use Spread geometry.
+    const useHand = mode === 'hand' && n <= 11 && !isMobile();
+
+    if (!useHand) {
+      gap = Math.round(clamp(W * 0.02, 16, 28));
+      const side = 32;
+      const inner = Math.max(240, W - side * 2);
+      const rowGap = gap + 8;
+      const padT = 24;
+      const padB = 46;
+      let cols = clamp(Math.floor((inner + gap) / (172 + gap)), 3, 5);
+      const rows = Math.max(1, Math.ceil(n / cols));
+      cols = Math.max(1, Math.min(cols, Math.ceil(n / rows)));
+      cw = Math.floor(Math.min(228, (inner - (cols - 1) * gap) / cols));
+      ch = Math.round(cw * 1.4);
+      const Hc = padT + rows * ch + (rows - 1) * rowGap + padB;
+      H = Math.max(Hc, minH);
+      const off = Math.round((H - Hc) * 0.36);
+      vis.forEach((c, k) => {
+        const row = Math.floor(k / cols);
+        const cnt = row === rows - 1 ? n - row * cols : cols;
+        const col = k - row * cols;
+        const rowW = cnt * cw + (cnt - 1) * gap;
+        const x = Math.round((W - rowW) / 2) + col * (cw + gap) + cw / 2;
+        const y = off + padT + row * (ch + rowGap) + ch / 2;
+        poses.set(c, { x, y, r: 0 });
+        zones.push({ x: x - cw / 2 - 7, y: y - ch / 2 - 7, w: cw + 14, h: ch + 14 });
+      });
+    } else {
+      cw = Math.round(clamp(W * 0.165, 148, 228));
+      ch = Math.round(cw * 1.4);
+      spacing = n > 1 ? Math.min(cw * 0.74, (W - cw - 108) / (n - 1)) : 0;
+      const R = clamp(W * 1.15, 760, 1700);
+      const step = spacing / R;
+      const drop = R * (1 - Math.cos((step * (n - 1)) / 2));
+      H = Math.max(ch + drop + 150, minH);
+      const cy = Math.round(H / 2 - drop / 2 - 6);
+      vis.forEach((c, k) => {
+        const a = (k - (n - 1) / 2) * step;
+        poses.set(c, {
+          x: W / 2 + R * Math.sin(a),
+          y: cy + R * (1 - Math.cos(a)),
+          r: (a * 180) / Math.PI,
+        });
+      });
+      if (n) {
+        const half = R * Math.sin((step * (n - 1)) / 2) + cw / 2 + 30;
+        zones.push({
+          x: W / 2 - half,
+          y: cy - ch / 2 - 26,
+          w: half * 2,
+          h: ch + drop + 62,
+          r: 34,
+        });
+      }
+    }
+    return { W, n, cw, ch, H, poses, zones, spacing, gap, useHand };
+  }
+
+  function drawZones(L: ReturnType<typeof computeLayout>) {
+    while (zonesEl!.children.length < L.zones.length) {
+      const z = document.createElement('div');
+      z.className = 'pm-zone';
+      zonesEl!.append(z);
+    }
+    Array.from(zonesEl!.children).forEach((z, i) => {
+      const el = z as HTMLElement;
+      const d = L.zones[i];
+      el.hidden = !d;
+      if (d) {
+        el.style.cssText = `left:${Math.round(d.x)}px;top:${Math.round(d.y)}px;width:${Math.round(d.w)}px;height:${Math.round(d.h)}px;border-radius:${d.r || Math.round(L.cw * 0.0625 + 7)}px`;
+      }
+    });
+  }
+
+  function applyLayout(
+    opts: {
+      instant?: boolean;
+      stagger?: number;
+      delay0?: number;
+      from?: { x: number; y: number } | null;
+      hide?: { x: number; y: number } | null;
+      flick?: boolean;
+    } = {},
+  ) {
+    if (isMobile()) {
+      for (const c of cards) {
+        c.slot.dataset.filtered = c.vis ? 'false' : 'true';
+      }
+      return;
+    }
+
+    const { instant = false, stagger = 0, delay0 = 0, from = null, hide = null, flick = false } = opts;
+    const L = (gal = computeLayout());
+    field!.style.setProperty('--cw', `${L.cw}px`);
+    field!.style.height = `${L.H}px`;
+    drawZones(L);
+
+    const now = performance.now();
+    let k = 0;
+    for (const c of cards) {
+      const b = c.body;
+      const p = L.poses.get(c);
+      c.pose = p || null;
+      c.slot.dataset.filtered = p ? 'false' : 'true';
+      b.w = L.cw;
+      b.h = L.ch;
+      if (!p) {
+        c.hit.hidden = true;
+        const h = hide || from || { x: b.x.t, y: b.y.t };
+        b.q = null;
+        aimBody(b, { x: h.x, y: h.y, r: 0, s: 0.2, o: 0 });
+        if (instant || reduce) snapBody(b);
+        continue;
+      }
+      c.hit.hidden = false;
+      c.k = k;
+      window.clearTimeout(c.zt);
+      c.slot.style.zIndex = String(k + 1);
+      c.slot.style.setProperty('--i', String(k));
+      c.hit.style.transform = `translate(${Math.round(p.x - L.cw / 2)}px,${Math.round(p.y - L.ch / 2)}px) rotate(${p.r.toFixed(2)}deg)`;
+      const T = { x: p.x, y: p.y, r: p.r, s: 1, o: 1 };
+      if (from && b.o < 0.05) {
+        placeBody(b, { x: from.x, y: from.y, r: k % 2 ? 12 : -12, s: 0.2 });
+      }
+      if (instant || reduce) {
+        b.q = null;
+        aimBody(b, T);
+        snapBody(b);
+      } else if (stagger || delay0) {
+        const hitEl = c.hit;
+        const pitchAmount = 0.88 + (k / Math.max(1, L.n - 1)) * 0.26;
+        b.q = {
+          at: now + delay0 + k * stagger,
+          ...T,
+          kick: { vr: (k % 2 ? 1 : -1) * 70, hop: from ? -520 : 0 },
+          fx: flick ? () => playTactile(hitEl, 'card-flick', pitchAmount) : null,
+        };
+      } else {
+        b.q = null;
+        aimBody(b, T);
+      }
+      k++;
+    }
+    part();
+    wake();
+  }
+
+  function part() {
+    const h = hovered;
+    const L = gal;
+    if (!L) return;
+    for (const c of cards) {
+      const b = c.body;
+      let ox = 0;
+      let oy = 0;
+      let or = 0;
+      if (c.pose && h && h.pose) {
+        if (c === h) {
+          if (L.useHand) or = -c.pose.r * 0.45;
+        } else if (L.useHand) {
+          const d = c.k - h.k;
+          const ad = Math.abs(d);
+          const E = Math.max(0, L.cw * 1.03 - L.spacing);
+          const f = d > 0 ? [0, 0.9, 0.8, 0.5, 0.25, 0.1][ad] || 0 : [0, 0.12, 0.05][ad] || 0;
+          ox = Math.sign(d) * E * f;
+          or = Math.sign(d) * Math.min(f, 0.5) * 4;
+          oy = Math.min(f, 0.5) * 12;
+        } else {
+          const dx = c.pose.x - h.pose.x;
+          const dy = c.pose.y - h.pose.y;
+          const pitch = L.cw + L.gap;
+          if (Math.abs(dy) < 2) {
+            const ad = Math.round(Math.abs(dx) / pitch);
+            if (ad === 1) {
+              ox = Math.sign(dx) * 11;
+              or = Math.sign(dx) * 1.1;
+            } else if (ad === 2) {
+              ox = Math.sign(dx) * 4;
+            }
+          } else if (Math.abs(dy) < L.ch * 1.4 && Math.abs(dx) < pitch * 0.8) {
+            oy = Math.sign(dy) * 8;
+            if (Math.abs(dx) > 4) ox = Math.sign(dx) * 5;
+          }
+        }
+      }
+      b.ox.t = ox;
+      b.oy.t = oy;
+      b.or.t = or;
+    }
+  }
+
+  function setHover(c: CardItem | null, quiet = false) {
+    if (hovered === c) return;
+    const prev = hovered;
+    hovered = c;
+    if (prev) {
+      const b = prev.body;
+      b.hover = false;
+      b.lift.t = 0;
+      b.pop.t = 0;
+      b.rx.t = 0;
+      b.ry.t = 0;
+      b.rz.t = 0;
+      b.foil.t = 0;
+      window.clearTimeout(prev.zt);
+      prev.zt = window.setTimeout(() => {
+        if (hovered !== prev) prev.slot.style.zIndex = String(prev.k + 1);
+      }, 150);
+    }
+    if (c && c.pose) {
+      const b = c.body;
+      b.hover = true;
+      b.lift.t = 16;
+      b.pop.t = 0.06;
+      b.foil.t = 1;
+      b.mx = 0.5;
+      b.my = 0.5;
+      b.lift.v += 90;
+      window.clearTimeout(c.zt);
+      c.slot.style.zIndex = '999';
+      if (!quiet && gal) {
+        const pitchAmount = 0.86 + (c.k / Math.max(1, gal.n - 1)) * 0.28;
+        playTactile(c.hit, 'card-flick', pitchAmount);
+      }
+    }
+    part();
+    wake();
+  }
+
+  function aimHover(c: CardItem, e: PointerEvent) {
+    const p = c.pose;
+    const b = c.body;
+    if (!p || !gal) return;
+    const fr = field!.getBoundingClientRect();
+    const dx = e.clientX - fr.left - p.x;
+    const dy = e.clientY - fr.top - p.y;
+    const a = (-p.r * Math.PI) / 180;
+    const u = clamp((dx * Math.cos(a) - dy * Math.sin(a)) / (gal.cw / 2), -1, 1);
+    const v = clamp((dx * Math.sin(a) + dy * Math.cos(a)) / (gal.ch / 2), -1, 1);
+    b.ry.t = u * b.tiltY;
+    b.rx.t = -v * b.tiltX;
+    b.mx = (u + 1) / 2;
+    b.my = (v + 1) / 2;
+    const mx = clamp(e.movementX || 0, -40, 40);
+    const my = clamp(e.movementY || 0, -40, 40);
+    b.ry.v += mx * 1.5;
+    b.rx.v -= my * 1.5;
+    ptr.vx += mx * 8.5;
+    ptr.vy += my * 8.5;
+    b.dirty = true;
+    wake();
+  }
+
+  const listeners: (() => void)[] = [];
+  const on = <K extends keyof HTMLElementEventMap>(
+    el: EventTarget,
+    ev: K | string,
+    fn: EventListener,
+    opts?: AddEventListenerOptions,
+  ) => {
+    el.addEventListener(ev, fn, opts);
+    listeners.push(() => el.removeEventListener(ev, fn, opts));
+  };
+
+  for (const c of cards) {
+    on(c.hit, 'pointerenter', (e) => {
+      const pe = e as PointerEvent;
+      if (pe.pointerType === 'touch') return;
+      setHover(c);
+      aimHover(c, pe);
+    });
+    on(c.hit, 'pointermove', (e) => {
+      const pe = e as PointerEvent;
+      if (pe.pointerType === 'touch') return;
+      if (hovered !== c) setHover(c);
+      aimHover(c, pe);
+    });
+    on(c.hit, 'pointerleave', () => {
+      if (hovered === c && !c.slot.classList.contains('is-focus')) setHover(null);
+    });
+    on(c.hit, 'focus', () => {
+      if (!c.hit.matches(':focus-visible')) return;
+      c.slot.classList.add('is-focus');
+      setHover(c);
+    });
+    on(c.hit, 'blur', () => {
+      c.slot.classList.remove('is-focus');
+      if (hovered === c) setHover(null);
+    });
+    on(c.hit, 'click', () => {
+      playTactile(c.hit, 'card-thwip');
+    });
+  }
+
+  function pillPoint() {
+    const active = filtersEl!.querySelector<HTMLElement>('[aria-pressed="true"]');
+    const f = field!.getBoundingClientRect();
+    if (!active) return { x: f.width / 2, y: 0 };
+    const p = active.getBoundingClientRect();
+    return { x: p.left + p.width / 2 - f.left, y: p.top + p.height / 2 - f.top };
+  }
+
+  function deckPoint() {
+    const f = field!.getBoundingClientRect();
+    if (!brandEl) return { x: 40, y: 0 };
+    const a = brandEl.getBoundingClientRect();
+    return { x: a.left - f.left + 22, y: a.top + a.height / 2 - f.top };
+  }
+
+  const filterButtons = Array.from(filtersEl.querySelectorAll<HTMLButtonElement>('.pm-pill'));
+  function refilter(cat: string, quiet = false) {
+    if (cat === filter) return;
+    filter = cat;
+    filterButtons.forEach((p) => {
+      p.setAttribute('aria-pressed', p.dataset.cat === cat ? 'true' : 'false');
+    });
+    setHover(null, true);
+    for (const c of cards) c.vis = cat === 'All' || c.category === cat;
+    const pt = pillPoint();
+    if (!quiet) playTactile(filtersEl!, 'card-riffle');
+    applyLayout({ stagger: 32, from: pt, hide: pt, flick: !quiet });
+  }
+
+  for (const btn of filterButtons) {
+    on(btn, 'click', () => {
+      playTactile(btn, 'press');
+      refilter(btn.dataset.cat || 'All');
+    });
+  }
+
+  const segButtons = Array.from(segEl.querySelectorAll<HTMLButtonElement>('button[data-mode]'));
+  function setMode(next: 'spread' | 'hand', quiet = false) {
+    if (next === mode) return;
+    mode = next;
+    root.dataset.mode = next;
+    try {
+      sessionStorage.setItem(MODE_STORAGE_KEY, next);
+    } catch {
+      // Storage blocked
+    }
+    segButtons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === next ? 'true' : 'false'));
+    setHover(null, true);
+    if (!quiet) playTactile(segEl!, 'card-riffle');
+    applyLayout({ stagger: 24, flick: false });
+  }
+
+  for (const btn of segButtons) {
+    on(btn, 'click', () => {
+      const m = btn.dataset.mode === 'hand' ? 'hand' : 'spread';
+      setMode(m);
+    });
+  }
+
+  const ro = new ResizeObserver(() => {
+    applyLayout({ instant: true });
+  });
+  ro.observe(field);
+
+  const onRmChange = (e: MediaQueryListEvent) => {
+    reduce = e.matches;
+    wake();
+  };
+  rmQuery.addEventListener('change', onRmChange);
+
+  // Sync initial UI state
+  root.dataset.mode = mode;
+  segButtons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false'));
+
+  const reqCat = params.get('cat');
+  if (reqCat && filterButtons.some((b) => b.dataset.cat === reqCat)) {
+    filter = reqCat;
+    filterButtons.forEach((p) => p.setAttribute('aria-pressed', p.dataset.cat === reqCat ? 'true' : 'false'));
+    for (const c of cards) c.vis = reqCat === 'All' || c.category === reqCat;
+  }
+
+  const quietBoot = reduce || params.has('mode') || params.has('hover') || params.has('cat') || isMobile();
+  if (quietBoot) {
+    applyLayout({ instant: true });
+  } else {
+    applyLayout({ instant: true });
+    const deck = deckPoint();
+    for (const c of cards) {
+      c.body.o = c.body.ot = 0;
+      placeBody(c.body, { x: deck.x, y: deck.y, r: 0, s: 0.16 });
+    }
+    applyLayout({ stagger: 42, delay0: 110, from: deck });
+  }
+
+  if (params.has('hover') && !isMobile()) {
+    const hoverIdx = clamp((parseInt(params.get('hover') || '4', 10) || 4) - 1, 0, cards.length - 1);
+    const target = cards[hoverIdx];
+    if (target && target.pose) {
+      setHover(target, true);
+      const b = target.body;
+      b.ry.t = 6.5;
+      b.rx.t = 4.5;
+      b.mx = 0.7;
+      b.my = 0.3;
+      bodies.forEach(snapBody);
+    }
+  }
+  wake();
+
+  activeCleanup = () => {
+    destroyed = true;
+    if (raf) cancelAnimationFrame(raf);
+    ro.disconnect();
+    rmQuery.removeEventListener('change', onRmChange);
+    for (const c of cards) window.clearTimeout(c.zt);
+    for (const off of listeners) off();
+  };
+}
+
+export function unmountDeck(): void {
+  if (activeCleanup) {
+    activeCleanup();
+    activeCleanup = null;
+  }
+}

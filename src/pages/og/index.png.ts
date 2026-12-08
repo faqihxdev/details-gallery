@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { EXHIBITS } from '@/exhibits/registry';
+import { DECK } from '@/cards/deck';
 import { renderOgPng } from '@/lib/og';
 
 export const prerender = true;
@@ -8,8 +8,8 @@ export const GET: APIRoute = async () => {
   const png = await renderOgPng({
     title: 'Small interface details, felt side by side.',
     description:
-      'Interactive Without vs. With exhibits of subtle UI/UX decisions nobody notices until one is missing.',
-    badge: `${EXHIBITS.length} interactive exhibits`,
+      'Small UI decisions nobody notices until one is missing, each shown without and with.',
+    badge: `${DECK.length} cards`,
     isHome: true,
   });
 

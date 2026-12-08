@@ -1,0 +1,192 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { DECK, getAdjacentCards, getCard } from '@/cards/deck';
+import { getCardTheme } from '@/cards/card-theme';
+import BackChip from '@/components/BackChip.astro';
+import SoundChip from '@/components/SoundChip.astro';
+import '@/styles/pair.css';
+import '@/styles/kit.css';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const card = getCard(slug);
+if (!card) {
+  throw new Error(`Unknown card slug: ${slug}`);
+}
+
+const cardTheme = getCardTheme(card);
+const { prev, next } = getAdjacentCards(card.slug);
+const cardIndex = DECK.findIndex((item) => item.slug === card.slug);
+const codeNumber = cardIndex >= 0 ? String(cardIndex + 1).padStart(2, '0') : '00';
+const totalCode = String(DECK.length).padStart(2, '0');
+
+const siteUrl = Astro.site ?? new URL('https://details.gallery');
+const canonicalPath = `/details/${card.slug}`;
+const canonicalUrl = new URL(canonicalPath, siteUrl).href;
+const ogImagePath = `/og/${card.slug}.png`;
+const ogImageUrl = new URL(ogImagePath, siteUrl).href;
+
+const title = `${card.title} — details.gallery`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'details.gallery',
+        item: siteUrl.href,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: card.title,
+        item: canonicalUrl,
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: card.title,
+    description: card.seoDescription,
+    url: canonicalUrl,
+    image: ogImageUrl,
+    datePublished: card.publishedAt,
+    dateModified: card.updatedAt,
+    keywords: card.keywords.join(', '),
+    about: {
+      '@type': 'Thing',
+      name: card.category,
+    },
+    isPartOf: {
+      '@type': 'WebSite',
+      name: 'details.gallery',
+      url: siteUrl.href,
+    },
+  },
+];
+---
+
+
+<BaseLayout
+  {title}
+  description={card.seoDescription}
+  {canonicalPath}
+  {ogImagePath}
+  ogImageAlt={`${card.title}, shown without and with, on details.gallery`}
+  ogType="article"
+  keywords={card.keywords}
+  {jsonLd}
+  {cardTheme}
+>
+  <header class="pm-bar pm-bar-page">
+    <div class="pm-bar-left">
+      <BackChip href={`/#card-${card.slug}`} slug={card.slug} />
+    </div>
+
+    <div class="pm-bar-mid">
+      <h1 class="pm-title">{card.title}</h1>
+    </div>
+
+    <div class="pm-bar-right">
+      <button
+        type="button"
+        class="pm-chip"
+        data-pm-notes-btn
+        aria-expanded="false"
+        aria-controls="pm-notes"
+      >
+        Notes
+      </button>
+
+      <SoundChip />
+    </div>
+  </header>
+
+  <aside id="pm-notes" class="pm-notes pm-panel" role="region" aria-label="Notes" hidden>
+    <div class="pm-notes-head">
+      <span class="pm-eyebrow is-card">{card.category}</span>
+      <span class="pm-eyebrow">{codeNumber} / {totalCode}</span>
+    </div>
+
+    <p class="pm-notes-desc">{card.description}</p>
+
+    <dl class="pm-notes-rules">
+      <dt class="is-do">Do</dt>
+      <dd>{card.doRule}</dd>
+      <dt class="is-dont">Don’t</dt>
+      <dd>{card.dontRule}</dd>
+    </dl>
+
+    <div class="pm-notes-a11y">
+      <h2 class="pm-eyebrow">Accessibility</h2>
+      <div class="pm-notes-a11y-grid">
+        <div class="pm-notes-a11y-col">
+          <h3>Keyboard</h3>
+          <ul>
+            {card.a11y.keyboard.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+
+        <div class="pm-notes-a11y-col">
+          <h3>Pointer and touch</h3>
+          <ul>
+            {card.a11y.pointerAndTouch.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+
+        <div class="pm-notes-a11y-col">
+          <h3>Screen readers</h3>
+          <ul>
+            {card.a11y.screenReader.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+
+        {
+          card.a11y.motion && (
+            <div class="pm-notes-a11y-col">
+              <h3>Motion</h3>
+              <p>{card.a11y.motion}</p>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </aside>
+
+  <main id="main" class="pm-pair-main">
+    <section class="pm-stage" data-pm-stage aria-label="Without and With">
+      <slot />
+    </section>
+
+    {
+      (prev || next) && (
+        <nav class="pm-nav" aria-label="Deck">
+          {prev && (
+            <a class="pm-chip" href={`/details/${prev.slug}`} rel="prev">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M10 3.5 5.5 8 10 12.5" />
+              </svg>
+              <span>{prev.title}</span>
+            </a>
+          )}
+
+          {next && (
+            <a class="pm-chip pm-nav-next" href={`/details/${next.slug}`} rel="next">
+              <span>{next.title}</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M6 3.5 10.5 8 6 12.5" />
+              </svg>
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </main>
+</BaseLayout>

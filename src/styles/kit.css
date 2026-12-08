@@ -1,0 +1,349 @@
+/* The window kit: plain product UI inside a card window.
+   Flat by rule: solid fills, 1 px lines, no gradients, glows or raised edges.
+   Shadows are reserved for parts that float (tooltip, toast, dialog, a dragged item). */
+
+.pm-window {
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+
+.pm-window :focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Well: a sunken area that groups items ---------- */
+.ui-well {
+  border-radius: var(--r-well);
+  background: var(--ui-sunken);
+  box-shadow: inset 0 0 0 1px var(--ui-line);
+}
+
+/* ---------- Button ---------- */
+.ui-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--ui-surface);
+  box-shadow: inset 0 0 0 1px var(--ui-line);
+  color: var(--ui-ink);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--t-quick) ease,
+    box-shadow var(--t-quick) ease,
+    color var(--t-quick) ease,
+    filter var(--t-quick) ease,
+    transform var(--t-spring) var(--ease-spring);
+}
+
+.ui-btn svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ui-btn:hover {
+    background: var(--ui-sunken);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-ink) 24%, transparent);
+  }
+}
+
+.ui-btn:active {
+  transform: scale(0.97);
+  transition: transform var(--t-press) var(--ease-press);
+}
+
+.ui-btn[aria-pressed="true"] {
+  background: var(--ui-accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 45%, transparent);
+  color: var(--ui-accent);
+}
+
+.ui-btn-primary,
+.ui-btn-danger {
+  box-shadow: none;
+  color: #ffffff;
+}
+
+.ui-btn-primary,
+.ui-btn-primary[aria-pressed="true"] {
+  background: var(--ui-accent);
+  box-shadow: none;
+  color: #ffffff;
+}
+
+.ui-btn-danger {
+  background: var(--ui-error);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ui-btn-primary:hover {
+    background: var(--ui-accent);
+    box-shadow: none;
+    filter: brightness(1.1);
+  }
+
+  .ui-btn-danger:hover {
+    background: var(--ui-error);
+    box-shadow: none;
+    filter: brightness(1.1);
+  }
+}
+
+.ui-btn-sm {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: var(--fs-small);
+}
+
+.ui-btn-icon {
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+/* Smaller buttons keep a 44 px hit area. */
+.ui-btn-sm::before,
+.ui-btn-icon::before {
+  content: "";
+  position: absolute;
+  inset: -2px 0;
+}
+
+.ui-btn-icon::before {
+  inset: -6px;
+}
+
+/* ---------- Field ---------- */
+.ui-label {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  letter-spacing: -0.014em;
+}
+
+.ui-field {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--ui-surface);
+  box-shadow: inset 0 0 0 1.5px var(--ui-line);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--ui-accent);
+  transition: box-shadow var(--t-quick) ease;
+}
+
+.pm-window .ui-field:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 2px var(--ui-accent),
+    0 0 0 4px var(--ui-accent-soft);
+}
+
+.ui-field[aria-invalid="true"] {
+  box-shadow:
+    inset 0 0 0 2px var(--ui-error),
+    0 0 0 4px color-mix(in srgb, var(--ui-error) 14%, transparent);
+}
+
+.pm-window .ui-field[aria-invalid="true"]:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 3px;
+  box-shadow: inset 0 0 0 2px var(--ui-error);
+}
+
+.ui-help {
+  color: var(--ui-muted);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+
+/* ---------- Stats: label and counted value ---------- */
+.ui-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) 20px;
+  color: var(--ui-muted);
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+
+.ui-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.ui-count {
+  display: inline-block;
+  min-width: 2.6em;
+  padding: 3px var(--s-2);
+  border-radius: var(--r-chip);
+  background: var(--ui-sunken);
+  color: var(--ui-ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.ui-count.is-ok {
+  background: color-mix(in srgb, var(--ui-ok) 12%, var(--ui-surface));
+  color: var(--ui-ok);
+}
+
+.ui-count.is-error {
+  background: color-mix(in srgb, var(--ui-error) 12%, var(--ui-surface));
+  color: var(--ui-error);
+}
+
+/* ---------- Meter: a hidden state made visible ---------- */
+.ui-meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  color: var(--ui-muted);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.2;
+  transition:
+    opacity 160ms ease,
+    visibility 160ms;
+}
+
+.ui-meter.is-off {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.ui-meter-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ui-line);
+  transition: background-color 120ms ease;
+}
+
+.ui-meter-dot.is-lit {
+  background: var(--ui-accent-vivid);
+}
+
+.ui-meter-label {
+  flex: none;
+  color: var(--ui-ink);
+}
+
+.ui-meter-track {
+  flex: 1;
+  min-width: 24px;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--ui-line);
+  overflow: hidden;
+}
+
+.ui-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ui-accent-vivid);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.ui-meter-note {
+  flex: none;
+}
+
+.ui-meter-value {
+  flex: none;
+  color: var(--ui-ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Keeps the Without window aligned with a With window that has a meter. */
+.ui-meter-gap {
+  display: none;
+}
+
+@media (min-width: 820px) {
+  .ui-meter-gap {
+    display: block;
+    min-height: 32px;
+  }
+}
+
+/* ---------- Hint: what to try, then what happened. Always the last line of a window. ---------- */
+.ui-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  margin-top: auto;
+  min-height: calc(2.8em + 11px);
+  padding-top: 10px;
+  border-top: 1px solid var(--ui-line);
+  color: var(--ui-muted);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.ui-hint.is-hit {
+  color: var(--ui-ok);
+}
+
+.ui-hint.is-miss {
+  color: var(--ui-error);
+}
+
+.ui-hint.is-hit::before,
+.ui-hint.is-miss::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: calc(0.7em - 4px);
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.ui-hint-touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .ui-hint-pointer {
+    display: none;
+  }
+
+  .ui-hint-touch {
+    display: inline;
+  }
+}

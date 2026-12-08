@@ -1,16 +1,17 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { EXHIBITS } from '@/exhibits/registry';
-import { CATEGORIES, getCardTheme } from '@/exhibits/card-theme';
-import { getPlaymatMini } from '@/exhibits/playmat-minis';
-import '@/styles/playmat-gallery.css';
-import '@/styles/playmat-minis.css';
+import { DECK } from '@/cards/deck';
+import { CATEGORIES, getCardTheme } from '@/cards/card-theme';
+import { getMini } from '@/cards/minis';
+import SoundChip from '@/components/SoundChip.astro';
+import '@/styles/deck.css';
+import '@/styles/minis.css';
 
 const siteUrl = Astro.site ?? new URL('https://details.gallery');
 
 const title = 'details.gallery — Small interface details, without and with';
 const description =
-  'Interactive Without vs. With exhibits of small UI/UX decisions — like safe triangles, optimistic updates, and forgiving inputs — so you can feel the difference.';
+  'Small interface details, each shown without and with, so you can feel the difference: safe triangles, optimistic updates, forgiving inputs and more.';
 
 const jsonLd = [
   {
@@ -28,12 +29,12 @@ const jsonLd = [
     description,
     mainEntity: {
       '@type': 'ItemList',
-      itemListElement: EXHIBITS.map((exhibit, index) => ({
+      itemListElement: DECK.map((card, index) => ({
         '@type': 'ListItem',
         position: index + 1,
-        name: exhibit.title,
-        description: exhibit.cardSummary,
-        url: new URL(`/details/${exhibit.slug}`, siteUrl).href,
+        name: card.title,
+        description: card.cardSummary,
+        url: new URL(`/details/${card.slug}`, siteUrl).href,
       })),
     },
   },
@@ -64,7 +65,7 @@ const ALL_CATEGORIES = ['All', ...CATEGORIES] as const;
   ]}
   {jsonLd}
 >
-  <header class="pm-bar pm-bar-gallery">
+  <header class="pm-bar pm-bar-deck">
     <div class="pm-bar-left" data-pm-brand>
       <h1 class="pm-brand">details.gallery</h1>
     </div>
@@ -93,45 +94,43 @@ const ALL_CATEGORIES = ['All', ...CATEGORIES] as const;
         <span class="pm-seg-thumb" aria-hidden="true"></span>
       </div>
 
-      <button
-        type="button"
-        class="pm-chip pm-sound"
-        data-sound-toggle
-        aria-pressed="true"
-      >
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
-          <path class="pm-sound-waves" d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"></path>
+      <a class="pm-chip pm-chip-compact" href="/design-language">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect>
+          <rect x="13.5" y="3.5" width="7" height="7" rx="3.5"></rect>
+          <path d="M7 13.5l3.6 7H3.4z"></path>
+          <rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect>
         </svg>
-        <span>Sound</span>
-        <span class="pm-sound-led" aria-hidden="true"></span>
-      </button>
+        <span>Design language</span>
+      </a>
+
+      <SoundChip compact />
     </div>
   </header>
 
-  <main id="main" class="pm-field" data-pm-field aria-label="Exhibits">
+  <main id="main" class="pm-field" data-pm-field aria-label="Deck">
     <div class="pm-zones" data-pm-zones aria-hidden="true"></div>
 
     <div class="pm-cards">
       {
-        EXHIBITS.map((exhibit, index) => {
-          const theme = getCardTheme(exhibit);
-          const mini = getPlaymatMini(exhibit.slug);
+        DECK.map((card, index) => {
+          const theme = getCardTheme(card);
+          const mini = getMini(card.slug);
           return (
             <div
               class="pm-slot"
-              id={`exhibit-${exhibit.slug}`}
-              data-slug={exhibit.slug}
-              data-category={exhibit.category}
-              style={`--c:${theme.c};--hi:${theme.hi};--lo:${theme.lo};--i:${index};`}
+              id={`card-${card.slug}`}
+              data-slug={card.slug}
+              data-category={card.category}
+              style={`--card-c:${theme.c};--card-hi:${theme.hi};--card-lo:${theme.lo};--i:${index};`}
             >
               <div class="pm-shadow" aria-hidden="true" />
               <div class="pm-float">
-                <div class="pm-card" data-holo={theme.holo}>
+                <div class="pm-card" data-finish={theme.finish}>
                   <a
                     class="pm-mobile-link"
-                    href={`/details/${exhibit.slug}`}
-                    aria-label={`${exhibit.title}, ${exhibit.category}`}
+                    href={`/details/${card.slug}`}
+                    aria-label={`${card.title}, ${card.category}`}
                   />
                   <div class="pm-art" aria-hidden="true">
                     <div
@@ -142,7 +141,7 @@ const ALL_CATEGORIES = ['All', ...CATEGORIES] as const;
                     <i class="pm-art-sheen" />
                   </div>
                   <div class="pm-name">
-                    <span>{exhibit.title}</span>
+                    <span>{card.title}</span>
                   </div>
                   <i class="pm-line" aria-hidden="true" />
                   <i class="pm-foil-base" aria-hidden="true" />
@@ -158,12 +157,12 @@ const ALL_CATEGORIES = ['All', ...CATEGORIES] as const;
 
     <div class="pm-hits" data-pm-hits>
       {
-        EXHIBITS.map((exhibit) => (
+        DECK.map((card) => (
           <a
             class="pm-hit"
-            href={`/details/${exhibit.slug}`}
-            data-catalog-slug={exhibit.slug}
-            aria-label={`${exhibit.title}, ${exhibit.category}`}
+            href={`/details/${card.slug}`}
+            data-deck-slug={card.slug}
+            aria-label={`${card.title}, ${card.category}`}
           />
         ))
       }

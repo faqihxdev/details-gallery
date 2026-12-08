@@ -1,0 +1,900 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BackChip from '@/components/BackChip.astro';
+import SoundChip from '@/components/SoundChip.astro';
+import { DECK } from '@/cards/deck';
+import {
+  CATEGORIES,
+  CATEGORY_FINISH,
+  FINISH_NOTE,
+  PALETTE,
+  getCardTheme,
+  type Hue,
+} from '@/cards/card-theme';
+import { getMini } from '@/cards/minis';
+import tokensCss from '@/styles/tokens.css?raw';
+import '@/styles/deck.css';
+import '@/styles/minis.css';
+import '@/styles/pair.css';
+import '@/styles/kit.css';
+import '@/styles/language.css';
+
+const siteUrl = Astro.site ?? new URL('https://details.gallery');
+const title = 'Design language — details.gallery';
+const description =
+  'The rules behind details.gallery, shown live: words, colour, type, shape, card finishes, the pair, controls, motion and sound.';
+
+function parseBlock(from: string, to?: string): Record<string, string> {
+  const start = tokensCss.indexOf(from);
+  if (start === -1) throw new Error(`tokens.css has no block starting with "${from}"`);
+  const end = to ? tokensCss.indexOf(to, start) : tokensCss.length;
+  const block = tokensCss.slice(start, end === -1 ? tokensCss.length : end);
+  return Object.fromEntries(
+    [...block.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [
+      name,
+      value.replace(/\s+/g, ' ').trim(),
+    ]),
+  );
+}
+
+const ROOT = parseBlock(':root {', '@media');
+const WINDOW = parseBlock('.pm-window {', '.pm-without .pm-window');
+const PLAIN = { ...WINDOW, ...parseBlock('.pm-without .pm-window') };
+
+function tok(name: string, from: Record<string, string> = ROOT): string {
+  const value = from[name];
+  if (!value) throw new Error(`Design language page references missing token ${name}`);
+  return value;
+}
+
+const px = (value: string) => {
+  const rem = /^([\d.]+)rem$/.exec(value);
+  return rem ? `${Number(rem[1]) * 16} px` : value;
+};
+
+const SECTIONS = [
+  { id: 'principles', label: 'Principles' },
+  { id: 'words', label: 'Words' },
+  { id: 'colour', label: 'Colour' },
+  { id: 'type', label: 'Type' },
+  { id: 'shape', label: 'Shape and depth' },
+  { id: 'finishes', label: 'Finishes' },
+  { id: 'pair', label: 'The pair' },
+  { id: 'controls', label: 'Mat controls' },
+  { id: 'motion', label: 'Motion' },
+  { id: 'sound', label: 'Sound' },
+];
+const num = (id: string) => String(SECTIONS.findIndex((s) => s.id === id) + 1).padStart(2, '0');
+
+const PRINCIPLES = [
+  {
+    title: 'The card is the object.',
+    body: 'One detail, one card. Every page is a way of laying cards on the mat.',
+  },
+  {
+    title: 'Game outside, product inside.',
+    body: 'Frames, foil and felt come from card games. The window in a card holds plain product UI, so the detail is the only thing on show.',
+  },
+  {
+    title: 'Colour means With.',
+    body: 'The Without card is matte graphite. Colour and foil appear only where the detail is applied.',
+  },
+  {
+    title: 'Words do a job.',
+    body: 'Every word is a name, a value or an instruction. Nothing is written to decorate.',
+  },
+  {
+    title: 'Everything presses.',
+    body: 'Each control moves under the pointer and has a sound of its own.',
+  },
+];
+
+const TERMS = [
+  ['Detail', 'One small interface decision. The subject of a card.'],
+  ['Card', 'A detail you can pick up. One card per detail.'],
+  ['Deck', 'Every card. The home page.'],
+  ['Mat', 'The surface everything sits on.'],
+  ['Spread, Hand', 'The two ways to lay out the deck.'],
+  ['Pair', 'The Without card and the With card, side by side.'],
+  ['Window', 'The light area of a card, where the demo runs.'],
+  ['Tray', 'Settings that change both cards of a pair.'],
+  ['Notes', 'The rule, the do and don’t, and the accessibility notes for a card.'],
+  ['Finish', 'The foil on a With card. One finish per category.'],
+];
+
+const MAT_TOKENS = [
+  ['--mat-bg', 'Table under the mat'],
+  ['--mat-felt-1', 'Felt, lit'],
+  ['--mat-felt-2', 'Felt'],
+  ['--mat-felt-3', 'Felt, edge'],
+  ['--mat-ink', 'Titles and names'],
+  ['--mat-ink-2', 'Labels and body text'],
+  ['--mat-ink-3', 'Secondary text'],
+  ['--mat-thread', 'Stitching'],
+  ['--mat-slot', 'Slot outline'],
+  ['--mat-glass', 'Chip'],
+  ['--mat-panel', 'Panel'],
+  ['--mat-raised', 'Selected'],
+  ['--mat-signal', 'Sound is on'],
+];
+
+const PLAIN_TOKENS = [
+  ['--card-plain-1', 'Frame, lit'],
+  ['--card-plain-2', 'Frame'],
+  ['--card-plain-3', 'Frame, edge'],
+];
+
+const WINDOW_TOKENS = [
+  ['--ui-surface', 'Surface'],
+  ['--ui-sunken', 'Well'],
+  ['--ui-line', 'Line'],
+  ['--ui-ink', 'Text'],
+  ['--ui-muted', 'Secondary text'],
+];
+
+const SIGNAL_TOKENS = [
+  ['--ui-ok', 'It worked'],
+  ['--ui-error', 'It failed'],
+];
+
+const STOPS = [
+  ['c', 'Base'],
+  ['hi', 'Highlight'],
+  ['lo', 'Shade'],
+  ['k', 'Text and icons on white'],
+] as const;
+
+const hueCards = new Map<Hue, string>();
+for (const card of DECK) hueCards.set(getCardTheme(card).hue, card.title);
+const HUES = (Object.keys(PALETTE) as Hue[]).map((hue) => ({
+  hue,
+  ...PALETTE[hue],
+  card: hueCards.get(hue),
+}));
+const DEFAULT_HUE: Hue = 'Emerald';
+
+const TYPE = [
+  { token: '--fs-display', sample: 'Card not in deck.', weight: 700, tracking: '-0.03em' },
+  { token: '--fs-title', sample: 'Interruptible motion', weight: 700, tracking: 'var(--tracking-tight)' },
+  { token: '--fs-card', sample: 'Without · With', weight: 700, tracking: 'var(--tracking-tight)' },
+  { token: '--fs-body', sample: 'Hold the submenu open while the pointer travels inside the triangle.', weight: 400 },
+  { token: '--fs-small', sample: 'Press Toggle twice quickly while the panel is moving.', weight: 400 },
+  { token: '--fs-label', sample: 'Back to deck · Notes · Sound', weight: 600 },
+  { token: '--fs-micro', sample: 'Navigation · 01 / 09', weight: 500, mono: true, upper: true },
+];
+
+const RADII = [
+  ['--r-card', 'Card'],
+  ['--r-mat', 'Mat'],
+  ['--r-window', 'Window, panel'],
+  ['--r-well', 'Well'],
+  ['--r-control', 'Control'],
+  ['--r-chip', 'Value'],
+];
+
+const SPACE = ['--s-1', '--s-2', '--s-3', '--s-4', '--s-5', '--s-6'];
+
+const FINISHES = CATEGORIES.map((category) => {
+  const card = DECK.find((item) => item.category === category);
+  if (!card) throw new Error(`No card in category ${category}`);
+  const finish = CATEGORY_FINISH[category];
+  return {
+    category,
+    finish,
+    name: finish[0].toUpperCase() + finish.slice(1),
+    note: FINISH_NOTE[finish],
+    theme: getCardTheme(card),
+    mini: getMini(card.slug),
+  };
+});
+
+const ANATOMY = [
+  ['Frame', 'White edge, stacked shadow, dashed slot underneath. Portrait, about 5 by 7.'],
+  ['Window', 'Holds the demo. White on a With card, grey on a Without card.'],
+  ['Name', 'Only ever Without or With.'],
+  ['Pip', 'A ring on the plain card, a star on the foil card.'],
+  ['Switch', 'Shows or hides the overlay that explains the detail. On by default.'],
+  ['Tray', 'Settings that change both cards sit under the pair, never inside one card.'],
+  ['Hint', 'The last line of every window: what to try, then what happened.'],
+];
+
+const EASES = [
+  ['--ease-press', 'Going down'],
+  ['--ease-settle', 'Arriving'],
+  ['--ease-spring', 'Coming back up'],
+  ['--ease-pop', 'A state lands'],
+  ['--ease-bounce', 'Mat controls'],
+];
+
+const TIMES = [
+  ['--t-press', 'A control going down'],
+  ['--t-quick', 'Colour and fill changes'],
+  ['--t-settle', 'Panels and thumbs arriving'],
+  ['--t-spring', 'A control coming back up'],
+  ['--t-deal', 'A card dealt onto the mat'],
+];
+
+const VOICES = [
+  ['press', 'Press'],
+  ['release', 'Release'],
+  ['press-solid', 'Press, solid button'],
+  ['switch-on', 'Switch on'],
+  ['switch-off', 'Switch off'],
+  ['check-on', 'Check'],
+  ['detent', 'Slider step'],
+  ['select', 'Select'],
+  ['miss', 'Miss'],
+  ['like-on', 'Like'],
+  ['tip', 'Tooltip'],
+  ['lift', 'Lift'],
+  ['drop', 'Drop'],
+  ['panel-open', 'Notes open'],
+  ['panel-close', 'Notes close'],
+  ['card-flick', 'Card flick'],
+  ['card-riffle', 'Riffle'],
+  ['card-thwip', 'Deal'],
+  ['card-thuck', 'Land'],
+  ['card-shimmer', 'Foil'],
+];
+
+const ICON = {
+  refresh: 'M13 8a5 5 0 1 1-1.6-3.7M13 2.6v2.8h-2.8',
+  save: 'M4.5 2.75h7v10.5L8 10.6l-3.5 2.65Z',
+  bin: 'M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.9 7v3.8M9.1 7v3.8',
+};
+
+const SIDES = [
+  { key: 'without', name: 'Without', hint: 'Swapped to Dairy before reaching Passionfruit.', state: 'is-miss' },
+  { key: 'with', name: 'With', hint: 'Picked Passionfruit.', state: 'is-hit' },
+] as const;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Design language',
+  description,
+  url: new URL('/design-language', siteUrl).href,
+  isPartOf: { '@type': 'WebSite', name: 'details.gallery', url: siteUrl.href },
+};
+---
+
+<BaseLayout
+  {title}
+  {description}
+  canonicalPath="/design-language"
+  ogImagePath="/og/index.png"
+  ogImageAlt="details.gallery — Small interface details, felt side by side."
+  keywords={['design language', 'design system', 'design tokens', 'holographic card UI', 'UI kit']}
+  {jsonLd}
+>
+  <header class="pm-bar pm-bar-page">
+    <div class="pm-bar-left">
+      <BackChip />
+    </div>
+    <div class="pm-bar-mid">
+      <h1 class="pm-title">Design language</h1>
+    </div>
+    <div class="pm-bar-right">
+      <SoundChip />
+    </div>
+  </header>
+
+  <main id="main" class="dl-main" data-dl>
+    <nav class="dl-toc" aria-label="Sections">
+      {SECTIONS.map((section) => <a class="pm-chip" href={`#${section.id}`}>{section.label}</a>)}
+    </nav>
+
+    <section class="dl-section" id="principles" aria-labelledby="h-principles">
+      <div class="dl-head">
+        <span class="pm-eyebrow is-card">{num('principles')}</span>
+        <h2 id="h-principles">Principles</h2>
+        <p>Five rules decide everything else on this page.</p>
+      </div>
+      <ol class="dl-grid">
+        {
+          PRINCIPLES.map((principle, index) => (
+            <li class="pm-panel dl-panel">
+              <span class="pm-eyebrow">{String(index + 1).padStart(2, '0')}</span>
+              <h3>{principle.title}</h3>
+              <p>{principle.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="dl-section" id="words" aria-labelledby="h-words">
+      <div class="dl-head">
+        <span class="pm-eyebrow is-card">{num('words')}</span>
+        <h2 id="h-words">Words</h2>
+        <p>One name for each thing, in the interface and in the code.</p>
+      </div>
+      <div class="dl-grid dl-grid-wide">
+        <div class="pm-panel dl-panel">
+          <h3>Names</h3>
+          <dl class="dl-terms">
+            {
+              TERMS.map(([term, meaning]) => (
+                <>
+                  <dt>{term}</dt>
+                  <dd>{meaning}</dd>
+                </>
+              ))
+            }
+          </dl>
+        </div>
+        <div class="pm-panel dl-panel">
+          <h3>Writing</h3>
+          <ul class="dl-rules">
+            <li>Sentence case everywhere, titles and buttons included.</li>
+            <li>A hint says what to try and starts with a verb: <q>Press Toggle twice quickly.</q></li>
+            <li>A result says what happened, in the past tense: <q>Picked Passionfruit.</q></li>
+            <li>A button is named for what it does: <q>Save number</q>, <q>Reload both</q>.</li>
+            <li>A number carries its unit after a space: 450 ms, 8 px, 1.2 s.</li>
+            <li>
+              The two cards are always Without and With. Never before and after, or wrong and right.
+            </li>
+            <li>The site name, details.gallery, is the only place the word gallery appears.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="dl-section" id="colour" aria-labelledby="h-colour">
+      <div class="dl-head">
+        <span class="pm-eyebrow is-card">{num('colour')}</span>
+        <h2 id="h-colour">Colour</h2>
+        <p>Dark felt outside, light windows inside, and one colour for each card.</p>
+      </div>
+
+      <div class="pm-panel dl-panel">
+        <h3>Card colours</h3>
+        <p class="dl-note">
+          Nine colours. A new card takes one of these and never invents its own. The colour
+          identifies the card; its finish says which category it belongs to. Press a colour to
+          tint this page with it.
+        </p>
+        <div class="dl-hues" role="group" aria-label="Card colour" data-dl-hues>
+          {
+            HUES.map((item) => (
+              <button
+                type="button"
+                class="dl-hue"
+                aria-pressed={item.hue === DEFAULT_HUE ? 'true' : 'false'}
+                data-dl-hue={item.hue}
+                data-c={item.c}
+                data-hi={item.hi}
+                data-lo={item.lo}
+                data-k={item.k}
+                style={`--c:${item.c};--hi:${item.hi};--lo:${item.lo};--k:${item.k};`}
+              >
+                <span class="dl-hue-card" aria-hidden="true"><i /></span>
+                <span class="dl-hue-name">{item.hue}</span>
+                <span class="dl-hue-card-name">{item.card ?? 'Free'}</span>
+              </button>
+            ))
+          }
+        </div>
+        <ul class="dl-stops" aria-label="The four stops of the selected colour">
+          {
+            STOPS.map(([stop, role]) => (
+              <li class="dl-token">
+                <span class="dl-swatch" style={`background:var(--card-${stop});`} />
+                <span class="dl-token-name">{role}</span>
+                <span class="dl-token-value">
+                  --card-{stop} <span data-dl-stop={stop}>{PALETTE[DEFAULT_HUE][stop]}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="dl-grid">
+        <div class="pm-panel dl-panel">
+          <h3>Mat</h3>
+          <ul class="dl-tokens">
+            {
+              MAT_TOKENS.map(([name, role]) => (
+                <li class="dl-token">
+                  <span class="dl-swatch" style={`background:var(${name});`} />
+                  <span class="dl-token-name">{role}</span>
+                  <span class="dl-token-value">{name} {tok(name)}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="pm-panel dl-panel">
+          <h3>Window, on a With card</h3>
+          <ul class="dl-tokens">
+            {
+              WINDOW_TOKENS.map(([name, role]) => (
+                <li class="dl-token">
+                  <span class="dl-swatch" style={`background:${tok(name, WINDOW)};`} />
+                  <span class="dl-token-name">{role}</span>
+                  <span class="dl-token-value">{name} {tok(name, WINDOW)}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <h3>Signals</h3>
+          <ul class="dl-tokens">
+            {
+              SIGNAL_TOKENS.map(([name, role]) => (
+                <li class="dl-token">
+                  <span class="dl-swatch" style={`background:${tok(name, WINDOW)};`} />
+                  <span class="dl-token-name">{role}</span>
+                  <span class="dl-token-value">{name} {tok(name, WINDOW)}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="pm-panel dl-panel">
+          <h3>Without</h3>
+          <ul class="dl-tokens">
+            {
+              PLAIN_TOKENS.map(([name, role]) => (
+                <li class="dl-token">
+                  <span class="dl-swatch" style={`background:var(${name});`} />
+                  <span class="dl-token-name">{role}</span>
+                  <span class="dl-token-value">{name} {tok(name)}</span>
+                </li>
+              ))
+            }
+            {
+              WINDOW_TOKENS.map(([name, role]) => (
+                <li class="dl-token">
+                  <span class="dl-swatch" style={`background:${tok(name, PLAIN)};`} />
+                  <span class="dl-token-name">Window: {role.toLowerCase()}</span>
+                  <span class="dl-token-value">{name} {tok(name, PLAIN)}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+
+      <ul class="dl-rules dl-note">
+        <li>On a window, text and icons in the card’s colour use the k stop. It is the only one that clears 4.5:1 on white.</li>
+        <li>Selected is white on the mat and tinted in a window. Nothing else uses those two looks.</li>
+        <li>Green and red are for results only. They never decorate.</li>
+      </ul>
+    </section>
+
+    <section class="dl-section" id="type" aria-labelledby="h-type">
+      <div class="dl-head">
+        <span class="pm-eyebrow is-card">{num('type')}</span>
+        <h2 id="h-type">Type</h2>
+        <p>Instrument Sans for everything you read. IBM Plex Mono for values.</p>
+      </div>
+      <div class="pm-panel dl-panel">
+        <div class="dl-type">
+          {
+            TYPE.map((row) => (
+              <div class="dl-type-row">
+                <span class="dl-token-value">
+                  {row.token}
+                  <br />
+                  {px(tok(row.token))}
+                </span>
+                <span
+                  class="dl-type-sample"
+                  style={`font-size:var(${row.token});font-weight:${row.weight};${
+                    row.tracking ? `letter-spacing:${row.tracking};` : ''
+                  }${row.mono ? 'font-family:var(--font-mono);' : ''}${
+                    row.upper ? 'text-transform:uppercase;letter-spacing:0.05em;' : ''
+                  }`}
+                >
+                  {row.sample}
+                </span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+      <ul class="dl-rules dl-note">
+        <li>Mono is for measured values, counts, key names and literal samples. A sentence is never set in mono.</li>
+        <li>Four weights: 400 for sentences, 500 for items and values, 600 for controls, 700 for names and titles.</li>
+        <li>Small capitals in mono label a group: a category, a count, a section number.</li>
+      </ul>
+    </section>
+
+    <section class="dl-section" id="shape" aria-labelledby="h-shape">
+      <div class="dl-head">
+        <span class="pm-eyebrow is-card">{num('shape')}</span>
+        <h2 id="h-shape">Shape and depth</h2>
+        <p>Rounded corners that nest, a 4 px grid, and three ways for a thing to sit on the mat.</p>
+      </div>
+
+      <div class="dl-grid dl-grid-wide">
+        <div class="pm-panel dl-panel">
+          <h3>Corners</h3>
+          <ul class="dl-radii">
+            {
+              RADII.map(([name, role]) => (
+                <li class="dl-radius">
+                  <i style={`border-top-left-radius:var(${name});`} />
+                  <span class="dl-token-name">{role}</span>
+                  <span class="dl-token-value">{tok(name)}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <p>A corner inside another is always smaller, so the two curves stay parallel.</p>
+        </div>
+
+        <div class="pm-panel dl-panel">
+          <h3>Space</h3>
+          <ul class="dl-space">
+            {
+              SPACE.map((name) => (
+                <li>
+                  <i style={`width:var(${name});`} />
+                  <span class="dl-token-value">{tok(name)}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <p>Gaps and padding step along a 4 px grid. Anything you can press is at least 44 px tall, even when it looks smaller.</p>
+        </div>
+      </div>
+
+      <div class="dl-grid">
+        <div class="pm-panel dl-panel">
+          <div class="dl-depth">
+            <button type="button" class="pm-pill" aria-pressed="false" data-dl-toggle="aria-pressed">Stack</button>
+          </div>
+          <h3>Stack</h3>
+          <p>Cards and pills have hard, layered edges. They are objects you can pick up.</p>
+        </div>
+        <div class="pm-panel dl-panel">
+          <div class="dl-depth">
+            <button type="button" class="pm-chip">Glass</button>
+          </div>
+          <h3>Glass</h3>
+          <p>Chips, the tray and Notes are translucent. They rest on the mat and let it show through.</p>
+        </div>
+        <div class="pm-panel dl-panel">
+          <div class="dl-depth">
+            <div class="pm-window"><button type="button" class="ui-btn ui-btn-sm">Flat</button></div>
+          </div>
+          <h3>Flat</h3>
+          <p>Inside a window: solid fills and 1 px lines. A shadow appears only under a part that floats.</p>
+        </div>
+        <div class="pm-panel dl-panel">
+          <div class="dl-depth"><div class="dl-slot"></div></div>
+          <h3>Slot</h3>
+          <p>A dashed outline on the mat is a slot: where a card sits, or where one is missing. Dashed inside a window is an overlay drawn to explain the detail.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="dl-section" id="finishes" aria-labelledby="h-finishes">
+      <div class="dl-head">
+        <span class="pm-eyebrow is-card">{num('finishes')}</span>
+        <h2 id="h-finishes">Finishes</h2>
+        <p>The foil on a card. One finish per category, so the finish tells you where a card belongs. Move the pointer across a card.</p>
+      </div>
+      <ul class="dl-finishes">
+        {
+          FINISHES.map((item, index) => (
+            <li
+              class="dl-finish"
+              style={`--card-c:${item.theme.c};--card-hi:${item.theme.hi};--card-lo:${item.theme.lo};`}
+            >
+              <div class="dl-card">
+                <div class="dl-card-scale">
+                  <div class="pm-card" data-finish={item.finish} data-dl-foil>
+                    <div class="pm-art" aria-hidden="true">
+                      <div
+                        class={`pm-mini ${item.mini.cls}`}
+                        style={`--t:${(-index * 0.83).toFixed(2)}s;`}
+                        set:html={item.mini.html}
+                      />
+                      <i class="pm-art-sheen" />
+                    </div>
+                    <div class="pm-name" aria-hidden="true"><span>{item.name}</span></div>
+                    <i class="pm-line" aria-hidden="true" />
+                    <i class="pm-foil-base" aria-hidden="true" />
+                    <i class="pm-foil-tex" aria-hidden="true" />
+                    <i class="pm-foil-glare" aria-hidden="true" />
+                  </div>
+                </div>
+              </div>
+              <div class="dl-finish-text">
+                <span class="pm-eyebrow">{item.category}</span>
+                <h3 class="dl-token-name">{item.name}</h3>
+                <p>{item.note}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="dl-rules dl-note">
+        <li>Foil is three layers: colour, texture and glare. All three follow the pointer.</li>
+        <li>No finish uses yellow.</li>
+        <li>Under reduced motion the foil holds still at half strength.</li>
+      </ul>
+    </section>
+
+    <section class="dl-section" id="pair" aria-labelledby="h-pair">
+      <div class="dl-head">
+        <span class="pm-eyebrow is-card">{num('pair')}</span>
+        <h2 id="h-pair">The pair</h2>
+        <p>The Without card and the With card, dealt side by side. Both windows below hold the whole window kit, so you can press every part.</p>
+      </div>
+
+      <div class="pm-set dl-pair">
+        <div class="pm-pair">
+          {
+            SIDES.map((side) => (
+              <figure
+                class={`pm-pair-card pm-${side.key}`}
+                data-finish={side.key === 'with' ? 'diamond' : undefined}
+                data-dl-foil={side.key === 'with' ? '' : undefined}
+              >
+                {side.key === 'without' && <i class="pm-card-grain" aria-hidden="true" />}
+                {
+                  side.key === 'with' && (
+                    <>
+                      <i class="pm-card-line" aria-hidden="true" />
+                      <i class="pm-foil-base" aria-hidden="true" />
+                      <i class="pm-foil-tex" aria-hidden="true" />
+                      <i class="pm-foil-glare" aria-hidden="true" />
+                    </>
+                  )
+                }
+                <figcaption class="pm-pair-name">
+                  <span class="pm-pip" aria-hidden="true" />
+                  {side.name}
+                  {
+                    side.key === 'with' && (
+                      <label class="pm-switch">
+                        <input type="checkbox" role="switch" checked />
+                        <span class="pm-switch-track" aria-hidden="true" />
+                        Show overlay
+                      </label>
+                    )
+                  }
+                </figcaption>
+                <div class="pm-window">
+                  <div class="dl-kit-row">
+                    <button type="button" class="ui-btn ui-btn-primary">Save number</button>
+                    <button type="button" class="ui-btn">Cancel</button>
+                    <button type="button" class="ui-btn ui-btn-danger">Delete</button>
+                  </div>
+
+                  <div class="ui-well dl-kit-well">
+                    <button type="button" class="ui-btn ui-btn-sm">
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><path d={ICON.refresh} /></svg>
+                      Refresh
+                    </button>
+                    <button
+                      type="button"
+                      class="ui-btn ui-btn-sm"
+                      aria-pressed="true"
+                      data-dl-toggle="aria-pressed"
+                    >
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><path d={ICON.save} /></svg>
+                      Save
+                    </button>
+                    <button type="button" class="ui-btn ui-btn-icon" aria-label="Delete note">
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><path d={ICON.bin} /></svg>
+                    </button>
+                  </div>
+
+                  <div class="dl-kit-field">
+                    <label class="ui-label" for={`dl-phone-${side.key}`}>Phone number</label>
+                    <input
+                      class="ui-field"
+                      id={`dl-phone-${side.key}`}
+                      type="tel"
+                      inputmode="tel"
+                      autocomplete="off"
+                      value="9123 4567"
+                    />
+                    <p class="ui-help">Spaces, dashes and +65 are fine.</p>
+                  </div>
+
+                  <div class="ui-meter">
+                    <span class="ui-meter-dot is-lit" />
+                    <span class="ui-meter-label">Warm</span>
+                    <span class="ui-meter-track">
+                      <span class="ui-meter-fill" style="transform:scaleX(0.62);" />
+                    </span>
+                    <span class="ui-meter-note">Delay</span>
+                    <span class="ui-meter-value">0 ms</span>
+                  </div>
+
+                  <p class="ui-stats">
+                    <span class="ui-stat">Hits <span class="ui-count">3</span></span>
+                    <span class="ui-stat">Shift <span class="ui-count is-ok">0 px</span></span>
+                    <span class="ui-stat">Misses <span class="ui-count is-error">2</span></span>
+                  </p>
+
+                  <p class={`ui-hint ${side.state}`}>{side.hint}</p>
+                </div>
+              </figure>
+            ))
+          }
+        </div>
+
+        <div class="pm-tray pm-panel" role="group" aria-label="Sample tray">
+          <label class="pm-tray-field" for="dl-speed">
+            Speed
+            <input
+              type="range"
+              id="dl-speed"
+              min="25"
+              max="100"
+              step="25"
+              value="50"
+              style="--p:0.3333;"
+              aria-valuetext="0.5× speed"
+              data-dl-range
+            />
+            <output for="dl-speed" aria-hidden="true">0.5×</output>
+          </label>
+          <label class="pm-tray-field pm-tray-check">
+            <input type="checkbox" />
+            Make requests fail
+          </label>
+          <button type="button" class="pm-chip">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d={ICON.refresh} /></svg>
+            Reload both
+          </button>
+        </div>
+      </div>
+
+      <div class="dl-grid dl-grid-wide">
+        <div class="pm-panel dl-panel">
+          <h3>Parts</h3>
+          <dl class="dl-terms dl-anatomy">
+            {
+              ANATOMY.map(([part, rule]) => (
+                <>
+                  <dt>{part}</dt>
+                  <dd>{rule}</dd>
+                </>
+              ))
+            }
+          </dl>
+        </div>
+        <div class="pm-panel dl-panel">
+          <h3>Window kit</h3>
+          <ul class="dl-rules">
+            <li>Flat. Solid fills and 1 px lines. No gradients, glows or raised edges.</li>
+            <li>One solid button in the card’s colour per window, for the action the detail is about. Red is only for deleting.</li>
+            <li>Selected is tinted: the card’s colour as text, over a soft fill of the same colour.</li>
+            <li>A well groups items that belong together: a toolbar, a list, a set of tiles.</li>
+            <li>A meter makes a hidden state visible. A count is a value the demo measured.</li>
+            <li>The Without window is the same kit in grey. It must never look broken, only plain.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="dl-section" id="controls" aria-labelledby="h-controls">
+      <div class="dl-head">
+        <span class="pm-eyebrow is-card">{num('controls')}</span>
+        <h2 id="h-controls">Mat controls</h2>
+        <p>Three controls sit directly on the mat. Whichever one is selected turns white.</p>
+      </div>
+      <div class="dl-grid">
+        <div class="pm-panel dl-panel">
+          <div class="dl-controls pm-filters" role="group" aria-label="Sample filter" data-dl-pick>
+            <button type="button" class="pm-pill" aria-pressed="true">All</button>
+            <button type="button" class="pm-pill" aria-pressed="false">Motion</button>
+            <button type="button" class="pm-pill" aria-pressed="false">Forms</button>
+          </div>
+          <h3>Pill</h3>
+          <p>Filters the deck. Each pill is a small stack, because it stands for a pile of cards.</p>
+        </div>
+        <div class="pm-panel dl-panel">
+          <div class="dl-controls">
+            <div class="pm-seg" role="group" aria-label="Sample layout" data-on="1" data-dl-pick>
+              <button type="button" aria-pressed="true">Spread</button>
+              <button type="button" aria-pressed="false">Hand</button>
+              <span class="pm-seg-thumb" aria-hidden="true"></span>
+            </div>
+          </div>
+          <h3>Segmented switch</h3>
+          <p>Chooses one of two layouts. The thumb slides; nothing else moves.</p>
+        </div>
+        <div class="pm-panel dl-panel">
+          <div class="dl-controls">
+            <a class="pm-chip pm-back" href="/">
+              <span class="pm-deckico" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>Back to deck</span>
+            </a>
+            <button type="button" class="pm-chip" aria-expanded="false" data-dl-toggle="aria-expanded">
+              Notes
+            </button>
+          </div>
+          <h3>Chip</h3>
+          <p>Every action and link on the mat: Back to deck, Notes, Sound, the next card, a tray button.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="dl-section" id="motion" aria-labelledby="h-motion">
+      <div class="dl-head">
+        <span class="pm-eyebrow is-card">{num('motion')}</span>
+        <h2 id="h-motion">Motion</h2>
+        <p>Fast going down, springy coming back.</p>
+      </div>
+      <div class="dl-grid dl-grid-wide">
+        <div class="pm-panel dl-panel">
+          <div class="dl-controls">
+            <h3>Curves</h3>
+            <button type="button" class="pm-chip" data-dl-play style="margin-left:auto;">Play</button>
+          </div>
+          <div class="dl-eases" data-dl-eases>
+            {
+              EASES.map(([name, role]) => (
+                <div class="dl-ease">
+                  <span>
+                    <span class="dl-token-name">{role}</span>
+                    <br />
+                    <span class="dl-token-value">{name}</span>
+                  </span>
+                  <span class="dl-ease-track">
+                    <span class="dl-ease-dot" style={`--ease:var(${name});`} />
+                  </span>
+                </div>
+              ))
+            }
+          </div>
+          <p class="dl-note">Every curve is played at 600 ms here so you can compare them.</p>
+        </div>
+        <div class="pm-panel dl-panel">
+          <h3>Durations</h3>
+          <dl class="dl-times">
+            {
+              TIMES.map(([name, role]) => (
+                <>
+                  <dt>{name}</dt>
+                  <dd class="dl-time">{tok(name).replace('ms', ' ms')}</dd>
+                  <dd>{role}</dd>
+                </>
+              ))
+            }
+          </dl>
+          <ul class="dl-rules">
+            <li>A press goes down in 60 ms and springs back. It never fades.</li>
+            <li>Cards are dealt: they arrive from the side with a slight turn.</li>
+            <li>A new move can interrupt one that is still running.</li>
+            <li>Under reduced motion nothing travels. Colour and text carry the state.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="dl-section" id="sound" aria-labelledby="h-sound">
+      <div class="dl-head">
+        <span class="pm-eyebrow is-card">{num('sound')}</span>
+        <h2 id="h-sound">Sound</h2>
+        <p>Every control has a voice, made in the browser. Press one to hear it.</p>
+      </div>
+      <div class="pm-panel dl-panel">
+        <div class="dl-voices" role="group" aria-label="Voices">
+          {
+            VOICES.map(([voice, label]) => (
+              <button type="button" class="pm-chip" data-dl-voice={voice}>{label}</button>
+            ))
+          }
+        </div>
+        <ul class="dl-rules">
+          <li>A sound belongs to the change, not the click, so the keyboard hears the same thing.</li>
+          <li>A sound is panned to where its control sits on the screen.</li>
+          <li>Cards sound like card stock. Controls in a window sound like a soft press.</li>
+          <li>The Sound chip turns all of it off, and the choice is remembered.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

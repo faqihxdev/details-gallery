@@ -5,10 +5,11 @@ import '@fontsource/instrument-sans/latin-500.css';
 import '@fontsource/instrument-sans/latin-600.css';
 import '@fontsource/instrument-sans/latin-700.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@/styles/tokens.css';
 import '@/styles/base.css';
-import '@/styles/playmat-shell.css';
-import '@/styles/playmat-holo.css';
-import type { CardTheme } from '@/exhibits/card-theme';
+import '@/styles/mat.css';
+import '@/styles/finish.css';
+import type { CardTheme } from '@/cards/card-theme';
 
 interface Props {
   title: string;
@@ -42,12 +43,12 @@ const ogImageUrl = new URL(ogImagePath, siteUrl).href;
 const structuredData = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 
 const matStyle = cardTheme
-  ? `--pm-c:${cardTheme.c};--pm-hi:${cardTheme.hi};--pm-lo:${cardTheme.lo};--pm-k:${cardTheme.k};`
+  ? `--card-c:${cardTheme.c};--card-hi:${cardTheme.hi};--card-lo:${cardTheme.lo};--card-k:${cardTheme.k};`
   : undefined;
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light" data-mode="spread">
+<html lang="en" data-mode="spread">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -89,7 +90,7 @@ const matStyle = cardTheme
   <body>
     <a class="skip" href="#main">Skip to content</a>
 
-    <div class="pm-mat" style={matStyle} data-holo={cardTheme?.holo}>
+    <div class="pm-mat" style={matStyle} data-finish={cardTheme?.finish}>
       <svg class="pm-stitch" aria-hidden="true">
         <rect class="seam"></rect>
         <rect class="s1"></rect>
@@ -100,26 +101,29 @@ const matStyle = cardTheme
     </div>
 
     <script>
-      import { initPlaymatTextures } from '@/lib/playmat-textures';
-      import { initPrecisionHardware } from '@/lib/tactile-audio';
-      import { mountPlaymatGallery, unmountPlaymatGallery } from '@/lib/playmat-gallery';
-      import { mountPlaymatExhibit, unmountPlaymatExhibit } from '@/lib/playmat-exhibit';
+      import { initTextures } from '@/lib/textures';
+      import { initTactileAudio } from '@/lib/tactile-audio';
+      import { mountDeck, unmountDeck } from '@/lib/deck';
+      import { mountPair, unmountPair } from '@/lib/pair';
+      import { mountLanguage, unmountLanguage } from '@/lib/language';
 
-      initPlaymatTextures();
-      initPrecisionHardware();
+      initTextures();
+      initTactileAudio();
 
-      const bootPlaymat = () => {
-        initPlaymatTextures();
-        mountPlaymatGallery();
-        mountPlaymatExhibit();
+      const boot = () => {
+        initTextures();
+        mountDeck();
+        mountPair();
+        mountLanguage();
       };
 
       document.addEventListener('astro:before-swap', () => {
-        unmountPlaymatGallery();
-        unmountPlaymatExhibit();
+        unmountDeck();
+        unmountPair();
+        unmountLanguage();
       });
-      document.addEventListener('astro:page-load', bootPlaymat);
-      bootPlaymat();
+      document.addEventListener('astro:page-load', boot);
+      boot();
     </script>
   </body>
 </html>

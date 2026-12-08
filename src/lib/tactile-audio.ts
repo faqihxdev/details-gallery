@@ -1,9 +1,8 @@
 /**
- * Precision hardware feel: procedural click acoustics, light haptics and the
- * pointer-tracked studio light on catalog cards.
+ * Tactile audio: procedural press sounds and light haptics for every control.
  *
  * Every voice is built from three physical ingredients, layered per part:
- *   thump - the low bottom-out of a plunger hitting its stop
+ *   thump - the low bottom-out of a control reaching its stop
  *   tick  - the short broadband contact transient
  *   ring  - one or two damped modes of the plastic housing
  * Sounds are panned to where the control sits on screen and jittered slightly
@@ -13,19 +12,19 @@
 export type Voice =
   | 'press'
   | 'release'
-  | 'press-dark'
-  | 'release-dark'
+  | 'press-solid'
+  | 'release-solid'
   | 'switch-on'
   | 'switch-off'
-  | 'latch-on'
-  | 'latch-off'
+  | 'check-on'
+  | 'check-off'
   | 'like-on'
   | 'like-off'
   | 'detent'
   | 'select'
   | 'miss'
-  | 'drawer-open'
-  | 'drawer-close'
+  | 'panel-open'
+  | 'panel-close'
   | 'tip'
   | 'lift'
   | 'drop'
@@ -39,9 +38,9 @@ const STORAGE_KEY = 'dg-tactile-sound';
 const TACTILE_EVENT = 'dg:tactile';
 
 const KEY_SELECTOR =
-  '.pm-paddle, .pm-back, .fn-module-card, .fn-brand-link, .fn-back-key, .fn-paddle, .sample, .save, .key, .note-delete, .toast-undo, .sub-item, .menu-item, .retry, .like';
-const DARK_CAP_SELECTOR = '.save, .key-dark, .key-danger';
-const DARK_KEY_SELECTOR = `${DARK_CAP_SELECTOR}, .menu-item[aria-expanded="true"]`;
+  'a.pm-chip, .pm-tray .pm-chip, .ui-btn, .note-delete, .toast-undo, .sub-item, .menu-item';
+const SOLID_SELECTOR = '.ui-btn-primary, .ui-btn-danger';
+const SOLID_PRESS_SELECTOR = `${SOLID_SELECTOR}, .menu-item[aria-expanded="true"]`;
 
 interface TactileDetail {
   voice: Voice;
@@ -49,8 +48,8 @@ interface TactileDetail {
 }
 
 /**
- * Lets an exhibit sound a state change it owns. The voice is panned to
- * `target`, and stays silent until the page's hardware layer is running.
+ * Lets a card sound a state change it owns. The voice is panned to
+ * `target`, and stays silent until the page's audio layer is running.
  */
 export function playTactile(target: Element, voice: Voice, amount = 1): void {
   target.dispatchEvent(
@@ -58,7 +57,7 @@ export function playTactile(target: Element, voice: Voice, amount = 1): void {
   );
 }
 
-class HardwareAudioSynth {
+class TactileSynth {
   private ctx: AudioContext | null = null;
   private bus: GainNode | null = null;
   private noise: AudioBuffer | null = null;
@@ -226,12 +225,12 @@ class HardwareAudioSynth {
         ring(t, 1760, 0.012, 0.011);
         thump(t, 260, 150, 0.03, 0.012);
         break;
-      case 'press-dark':
+      case 'press-solid':
         thump(t, 150, 58, 0.2, 0.03);
         tick(t, 2300, 1, 0.075, 0.006);
         ring(t, 880, 0.024, 0.02);
         break;
-      case 'release-dark':
+      case 'release-solid':
         tick(t, 3600, 1.3, 0.036, 0.004);
         ring(t, 1320, 0.012, 0.012);
         thump(t, 210, 120, 0.032, 0.014);
@@ -248,13 +247,13 @@ class HardwareAudioSynth {
         tick(t + 0.03, 2900, 1.6, 0.07, 0.005);
         ring(t + 0.03, 1240, 0.02, 0.018);
         break;
-      case 'latch-on':
+      case 'check-on':
         thump(t, 200, 80, 0.15, 0.024);
         tick(t, 3000, 1.2, 0.075, 0.005);
         tick(t + 0.022, 4600, 2.2, 0.045, 0.004);
         ring(t + 0.022, 2050, 0.014, 0.012);
         break;
-      case 'latch-off':
+      case 'check-off':
         tick(t, 4200, 2, 0.045, 0.004);
         thump(t + 0.016, 230, 110, 0.1, 0.02);
         ring(t + 0.016, 1500, 0.014, 0.014);
@@ -280,12 +279,12 @@ class HardwareAudioSynth {
         thump(t, 132, 58, 0.12, 0.05);
         tick(t, 820, 0.8, 0.022, 0.009);
         break;
-      case 'drawer-open':
+      case 'panel-open':
         slide(t, 900, 0.03, 0.09);
         thump(t + 0.085, 130, 54, 0.17, 0.05);
         tick(t + 0.085, 1900, 0.9, 0.05, 0.007);
         break;
-      case 'drawer-close':
+      case 'panel-close':
         slide(t, 1100, 0.026, 0.07);
         thump(t + 0.065, 170, 70, 0.15, 0.036);
         tick(t + 0.065, 2600, 1.1, 0.06, 0.006);
@@ -343,17 +342,15 @@ class HardwareAudioSynth {
 
 declare global {
   interface Window {
-    __dgPrecisionInit?: boolean;
+    __dgTactileInit?: boolean;
   }
 }
 
-export function initPrecisionHardware(): void {
-  if (typeof window === 'undefined' || window.__dgPrecisionInit) return;
-  window.__dgPrecisionInit = true;
+export function initTactileAudio(): void {
+  if (typeof window === 'undefined' || window.__dgTactileInit) return;
+  window.__dgTactileInit = true;
 
-  const synth = new HardwareAudioSynth();
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const synth = new TactileSynth();
 
   const panOf = (el: Element | null): number => {
     if (!el) return 0;
@@ -384,7 +381,7 @@ export function initPrecisionHardware(): void {
   const pressKey = (key: HTMLElement) => {
     if (isDisabled(key)) return;
     heldKey = key;
-    synth.play(key.matches(DARK_KEY_SELECTOR) ? 'press-dark' : 'press', panOf(key));
+    synth.play(key.matches(SOLID_PRESS_SELECTOR) ? 'press-solid' : 'press', panOf(key));
   };
 
   const releaseKey = () => {
@@ -392,7 +389,7 @@ export function initPrecisionHardware(): void {
     const key = heldKey;
     heldKey = null;
     if (!key.isConnected) return;
-    synth.play(key.matches(DARK_CAP_SELECTOR) ? 'release-dark' : 'release', panOf(key));
+    synth.play(key.matches(SOLID_SELECTOR) ? 'release-solid' : 'release', panOf(key));
   };
 
   document.addEventListener(
@@ -414,7 +411,7 @@ export function initPrecisionHardware(): void {
         const key = touchKey;
         touchKey = null;
         if (!key || !key.isConnected || isDisabled(key) || keyOf(e.target) !== key) return;
-        synth.play(key.matches(DARK_KEY_SELECTOR) ? 'press-dark' : 'press', panOf(key));
+        synth.play(key.matches(SOLID_PRESS_SELECTOR) ? 'press-solid' : 'press', panOf(key));
         if (synth.isEnabled() && 'vibrate' in navigator) navigator.vibrate(6);
         return;
       }
@@ -461,24 +458,14 @@ export function initPrecisionHardware(): void {
   document.addEventListener('change', (e) => {
     const input = e.target;
     if (!(input instanceof HTMLInputElement) || input.type !== 'checkbox') return;
-    if (input.closest('.switch')) {
-      synth.play(input.checked ? 'switch-on' : 'switch-off', panOf(input.closest('.switch')));
-    } else if (input.closest('.control-check')) {
-      synth.play(input.checked ? 'latch-on' : 'latch-off', panOf(input));
+    if (input.closest('.pm-switch')) {
+      synth.play(input.checked ? 'switch-on' : 'switch-off', panOf(input.closest('.pm-switch')));
+    } else if (input.closest('.pm-tray-check')) {
+      synth.play(input.checked ? 'check-on' : 'check-off', panOf(input));
     }
   });
 
-  document.addEventListener(
-    'toggle',
-    (e) => {
-      const drawer = e.target;
-      if (!(drawer instanceof HTMLDetailsElement) || !drawer.matches('.fn-spec-drawer')) return;
-      synth.play(drawer.open ? 'drawer-open' : 'drawer-close', panOf(drawer));
-    },
-    true,
-  );
-
-  // --- Fader detents: one tick per step, pitched by position, rate-limited ---
+  // --- Slider detents: one tick per step, pitched by position, rate-limited ---
   let lastDetentAt = 0;
   let lastRangeValue = '';
   document.addEventListener('input', (e) => {
@@ -529,9 +516,9 @@ export function initPrecisionHardware(): void {
     }
   });
 
-  const observeExhibit = () => {
+  const observePair = () => {
     observer.disconnect();
-    const stage = document.querySelector('.pm-stage, .fn-demo-stage');
+    const stage = document.querySelector('.pm-stage');
     if (!stage) return;
     observer.observe(stage, {
       subtree: true,
@@ -541,67 +528,8 @@ export function initPrecisionHardware(): void {
     });
   };
 
-  // --- Studio light on catalog cards: the sheen eases toward the pointer so
-  //     it moves like light across a surface, not like a cursor ----------------
-  let lightCard: HTMLElement | null = null;
-  let lightRect: DOMRect | null = null;
-  let targetX = 0;
-  let targetY = 0;
-  let currentX = 0;
-  let currentY = 0;
-  let lightFrame = 0;
-
-  const stepLight = () => {
-    lightFrame = 0;
-    if (!lightCard) return;
-    currentX += (targetX - currentX) * 0.2;
-    currentY += (targetY - currentY) * 0.2;
-    lightCard.style.setProperty('--mx', `${currentX.toFixed(1)}px`);
-    lightCard.style.setProperty('--my', `${currentY.toFixed(1)}px`);
-    if (Math.abs(targetX - currentX) > 0.3 || Math.abs(targetY - currentY) > 0.3) {
-      lightFrame = requestAnimationFrame(stepLight);
-    }
-  };
-
-  document.addEventListener(
-    'pointermove',
-    (e) => {
-      if (e.pointerType === 'touch' || !finePointer.matches) return;
-      const card =
-        e.target instanceof Element
-          ? e.target.closest<HTMLElement>('.fn-module-card, .specimen-with')
-          : null;
-      if (!card) {
-        lightCard = null;
-        return;
-      }
-      if (card !== lightCard) {
-        lightCard = card;
-        lightRect = card.getBoundingClientRect();
-        currentX = e.clientX - lightRect.left;
-        currentY = e.clientY - lightRect.top;
-      }
-      if (!lightRect) return;
-      targetX = e.clientX - lightRect.left;
-      targetY = e.clientY - lightRect.top;
-      if (reducedMotion.matches) {
-        currentX = targetX;
-        currentY = targetY;
-      }
-      if (!lightFrame) lightFrame = requestAnimationFrame(stepLight);
-    },
-    { passive: true },
-  );
-
-  const dropLight = () => {
-    lightCard = null;
-    lightRect = null;
-  };
-  window.addEventListener('scroll', dropLight, { passive: true });
-  window.addEventListener('resize', dropLight, { passive: true });
-
-  // --- Back key preserves catalog scroll & focus when returning to home ------
-  let cameFromCatalog = false;
+  // --- Back to deck restores scroll and focus on the home page ------
+  let cameFromDeck = false;
   let pendingReturnSlug: string | null = null;
   let lastPathname = window.location.pathname;
   document.addEventListener('astro:before-preparation', () => {
@@ -610,18 +538,18 @@ export function initPrecisionHardware(): void {
 
   document.addEventListener('click', (e) => {
     const back =
-      e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('[data-back-to-catalog]') : null;
+      e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('[data-back-to-deck]') : null;
     if (!back) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    if (cameFromCatalog && window.history.length > 1) {
+    if (cameFromDeck && window.history.length > 1) {
       e.preventDefault();
-      cameFromCatalog = false;
-      pendingReturnSlug = back.dataset.backToCatalog ?? null;
+      cameFromDeck = false;
+      pendingReturnSlug = back.dataset.backToDeck ?? null;
       window.history.back();
     }
   });
 
-  // --- Pause off-screen catalog miniatures and lock all visible sims to t=0 --
+  // --- Pause off-screen card miniatures and lock all visible ones to t=0 --
   const syncSimClock = (el: HTMLElement) => {
     if (typeof el.getAnimations !== 'function') return;
     for (const anim of el.getAnimations({ subtree: true })) {
@@ -639,7 +567,7 @@ export function initPrecisionHardware(): void {
   const observeMiniatures = () => {
     simObserver?.disconnect();
     simObserver = null;
-    const sims = document.querySelectorAll<HTMLElement>('.pm-mini, .fn-sim');
+    const sims = document.querySelectorAll<HTMLElement>('.pm-mini');
     if (sims.length === 0 || typeof IntersectionObserver === 'undefined') return;
     simObserver = new IntersectionObserver(
       (entries) => {
@@ -661,27 +589,26 @@ export function initPrecisionHardware(): void {
 
   const onPageLoad = () => {
     if (window.location.pathname.startsWith('/details/') && lastPathname === '/') {
-      cameFromCatalog = true;
+      cameFromDeck = true;
     } else if (window.location.pathname === '/') {
-      cameFromCatalog = false;
+      cameFromDeck = false;
       if (pendingReturnSlug) {
         const slug = pendingReturnSlug;
         pendingReturnSlug = null;
         requestAnimationFrame(() => {
           document
-            .querySelector<HTMLElement>(`[data-catalog-slug="${slug}"]`)
+            .querySelector<HTMLElement>(`[data-deck-slug="${slug}"]`)
             ?.focus({ preventScroll: true });
         });
       }
     } else {
-      cameFromCatalog = false;
+      cameFromDeck = false;
     }
     lastPathname = window.location.pathname;
     heldKey = null;
     touchKey = null;
-    dropLight();
     syncSoundButtons();
-    observeExhibit();
+    observePair();
     observeMiniatures();
   };
 

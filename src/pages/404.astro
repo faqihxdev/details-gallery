@@ -1,11 +1,12 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import '@/styles/precision-404.css';
+import BackChip from '@/components/BackChip.astro';
+import SoundChip from '@/components/SoundChip.astro';
 ---
 
 <BaseLayout
-  title="Exhibit not found — details.gallery"
-  description="That exhibit does not exist yet on details.gallery."
+  title="Card not in deck — details.gallery"
+  description="That card is not in the deck on details.gallery."
   canonicalPath="/404"
   ogImagePath="/og/index.png"
   ogImageAlt="details.gallery"
@@ -17,25 +18,15 @@ import '@/styles/precision-404.css';
     </div>
     <div class="pm-bar-mid"></div>
     <div class="pm-bar-right">
-      <button type="button" class="pm-chip pm-sound" data-sound-toggle aria-pressed="true">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
-          <path class="pm-sound-waves" d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"></path>
-        </svg>
-        <span>Sound</span>
-        <span class="pm-sound-led" aria-hidden="true"></span>
-      </button>
+      <SoundChip />
     </div>
   </header>
 
-  <main id="main" class="pm-not-found">
-    <div class="pm-not-found-card">
-      <p class="pm-not-found-code">404</p>
+  <main id="main" class="pm-empty-main">
+    <div class="pm-empty">
+      <p class="pm-eyebrow">404</p>
       <h1>Card not in deck.</h1>
-      <a class="pm-chip pm-back" href="/">
-        <span class="pm-deckico" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span>Back to deck</span>
-      </a>
+      <BackChip />
     </div>
   </main>
 </BaseLayout>

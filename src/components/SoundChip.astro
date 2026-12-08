@@ -1,0 +1,21 @@
+---
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={['pm-chip', 'pm-sound', compact && 'pm-chip-compact']}
+  data-sound-toggle
+  aria-pressed="true"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+    <path class="pm-sound-waves" d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"></path>
+  </svg>
+  <span>Sound</span>
+  <span class="pm-sound-led" aria-hidden="true"></span>
+</button>

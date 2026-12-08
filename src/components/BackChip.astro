@@ -1,0 +1,13 @@
+---
+interface Props {
+  href?: string;
+  slug?: string;
+}
+
+const { href = '/', slug } = Astro.props;
+---
+
+<a class="pm-chip pm-back" {href} data-back-to-deck={slug}>
+  <span class="pm-deckico" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span>Back to deck</span>
+</a>
