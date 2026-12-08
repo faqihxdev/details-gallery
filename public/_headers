@@ -9,3 +9,14 @@
 
 /og/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Pages: a browser may reuse one for a minute without asking again, so a card that was
+# fetched on hover opens with no round trip. A deploy can take that long to show.
+/
+  Cache-Control: public, max-age=60
+
+/details/*
+  Cache-Control: public, max-age=60
+
+/design-language
+  Cache-Control: public, max-age=60
