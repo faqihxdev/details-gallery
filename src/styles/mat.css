@@ -730,37 +730,88 @@ html::-webkit-scrollbar,
   transition: opacity var(--t-quick) ease;
 }
 
-/* ---------- Flight: the card you open travels from the deck to the With slot, turning
-   over on the way. Moving between card pages turns the With card over in place, and
-   leaving for the deck sends it back toward the bar. See lib/flight.ts. ---------- */
+/* ---------- Flight: how cards travel when the page changes (see lib/flight.ts).
+   From the deck, the card you opened travels to the With slot and turns over on the way.
+   From a card page, the pair on the mat flies back to the deck and the next pair is drawn
+   from it. The Without card is always drawn from the deck and returned to it.
+   Slots are part of the mat, so they stay where they are throughout. ---------- */
 .pm-with {
   view-transition-name: card;
 }
 
-::view-transition-group(card) {
-  z-index: 10;
+.pm-without {
+  view-transition-name: plain;
+}
+
+::view-transition-group(card),
+::view-transition-group(plain) {
   animation-duration: 540ms;
   animation-timing-function: var(--ease-settle);
 }
 
+::view-transition-group(card) {
+  z-index: 10;
+}
+
+::view-transition-group(plain) {
+  z-index: 9;
+}
+
 ::view-transition-old(card),
-::view-transition-new(card) {
+::view-transition-new(card),
+::view-transition-old(plain),
+::view-transition-new(plain) {
   height: 100%;
   object-fit: fill;
   mix-blend-mode: normal;
-  backface-visibility: hidden;
 }
 
-::view-transition-old(card) {
+::view-transition-old(card),
+::view-transition-new(card) {
+  --fly-x: var(--fly-with-x, -150%);
+  --fly-y: var(--fly-with-y, -70%);
+}
+
+::view-transition-old(plain),
+::view-transition-new(plain) {
+  --fly-x: var(--fly-without-x, -45%);
+  --fly-y: var(--fly-without-y, -70%);
+}
+
+/* Flip: only the card that came from the deck. */
+html[data-flight="flip"]::view-transition-old(card) {
   animation: pm-flight-face-down 540ms linear both;
 }
 
-::view-transition-new(card) {
+html[data-flight="flip"]::view-transition-new(card) {
   animation: pm-flight-face-up 540ms linear both;
 }
 
-::view-transition-old(card):only-child {
-  animation: pm-flight-away 340ms var(--ease-settle) both;
+/* Discard and draw: every other card. */
+html[data-flight]::view-transition-old(plain),
+html[data-flight="deal"]::view-transition-old(card) {
+  animation: pm-flight-discard 320ms var(--ease-leave) both;
+}
+
+html[data-flight]::view-transition-new(plain),
+html[data-flight="deal"]::view-transition-new(card) {
+  animation: pm-flight-draw 460ms var(--ease-settle) both;
+}
+
+html[data-flight="flip"]::view-transition-new(plain) {
+  animation-delay: 110ms;
+}
+
+html[data-flight="deal"]::view-transition-new(plain) {
+  animation-delay: 190ms;
+}
+
+html[data-flight="deal"]::view-transition-new(card) {
+  animation-delay: 260ms;
+}
+
+html[data-flight="deal"]::view-transition-old(card) {
+  animation-delay: 50ms;
 }
 
 @keyframes pm-flight-face-down {
@@ -795,10 +846,31 @@ html::-webkit-scrollbar,
   }
 }
 
-@keyframes pm-flight-away {
-  to {
-    transform: translate(-34%, -46%) rotate(-14deg) scale(0.32);
+@keyframes pm-flight-discard {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--fly-x), var(--fly-y)) rotate(-16deg) scale(0.2);
     opacity: 0;
+  }
+}
+
+@keyframes pm-flight-draw {
+  0% {
+    transform: translate(var(--fly-x), var(--fly-y)) rotate(-16deg) scale(0.2);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
   }
 }
 

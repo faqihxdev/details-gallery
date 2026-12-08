@@ -1,12 +1,24 @@
 /**
- * Flight: the card you open travels from the deck to the With slot and turns over on the way.
- * The motion itself is a view transition (see mat.css); this module only marks which element
- * takes off and tells the arriving page that a card is in the air.
+ * Flight: how cards travel when the page changes. The motion itself is a view transition
+ * (see mat.css); this module decides which kind it is and where the deck lies.
+ *
+ *   flip  from the deck: the card you opened travels to the With slot and turns over
+ *   deal  from a card page: the pair on the mat flies back to the deck, and the next
+ *         pair is drawn from it
+ *
+ * The Without card is always drawn from the deck and returned to it.
  */
 
-const NAME = 'card';
+type Kind = 'flip' | 'deal';
+type Vector = { x: number; y: number };
+type Vectors = Partial<Record<'with' | 'without', Vector>>;
 
-let pending = false;
+const NAME = 'card';
+const CARDS = { with: '.pm-pair-card.pm-with', without: '.pm-pair-card.pm-without' } as const;
+
+let kind: Kind | null = null;
+let leaving: Vectors = {};
+let landed: Promise<unknown> = Promise.resolve();
 let started = false;
 
 export const canFly = (): boolean => typeof document !== 'undefined' && 'startViewTransition' in document;
@@ -20,27 +32,62 @@ export function takeOff(card: HTMLElement): void {
   });
   card.style.viewTransitionName = NAME;
   card.dataset.flying = '';
-  pending = true;
+  kind = 'flip';
 }
 
-/** True on a page whose With card arrived by flight. */
+/** True on a page whose cards arrived by flight. */
 export const isLanding = (): boolean => 'flight' in document.documentElement.dataset;
+
+/** Resolves once the cards in the air have landed or left. Anything that would compete with
+ *  them for the same frames, such as dealing the deck, waits for this. */
+export const whenLanded = (): Promise<void> =>
+  landed.then(
+    () => undefined,
+    () => undefined,
+  );
+
+/** From the centre of each card on the mat to where the deck sits in the bar. */
+function toDeck(): Vectors {
+  const deck = document.querySelector<HTMLElement>('.pm-back .pm-deckico, [data-pm-brand]');
+  const home = deck?.getBoundingClientRect();
+  if (!home) return {};
+  const out: Vectors = {};
+  for (const key of ['with', 'without'] as const) {
+    const box = document.querySelector<HTMLElement>(CARDS[key])?.getBoundingClientRect();
+    if (!box || !box.width) continue;
+    out[key] = {
+      x: home.left + home.width / 2 - (box.left + box.width / 2),
+      y: home.top + home.height / 2 - (box.top + box.height / 2),
+    };
+  }
+  return out;
+}
 
 export function initFlight(): void {
   if (started || !canFly()) return;
   started = true;
 
-  // A card page already holds a card in the With slot, so moving on from one is a flight too.
-  document.addEventListener('astro:before-swap', () => {
-    if (document.querySelector('.pm-with')) pending = true;
+  document.addEventListener('astro:before-swap', (e) => {
+    leaving = toDeck();
+    if (!kind && document.querySelector(CARDS.with)) kind = 'deal';
+    const transition = (e as Event & { viewTransition?: { finished: Promise<unknown> } }).viewTransition;
+    landed = kind && transition ? transition.finished : Promise.resolve();
     delete document.documentElement.dataset.flight;
   });
 
-  // The mark stays for the life of the page. It is what keeps the card's own deal-in
+  // The mark stays for the life of the page. It is what keeps the cards' own deal-in
   // switched off, and taking it away would start that animation from invisible.
   document.addEventListener('astro:after-swap', () => {
-    if (!pending) return;
-    pending = false;
-    document.documentElement.dataset.flight = '';
+    if (!kind) return;
+    const root = document.documentElement;
+    const vectors = { ...leaving, ...toDeck() };
+    for (const key of ['with', 'without'] as const) {
+      const v = vectors[key];
+      if (!v) continue;
+      root.style.setProperty(`--fly-${key}-x`, `${v.x.toFixed(0)}px`);
+      root.style.setProperty(`--fly-${key}-y`, `${v.y.toFixed(0)}px`);
+    }
+    root.dataset.flight = kind;
+    kind = null;
   });
 }

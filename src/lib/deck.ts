@@ -6,7 +6,7 @@
  * - Real <a href="/details/..."> links preserved for SEO, keyboard & native browser navigation
  */
 
-import { takeOff } from './flight';
+import { isLanding, takeOff, whenLanded } from './flight';
 import { onTilt, tilt } from './tilt';
 import { playTactile } from './tactile-audio';
 
@@ -1109,10 +1109,17 @@ export function mountDeck(): void {
       c.body.o = c.body.ot = 0;
       placeBody(c.body, { x: deck.x, y: deck.y, r: 0, s: 0.16 });
     }
-    applyLayout({ stagger: 42, delay0: 110, from: deck, flick: true });
-    // One soft landing once the last card is down.
-    const last = cards.filter((c) => c.vis).length - 1;
-    landTimer = window.setTimeout(() => playTactile(field, 'card-thuck', 0.6), 110 + last * 42 + 300);
+    const deal = (wait: number) => {
+      if (destroyed) return;
+      applyLayout({ stagger: 42, delay0: wait, from: deck, flick: true });
+      // One soft landing once the last card is down.
+      const last = cards.filter((c) => c.vis).length - 1;
+      landTimer = window.setTimeout(() => playTactile(field, 'card-thuck', 0.6), wait + last * 42 + 300);
+    };
+    // A pair on its way back reaches the deck first; dealing while it is still in the air
+    // makes both stutter.
+    if (isLanding()) void whenLanded().then(() => deal(40));
+    else deal(110);
   }
 
   if (params.has('hover') && !isMobile()) {

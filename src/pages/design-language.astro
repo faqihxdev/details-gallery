@@ -204,6 +204,7 @@ const EASES = [
   ['--ease-spring', 'Coming back up'],
   ['--ease-pop', 'A state lands'],
   ['--ease-bounce', 'Mat controls'],
+  ['--ease-leave', 'Leaving'],
 ];
 
 const TIMES = [
@@ -876,6 +877,8 @@ const jsonLd = {
             <li>A press goes down in 60 ms and springs back. It never fades.</li>
             <li>Cards are dealt: they arrive from the side with a slight turn.</li>
             <li>An opened card flies from the deck into the With slot and turns over on the way.</li>
+            <li>Moving to another card sends the pair on the mat back to the deck and draws the next pair from it.</li>
+            <li>A slot never moves. Cards leave it and arrive into it.</li>
             <li>Foil moves with the pointer, a finger or the tilt of a phone, and rests when nobody is using the page.</li>
             <li>A new move can interrupt one that is still running.</li>
             <li>Under reduced motion nothing travels. Colour and text carry the state.</li>

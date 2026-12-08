@@ -35,11 +35,39 @@
   align-items: stretch;
 }
 
+.pm-pair > .pm-without,
+.pm-pair::before {
+  grid-area: 1 / 1;
+}
+
+.pm-pair > .pm-with,
+.pm-pair::after {
+  grid-area: 2 / 1;
+}
+
 @media (min-width: 820px) {
   .pm-pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(24px, 3.2vw, 38px);
   }
+
+  .pm-pair > .pm-with,
+  .pm-pair::after {
+    grid-area: 1 / 2;
+  }
+}
+
+/* Slots: one under each card. They belong to the mat, not to the cards, so they stay put
+   while a card flies in or away. Each is measured from the card as you see it, which
+   includes the stacked edge below. */
+.pm-pair::before,
+.pm-pair::after {
+  content: "";
+  margin: calc(var(--slot-gap) * -1) calc(var(--slot-gap) * -1) calc((var(--slot-gap) + var(--card-stack)) * -1);
+  border-radius: calc(var(--r-card) + var(--slot-gap));
+  border: 1.5px dashed var(--mat-slot);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.24);
+  pointer-events: none;
 }
 
 /* ---------- Pair card: portrait frame, window on top, name along the foot ---------- */
@@ -79,18 +107,6 @@
   .pm-pair-card {
     min-height: 548px;
   }
-}
-
-/* The slot is measured from the card as you see it, which includes the stacked edge below. */
-.pm-pair-card::before {
-  content: "";
-  position: absolute;
-  inset: calc(var(--slot-gap) * -1) calc(var(--slot-gap) * -1) calc((var(--slot-gap) + var(--card-stack)) * -1);
-  z-index: -1;
-  border-radius: calc(var(--r-card) + var(--slot-gap));
-  border: 1.5px dashed var(--mat-slot);
-  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.24);
-  pointer-events: none;
 }
 
 .pm-without {
@@ -176,8 +192,11 @@
 }
 
 @media (max-width: 440px) {
-  .pm-pair-card {
+  .pm-pair {
     --r-card: 20px;
+  }
+
+  .pm-pair-card {
     padding: var(--s-3) var(--s-3) 0;
   }
   .pm-window {
@@ -684,8 +703,9 @@
   margin-left: auto;
 }
 
-/* A card that is flying in must not also deal itself in. */
-[data-flight] .pm-with {
+/* Cards that arrive by flight must not also deal themselves in. */
+[data-flight] .pm-with,
+[data-flight] .pm-without {
   animation: none;
 }
 
