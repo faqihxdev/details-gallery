@@ -122,10 +122,12 @@ const matStyle = cardTheme
       import { mountLanguage, unmountLanguage } from '@/lib/language';
       import { mountScroll, unmountScroll } from '@/lib/scroll';
       import { initFlight } from '@/lib/flight';
+      import { initWarm } from '@/lib/warm';
 
       initTextures();
       initTactileAudio();
       initFlight();
+      initWarm();
 
       const boot = () => {
         initTextures();
