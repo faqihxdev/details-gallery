@@ -9,6 +9,8 @@ import '@/styles/tokens.css';
 import '@/styles/base.css';
 import '@/styles/mat.css';
 import '@/styles/finish.css';
+import sans600 from '@fontsource/instrument-sans/files/instrument-sans-latin-600-normal.woff2?url';
+import sans700 from '@fontsource/instrument-sans/files/instrument-sans-latin-700-normal.woff2?url';
 import type { CardTheme } from '@/cards/card-theme';
 
 interface Props {
@@ -42,6 +44,10 @@ const canonicalUrl = new URL(canonicalPath, siteUrl).href;
 const ogImageUrl = new URL(ogImagePath, siteUrl).href;
 const structuredData = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 
+// Titles and controls are the first text seen, so their two weights are fetched early.
+// Preloading the body weights as well delayed first paint on a slow connection.
+const preloadFonts = [sans700, sans600];
+
 const matStyle = cardTheme
   ? `--card-c:${cardTheme.c};--card-hi:${cardTheme.hi};--card-lo:${cardTheme.lo};--card-k:${cardTheme.k};`
   : undefined;
@@ -59,6 +65,7 @@ const matStyle = cardTheme
 
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {preloadFonts.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <meta property="og:site_name" content="details.gallery" />
