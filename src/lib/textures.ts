@@ -2,9 +2,28 @@
  * Generates deterministic procedural textures (woven neoprene felt + faceted
  * foil masks for diamond, cosmos, and cracked-ice shards) once per session and
  * binds them as CSS custom properties on `:root`. Zero network requests.
+ *
+ * The properties live in a stylesheet adopted by the document, not on the root element:
+ * a page change replaces that element's attributes, and would take the textures with it.
  */
 
 let generated = false;
+
+/** Makes the properties available to the whole document for as long as it lives. */
+function publish(vars: Map<string, string>): void {
+  const css = `:root{${[...vars].map(([name, value]) => `${name}:${value}`).join(';')}}`;
+  if ('adoptedStyleSheets' in document && 'replaceSync' in CSSStyleSheet.prototype) {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    return;
+  }
+  const apply = () => {
+    for (const [name, value] of vars) document.documentElement.style.setProperty(name, value);
+  };
+  apply();
+  document.addEventListener('astro:after-swap', apply);
+}
 
 function makeRng(initialSeed: number) {
   let seed = initialSeed;
@@ -15,7 +34,7 @@ export function initTextures(): void {
   if (generated || typeof document === 'undefined') return;
   generated = true;
 
-  const root = document.documentElement;
+  const vars = new Map<string, string>();
   const rnd = makeRng(20261208);
 
   // 1. Woven dark neoprene felt tile (192x192)
@@ -36,7 +55,7 @@ export function initTextures(): void {
       }
     }
     fg.putImageData(img, 0, 0);
-    root.style.setProperty('--felt-tile', `url(${felt.toDataURL()})`);
+    vars.set('--felt-tile', `url(${felt.toDataURL()})`);
   }
 
   // 2. Diamond prism triangular facets tile (192x192)
@@ -71,7 +90,7 @@ export function initTextures(): void {
         }
       }
     }
-    root.style.setProperty('--sparkle-diamond', `url(${diam.toDataURL()})`);
+    vars.set('--sparkle-diamond', `url(${diam.toDataURL()})`);
   }
 
   // 3. Cosmos / starlight twinkling dot & 4-point star tile (192x192)
@@ -112,7 +131,7 @@ export function initTextures(): void {
       cg.closePath();
       cg.fill();
     }
-    root.style.setProperty('--sparkle-cosmos', `url(${cos.toDataURL()})`);
+    vars.set('--sparkle-cosmos', `url(${cos.toDataURL()})`);
   }
 
   // 4. Cracked-ice crystal shards tile (192x192 jittered Voronoi-like polygon facets)
@@ -164,6 +183,8 @@ export function initTextures(): void {
         }
       }
     }
-    root.style.setProperty('--sparkle-shards', `url(${sh.toDataURL()})`);
+    vars.set('--sparkle-shards', `url(${sh.toDataURL()})`);
   }
+
+  publish(vars);
 }
