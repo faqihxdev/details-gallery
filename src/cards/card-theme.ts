@@ -8,7 +8,7 @@ export type Hue =
   | 'Coral'
   | 'Emerald'
   | 'Violet'
-  | 'Silver'
+  | 'Amber'
   | 'Rose'
   | 'Teal'
   | 'Indigo';
@@ -57,14 +57,15 @@ export const FINISH_NOTE: Record<Finish, string> = {
   shards: 'Cracked-ice mosaic',
 };
 
-/** The fixed palette. A new card picks one of these; it never invents a colour. */
+/** The fixed palette. A new card picks one of these; it never invents a colour.
+ *  None of them is grey: grey belongs to the Without card. */
 export const PALETTE: Record<Hue, CardPalette> = {
   Cobalt: { c: '#2d5bff', hi: '#7fa4ff', lo: '#1738b8', k: '#224ce6' },
   Sky: { c: '#18a4f2', hi: '#84d6ff', lo: '#0b6fc0', k: '#0b78cf' },
   Coral: { c: '#ff5a3d', hi: '#ffa08a', lo: '#c92d16', k: '#d93a1e' },
   Emerald: { c: '#0fae6b', hi: '#62e2a7', lo: '#067a48', k: '#078552' },
   Violet: { c: '#8a4bff', hi: '#bf9bff', lo: '#5a22c9', k: '#7a3df0' },
-  Silver: { c: '#7f8a99', hi: '#c6ced9', lo: '#4a5361', k: '#5d6875' },
+  Amber: { c: '#f2a007', hi: '#ffd98a', lo: '#a85a00', k: '#9a5200' },
   Rose: { c: '#f2437f', hi: '#ff93b7', lo: '#b81a55', k: '#d42a68' },
   Teal: { c: '#0bb3a4', hi: '#66e5d8', lo: '#067a72', k: '#067d73' },
   Indigo: { c: '#5a4ae3', hi: '#9b90ff', lo: '#3526a8', k: '#5a4ae3' },
@@ -77,7 +78,7 @@ const CARD_HUE: Record<string, Hue> = {
   'drag-dead-zone': 'Coral',
   'interruptible-motion': 'Emerald',
   'generous-hit-targets': 'Violet',
-  'undo-over-confirm': 'Silver',
+  'undo-over-confirm': 'Amber',
   'optimistic-updates': 'Rose',
   'forgiving-inputs': 'Teal',
   'skeleton-screens': 'Indigo',
@@ -88,7 +89,7 @@ const CATEGORY_HUE: Record<CardCategory, Hue> = {
   Feedback: 'Sky',
   Controls: 'Coral',
   Motion: 'Emerald',
-  Actions: 'Silver',
+  Actions: 'Amber',
   Forms: 'Teal',
 };
 
