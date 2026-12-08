@@ -245,6 +245,7 @@
 
   .toolbar {
     display: flex;
+    max-width: 100%;
     padding: 4px 8px;
     user-select: none;
     -webkit-user-select: none;
@@ -256,14 +257,15 @@
     position: relative;
     display: grid;
     place-items: center;
-    width: 44px;
+    flex: 0 1 44px;
+    min-width: 0;
     height: 46px;
   }
 
   .tool {
     display: grid;
     place-items: center;
-    width: 44px;
+    width: 100%;
     height: 44px;
     padding: 0;
     border: 0;

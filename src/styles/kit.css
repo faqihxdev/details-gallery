@@ -293,7 +293,7 @@
   display: none;
 }
 
-@media (min-width: 820px) {
+@media (min-width: 720px) {
   .ui-meter-gap {
     display: block;
     min-height: 32px;

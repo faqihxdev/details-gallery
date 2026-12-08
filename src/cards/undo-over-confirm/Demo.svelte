@@ -13,7 +13,7 @@
   $effect(() => {
     if (!confirmOpen || typeof document === 'undefined') return;
     const targets = document.querySelectorAll<HTMLElement>(
-      '.skip, .pm-bar, .pm-notes, .pm-nav',
+      '.skip, .pm-bar, .pm-notes',
     );
     const previous = Array.from(targets, (el) => [el, el.inert] as const);
     for (const el of targets) el.inert = true;

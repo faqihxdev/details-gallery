@@ -160,6 +160,8 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
   }
 
   (isDocument ? window : el).addEventListener('scroll', refresh, { passive: true, signal });
+  // A card dealing in reaches past the content for a moment; measure again once it has settled.
+  el.addEventListener('animationend', refresh, { passive: true, signal });
   const observer = new ResizeObserver(refresh);
   observer.observe(el);
   for (const child of Array.from(el.children)) observer.observe(child);

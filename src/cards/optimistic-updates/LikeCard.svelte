@@ -198,8 +198,8 @@
 
   /* The white disc is a drawn sun, not a highlight. */
   .post-media {
-    flex: 1 1 110px;
-    min-height: 108px;
+    flex: 1 1 80px;
+    min-height: 80px;
     border-radius: var(--r-well);
     background:
       radial-gradient(circle at 74% 30%, var(--ui-surface) 0 18px, transparent 19px),

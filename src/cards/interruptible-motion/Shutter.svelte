@@ -213,7 +213,7 @@
   .stage {
     position: relative;
     flex: 1 1 auto;
-    min-height: 214px;
+    min-height: 172px;
     overflow: hidden;
   }
 
@@ -299,7 +299,7 @@
     min-height: 44px;
   }
 
-  @media (min-width: 820px) {
+  @media (min-width: 720px) {
     .ui-meter-gap {
       min-height: 44px;
     }

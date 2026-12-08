@@ -150,19 +150,80 @@ body {
     padding: 18px 18px 4px;
     gap: 10px;
   }
-  .pm-bar-page {
-    grid-template-columns: auto 1fr auto;
+}
+
+/* On a card page the title sits between the links to the cards either side of it in the
+   deck. The links hold their place whatever the title's length, so turning through the
+   deck never moves the one under the pointer. */
+.pm-bar-page .pm-bar-mid {
+  display: grid;
+  grid-template-columns: minmax(36px, 1fr) auto minmax(36px, 1fr);
+  align-items: center;
+  gap: var(--s-3);
+  width: 400px;
+}
+
+.pm-bar-page .pm-title {
+  justify-self: center;
+  text-align: center;
+}
+
+.pm-chip.pm-turn {
+  justify-self: start;
+  justify-content: center;
+  width: 36px;
+  padding: 0;
+}
+
+.pm-chip.pm-turn::after {
+  inset: -4px;
+}
+
+.pm-chip.pm-turn-next {
+  justify-self: end;
+}
+
+.pm-turn-label,
+.pm-turn-kind {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 1280px) {
+  .pm-bar-page .pm-bar-mid {
+    width: 720px;
+  }
+
+  .pm-chip.pm-turn {
+    width: auto;
+    padding: 0 13px;
+  }
+
+  .pm-chip.pm-turn::after {
+    inset: -4px 0;
+  }
+
+  .pm-turn-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 960px) {
   .pm-bar-page {
     grid-template-columns: 1fr auto;
   }
   .pm-bar-page .pm-bar-mid {
     grid-column: 1 / -1;
     grid-row: 2;
-    justify-self: start;
+    width: min(100%, 420px);
   }
 }
 
@@ -625,6 +686,13 @@ html::-webkit-scrollbar,
     transition:
       --fade-top 180ms ease,
       --fade-bottom 180ms ease;
+  }
+}
+
+/* A card page's bar has two rows at this width. */
+@media (min-width: 720px) and (max-width: 960px) and (min-height: 600px) {
+  .pm-mat:has(.pm-bar-page) {
+    --bar-h: 122px;
   }
 }
 
