@@ -76,7 +76,7 @@ export function mountPair(): void {
     });
   }
 
-  // --- Bookmark: the chip in the bar marks this card, and a ribbon shows on its With card ---
+  // --- Bookmark: the chip in the bar marks this card ---
   const markChip = document.querySelector<HTMLButtonElement>('[data-pm-mark]');
   const markSlug = markChip?.dataset.pmMark ?? '';
   const showMark = () => {
@@ -84,7 +84,6 @@ export function mountPair(): void {
     const marked = isBookmarked(markSlug);
     markChip.setAttribute('aria-pressed', String(marked));
     markChip.title = marked ? 'Remove bookmark' : 'Bookmark';
-    markChip.closest('.pm-mat')?.classList.toggle('is-marked', marked);
   };
   if (markChip && markSlug) {
     showMark();
@@ -98,9 +97,6 @@ export function mountPair(): void {
         duration: 420,
         easing: 'cubic-bezier(0.3, 1.5, 0.5, 1)',
       });
-      // The With card catches the light as its ribbon drops.
-      if (marked) flash = 0.35;
-      touchActivity();
     });
     listeners.push(onBookmarksElsewhere(showMark));
   }

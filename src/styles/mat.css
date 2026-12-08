@@ -465,8 +465,7 @@ body {
    A card without one shows nothing until the pointer comes close to where the ribbon goes;
    then a shadow of the ribbon unrolls there to say where to press. ---------- */
 .pm-ribbon,
-.pm-token i,
-.pm-with::before {
+.pm-token i {
   --rb: var(--card-lo);
   --rb-2: color-mix(in srgb, var(--card-lo) 72%, #000);
   --notch: 0.72em;
@@ -548,7 +547,7 @@ body {
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
 }
 
-/* On a card page the chip in the bar marks the card, and the ribbon shows on its With card. */
+/* On a card page the chip in the bar marks the card. */
 .pm-mark-chip svg {
   stroke-width: 1.6;
 }
@@ -571,8 +570,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pm-ribbon,
-  .pm-with::before {
+  .pm-ribbon {
     transition: none !important;
   }
 }
