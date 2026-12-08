@@ -5,14 +5,11 @@
       <stop offset="0.5" stop-color="#0fae6b"/>
       <stop offset="1" stop-color="#067a48"/>
     </linearGradient>
-    <mask id="gap">
-      <rect width="32" height="32" fill="#fff"/>
-      <rect x="9" y="1.5" width="20.5" height="28.5" rx="5" fill="#000" stroke="#000" stroke-width="2.8" transform="rotate(8 19.25 15.75)"/>
-    </mask>
   </defs>
-  <rect x="1.5" y="3.5" width="19" height="26.5" rx="4.6" fill="#7f888e" transform="rotate(-14 11 16.75)" mask="url(#gap)"/>
-  <g transform="rotate(8 19.25 15.75)">
-    <rect x="9" y="1.5" width="20.5" height="28.5" rx="5" fill="url(#card)"/>
-    <path d="M19.25 8.25 21.25 13.75 26.75 15.75 21.25 17.75 19.25 23.25 17.25 17.75 11.75 15.75 17.25 13.75Z" fill="#fff"/>
+  <rect x="8.25" y="3" width="18.5" height="25" rx="4.6" fill="#04512f" transform="rotate(-14 17.5 31)"/>
+  <rect x="8.25" y="3" width="18.5" height="25" rx="4.6" fill="#07774a" transform="rotate(-3 17.5 31)"/>
+  <g transform="rotate(8 17.5 31)">
+    <rect x="8.25" y="3" width="18.5" height="25" rx="4.6" fill="url(#card)"/>
+    <path d="M17.5 8.5 19.4 13.6 24.5 15.5 19.4 17.4 17.5 22.5 15.6 17.4 10.5 15.5 15.6 13.6Z" fill="#fff"/>
   </g>
 </svg>
