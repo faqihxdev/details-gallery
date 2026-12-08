@@ -4,6 +4,7 @@ import { DECK } from '@/cards/deck';
 import { CATEGORIES, PALETTE, getCardTheme } from '@/cards/card-theme';
 import { getMini } from '@/cards/minis';
 import SoundChip from '@/components/SoundChip.astro';
+import { BOOKMARK_PATH } from '@/lib/bookmarks';
 import '@/styles/deck.css';
 import '@/styles/minis.css';
 
@@ -79,14 +80,31 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
       <div class="pm-filters" data-pm-filters role="group" aria-label="Filter by category">
         {
           ALL_CATEGORIES.map((category, idx) => (
-            <button
-              type="button"
-              class="pm-pill"
-              data-cat={category}
-              aria-pressed={idx === 0 ? 'true' : 'false'}
-            >
-              {category}
-            </button>
+            <>
+              <button
+                type="button"
+                class="pm-pill"
+                data-cat={category}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+              >
+                {category}
+              </button>
+              {idx === 0 && (
+                <button
+                  type="button"
+                  class="pm-pill pm-pill-marks"
+                  data-cat="Bookmarked"
+                  aria-pressed="false"
+                  aria-label="Bookmarked, 0 cards"
+                  title="Bookmarked"
+                >
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d={BOOKMARK_PATH} />
+                  </svg>
+                  <span data-pm-marks-count>0</span>
+                </button>
+              )}
+            </>
           ))
         }
       </div>
@@ -146,7 +164,14 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
       <p class="pm-nomatch-text">No card for “<span data-pm-nomatch-q></span>”.</p>
       <button type="button" class="pm-chip" data-pm-search-clear>Clear search</button>
     </div>
+    <div class="pm-empty pm-nomatch" data-pm-nomarks hidden>
+      <p class="pm-eyebrow">Bookmarked</p>
+      <p class="pm-nomatch-text">No cards bookmarked yet.</p>
+      <p class="pm-nomarks-hint">Press the ribbon at the top of a card to keep it here. Bookmarks stay in this browser.</p>
+      <button type="button" class="pm-chip" data-pm-show-all>Show all cards</button>
+    </div>
     <p class="vh" aria-live="polite" data-pm-count></p>
+    <p class="vh" aria-live="polite" data-pm-said></p>
 
     <div class="pm-cards">
       {
@@ -172,6 +197,12 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
                     href={`/details/${card.slug}`}
                     aria-label={`${card.title}, ${card.category}`}
                   />
+                  <button
+                    type="button"
+                    class="pm-mobile-mark"
+                    aria-pressed="false"
+                    aria-label={`Bookmark ${card.title}`}
+                  />
                   <div class="pm-art" aria-hidden="true">
                     <div
                       class={`pm-mini ${mini.cls}`}
@@ -188,6 +219,7 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
                   <i class="pm-foil-base" aria-hidden="true" />
                   <i class="pm-foil-tex" aria-hidden="true" />
                   <i class="pm-foil-glare" aria-hidden="true" />
+                  <i class="pm-ribbon" aria-hidden="true" />
                 </div>
               </div>
             </div>
@@ -244,12 +276,23 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
     <div class="pm-hits" data-pm-hits>
       {
         DECK.map((card) => (
-          <a
-            class="pm-hit"
-            href={`/details/${card.slug}`}
-            data-deck-slug={card.slug}
-            aria-label={`${card.title}, ${card.category}`}
-          />
+          <>
+            <a
+              class="pm-hit"
+              href={`/details/${card.slug}`}
+              data-deck-slug={card.slug}
+              aria-label={`${card.title}, ${card.category}`}
+            />
+            <span class="pm-mark-box">
+              <button
+                type="button"
+                class="pm-mark"
+                data-mark={card.slug}
+                aria-pressed="false"
+                aria-label={`Bookmark ${card.title}`}
+              />
+            </span>
+          </>
         ))
       }
       <a class="pm-hit" href="/design-language" data-deck-slug="design-language" aria-label={RULES_LABEL} />

@@ -119,6 +119,15 @@ body {
     padding-inline: 12px;
   }
 
+  .pm-bar.pm-bar-deck .pm-bar-mid {
+    max-width: calc(100% + 24px);
+    margin-inline: -12px;
+  }
+
+  .pm-bar.pm-bar-deck .pm-filters {
+    padding-inline: 14px;
+  }
+
   .pm-bar.pm-bar-card {
     padding-inline: 16px;
   }
@@ -413,6 +422,162 @@ body {
 
 .pm-pill[aria-pressed="true"]:active {
   transform: translateY(2px);
+}
+
+/* The bookmarked pill shows the ribbon and how many cards carry one. */
+.pm-pill-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px 0 10px;
+}
+
+.pm-pill-marks svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.pm-pill-marks.has-marks svg {
+  fill: currentColor;
+}
+
+.pm-pill-marks span {
+  display: inline-block;
+  min-width: 1ch;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: var(--fs-micro);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.pm-pill-marks:not(.has-marks) span {
+  opacity: 0.6;
+}
+
+/* ---------- Bookmark: a ribbon over the top edge of a card the visitor has marked.
+   It is cut from the card's own darkest colour, so it shows on the frame and on the window.
+   Before a card is marked the ribbon is a shadow of itself that says where to press. ---------- */
+.pm-ribbon,
+.pm-token i,
+.pm-with::before {
+  --rb: var(--card-lo);
+  --rb-2: color-mix(in srgb, var(--card-lo) 72%, #000);
+  --notch: 0.72em;
+  background:
+    linear-gradient(to bottom right, var(--rb-2) 48%, transparent 52%) left bottom / 50.5% var(--notch) no-repeat,
+    linear-gradient(to bottom left, var(--rb-2) 48%, transparent 52%) right bottom / 50.5% var(--notch) no-repeat,
+    linear-gradient(var(--rb), var(--rb-2)) top / 100% calc(100% - var(--notch) + 0.5px) no-repeat;
+}
+
+.pm-ribbon {
+  position: absolute;
+  z-index: 5;
+  top: -0.22em;
+  left: 1.75em;
+  width: 1.9em;
+  height: 3.5em;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+  opacity: 0;
+  transition:
+    transform var(--t-settle) var(--ease-settle),
+    opacity var(--t-quick) ease;
+}
+
+/* A card that is raised, or any card where there is no hover, shows where its ribbon goes. */
+.pm-slot.is-up .pm-ribbon {
+  --rb: rgba(8, 14, 13, 0.34);
+  --rb-2: rgba(8, 14, 13, 0.34);
+  transform: scaleY(0.5);
+  opacity: 1;
+}
+
+@media (max-width: 619px), (hover: none) {
+  .pm-ribbon {
+    --rb: rgba(8, 14, 13, 0.3);
+    --rb-2: rgba(8, 14, 13, 0.3);
+    transform: scaleY(0.5);
+    opacity: 1;
+  }
+}
+
+.pm-slot.is-marking .pm-ribbon {
+  --rb: rgba(8, 14, 13, 0.5);
+  --rb-2: rgba(8, 14, 13, 0.5);
+  transform: scaleY(0.78);
+}
+
+.pm-slot.is-marked .pm-ribbon {
+  --rb: var(--card-lo);
+  --rb-2: color-mix(in srgb, var(--card-lo) 72%, #000);
+  transform: none;
+  opacity: 1;
+  filter: drop-shadow(0 0.1em 0.12em rgba(0, 0, 0, 0.45));
+  transition:
+    transform var(--t-spring) var(--ease-pop),
+    opacity var(--t-quick) ease;
+}
+
+/* Pressing a marked ribbon takes it away, and it draws back a little to say so. */
+.pm-slot.is-marked.is-marking .pm-ribbon {
+  transform: scaleY(0.86);
+  transition-duration: var(--t-settle), var(--t-quick);
+  transition-timing-function: var(--ease-settle), ease;
+}
+
+/* The ribbon that flies to the bookmarked pill when a card is marked. */
+.pm-token {
+  position: fixed;
+  z-index: 80;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  font-size: 10px;
+}
+
+.pm-token i {
+  position: absolute;
+  left: -0.8em;
+  top: -1.3em;
+  width: 1.6em;
+  height: 2.6em;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+/* On a card page the chip in the bar marks the card, and the ribbon shows on its With card. */
+.pm-mark-chip svg {
+  stroke-width: 1.6;
+}
+
+.pm-mark-chip[aria-pressed="true"] {
+  color: #ffffff;
+}
+
+.pm-mark-chip[aria-pressed="true"] svg {
+  fill: var(--card-hi);
+  stroke: var(--card-hi);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--card-c) 72%, transparent));
+}
+
+@media (scripting: none) {
+  .pm-ribbon,
+  .pm-mark-chip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-ribbon,
+  .pm-with::before {
+    transition: none !important;
+  }
 }
 
 /* ---------- Segmented switch: one of two layouts ---------- */

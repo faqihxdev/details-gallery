@@ -4,6 +4,7 @@ import { DECK, getAdjacentCards, getCard } from '@/cards/deck';
 import { getCardTheme } from '@/cards/card-theme';
 import BackChip from '@/components/BackChip.astro';
 import SoundChip from '@/components/SoundChip.astro';
+import { BOOKMARK_PATH } from '@/lib/bookmarks';
 import '@/styles/pair.css';
 import '@/styles/kit.css';
 
@@ -139,6 +140,19 @@ const jsonLd = [
     <div class="pm-bar-right">
       <button
         type="button"
+        class="pm-chip pm-chip-icon pm-mark-chip"
+        data-pm-mark={card.slug}
+        aria-pressed="false"
+        title="Bookmark"
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d={BOOKMARK_PATH}></path>
+        </svg>
+        <span>Bookmark</span>
+      </button>
+
+      <button
+        type="button"
         class="pm-chip"
         data-pm-notes-btn
         aria-expanded="false"
@@ -147,7 +161,7 @@ const jsonLd = [
         Notes
       </button>
 
-      <SoundChip />
+      <SoundChip compact />
     </div>
   </header>
 

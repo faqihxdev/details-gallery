@@ -6,6 +6,7 @@
  * - Real <a href="/details/..."> links preserved for SEO, keyboard & native browser navigation
  */
 
+import { bookmarks, onBookmarksElsewhere, setBookmark } from './bookmarks';
 import { isLanding, takeOff, whenLanded } from './flight';
 import { onTilt, tilt } from './tilt';
 import { panAt, playTactile } from './tactile-audio';
@@ -67,6 +68,8 @@ interface CardBody {
    *  of tilt restyles five leaves instead of the card and its animated miniature. */
   light: HTMLElement[];
   shadow: HTMLElement;
+  /** Carries the bookmark button over the card's ribbon, wherever the card is. */
+  box: HTMLElement | null;
   w: number;
   h: number;
   x: Spring;
@@ -100,6 +103,7 @@ interface CardBody {
   lastC: string;
   lastS: string;
   lastF: string;
+  lastB: string;
   lastO: number;
   lastCrisp: boolean;
   lastLit: boolean;
@@ -130,6 +134,10 @@ interface CardItem {
   index: number;
   slot: HTMLElement;
   hit: HTMLAnchorElement;
+  /** The bookmark button of the full deck, and the one inside the card on a phone. */
+  mark: HTMLButtonElement | null;
+  phoneMark: HTMLButtonElement | null;
+  marked: boolean;
   body: CardBody;
   vis: boolean;
   pose: Pose | null;
@@ -173,12 +181,13 @@ export function mountDeck(): void {
 
   const bodies: CardBody[] = [];
 
-  function mkBody(el: HTMLElement, card: HTMLElement, shadow: HTMLElement): CardBody {
+  function mkBody(el: HTMLElement, card: HTMLElement, shadow: HTMLElement, box: HTMLElement | null): CardBody {
     const b: CardBody = {
       el,
       card,
       light: Array.from(card.querySelectorAll<HTMLElement>('.pm-foil-base, .pm-foil-tex, .pm-foil-glare, .pm-art-sheen, .pm-art-glint, .pm-lit')),
       shadow,
+      box,
       w: 0,
       h: 0,
       x: new Spring(0, 230, 25, 0.05),
@@ -211,6 +220,7 @@ export function mountDeck(): void {
       lastC: '',
       lastS: '',
       lastF: '',
+      lastB: '',
       lastO: -1,
       lastCrisp: false,
       lastLit: false,
@@ -261,8 +271,10 @@ export function mountDeck(): void {
     const card = slot.querySelector<HTMLElement>('.pm-card')!;
     const shadow = slot.querySelector<HTMLElement>('.pm-shadow')!;
     const hit = hits[index];
+    const slug = slot.dataset.slug || '';
+    const mark = hitsEl.querySelector<HTMLButtonElement>(`.pm-mark[data-mark="${slug}"]`);
     return {
-      slug: slot.dataset.slug || '',
+      slug,
       category: slot.dataset.category || '',
       rank: 1,
       hay: {
@@ -275,7 +287,10 @@ export function mountDeck(): void {
       index,
       slot,
       hit,
-      body: mkBody(slot, card, shadow),
+      mark,
+      phoneMark: slot.querySelector<HTMLButtonElement>('.pm-mobile-mark'),
+      marked: false,
+      body: mkBody(slot, card, shadow, mark?.parentElement ?? null),
       vis: true,
       pose: null,
       k: index,
@@ -371,6 +386,13 @@ export function mountDeck(): void {
     if (c !== b.lastC) {
       b.card.style.transform = c;
       b.lastC = c;
+    }
+    if (b.box) {
+      const m = c ? `${t} translate3d(0,${(-L).toFixed(2)}px,0) scale(${(1 + P).toFixed(4)})` : t;
+      if (m !== b.lastB) {
+        b.box.style.transform = m;
+        b.lastB = m;
+      }
     }
 
     const sh = `${(L * 0.25).toFixed(1)},${(L * 0.95).toFixed(1)},${(1 + L * 0.003).toFixed(3)},${clamp(1 - L * 0.022, 0.4, 1).toFixed(2)}`;
@@ -643,6 +665,7 @@ export function mountDeck(): void {
       c.slot.dataset.filtered = p ? 'false' : 'true';
       b.w = L.cw;
       b.h = L.ch;
+      if (b.box) b.box.hidden = !p;
       if (!p) {
         c.hit.hidden = true;
         const h = hide || from || { x: b.x.t, y: b.y.t };
@@ -778,6 +801,7 @@ export function mountDeck(): void {
       b.ry.t = 0;
       b.rz.t = 0;
       b.foil.t = 0;
+      prev.slot.classList.remove('is-up');
       window.clearTimeout(prev.zt);
       prev.zt = window.setTimeout(() => {
         if (hovered !== prev) prev.slot.style.zIndex = String(prev.k + 1);
@@ -794,6 +818,7 @@ export function mountDeck(): void {
       b.gx = 0;
       b.gy = 0;
       b.lift.v += 90;
+      c.slot.classList.add('is-up');
       window.clearTimeout(c.zt);
       c.slot.style.zIndex = '999';
       if (!quiet && gal) {
@@ -874,7 +899,9 @@ export function mountDeck(): void {
       if (hovered !== c) setHover(c);
       aimHover(c, pe);
     });
-    on(c.hit, 'pointerleave', () => {
+    on(c.hit, 'pointerleave', (e) => {
+      // The ribbon is part of the card: a pointer that moves onto it has not left.
+      if (c.mark && (e as PointerEvent).relatedTarget === c.mark) return;
       if (hovered === c && !c.slot.classList.contains('is-focus')) setHover(null);
     });
     on(c.hit, 'focus', () => {
@@ -887,8 +914,9 @@ export function mountDeck(): void {
       c.body.mx = 0.64;
       c.body.my = 0.34;
     });
-    on(c.hit, 'blur', () => {
+    on(c.hit, 'blur', (e) => {
       c.slot.classList.remove('is-focus');
+      if (c.mark && (e as FocusEvent).relatedTarget === c.mark) return;
       if (hovered === c) setHover(null);
     });
     // A press dips the card before it leaves, so the click has weight. It goes down
@@ -936,6 +964,170 @@ export function mountDeck(): void {
       if (!me.metaKey && !me.ctrlKey && !me.shiftKey && !me.altKey && flies(c.hit)) takeOff(c.body.card);
     });
   }
+
+  // --- Bookmarks: a ribbon marks a card to come back to, and one pill deals only those ---
+  const marksPill = filtersEl.querySelector<HTMLElement>('[data-cat="Bookmarked"]');
+  const marksCount = marksPill?.querySelector<HTMLElement>('[data-pm-marks-count]') ?? null;
+  const noMarksEl = field.querySelector<HTMLElement>('[data-pm-nomarks]');
+  const saidEl = field.querySelector<HTMLElement>('[data-pm-said]');
+  let marksTimer = 0;
+
+  function showMark(c: CardItem) {
+    c.slot.classList.toggle('is-marked', c.marked);
+    for (const btn of [c.mark, c.phoneMark]) {
+      if (!btn) continue;
+      btn.setAttribute('aria-pressed', String(c.marked));
+      btn.title = c.marked ? 'Remove bookmark' : 'Bookmark';
+    }
+  }
+
+  function showCount(bump = false) {
+    if (!marksPill || !marksCount) return;
+    const n = cards.filter((c) => c.marked).length;
+    marksCount.textContent = String(n);
+    marksPill.classList.toggle('has-marks', n > 0);
+    marksPill.setAttribute('aria-label', n === 1 ? 'Bookmarked, 1 card' : `Bookmarked, ${n} cards`);
+    if (!bump || reduce) return;
+    for (const part of Array.from(marksPill.children)) {
+      part.animate([{ transform: 'translateY(-3px) scale(1.35)' }, { transform: 'none' }], {
+        duration: 420,
+        easing: 'cubic-bezier(0.3, 1.5, 0.5, 1)',
+      });
+    }
+  }
+
+  function readMarks() {
+    const kept = bookmarks();
+    for (const c of cards) {
+      c.marked = Boolean(c.mark) && kept.has(c.slug);
+      showMark(c);
+    }
+    showCount();
+  }
+
+  /** A small ribbon leaves the card for the pill, which is where bookmarked cards are found. */
+  function sendRibbon(c: CardItem, done: () => void) {
+    const ribbon = c.slot.querySelector<HTMLElement>('.pm-ribbon');
+    if (reduce || !ribbon || !marksPill) {
+      done();
+      return;
+    }
+    const from = ribbon.getBoundingClientRect();
+    const pill = marksPill.getBoundingClientRect();
+    const row = (marksPill.closest<HTMLElement>('[data-pm-scroll]') ?? filtersEl!).getBoundingClientRect();
+    const fx = from.left + from.width / 2;
+    const fy = from.top + from.height / 2;
+    const dx = clamp(pill.left + pill.width / 2, row.left + 12, row.right - 12) - fx;
+    const dy = pill.top + pill.height / 2 - fy;
+
+    const token = document.createElement('i');
+    const inner = document.createElement('i');
+    token.className = 'pm-token';
+    token.setAttribute('aria-hidden', 'true');
+    token.style.left = `${fx.toFixed(1)}px`;
+    token.style.top = `${fy.toFixed(1)}px`;
+    for (const name of ['--card-c', '--card-lo']) token.style.setProperty(name, c.slot.style.getPropertyValue(name));
+    token.append(inner);
+    document.body.append(token);
+
+    // Across at an even pace and up quickly, which bends the path into an arc.
+    const duration = clamp(Math.hypot(dx, dy) * 0.5 + 300, 380, 640);
+    token.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${dx.toFixed(1)}px)` }], {
+      duration,
+      easing: 'cubic-bezier(0.45, 0, 0.55, 1)',
+      fill: 'forwards',
+    });
+    const flight = inner.animate(
+      [
+        { transform: 'translateY(0) scale(1)', opacity: 1 },
+        { opacity: 1, offset: 0.8 },
+        { transform: `translateY(${dy.toFixed(1)}px) scale(0.5)`, opacity: 0 },
+      ],
+      { duration, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'forwards' },
+    );
+    const land = () => {
+      token.remove();
+      if (!destroyed) done();
+    };
+    flight.finished.then(land, land);
+  }
+
+  function redealMarks() {
+    setHover(null, true);
+    recompute();
+    announce();
+    const pt = pillPoint(marksPill);
+    applyLayout({ stagger: 26, from: pt, hide: pt });
+  }
+
+  function toggleMark(c: CardItem, from: HTMLElement) {
+    c.marked = !c.marked;
+    setBookmark(c.slug, c.marked);
+    showMark(c);
+    const title = c.slot.dataset.title || 'this card';
+    if (saidEl) saidEl.textContent = c.marked ? `Bookmarked ${title}.` : `Removed the bookmark from ${title}.`;
+    playTactile(from, c.marked ? 'lift' : 'drop', 1, c.pose && !isMobile() ? panOfX(c.pose.x) : undefined);
+
+    // The card answers: it jumps and flashes when marked, and sags when the ribbon goes.
+    if (c.pose && !isMobile() && !reduce) {
+      const b = c.body;
+      b.lift.v += c.marked ? 170 : -90;
+      b.rz.v += c.marked ? -55 : 30;
+      if (c.marked) b.foil.v += 6;
+      wake();
+    }
+
+    if (c.marked) sendRibbon(c, () => showCount(true));
+    else showCount(true);
+
+    // Among the bookmarked cards, one that loses its ribbon leaves once the ribbon has gone.
+    if (filter !== 'Bookmarked') return;
+    window.clearTimeout(marksTimer);
+    marksTimer = window.setTimeout(redealMarks, 300);
+  }
+
+  for (const c of cards) {
+    const mark = c.mark;
+    if (mark) {
+      on(mark, 'click', () => toggleMark(c, mark));
+      on(mark, 'pointerenter', (e) => {
+        const pe = e as PointerEvent;
+        if (pe.pointerType === 'touch') return;
+        c.slot.classList.add('is-marking');
+        setHover(c);
+        aimHover(c, pe);
+      });
+      on(mark, 'pointermove', (e) => {
+        const pe = e as PointerEvent;
+        if (pe.pointerType !== 'touch') aimHover(c, pe);
+      });
+      on(mark, 'pointerleave', (e) => {
+        c.slot.classList.remove('is-marking');
+        if ((e as PointerEvent).relatedTarget === c.hit) return;
+        if (hovered === c && !mark.matches(':focus-visible')) setHover(null);
+      });
+      on(mark, 'focus', () => {
+        if (!mark.matches(':focus-visible')) return;
+        c.slot.classList.add('is-marking');
+        setHover(c);
+        c.body.ry.t = -3.5;
+        c.body.rx.t = 2.5;
+        c.body.mx = 0.3;
+        c.body.my = 0.2;
+      });
+      on(mark, 'blur', () => {
+        c.slot.classList.remove('is-marking');
+        if (hovered === c && !c.hit.matches(':hover')) setHover(null);
+      });
+    }
+    const phoneMark = c.phoneMark;
+    if (phoneMark) on(phoneMark, 'click', () => toggleMark(c, phoneMark));
+  }
+
+  const stopMarks = onBookmarksElsewhere(() => {
+    readMarks();
+    if (filter === 'Bookmarked') redealMarks();
+  });
 
   // The pointer anywhere over the field lights the cards it is near.
   on(field, 'pointermove', (e) => {
@@ -1000,6 +1192,8 @@ export function mountDeck(): void {
       refilter(btn.dataset.cat || 'All');
     });
   }
+  const showAllEl = field.querySelector<HTMLElement>('[data-pm-show-all]');
+  if (showAllEl) on(showAllEl, 'click', () => refilter('All'));
 
   const segButtons = Array.from(segEl.querySelectorAll<HTMLButtonElement>('button[data-mode]'));
   function setMode(next: 'spread' | 'hand', quiet = false) {
@@ -1044,7 +1238,8 @@ export function mountDeck(): void {
   function recompute() {
     for (const c of cards) {
       c.rank = tokens.length ? scoreOf(c) : 1;
-      c.vis = (filter === 'All' || c.category === filter) && c.rank > 0;
+      const dealt = filter === 'All' || (filter === 'Bookmarked' ? c.marked : c.category === filter);
+      c.vis = dealt && c.rank > 0;
     }
   }
 
@@ -1058,8 +1253,10 @@ export function mountDeck(): void {
   function announce() {
     const n = cards.filter((c) => c.vis).length;
     const searching = tokens.length > 0;
+    const noMarks = n === 0 && !searching && filter === 'Bookmarked';
+    if (noMarksEl) noMarksEl.hidden = !noMarks;
     if (noMatchEl) {
-      noMatchEl.hidden = n > 0;
+      noMatchEl.hidden = n > 0 || noMarks;
       const quoted = noMatchEl.querySelector('[data-pm-nomatch-q]');
       if (quoted) quoted.textContent = searchInput?.value.trim() ?? '';
     }
@@ -1252,6 +1449,7 @@ export function mountDeck(): void {
     searchInput.value = reqQuery;
     tokens = normalise(reqQuery).split(' ').filter(Boolean);
   }
+  readMarks();
   recompute();
   announce();
 
@@ -1309,6 +1507,9 @@ export function mountDeck(): void {
     destroyed = true;
     if (raf) cancelAnimationFrame(raf);
     window.clearTimeout(landTimer);
+    window.clearTimeout(marksTimer);
+    stopMarks();
+    for (const token of Array.from(document.querySelectorAll('.pm-token'))) token.remove();
     for (const timer of phoneTimers) window.clearTimeout(timer);
     if (phoneFrame) cancelAnimationFrame(phoneFrame);
     phoneObserver.disconnect();

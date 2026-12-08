@@ -63,6 +63,56 @@
   outline: none;
 }
 
+/* The bookmark button rides in a box the size of its card, which the deck moves with the
+   card (deck.ts), so the button stays on the ribbon while the card is raised or turned. */
+.pm-mark-box {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--cw);
+  height: calc(var(--cw) * 1.4);
+  font-size: calc(var(--cw) / 20);
+  pointer-events: none;
+}
+
+.pm-mark-box[hidden] {
+  display: none;
+}
+
+.pm-mark,
+.pm-mobile-mark {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pm-mark {
+  left: 0.95em;
+  top: -0.22em;
+  width: 3.5em;
+  height: 4em;
+  border-radius: 0.5em;
+  pointer-events: auto;
+}
+
+.pm-mark::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
+.pm-mark:focus-visible {
+  outline: 2px solid var(--mat-focus);
+  outline-offset: 1px;
+}
+
+.pm-mobile-mark {
+  display: none;
+}
+
 .pm-shadow {
   position: absolute;
   inset: 3% 4% 0;
@@ -319,6 +369,28 @@
     inset: 0;
     z-index: 10;
     border-radius: inherit;
+  }
+
+  /* 44 px square over the ribbon, in the card's top corner. */
+  .pm-mobile-mark {
+    display: block;
+    z-index: 11;
+    left: calc(2.7em - 22px);
+    top: -4px;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+  }
+
+  .pm-mobile-mark:focus-visible {
+    outline: 2px solid var(--mat-focus);
+    outline-offset: -4px;
+  }
+}
+
+@media (scripting: none) {
+  .pm-mobile-mark {
+    display: none;
   }
 }
 

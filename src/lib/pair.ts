@@ -6,6 +6,7 @@
  */
 
 import { isActive, onActivity, touchActivity } from './activity';
+import { isBookmarked, onBookmarksElsewhere, setBookmark } from './bookmarks';
 import { isLanding, whenLanded } from './flight';
 import { onTilt, tilt } from './tilt';
 import { playTactile } from './tactile-audio';
@@ -73,6 +74,35 @@ export function mountPair(): void {
         notesBtn.focus();
       }
     });
+  }
+
+  // --- Bookmark: the chip in the bar marks this card, and a ribbon shows on its With card ---
+  const markChip = document.querySelector<HTMLButtonElement>('[data-pm-mark]');
+  const markSlug = markChip?.dataset.pmMark ?? '';
+  const showMark = () => {
+    if (!markChip) return;
+    const marked = isBookmarked(markSlug);
+    markChip.setAttribute('aria-pressed', String(marked));
+    markChip.title = marked ? 'Remove bookmark' : 'Bookmark';
+    markChip.closest('.pm-mat')?.classList.toggle('is-marked', marked);
+  };
+  if (markChip && markSlug) {
+    showMark();
+    on(markChip, 'click', () => {
+      const marked = !isBookmarked(markSlug);
+      setBookmark(markSlug, marked);
+      showMark();
+      playTactile(markChip, marked ? 'lift' : 'drop');
+      if (reduce) return;
+      markChip.querySelector('svg')?.animate([{ transform: 'translateY(-2px) scale(1.4)' }, { transform: 'none' }], {
+        duration: 420,
+        easing: 'cubic-bezier(0.3, 1.5, 0.5, 1)',
+      });
+      // The With card catches the light as its ribbon drops.
+      if (marked) flash = 0.35;
+      touchActivity();
+    });
+    listeners.push(onBookmarksElsewhere(showMark));
   }
 
   // --- Enhance Without / With cards with foil + grain layers ---

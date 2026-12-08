@@ -156,6 +156,44 @@
   animation: pm-deal-right var(--t-deal) 55ms var(--ease-settle) both;
 }
 
+/* The bookmark ribbon (see Bookmark in mat.css). On a With card it is short: it stops
+   before the window, which is live. */
+.pm-pair-card.pm-with::before {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  top: -3px;
+  left: 28px;
+  width: 22px;
+  height: 20px;
+  --notch: 7px;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+  opacity: 0;
+  transition:
+    transform var(--t-settle) var(--ease-settle),
+    opacity var(--t-quick) ease;
+}
+
+.pm-mat.is-marked .pm-pair-card.pm-with::before {
+  transform: none;
+  opacity: 1;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45));
+  transition:
+    transform var(--t-spring) var(--ease-pop),
+    opacity var(--t-quick) ease;
+}
+
+@media (max-width: 440px) {
+  .pm-pair-card.pm-with::before {
+    left: 22px;
+    width: 18px;
+    height: 15px;
+    --notch: 5px;
+  }
+}
+
 .pm-card-grain {
   position: absolute;
   inset: 0;
