@@ -235,26 +235,30 @@
 </p>
 
 <style>
-  /* The headroom above the toolbar is where labels open. */
+  /* Vertically center the toolbar showcase inside the portrait card art window. */
   .toolbar-bed {
+    flex: 1 1 auto;
     display: grid;
     place-items: center;
-    padding: 40px 0 6px;
+    padding: 56px 0 18px;
   }
 
   .toolbar {
     display: flex;
-    padding: 0 6px;
-    border-radius: 14px;
-    background: linear-gradient(180deg, #dfdbd1 0%, #e6e2da 32%, #ebe8e0 100%);
-    box-shadow: var(--fn-shadow-well-shallow);
+    padding: 4px 8px;
+    border-radius: 15px;
+    background: #dfe3e6;
+    box-shadow: inset 0 0 0 1px #cdd3d8;
     user-select: none;
     -webkit-user-select: none;
     touch-action: manipulation;
   }
 
   :global(.specimen-with) .toolbar {
-    background: linear-gradient(180deg, #e8e4db 0%, #efece5 32%, #f3f0e9 100%);
+    background: #eef3f8;
+    box-shadow:
+      inset 0 0 0 1px #d7e0eb,
+      0 8px 20px -10px rgba(16, 30, 52, 0.14);
   }
 
   /* Slots touch, so a pointer sweeping the row is always over exactly one tool. */
@@ -339,9 +343,8 @@
 
   .tool[aria-pressed='true'] .tool-cap {
     transform: translateY(1px);
-    background:
-      linear-gradient(180deg, #f3f0e9 0%, #f8f5ef 100%) padding-box,
-      var(--fn-keycap-rim) border-box;
+    background: color-mix(in srgb, var(--dot) 12%, #ffffff) padding-box,
+      color-mix(in srgb, var(--dot) 44%, transparent) border-box;
     box-shadow: var(--fn-shadow-keycap-press);
   }
 
@@ -431,10 +434,10 @@
     display: none;
   }
 
-  @media (min-width: 720px) {
+  @media (min-width: 820px) {
     .gauge-gap {
       display: block;
-      min-height: 36px;
+      min-height: 38px;
     }
   }
 

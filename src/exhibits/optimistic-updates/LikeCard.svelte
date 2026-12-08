@@ -122,6 +122,8 @@
     </div>
   </div>
 
+  <div class="post-media" aria-hidden="true"></div>
+
   <p class="post-body">{POST.body}</p>
 
   <div class="post-actions">
@@ -187,14 +189,37 @@
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    background: linear-gradient(180deg, #e3dfd5 0%, #eeebe4 100%);
-    box-shadow:
-      inset 0 1px 2px hsl(var(--fn-shadow-hue) / 0.18),
-      inset 0 0 0 1px hsl(var(--fn-shadow-hue) / 0.08),
-      0 1px 0 rgb(255 255 255 / 0.92);
+    background: linear-gradient(145deg, #c1c8d0, #96a0ac);
+    color: #ffffff;
     font-size: 0.8125rem;
     font-weight: 700;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.02em;
+  }
+
+  :global(.specimen-with) .avatar {
+    background: linear-gradient(145deg, var(--pm-hi), var(--pm-c));
+    box-shadow: 0 4px 10px color-mix(in srgb, var(--pm-c) 32%, transparent);
+  }
+
+  .post-media {
+    flex: 1 1 110px;
+    min-height: 108px;
+    border-radius: 12px;
+    background:
+      radial-gradient(circle at 74% 30%, rgba(255, 255, 255, 0.85) 0 18px, transparent 19px),
+      linear-gradient(160deg, #dde2e7, #ced4db);
+    box-shadow: inset 0 0 0 1px rgba(18, 28, 42, 0.08);
+  }
+
+  :global(.specimen-with) .post-media {
+    background:
+      radial-gradient(circle at 74% 30%, #ffffff 0 18px, transparent 19px),
+      linear-gradient(
+        160deg,
+        color-mix(in srgb, var(--pm-c) 24%, #ffffff),
+        color-mix(in srgb, var(--pm-hi) 16%, #f4f7fb)
+      );
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pm-c) 18%, transparent);
   }
 
   .author {
@@ -255,16 +280,16 @@
 
   .like[aria-pressed='true'] {
     background:
-      linear-gradient(180deg, #ffffff 0%, #fff8f6 58%, #fdeeea 100%) padding-box,
-      linear-gradient(180deg, rgb(255 214 205 / 0.95) 0%, rgb(220 59 36 / 0.6) 100%) border-box;
+      linear-gradient(
+        180deg,
+        #ffffff 0%,
+        color-mix(in srgb, var(--dot) 10%, #ffffff) 100%
+      ) padding-box,
+      color-mix(in srgb, var(--dot) 52%, transparent) border-box;
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 1),
-      inset 0 -1px 0 rgb(220 59 36 / 0.06),
-      0 1px 0 #f0c2b8,
-      0 2px 0 #e2a195,
-      0 2.5px 1.5px rgb(150 40 22 / 0.2),
-      0 5px 8px -2px rgb(190 50 28 / 0.16),
-      0 11px 16px -8px rgb(190 50 28 / 0.14);
+      inset 0 1px 0 #ffffff,
+      0 2px 0 color-mix(in srgb, var(--dot) 35%, #cfd6de),
+      0 6px 14px -4px color-mix(in srgb, var(--dot) 28%, transparent);
   }
 
   .like:active,
@@ -280,7 +305,7 @@
   .like.is-pending:hover {
     transform: translateY(1.5px);
     background:
-      linear-gradient(180deg, #f1eee7 0%, #f5f2ec 100%) padding-box,
+      linear-gradient(180deg, #eaedf1 0%, #eef1f5 100%) padding-box,
       var(--fn-keycap-rim) border-box;
     box-shadow: var(--fn-shadow-keycap-press);
     cursor: progress;

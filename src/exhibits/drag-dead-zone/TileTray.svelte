@@ -384,9 +384,10 @@
 
 <style>
   .tray-bed {
+    flex: 1 1 auto;
     display: grid;
     place-items: center;
-    padding: 12px 0 6px;
+    padding: 20px 0 12px;
   }
 
   .tray {
@@ -396,16 +397,19 @@
     gap: 8px;
     width: 100%;
     max-width: 344px;
-    padding: 8px;
+    padding: 10px;
     border-radius: 18px;
-    background: linear-gradient(180deg, #dfdbd1 0%, #e6e2da 32%, #ebe8e0 100%);
-    box-shadow: var(--fn-shadow-well-shallow);
+    background: #dfe3e6;
+    box-shadow: inset 0 0 0 1px #cdd3d8;
     user-select: none;
     -webkit-user-select: none;
   }
 
   :global(.specimen-with) .tray {
-    background: linear-gradient(180deg, #e8e4db 0%, #efece5 32%, #f3f0e9 100%);
+    background: #eef3f8;
+    box-shadow:
+      inset 0 0 0 1px #d7e0eb,
+      0 8px 20px -10px rgba(16, 30, 52, 0.14);
   }
 
   /* The button is the hit area and carries the slide; its face carries the
@@ -440,7 +444,7 @@
     align-content: center;
     justify-items: center;
     gap: 6px;
-    height: 66px;
+    height: 74px;
     border: 1px solid transparent;
     border-radius: 10px;
     background:
@@ -495,11 +499,8 @@
   }
 
   .tile[aria-pressed='true'] .tile-lamp {
-    background: var(--fn-led-coral-bg);
-    box-shadow:
-      inset 0 0.5px 0.5px rgb(255 255 255 / 0.6),
-      0 0 0 1px rgb(150 26 10 / 0.34),
-      0 0 5px 1px rgb(220 59 36 / 0.4);
+    background: var(--dot);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--dot) 60%, transparent);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -545,9 +546,9 @@
     width: calc(var(--zone) * 2);
     height: calc(var(--zone) * 2);
     margin: calc(var(--zone) * -1) 0 0 calc(var(--zone) * -1);
-    border: 1.25px dashed rgb(36 86 214 / 0.8);
+    border: 1.5px dashed color-mix(in srgb, var(--aim) 85%, transparent);
     border-radius: 50%;
-    background: rgb(36 86 214 / 0.1);
+    background: color-mix(in srgb, var(--aim) 12%, transparent);
     opacity: 0;
     pointer-events: none;
     transition:
@@ -563,7 +564,7 @@
     border-style: solid;
     border-color: var(--aim);
     background: var(--aim-strong);
-    box-shadow: 0 0 0 5px rgb(36 86 214 / 0.12);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--aim) 14%, transparent);
     opacity: 1;
   }
 
@@ -590,10 +591,10 @@
     display: none;
   }
 
-  @media (min-width: 720px) {
+  @media (min-width: 820px) {
     .gauge-gap {
       display: block;
-      min-height: 36px;
+      min-height: 38px;
     }
   }
 

@@ -424,9 +424,11 @@
 <style>
   .stage {
     position: relative;
+    flex: 1 1 auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    gap: 8px;
+    gap: 10px;
+    align-content: center;
     user-select: none;
     -webkit-user-select: none;
   }
@@ -438,21 +440,22 @@
   }
 
   .menu {
-    gap: 3px;
+    gap: 4px;
   }
 
   .submenu {
     grid-auto-rows: 1fr;
     align-content: stretch;
     border: 0;
-    border-radius: 12px;
-    background: linear-gradient(180deg, #dfdbd1 0%, #e6e2da 32%, #ebe8e0 100%);
-    box-shadow: var(--fn-shadow-well-shallow);
+    border-radius: 13px;
+    background: #e1e5e8;
+    box-shadow: inset 0 0 0 1px #cfd5da;
     overflow: hidden;
   }
 
   :global(.specimen-with) .submenu {
-    background: linear-gradient(180deg, #e8e4db 0%, #efece5 32%, #f3f0e9 100%);
+    background: #f1f5fa;
+    box-shadow: inset 0 0 0 1px #dbe3ee;
   }
 
   .submenu li {
@@ -507,20 +510,24 @@
   }
 
   .menu-item[aria-expanded='true'] {
-    background: var(--fn-keycap-dark-bg);
-    color: #fcfbf8;
+    background: #596268;
+    color: #ffffff;
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.22),
-      inset 0 -1px 0 rgb(0 0 0 / 0.45),
-      0 1px 0 #0a0b0c,
-      0 2px 4px rgb(20 20 22 / 0.28),
-      0 5px 8px -4px rgb(20 20 22 / 0.3);
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      0 2px 6px rgba(16, 26, 40, 0.16);
+  }
+
+  :global(.specimen-with) .menu-item[aria-expanded='true'] {
+    background: linear-gradient(155deg, var(--pm-hi), var(--pm-c) 56%, var(--pm-k));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      0 4px 12px color-mix(in srgb, var(--pm-c) 34%, transparent);
   }
 
   .menu-item.is-held {
     outline: 1.5px dashed var(--aim);
     outline-offset: -3px;
-    background: rgb(36 86 214 / 0.06);
+    background: var(--aim-soft);
   }
 
   .chev {
@@ -572,7 +579,7 @@
   }
 
   .aim-area {
-    fill: rgb(36 86 214 / 0.08);
+    fill: color-mix(in srgb, var(--aim) 10%, transparent);
     stroke: var(--aim);
     stroke-width: 1.25;
     stroke-dasharray: 4 3.5;
@@ -580,7 +587,7 @@
   }
 
   .aim.is-holding {
-    filter: drop-shadow(0 0 5px rgb(36 86 214 / 0.26));
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--aim) 30%, transparent));
   }
 
   .aim.is-holding .aim-area {

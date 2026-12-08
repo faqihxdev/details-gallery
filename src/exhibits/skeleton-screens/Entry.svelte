@@ -65,11 +65,11 @@
 
 <style>
   .entry {
-    --putty: linear-gradient(180deg, #e0dbd0 0%, #e8e4db 100%);
+    --putty: linear-gradient(180deg, #dbe2ec 0%, #e4eaf2 100%);
     display: grid;
-    gap: 10px;
+    gap: 11px;
     min-width: 0;
-    padding: 16px;
+    padding: 18px;
   }
 
   .entry-head {
@@ -85,14 +85,16 @@
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    background: linear-gradient(180deg, #e3dfd5 0%, #eeebe4 100%);
-    box-shadow:
-      inset 0 1px 2px hsl(var(--fn-shadow-hue) / 0.18),
-      inset 0 0 0 1px hsl(var(--fn-shadow-hue) / 0.08),
-      0 1px 0 rgb(255 255 255 / 0.92);
+    background: linear-gradient(145deg, #b8c1cb, #8f99a6);
+    color: #ffffff;
     font-size: 0.8125rem;
     font-weight: 700;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.02em;
+  }
+
+  :global(.specimen-with) .entry-avatar {
+    background: linear-gradient(145deg, var(--pm-hi), var(--pm-c));
+    box-shadow: 0 4px 10px color-mix(in srgb, var(--pm-c) 32%, transparent);
   }
 
   .entry-byline {
@@ -148,7 +150,7 @@
   }
 
   .entry-save[aria-pressed='true'] svg {
-    fill: rgb(220 59 36 / 0.3);
+    fill: color-mix(in srgb, var(--dot) 28%, transparent);
   }
 
   /* Placeholders: each one is drawn over the part it stands in for, so the

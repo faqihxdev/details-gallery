@@ -8,6 +8,8 @@ interface OgCardOptions {
   subtitle?: string;
   description: string;
   badge?: string;
+  accent?: string;
+  accentHi?: string;
   isHome?: boolean;
 }
 
@@ -57,6 +59,8 @@ async function loadFonts(): Promise<SatoriFonts> {
 
 export async function renderOgPng(options: OgCardOptions): Promise<Uint8Array> {
   const fonts = await loadFonts();
+  const accent = options.accent ?? '#0fae6b';
+  const accentHi = options.accentHi ?? '#62e2a7';
 
   const markup = {
     type: 'div',
@@ -114,7 +118,7 @@ export async function renderOgPng(options: OgCardOptions): Promise<Uint8Array> {
                         fontFamily: 'IBM Plex Mono',
                         fontSize: '18px',
                         fontWeight: 500,
-                        color: '#62e2a7',
+                        color: accentHi,
                       },
                       children: options.badge,
                     },
@@ -134,7 +138,7 @@ export async function renderOgPng(options: OgCardOptions): Promise<Uint8Array> {
               justifyContent: 'center',
               boxSizing: 'border-box',
               backgroundColor: '#ffffff',
-              border: '3px solid #0fae6b',
+              border: `3px solid ${accent}`,
               borderRadius: '22px',
               padding: '44px 48px',
               gap: '14px',
@@ -242,7 +246,7 @@ export async function renderOgPng(options: OgCardOptions): Promise<Uint8Array> {
                                 width: '13px',
                                 height: '13px',
                                 borderRadius: '999px',
-                                backgroundColor: '#0fae6b',
+                                backgroundColor: accent,
                               },
                             },
                           },

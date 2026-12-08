@@ -130,14 +130,15 @@
      moving the page. */
   .load-stage {
     position: relative;
+    flex: 1 1 auto;
     display: grid;
     min-width: 0;
   }
 
   .load-column {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     grid-area: 1 / 1;
-    align-content: start;
     gap: 14px;
     min-width: 0;
   }
@@ -154,16 +155,16 @@
   .load-card {
     position: relative;
     min-width: 0;
-    border-radius: 16px;
-    background: linear-gradient(180deg, #ffffff 0%, #fbf9f5 58%, #f5f2eb 100%);
+    border-radius: 15px;
+    background: #e3e7ea;
+    box-shadow: inset 0 0 0 1px #cfd5da;
+  }
+
+  :global(.specimen-with) .load-card {
+    background: #f6f8fc;
     box-shadow:
-      inset 0 1px 0 #ffffff,
-      inset 0 -1px 0 hsl(var(--fn-shadow-hue) / 0.05),
-      0 0 0 1px hsl(var(--fn-shadow-hue) / 0.075),
-      0 1.5px 0 0.5px hsl(34deg 14% 70% / 0.85),
-      0 3px 2px hsl(var(--fn-shadow-hue) / 0.2),
-      0 7px 10px -3px hsl(var(--fn-shadow-hue) / 0.17),
-      0 17px 22px -12px hsl(var(--fn-shadow-hue) / 0.22);
+      inset 0 0 0 1px #dce3ee,
+      0 8px 20px -10px rgba(16, 30, 52, 0.14);
   }
 
   .load-wait {

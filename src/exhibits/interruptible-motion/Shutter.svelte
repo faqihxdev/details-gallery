@@ -137,11 +137,19 @@
 <div class="stage" aria-hidden="true">
   <div class="rail" style:--share={SHUTTER_SHARE} bind:this={railEl}>
     <div class="window">
-      <span class="window-lens"></span>
-      <span class="window-lens"></span>
-      <span class="window-lens"></span>
+      <span class="window-tile"></span>
+      <span class="window-tile"></span>
+      <span class="window-tile"></span>
+      <span class="window-tile"></span>
+      <span class="window-tile is-accent"></span>
+      <span class="window-tile"></span>
     </div>
     <div class="shutter" bind:this={shutterEl}>
+      <span class="shutter-lines">
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
       <span class="shutter-grip"></span>
     </div>
   </div>
@@ -202,89 +210,120 @@
 <p class="vh" aria-live="polite">{statusText}</p>
 
 <style>
-  /* A milled channel. The window on its floor is uncovered as the shutter
-     slides to the far stop. */
+  /* Full-height app drawer preview inside the portrait card window. */
   .stage {
     position: relative;
-    height: 88px;
-    border-radius: 14px;
-    background: linear-gradient(180deg, #dfdbd1 0%, #e6e2da 32%, #ebe8e0 100%);
-    box-shadow: var(--fn-shadow-well-shallow);
+    flex: 1 1 auto;
+    min-height: 214px;
+    border-radius: 13px;
+    background: #dfe2e4;
+    box-shadow: inset 0 0 0 1px #cdd1d4;
+    overflow: hidden;
   }
 
   :global(.specimen-with) .stage {
-    background: linear-gradient(180deg, #e8e4db 0%, #efece5 32%, #f3f0e9 100%);
+    background: #e9eef4;
+    box-shadow: inset 0 0 0 1px #d6dde6;
   }
 
   .rail {
     position: absolute;
-    inset: 8px;
+    inset: 0;
   }
 
   .window {
     position: absolute;
-    inset: 4px auto 4px 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    width: calc(var(--share) * 100% - 8px);
-    border-radius: 8px;
-    background: linear-gradient(180deg, #17181b 0%, #26282c 100%);
-    box-shadow:
-      inset 0 2px 4px rgb(0 0 0 / 0.6),
-      inset 0 0 0 1px rgb(0 0 0 / 0.5),
-      0 1px 0 rgb(255 255 255 / 0.85);
+    inset: 12px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
-  .window-lens {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--fn-led-coral-bg);
-    box-shadow:
-      inset 0 0.5px 0.5px rgb(255 255 255 / 0.6),
-      0 0 0 1px rgb(90 14 4 / 0.7),
-      0 0 6px 1px rgb(220 59 36 / 0.6),
-      0 0 14px 3px rgb(220 59 36 / 0.3);
+  .window-tile {
+    border-radius: 8px;
+    background: #f1f2f3;
+  }
+
+  :global(.specimen-with) .window-tile {
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(20, 34, 54, 0.08);
+  }
+
+  :global(.specimen-with) .window-tile:nth-child(3n + 1) {
+    background: linear-gradient(160deg, #ffffff, color-mix(in srgb, var(--pm-c) 15%, #ffffff));
+  }
+
+  :global(.specimen-with) .window-tile.is-accent {
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--pm-hi) 38%, #ffffff),
+      color-mix(in srgb, var(--pm-c) 24%, #ffffff)
+    );
   }
 
   .shutter {
     position: absolute;
     inset: 0 auto 0 0;
-    display: grid;
-    place-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
     width: calc(var(--share) * 100%);
-    border-radius: 10px;
-    background:
-      url("/grain-satin.png") 0 0 / 128px 128px repeat,
-      radial-gradient(92% 74% at 54% 90%, rgb(255 255 255 / 0.78) 0%, rgb(255 255 255 / 0) 64%),
-      linear-gradient(180deg, #fdfcf8 0%, #f8f6f0 56%, #eeeae1 100%);
+    padding: 16px 22px 16px 15px;
+    border-radius: 13px;
+    background: linear-gradient(155deg, #a7afb4, #828a90);
     box-shadow:
-      inset 0 1px 0.5px #ffffff,
-      inset 0 -1px 1px hsl(var(--fn-shadow-hue) / 0.065),
-      0 0 0 0.75px hsl(var(--fn-shadow-hue) / 0.16),
-      0 1.5px 0 0.5px hsl(34deg 14% 70% / 0.85),
-      0 3px 2px hsl(var(--fn-shadow-hue) / 0.22),
-      0 7px 10px -3px hsl(var(--fn-shadow-hue) / 0.18),
-      0 15px 18px -12px hsl(var(--fn-shadow-hue) / 0.22);
+      4px 0 12px rgba(16, 30, 48, 0.18),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.34);
     transform: translateX(0%);
     will-change: transform;
   }
 
-  /* Three debossed CNC-milled grip grooves: deep shadow channel + lit catchlight lip */
+  :global(.specimen-with) .shutter {
+    background: linear-gradient(155deg, var(--pm-hi), var(--pm-c) 54%, var(--pm-k));
+    box-shadow:
+      6px 0 22px rgba(16, 30, 48, 0.26),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.42);
+  }
+
+  .shutter-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .shutter-lines i {
+    display: block;
+    height: 7px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.78);
+  }
+
+  .shutter-lines i:nth-child(1) {
+    width: 62%;
+    height: 9px;
+    margin-bottom: 4px;
+  }
+
+  .shutter-lines i:nth-child(2) {
+    width: 88%;
+    opacity: 0.62;
+  }
+
+  .shutter-lines i:nth-child(3) {
+    width: 70%;
+    opacity: 0.62;
+  }
+
   .shutter-grip {
-    width: 19px;
-    height: 26px;
-    background: repeating-linear-gradient(
-      90deg,
-      hsl(var(--fn-shadow-hue) / 0.42) 0 1px,
-      hsl(var(--fn-shadow-hue) / 0.14) 1px 2px,
-      rgb(255 255 255 / 0.98) 2px 3px,
-      transparent 3px 8px
-    );
-    mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
-    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    width: 4px;
+    height: 36px;
+    margin-top: -18px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.84);
   }
 
   .gauge {
@@ -299,7 +338,7 @@
   }
 
   .plot-rule {
-    stroke: rgb(32 40 28 / 0.2);
+    stroke: #cfd8e3;
     stroke-width: 1;
     stroke-dasharray: 2 3;
     vector-effect: non-scaling-stroke;
@@ -307,16 +346,15 @@
 
   .plot-line {
     fill: none;
-    stroke: var(--fn-lcd-aim);
-    stroke-width: 1.75;
+    stroke: var(--pm-k);
+    stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
     vector-effect: non-scaling-stroke;
-    filter: drop-shadow(0.9px 1.25px 0.5px rgb(24 32 20 / 0.22));
   }
 
   .gauge-value {
-    min-width: 6.4em;
+    min-width: 6.2em;
     text-align: right;
   }
 
@@ -324,7 +362,7 @@
     display: none;
   }
 
-  @media (min-width: 720px) {
+  @media (min-width: 820px) {
     .gauge-gap {
       display: block;
       min-height: 44px;
@@ -336,25 +374,65 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px 16px;
+    gap: 10px 14px;
   }
 
   .shutter-key {
+    flex: 1 1 130px;
     gap: 9px;
-    padding-left: 13px;
+    border: 0;
+    border-radius: 12px;
+    color: #ffffff;
+    background: #596268;
+    box-shadow: 0 3px 0 #3d454a;
+  }
+
+  :global(.specimen-without) .shutter-key:hover {
+    background: #626c73;
+    box-shadow: 0 3px 0 #3d454a;
+  }
+
+  :global(.specimen-without) .shutter-key:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #3d454a;
+  }
+
+  :global(.specimen-with) .shutter-key {
+    background: var(--pm-k);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      0 3px 0 var(--pm-lo),
+      0 9px 18px color-mix(in srgb, var(--pm-c) 34%, transparent);
+  }
+
+  :global(.specimen-with) .shutter-key:hover {
+    background: var(--pm-k);
+    filter: brightness(1.07);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      0 3px 0 var(--pm-lo),
+      0 9px 18px color-mix(in srgb, var(--pm-c) 34%, transparent);
+  }
+
+  :global(.specimen-with) .shutter-key:active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      0 1px 0 var(--pm-lo),
+      0 4px 8px color-mix(in srgb, var(--pm-c) 28%, transparent);
   }
 
   .key-lamp {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background: var(--fn-led-off-bg);
-    box-shadow: var(--fn-led-off-shadow);
+    background: rgba(255, 255, 255, 0.35);
+    box-shadow: none;
   }
 
   .shutter-key[aria-pressed='true'] .key-lamp {
-    background: var(--fn-led-coral-bg);
-    box-shadow: var(--fn-led-coral-shadow);
+    background: #ffffff;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
   }
 
   .tally {
@@ -366,7 +444,7 @@
   .tally-item {
     display: inline-flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
   }
 
   .status {

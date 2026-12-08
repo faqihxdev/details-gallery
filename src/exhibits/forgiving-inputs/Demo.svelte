@@ -257,39 +257,45 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    justify-content: center;
     flex: 1;
+    padding-top: 28px;
   }
 
   .field-label {
-    font-weight: 600;
+    font-weight: 650;
+    font-size: 0.9375rem;
     letter-spacing: -0.014em;
   }
 
   .field-hint {
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     line-height: 1.45;
   }
 
   .field {
     width: 100%;
-    height: 48px;
+    height: 50px;
     margin-top: 8px;
     padding: 0 14px;
-    border: 1px solid hsl(var(--fn-shadow-hue) / 0.57);
-    border-radius: 11px;
-    background: linear-gradient(180deg, #e9e5dc 0%, #f1eee7 34%, #f5f2ec 100%);
-    box-shadow:
-      inset 0 3px 5px -1px hsl(var(--fn-shadow-hue) / 0.14),
-      inset 0 -1px 0 rgb(255 255 255 / 0.6),
-      0 1px 0 rgb(255 255 255 / 0.95);
+    border: 1.5px solid #cbd3dc;
+    border-radius: 12px;
+    background: #e4e8ec;
+    box-shadow: inset 0 2px 4px rgba(18, 28, 42, 0.08);
     font-family: var(--fn-mono);
     font-size: 1rem;
     font-variant-numeric: tabular-nums;
     caret-color: var(--aim);
     transition:
       border-color 140ms ease,
+      background-color 140ms ease,
       box-shadow 160ms ease;
+  }
+
+  :global(.specimen-with) .field {
+    background: #f3f7fa;
+    border-color: #cfd9e3;
   }
 
   .field:focus-visible {
@@ -297,27 +303,21 @@
     border-color: var(--aim);
     background: #ffffff;
     box-shadow:
-      inset 0 2px 3px -1px hsl(var(--fn-shadow-hue) / 0.12),
       0 0 0 1px var(--aim),
-      0 0 0 4px rgb(36 86 214 / 0.18);
+      0 0 0 4px color-mix(in srgb, var(--aim) 18%, transparent);
   }
 
   .field[aria-invalid='true'] {
     border-color: var(--error);
-    background: linear-gradient(180deg, #f3e3de 0%, #f8ece8 34%, #fbf1ee 100%);
-    box-shadow:
-      inset 0 3px 5px -1px rgb(120 24 16 / 0.14),
-      inset 0 -1px 0 rgb(255 255 255 / 0.6),
-      0 0 0 3px rgb(179 38 30 / 0.12);
+    background: #fdf3f2;
+    box-shadow: 0 0 0 3px rgb(194 40 32 / 0.14);
   }
 
   .field[aria-invalid='true']:focus-visible {
     outline: 2px solid var(--aim);
     outline-offset: 2px;
     background: #fffaf9;
-    box-shadow:
-      inset 0 2px 3px -1px rgb(120 24 16 / 0.12),
-      0 0 0 1px var(--error);
+    box-shadow: 0 0 0 1px var(--error);
   }
 
   .field-feedback {
@@ -372,43 +372,53 @@
   }
 
   .save {
-    min-height: 44px;
-    margin-top: 10px;
+    width: 100%;
+    min-height: 46px;
+    margin-top: 14px;
     margin-bottom: 14px;
     padding: 0 20px;
     border: 0;
-    border-radius: 11px;
-    background: var(--fn-keycap-dark-bg);
-    box-shadow: var(--fn-shadow-keycap-dark);
-    color: #fcfbf8;
-    font-weight: 600;
-    letter-spacing: -0.012em;
+    border-radius: 12px;
+    background: #596268;
+    box-shadow: 0 3px 0 #3d454a;
+    color: #ffffff;
+    font-weight: 650;
+    letter-spacing: -0.01em;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition:
-      transform 380ms var(--fn-spring),
-      box-shadow 200ms var(--fn-settle),
+      transform 90ms ease,
+      box-shadow 90ms ease,
       filter 140ms ease;
+  }
+
+  :global(.specimen-with) .save {
+    background: var(--pm-k);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      0 3px 0 var(--pm-lo),
+      0 9px 18px color-mix(in srgb, var(--pm-c) 34%, transparent);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .save:hover {
-      transform: translateY(-0.5px);
-      filter: brightness(1.12);
+      filter: brightness(1.07);
     }
   }
 
   .save:active {
-    transform: translateY(1.5px);
-    filter: brightness(0.96);
-    box-shadow: var(--fn-shadow-keycap-dark-press);
-    transition:
-      transform 60ms var(--fn-press-ease),
-      box-shadow 60ms var(--fn-press-ease);
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #3d454a;
+  }
+
+  :global(.specimen-with) .save:active {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      0 1px 0 var(--pm-lo);
   }
 
   .form-result {
     width: 100%;
-    margin-top: 14px;
+    margin-top: auto;
   }
 </style>

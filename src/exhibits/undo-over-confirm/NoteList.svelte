@@ -356,27 +356,31 @@
 <style>
   .notes-root {
     position: relative;
-    display: grid;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
     gap: 14px;
     min-width: 0;
   }
 
   /* Holding the full list height leaves a free slot below the rows for the Undo bar. */
   .notes-stage {
-    --note-h: 48px;
+    --note-h: 54px;
     position: relative;
+    flex: 1 1 auto;
     min-height: calc(var(--note-h) * var(--rows));
   }
 
   .notes {
-    border-radius: 12px;
-    background: linear-gradient(180deg, #dfdbd1 0%, #e6e2da 32%, #ebe8e0 100%);
-    box-shadow: var(--fn-shadow-well-shallow);
+    border-radius: 13px;
+    background: #e1e5e8;
+    box-shadow: inset 0 0 0 1px #cfd5da;
     overflow: hidden;
   }
 
   :global(.specimen-with) .notes {
-    background: linear-gradient(180deg, #e8e4db 0%, #efece5 32%, #f3f0e9 100%);
+    background: #f1f5fa;
+    box-shadow: inset 0 0 0 1px #dbe3ee;
   }
 
   .notes:empty {
@@ -485,10 +489,10 @@
     display: grid;
     place-items: center;
     padding: 12px;
-    border-radius: 18px;
-    background: rgb(228 224 215 / 0.8);
-    -webkit-backdrop-filter: blur(2px);
-    backdrop-filter: blur(2px);
+    border-radius: 16px;
+    background: rgba(16, 24, 23, 0.52);
+    -webkit-backdrop-filter: blur(2.5px);
+    backdrop-filter: blur(2.5px);
   }
 
   .confirm {
@@ -496,12 +500,10 @@
     gap: 5px;
     width: min(100%, 290px);
     padding: 16px 16px 15px;
-    border: 1px solid transparent;
-    border-radius: 18px;
-    background:
-      var(--fn-module-bg) padding-box,
-      var(--fn-bevel-rim) border-box;
-    box-shadow: var(--fn-shadow-module);
+    border: 1px solid #d7dfe8;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 16px 34px rgba(10, 18, 28, 0.28);
   }
 
   .confirm-title {
@@ -533,12 +535,12 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    height: 48px;
-    padding: 0 4px 3px 14px;
+    height: 50px;
+    padding: 0 6px 3px 14px;
     border-radius: 12px;
-    background: var(--fn-keycap-dark-bg);
-    box-shadow: var(--fn-shadow-keycap-dark);
-    color: #fcfbf8;
+    background: #172026;
+    box-shadow: 0 10px 22px rgba(10, 18, 28, 0.28);
+    color: #f4f7f9;
     overflow: hidden;
   }
 
@@ -557,7 +559,7 @@
   }
 
   .toast-label {
-    color: #bdb9b0;
+    color: #9ba8b4;
     font-family: var(--fn-mono);
     font-size: 0.6875rem;
     line-height: 1.2;
@@ -610,11 +612,9 @@
   .toast-kbd {
     padding: 3px 6px;
     border-radius: 5px;
-    background: linear-gradient(180deg, #e3dfd5 0%, #efece5 100%);
-    box-shadow:
-      inset 0 1px 1.5px hsl(var(--fn-shadow-hue) / 0.2),
-      0 1px 0 rgb(255 255 255 / 0.9);
-    color: var(--muted);
+    background: #e6ecf2;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    color: #4a5562;
     font-family: var(--fn-mono);
     font-size: 0.6875rem;
     font-weight: 500;
@@ -645,12 +645,13 @@
   .toast-timer-fill {
     display: block;
     height: 100%;
-    background: linear-gradient(180deg, #ff7a61 0%, var(--dot) 100%);
-    box-shadow: 0 0 6px rgb(220 59 36 / 0.65);
+    background: linear-gradient(90deg, var(--pm-hi), var(--pm-c));
+    box-shadow: 0 0 8px color-mix(in srgb, var(--pm-c) 65%, transparent);
     transform-origin: left center;
   }
 
   .notes-foot {
+    margin-top: auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: center;

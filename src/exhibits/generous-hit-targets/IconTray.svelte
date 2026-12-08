@@ -185,9 +185,10 @@
 
 <style>
   .tray-bed {
+    flex: 1 1 auto;
     display: grid;
     place-items: center;
-    padding: 20px 0 14px;
+    padding: 28px 0 18px;
   }
 
   .tray {
@@ -195,20 +196,20 @@
     display: grid;
     grid-template-columns: repeat(5, 44px);
     gap: 2px;
-    padding: 8px;
+    padding: 10px;
     border-radius: 16px;
-    background: linear-gradient(180deg, #ffffff 0%, #fbf9f5 58%, #f5f2eb 100%);
-    box-shadow:
-      inset 0 1px 0 #ffffff,
-      inset 0 -1px 0 hsl(var(--fn-shadow-hue) / 0.05),
-      0 0 0 1px hsl(var(--fn-shadow-hue) / 0.075),
-      0 1.5px 0 0.5px hsl(34deg 14% 70% / 0.85),
-      0 3px 2px hsl(var(--fn-shadow-hue) / 0.2),
-      0 7px 10px -3px hsl(var(--fn-shadow-hue) / 0.17),
-      0 17px 22px -12px hsl(var(--fn-shadow-hue) / 0.22);
+    background: #e3e7ea;
+    box-shadow: inset 0 0 0 1px #cfd5da;
     user-select: none;
     -webkit-user-select: none;
     touch-action: manipulation;
+  }
+
+  :global(.specimen-with) .tray {
+    background: #f5f8fc;
+    box-shadow:
+      inset 0 0 0 1px #dbe3ee,
+      0 10px 24px -12px rgba(16, 30, 52, 0.16);
   }
 
   .tray-slot {
@@ -263,8 +264,8 @@
   }
 
   .icon-btn[aria-pressed='true'] svg {
-    fill: rgb(220 59 36 / 0.3);
-    filter: drop-shadow(0 0 3px rgb(220 59 36 / 0.35));
+    fill: color-mix(in srgb, var(--dot) 28%, transparent);
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--dot) 35%, transparent));
     animation: icon-wake 440ms var(--fn-spring-pop) backwards;
   }
 
@@ -293,8 +294,8 @@
   }
 
   .show-pads .icon-btn::after {
-    border-color: rgb(36 86 214 / 0.72);
-    background-color: rgb(36 86 214 / 0.07);
+    border-color: color-mix(in srgb, var(--aim) 72%, transparent);
+    background-color: color-mix(in srgb, var(--aim) 9%, transparent);
   }
 
   @media (hover: hover) and (pointer: fine) {
