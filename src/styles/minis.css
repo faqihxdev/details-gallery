@@ -615,15 +615,14 @@
 .pm-mini.m8 .lab { left: 1.6em; top: 6.1em; width: 4.6em; height: 0.46em; border-radius: 0.23em; background: #9aa5b2; }
 .pm-mini.m8 .fld { left: 1.4em; top: 7.5em; width: 15em; height: 4.1em; overflow: hidden; }
 .pm-mini.m8 .typed { position: absolute; inset: 0; animation: pm-m8typed var(--dur) linear infinite; }
+/* Each digit's place and its slide (pm-m8d0 to 9) come from minis.ts. */
 .pm-mini.m8 .d {
   top: 1.3em;
-  left: 0;
   width: 0.62em;
   height: 1.5em;
   border-radius: 0.17em;
   background: var(--mini-ink);
-  transform: translateX(var(--a));
-  animation: pm-m8tidy var(--dur) cubic-bezier(0.3, 1.3, 0.4, 1) infinite;
+  animation: var(--dur) cubic-bezier(0.3, 1.3, 0.4, 1) infinite;
 }
 .pm-mini.m8 .j { top: 1.3em; height: 1.5em; background: #9aa5b2; border-radius: 0.1em; animation: pm-m8junk var(--dur) linear infinite; }
 .pm-mini.m8 .j1 { left: 0.42em; width: 0.2em; }
@@ -650,7 +649,6 @@
 }
 @keyframes pm-m8typed { 0%, 90% { opacity: 1; } 95%, 100% { opacity: 0; } }
 @keyframes pm-m8cover { 0%, 5% { transform: translateX(0); } 34%, 100% { transform: translateX(15.6em); } }
-@keyframes pm-m8tidy { 0%, 46% { transform: translateX(var(--a)); } 54%, 100% { transform: translateX(var(--b)); } }
 @keyframes pm-m8junk { 0%, 45% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @keyframes pm-m8ring { 0%, 50% { opacity: 0; } 55%, 90% { opacity: 1; } 95%, 100% { opacity: 0; } }
 @keyframes pm-m8ok {

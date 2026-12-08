@@ -6,7 +6,7 @@
  */
 
 import { isActive, onActivity, touchActivity } from './activity';
-import { isLanding } from './flight';
+import { isLanding, whenLanded } from './flight';
 import { onTilt, tilt } from './tilt';
 import { playTactile } from './tactile-audio';
 
@@ -85,7 +85,8 @@ export function mountPair(): void {
   let targetMy = 0.5;
   let curMx = 0.5;
   let curMy = 0.5;
-  let curFoil = 0.45;
+  // Starts at the resting level the stylesheet gives the card, so the light rises from it.
+  let curFoil = 0.3;
   let targetFoil = 0.45;
   let energy = 0;
 
@@ -136,21 +137,40 @@ export function mountPair(): void {
   // --- Ambient and pointer-tracked foil on the With card ---
   let raf = 0;
   let destroyed = false;
+  let lastStep = 0;
+  let shown = '';
+
+  const light = (foil: string, px: string, py: string, mx: string, my: string) => {
+    const key = `${foil}|${px}|${py}|${mx}|${my}`;
+    if (key === shown) return;
+    shown = key;
+    for (const layer of layers) {
+      layer.style.setProperty('--foil', foil);
+      layer.style.setProperty('--px', px);
+      layer.style.setProperty('--py', py);
+      layer.style.setProperty('--mx', mx);
+      layer.style.setProperty('--my', my);
+    }
+  };
+
+  // How far a value closes on its target in one frame. The rates are per frame at 60 Hz;
+  // scaling by the real frame time keeps the light as quick on a 120 Hz screen as on a slow one.
+  const ease = (rate: number, frames: number) => 1 - Math.pow(1 - rate, frames);
 
   const step = (now: number) => {
     raf = 0;
     if (destroyed) return;
-    if (!activeWithCard || !activeWithCard.isConnected) ensureCardFx();
+    if (!activeWithCard || !activeWithCard.isConnected) {
+      ensureCardFx();
+      shown = '';
+    }
     const card = activeWithCard;
+    const frames = lastStep ? clamp((now - lastStep) / (1000 / 60), 0.25, 4) : 1;
+    lastStep = now;
     if (card && card.isConnected) {
       if (reduce) {
-        for (const layer of layers) {
-          layer.style.setProperty('--foil', '0.5');
-          layer.style.setProperty('--px', '50%');
-          layer.style.setProperty('--py', '50%');
-          layer.style.setProperty('--mx', '50%');
-          layer.style.setProperty('--my', '50%');
-        }
+        light('0.5', '50%', '50%', '50%', '50%');
+        lastStep = 0;
         return;
       }
 
@@ -162,22 +182,16 @@ export function mountPair(): void {
           targetMy = 0.5 + lean.y * 0.45;
           targetFoil = 0.8;
         }
-        energy += ((live ? 1 : 0) - energy) * (live ? 0.08 : 0.03);
-        curMx += (targetMx - curMx) * 0.14;
-        curMy += (targetMy - curMy) * 0.14;
-        curFoil += (targetFoil - curFoil) * 0.12;
+        energy += ((live ? 1 : 0) - energy) * ease(live ? 0.08 : 0.03, frames);
+        curMx += (targetMx - curMx) * ease(0.14, frames);
+        curMy += (targetMy - curMy) * ease(0.14, frames);
+        curFoil += (targetFoil - curFoil) * ease(0.12, frames);
 
         const idle = (Math.sin(now / 1700) * 16 + Math.sin(now / 610) * 4) * energy;
         const px = clamp(50 + (curMx - 0.5) * 64 + (hovered ? idle * 0.25 : idle), 4, 96);
         const py = clamp(50 + (curMy - 0.5) * 60 + (hovered ? idle * 0.15 : idle * 0.6), 4, 96);
 
-        for (const layer of layers) {
-          layer.style.setProperty('--foil', curFoil.toFixed(3));
-          layer.style.setProperty('--px', `${px.toFixed(1)}%`);
-          layer.style.setProperty('--py', `${py.toFixed(1)}%`);
-          layer.style.setProperty('--mx', `${(curMx * 100).toFixed(1)}%`);
-          layer.style.setProperty('--my', `${(curMy * 100).toFixed(1)}%`);
-        }
+        light(curFoil.toFixed(3), `${px.toFixed(1)}%`, `${py.toFixed(1)}%`, `${(curMx * 100).toFixed(1)}%`, `${(curMy * 100).toFixed(1)}%`);
 
         const atRest =
           !live &&
@@ -185,23 +199,36 @@ export function mountPair(): void {
           Math.abs(targetMx - curMx) < 0.002 &&
           Math.abs(targetMy - curMy) < 0.002 &&
           Math.abs(targetFoil - curFoil) < 0.004;
-        if (atRest) return;
+        if (atRest) {
+          lastStep = 0;
+          return;
+        }
       }
     }
 
     raf = requestAnimationFrame(step);
   };
 
+  // A card that is still flying in is a picture of itself: lighting the real one behind it
+  // would only take frames from the flight. The light starts when the card has landed.
+  let landedYet = !isLanding();
   const wake = () => {
-    if (!raf && !destroyed && !reduce) raf = requestAnimationFrame(step);
+    if (landedYet && !raf && !destroyed && !reduce) raf = requestAnimationFrame(step);
   };
   const stopWaking = onActivity(wake);
   const stopTilt = onTilt(touchActivity);
-  touchActivity();
+  if (landedYet) {
+    touchActivity();
+  } else {
+    void whenLanded().then(() => {
+      landedYet = true;
+      if (!destroyed) touchActivity();
+    });
+  }
 
   const onRmChange = (e: MediaQueryListEvent) => {
     reduce = e.matches;
-    if (!reduce && !raf) raf = requestAnimationFrame(step);
+    if (!raf && !destroyed) raf = requestAnimationFrame(step);
   };
   rmQuery.addEventListener('change', onRmChange);
 

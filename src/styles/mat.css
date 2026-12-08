@@ -663,25 +663,25 @@ body {
    indicator shows only while the content is moving (see lib/scroll.ts). ---------- */
 @property --fade-top {
   syntax: "<number>";
-  inherits: true;
+  inherits: false;
   initial-value: 0;
 }
 
 @property --fade-bottom {
   syntax: "<number>";
-  inherits: true;
+  inherits: false;
   initial-value: 0;
 }
 
 @property --fade-left {
   syntax: "<number>";
-  inherits: true;
+  inherits: false;
   initial-value: 0;
 }
 
 @property --fade-right {
   syntax: "<number>";
-  inherits: true;
+  inherits: false;
   initial-value: 0;
 }
 
@@ -910,16 +910,17 @@ html::-webkit-scrollbar,
   mix-blend-mode: normal;
 }
 
+/* Roughly where the deck is. flight.ts replaces these with the measured distance. */
 ::view-transition-old(card),
 ::view-transition-new(card) {
-  --fly-x: var(--fly-with-x, -150%);
-  --fly-y: var(--fly-with-y, -70%);
+  --fly-x: -150%;
+  --fly-y: -70%;
 }
 
 ::view-transition-old(plain),
 ::view-transition-new(plain) {
-  --fly-x: var(--fly-without-x, -45%);
-  --fly-y: var(--fly-without-y, -70%);
+  --fly-x: -45%;
+  --fly-y: -70%;
 }
 
 /* Flip: only the card that came from the deck. */

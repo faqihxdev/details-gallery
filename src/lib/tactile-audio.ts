@@ -45,17 +45,23 @@ const SOLID_PRESS_SELECTOR = `${SOLID_SELECTOR}, .menu-item[aria-expanded="true"
 interface TactileDetail {
   voice: Voice;
   amount: number;
+  pan?: number;
 }
 
 /**
  * Lets a card sound a state change it owns. The voice is panned to
  * `target`, and stays silent until the page's audio layer is running.
+ * A caller that already knows where the sound sits (-1 left to 1 right) passes `pan`,
+ * which spares measuring `target`: that matters when it has just moved things.
  */
-export function playTactile(target: Element, voice: Voice, amount = 1): void {
+export function playTactile(target: Element, voice: Voice, amount = 1, pan?: number): void {
   target.dispatchEvent(
-    new CustomEvent<TactileDetail>(TACTILE_EVENT, { bubbles: true, detail: { voice, amount } }),
+    new CustomEvent<TactileDetail>(TACTILE_EVENT, { bubbles: true, detail: { voice, amount, pan } }),
   );
 }
+
+/** Where a point across the window sits between the speakers. */
+export const panAt = (x: number, width: number): number => (x / Math.max(1, width) - 0.5) * 0.7;
 
 class TactileSynth {
   private ctx: AudioContext | null = null;
@@ -72,13 +78,22 @@ class TactileSynth {
     }
   }
 
+  /** True once a sound could actually be heard. */
+  ready(): boolean {
+    return this.enabled && this.primed;
+  }
+
   isEnabled(): boolean {
     return this.enabled;
   }
 
-  /** Browsers only start audio after a gesture; nothing is created before one. */
+  /** Browsers only start audio after a gesture; nothing is created before one.
+   *  The first gesture starts the engine a moment after it, off the path of whatever
+   *  that press goes on to do, so the first sound of a visit costs the same as any other. */
   prime(): void {
+    if (this.primed) return;
     this.primed = true;
+    if (this.enabled) window.setTimeout(() => this.output(), 0);
   }
 
   setEnabled(next: boolean, pan = 0): void {
@@ -355,8 +370,7 @@ export function initTactileAudio(): void {
   const panOf = (el: Element | null): number => {
     if (!el) return 0;
     const rect = el.getBoundingClientRect();
-    const centre = rect.left + rect.width / 2;
-    return (centre / Math.max(1, window.innerWidth) - 0.5) * 0.7;
+    return panAt(rect.left + rect.width / 2, window.innerWidth);
   };
 
   const syncSoundButtons = () => {
@@ -441,8 +455,9 @@ export function initTactileAudio(): void {
   });
 
   document.addEventListener(TACTILE_EVENT, (e) => {
-    const { voice, amount } = (e as CustomEvent<TactileDetail>).detail;
-    synth.play(voice, panOf(e.target instanceof Element ? e.target : null), amount);
+    if (!synth.ready()) return;
+    const { voice, amount, pan } = (e as CustomEvent<TactileDetail>).detail;
+    synth.play(voice, pan ?? panOf(e.target instanceof Element ? e.target : null), amount);
   });
 
   // --- Sound key ------------------------------------------------------------
@@ -571,11 +586,16 @@ export function initTactileAudio(): void {
     if (sims.length === 0 || typeof IntersectionObserver === 'undefined') return;
     simObserver = new IntersectionObserver(
       (entries) => {
+        // Mark them all first: reading a miniature's animations restyles whatever is
+        // unsettled, and marking one in between would unsettle the page each time.
+        const shown: HTMLElement[] = [];
         for (const entry of entries) {
           const el = entry.target as HTMLElement;
-          el.dataset.offscreen = entry.isIntersecting ? 'false' : 'true';
-          if (entry.isIntersecting) syncSimClock(el);
+          const state = entry.isIntersecting ? 'false' : 'true';
+          if (el.dataset.offscreen !== state) el.dataset.offscreen = state;
+          if (entry.isIntersecting) shown.push(el);
         }
+        for (const el of shown) syncSimClock(el);
       },
       { rootMargin: '64px 0px' },
     );

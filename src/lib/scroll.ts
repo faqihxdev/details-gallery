@@ -15,6 +15,9 @@ const STORE_KEY = 'dg-scroll';
 type Axis = 'x' | 'y';
 
 interface Tracked {
+  /** Reads the scroll state. All reads of a frame happen before any write. */
+  read: () => void;
+  write: () => void;
   refresh: () => void;
   destroy: () => void;
 }
@@ -43,9 +46,14 @@ const entryKey = () => `${(history.state as { index?: number } | null)?.index ??
 
 function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: AbortSignal): Tracked {
   const isDocument = el === document.documentElement;
-  const vars = isDocument ? document.documentElement : el;
   const startVar = axis === 'y' ? '--fade-top' : '--fade-left';
   const endVar = axis === 'y' ? '--fade-bottom' : '--fade-right';
+  // The fades are not inherited (see mat.css), so each is set on the element that draws it
+  // and changing one restyles that element alone. The page's own fades are the two edges.
+  const startEl = isDocument ? document.querySelector<HTMLElement>('.pm-edge-top') : el;
+  const endEl = isDocument ? document.querySelector<HTMLElement>('.pm-edge-bottom') : el;
+  let shownStart = '';
+  let shownEnd = '';
 
   // The rail is the strip you can hover, press or drag; the thumb is what you see in it.
   let rail: HTMLElement | null = null;
@@ -54,6 +62,7 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
     rail = document.createElement('div');
     rail.className = isDocument ? 'pm-rail pm-rail-fixed' : 'pm-rail';
     rail.setAttribute('aria-hidden', 'true');
+    rail.hidden = true;
     thumb = document.createElement('i');
     thumb.className = 'pm-thumb';
     rail.append(thumb);
@@ -67,39 +76,52 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
   let travel = 0;
   let length = 0;
   let dragFrom: { y: number; pos: number } | null = null;
+  let seen = { pos: 0, view: 0, full: 0, scrollable: false, top: 0, right: 0, under: 0 };
 
-  const measure = () => {
-    frame = 0;
+  const read = () => {
     const pos = axis === 'y' ? el.scrollTop : el.scrollLeft;
     const view = axis === 'y' ? el.clientHeight : el.clientWidth;
     const full = axis === 'y' ? el.scrollHeight : el.scrollWidth;
-    max = full - view;
-    const scrollable = max > 1 && (isDocument || getComputedStyle(el)[axis === 'y' ? 'overflowY' : 'overflowX'] !== 'visible');
+    const style = isDocument ? null : getComputedStyle(el);
+    const scrollable = full - view > 1 && (!style || style[axis === 'y' ? 'overflowY' : 'overflowX'] !== 'visible');
+    let top = 0;
+    let right = 0;
+    let under = 0;
+    if (rail && scrollable && style && host) {
+      const a = el.getBoundingClientRect();
+      const b = host.getBoundingClientRect();
+      under = parseFloat(style.scrollPaddingTop) || 0;
+      top = a.top - b.top + under;
+      right = b.right - a.right;
+    }
+    seen = { pos, view, full, scrollable, top, right, under };
+  };
 
-    vars.style.setProperty(startVar, scrollable && pos > 1 ? '1' : '0');
-    vars.style.setProperty(endVar, scrollable && pos < max - 1 ? '1' : '0');
+  const write = () => {
+    const { pos, view, full, scrollable, top, right, under } = seen;
+    max = full - view;
+
+    const start = scrollable && pos > 1 ? '1' : '0';
+    const end = scrollable && pos < max - 1 ? '1' : '0';
+    if (start !== shownStart) {
+      startEl?.style.setProperty(startVar, start);
+      shownStart = start;
+    }
+    if (end !== shownEnd) {
+      endEl?.style.setProperty(endVar, end);
+      shownEnd = end;
+    }
 
     if (!rail || !thumb) return;
     if (!scrollable) {
       rail.classList.remove('is-on');
-      rail.hidden = true;
+      if (!rail.hidden) rail.hidden = true;
       lastPos = pos;
       return;
     }
-    rail.hidden = false;
+    if (rail.hidden) rail.hidden = false;
 
-    let top = 0;
-    let right = 0;
-    let trackLen = view;
-    if (!isDocument && host) {
-      const a = el.getBoundingClientRect();
-      const b = host.getBoundingClientRect();
-      const under = parseFloat(getComputedStyle(el).scrollPaddingTop) || 0;
-      top = a.top - b.top + under;
-      right = b.right - a.right;
-      trackLen -= under;
-    }
-    trackLen -= TRACK_INSET * 2;
+    const trackLen = view - under - TRACK_INSET * 2;
     length = Math.max(MIN_THUMB, (trackLen * view) / full);
     travel = trackLen - length;
     rail.style.height = `${trackLen.toFixed(1)}px`;
@@ -116,7 +138,12 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
   };
 
   const refresh = () => {
-    if (!frame) frame = requestAnimationFrame(measure);
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      read();
+      write();
+    });
   };
 
   if (rail && thumb) {
@@ -166,15 +193,18 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
   observer.observe(el);
   for (const child of Array.from(el.children)) observer.observe(child);
   window.addEventListener('resize', refresh, { passive: true, signal });
-  measure();
 
   return {
+    read,
+    write,
     refresh,
     destroy: () => {
       observer.disconnect();
       if (frame) cancelAnimationFrame(frame);
       window.clearTimeout(idle);
       rail?.remove();
+      startEl?.style.removeProperty(startVar);
+      endEl?.style.removeProperty(endVar);
     },
   };
 }
@@ -201,7 +231,11 @@ export function mountScroll(): void {
   const bar = mat?.querySelector<HTMLElement>('.pm-bar');
   let barObserver: ResizeObserver | null = null;
   if (mat && bar) {
-    const setBar = () => mat.style.setProperty('--bar-h', `${bar.offsetHeight}px`);
+    // The stylesheet already knows the bar's usual heights, so this seldom has to write.
+    const setBar = () => {
+      const height = `${bar.offsetHeight}px`;
+      if (getComputedStyle(mat).getPropertyValue('--bar-h').trim() !== height) mat.style.setProperty('--bar-h', height);
+    };
     barObserver = new ResizeObserver(setBar);
     barObserver.observe(bar);
     setBar();
@@ -213,6 +247,8 @@ export function mountScroll(): void {
     const host = el === main ? mat : el.parentElement;
     tracked.push(track(el, axis, host, signal));
   });
+  for (const item of tracked) item.read();
+  for (const item of tracked) item.write();
 
   if (main) {
     // Remember where each history entry was scrolled to.
@@ -309,7 +345,6 @@ export function mountScroll(): void {
     controller.abort();
     barObserver?.disconnect();
     for (const item of tracked) item.destroy();
-    for (const name of ['--fade-top', '--fade-bottom']) document.documentElement.style.removeProperty(name);
   };
 }
 

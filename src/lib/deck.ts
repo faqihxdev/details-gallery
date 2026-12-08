@@ -8,7 +8,7 @@
 
 import { isLanding, takeOff, whenLanded } from './flight';
 import { onTilt, tilt } from './tilt';
-import { playTactile } from './tactile-audio';
+import { panAt, playTactile } from './tactile-audio';
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
@@ -470,9 +470,34 @@ export function mountDeck(): void {
       : field.getBoundingClientRect().top + window.scrollY;
   const minFieldH = () => Math.max(300, viewH() - fieldTop());
 
+  // What placing the cards needs to know about the page, read in one pass. Layout and sound
+  // then work from this, so dealing never asks the browser to measure between its own writes.
+  interface Seen {
+    w: number;
+    minH: number;
+    left: number;
+    winW: number;
+    deck: { x: number; y: number };
+  }
+  let seen: Seen | null = null;
+  const look = (): Seen => {
+    const f = field!.getBoundingClientRect();
+    const a = brandEl?.getBoundingClientRect();
+    return {
+      w: field!.clientWidth,
+      minH: minFieldH(),
+      left: f.left,
+      winW: window.innerWidth,
+      deck: a ? { x: a.left - f.left + 22, y: a.top + a.height / 2 - f.top } : { x: 40, y: 0 },
+    };
+  };
+  const see = (): Seen => (seen ??= look());
+  /** Where a point across the field sits between the speakers. */
+  const panOfX = (x: number) => panAt(see().left + x, see().winW);
+
   function computeLayout() {
-    const W = field!.clientWidth;
-    const minH = minFieldH();
+    const W = see().w;
+    const minH = see().minH;
     const vis = visible();
     const n = vis.length;
     const poses = new Map<CardItem, Pose>();
@@ -623,7 +648,7 @@ export function mountDeck(): void {
           at: now + delay0 + k * stagger,
           ...T,
           kick: { vr: (k % 2 ? 1 : -1) * 70, hop: from ? -520 : 0 },
-          fx: flick ? () => playTactile(hitEl, 'card-flick', pitchAmount) : null,
+          fx: flick ? () => playTactile(hitEl, 'card-flick', pitchAmount, panOfX(p.x)) : null,
         };
       } else {
         b.q = null;
@@ -709,7 +734,7 @@ export function mountDeck(): void {
       c.slot.style.zIndex = '999';
       if (!quiet && gal) {
         const pitchAmount = 0.86 + (c.k / Math.max(1, gal.n - 1)) * 0.28;
-        playTactile(c.hit, 'card-flick', pitchAmount);
+        playTactile(c.hit, 'card-flick', pitchAmount, panOfX(c.pose.x));
       }
     }
     part();
@@ -792,7 +817,7 @@ export function mountDeck(): void {
     });
     on(c.hit, 'click', (e) => {
       const me = e as MouseEvent;
-      playTactile(c.hit, 'card-thwip');
+      playTactile(c.hit, 'card-thwip', 1, c.pose ? panOfX(c.pose.x) : undefined);
       if (!me.metaKey && !me.ctrlKey && !me.shiftKey && !me.altKey && flies(c.hit)) takeOff(c.body.card);
     });
   }
@@ -806,33 +831,30 @@ export function mountDeck(): void {
     if (flies(link)) takeOff(card);
   });
 
-  function pillPoint() {
-    const active = filtersEl!.querySelector<HTMLElement>('[aria-pressed="true"]');
+  function pillPoint(pill?: HTMLElement | null) {
+    const active = pill ?? filtersEl!.querySelector<HTMLElement>('[aria-pressed="true"]');
     const f = field!.getBoundingClientRect();
     if (!active) return { x: f.width / 2, y: 0 };
     const p = active.getBoundingClientRect();
     return { x: p.left + p.width / 2 - f.left, y: p.top + p.height / 2 - f.top };
   }
 
-  function deckPoint() {
-    const f = field!.getBoundingClientRect();
-    if (!brandEl) return { x: 40, y: 0 };
-    const a = brandEl.getBoundingClientRect();
-    return { x: a.left - f.left + 22, y: a.top + a.height / 2 - f.top };
-  }
+  const deckPoint = () => see().deck;
 
   const filterButtons = Array.from(filtersEl.querySelectorAll<HTMLButtonElement>('.pm-pill'));
   function refilter(cat: string, quiet = false) {
     if (cat === filter) return;
     filter = cat;
+    // Measured before anything changes, while the page is still clean to measure.
+    const pill = filterButtons.find((p) => p.dataset.cat === cat);
+    const pt = pillPoint(pill);
     filterButtons.forEach((p) => {
       p.setAttribute('aria-pressed', p.dataset.cat === cat ? 'true' : 'false');
     });
     setHover(null, true);
     recompute();
     announce();
-    const pt = pillPoint();
-    if (!quiet) playTactile(filtersEl!, 'card-riffle');
+    if (!quiet) playTactile(filtersEl!, 'card-riffle', 1, panOfX(pt.x));
     applyLayout({ stagger: 32, from: pt, hide: pt, flick: !quiet });
   }
 
@@ -1016,9 +1038,13 @@ export function mountDeck(): void {
     const lean = reduce ? null : tilt();
     const all = leaned;
     leaned = false;
+    const at = new Map<CardItem, number>();
     for (const c of inView) {
       const r = c.slot.getBoundingClientRect();
-      const v = reduce ? 0.5 : clamp((r.top + r.height / 2) / vh, 0, 1);
+      at.set(c, r.top + r.height / 2);
+    }
+    for (const c of inView) {
+      const v = reduce ? 0.5 : clamp((at.get(c) ?? vh / 2) / vh, 0, 1);
       const side = c.index % 2 ? 9 : -9;
       const px = clamp(50 + (lean ? lean.x * 40 : (v - 0.5) * 34 + side), 4, 96);
       const py = clamp(16 + v * 68 + (lean ? lean.y * 22 : 0), 4, 96);
@@ -1027,8 +1053,10 @@ export function mountDeck(): void {
       // the phone is tilted. While scrolling, just the glare band travels.
       if (!lit.has(c) || all) {
         lit.add(c);
-        c.body.card.style.setProperty('--foil', reduce ? '0.4' : '0.72');
-        setLight(c.body.card.style, lean ? px : 50 + side * 2, lean ? py : 38 + (c.index % 3) * 12);
+        for (const layer of c.body.light) {
+          layer.style.setProperty('--foil', reduce ? '0.4' : '0.72');
+          setLight(layer.style, lean ? px : 50 + side * 2, lean ? py : 38 + (c.index % 3) * 12);
+        }
       }
       let glare = glares.get(c);
       if (glare === undefined) {
@@ -1059,14 +1087,10 @@ export function mountDeck(): void {
     leaned = true;
     wakePhone();
   });
-  let seenW = field.clientWidth;
-  let seenH = minFieldH();
   const ro = new ResizeObserver(() => {
-    const w = field.clientWidth;
-    const h = minFieldH();
-    if (w === seenW && h === seenH) return;
-    seenW = w;
-    seenH = h;
+    const before = seen;
+    seen = look();
+    if (before && before.w === seen.w && before.minH === seen.minH) return;
     applyLayout({ instant: true });
   });
   ro.observe(field);
@@ -1079,7 +1103,7 @@ export function mountDeck(): void {
   rmQuery.addEventListener('change', onRmChange);
 
   // Sync initial UI state
-  root.dataset.mode = mode;
+  if (root.dataset.mode !== mode) root.dataset.mode = mode;
   segButtons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false'));
 
   const reqCat = params.get('cat');

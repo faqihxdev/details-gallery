@@ -15,11 +15,14 @@ type Vectors = Partial<Record<'with' | 'without', Vector>>;
 
 const NAME = 'card';
 const CARDS = { with: '.pm-pair-card.pm-with', without: '.pm-pair-card.pm-without' } as const;
+/** The view-transition name each card flies under. */
+const FLIES = { with: 'card', without: 'plain' } as const;
 
 let kind: Kind | null = null;
 let leaving: Vectors = {};
 let landed: Promise<unknown> = Promise.resolve();
 let started = false;
+let routes: CSSStyleSheet | null = null;
 
 export const canFly = (): boolean => typeof document !== 'undefined' && 'startViewTransition' in document;
 
@@ -63,6 +66,26 @@ function toDeck(): Vectors {
   return out;
 }
 
+/** Tells the flying cards where the deck is. The vectors go to the transition's own layers
+ *  through a stylesheet, so setting them restyles the root alone: as inherited properties
+ *  on the root they would restyle every element of a page that has only just been styled. */
+function chart(vectors: Vectors): void {
+  if (!routes) {
+    routes = new CSSStyleSheet();
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, routes];
+  }
+  const rules: string[] = [];
+  for (const key of ['with', 'without'] as const) {
+    const v = vectors[key];
+    if (!v) continue;
+    const name = FLIES[key];
+    rules.push(
+      `html::view-transition-old(${name}),html::view-transition-new(${name}){--fly-x:${v.x.toFixed(0)}px;--fly-y:${v.y.toFixed(0)}px}`,
+    );
+  }
+  routes.replaceSync(rules.join(''));
+}
+
 export function initFlight(): void {
   if (started || !canFly()) return;
   started = true;
@@ -79,15 +102,8 @@ export function initFlight(): void {
   // switched off, and taking it away would start that animation from invisible.
   document.addEventListener('astro:after-swap', () => {
     if (!kind) return;
-    const root = document.documentElement;
-    const vectors = { ...leaving, ...toDeck() };
-    for (const key of ['with', 'without'] as const) {
-      const v = vectors[key];
-      if (!v) continue;
-      root.style.setProperty(`--fly-${key}-x`, `${v.x.toFixed(0)}px`);
-      root.style.setProperty(`--fly-${key}-y`, `${v.y.toFixed(0)}px`);
-    }
-    root.dataset.flight = kind;
+    chart({ ...leaving, ...toDeck() });
+    document.documentElement.dataset.flight = kind;
     kind = null;
   });
 }
