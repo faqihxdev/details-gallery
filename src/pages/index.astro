@@ -167,7 +167,11 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
     <div class="pm-empty pm-nomatch" data-pm-nomarks hidden>
       <p class="pm-eyebrow">Bookmarked</p>
       <p class="pm-nomatch-text">No cards bookmarked yet.</p>
-      <p class="pm-nomarks-hint">Press the ribbon at the top of a card to keep it here. Bookmarks stay in this browser.</p>
+      <p class="pm-nomarks-hint">
+        <span class="pm-if-hover">Point at the top left corner of a card and press the ribbon that shows, or open a card and press its bookmark.</span>
+        <span class="pm-if-touch">Open a card and press its bookmark.</span>{' '}
+        Bookmarks stay in this browser.
+      </p>
       <button type="button" class="pm-chip" data-pm-show-all>Show all cards</button>
     </div>
     <p class="vh" aria-live="polite" data-pm-count></p>

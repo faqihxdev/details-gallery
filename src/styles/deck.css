@@ -394,6 +394,15 @@
   }
 }
 
+/* A finger cannot bring a hidden ribbon out, so where nothing hovers only a ribbon that
+   shows can be pressed. Cards are bookmarked from their own pages there. */
+@media (hover: none) {
+  .pm-mark[aria-pressed="false"],
+  .pm-mobile-mark[aria-pressed="false"] {
+    display: none;
+  }
+}
+
 @keyframes pm-phone-shadow {
   from {
     opacity: 0;

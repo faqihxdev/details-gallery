@@ -150,6 +150,14 @@ const MODE_STORAGE_KEY = 'dg-playmat-mode';
 /** Depth of a deck card's stacked edge as a share of its width (0.42em at 20em wide). */
 const STACK = 0.021;
 
+/** The middle of a card's ribbon, from -1 to 1 each way from the card's centre. */
+const MARK_U = -0.73;
+const MARK_V = -0.89;
+/** How close the pointer comes before the ribbon's place shows, and how far it goes before
+    that is put away, in the card's own units (a card is 20 wide and 28 tall). */
+const MARK_NEAR = 6;
+const MARK_FAR = 7.5;
+
 let activeCleanup: (() => void) | null = null;
 
 export function mountDeck(): void {
@@ -324,6 +332,8 @@ export function mountDeck(): void {
   const noMatchEl = field.querySelector<HTMLElement>('[data-pm-nomatch]');
   const countEl = field.querySelector<HTMLElement>('[data-pm-count]');
   let hovered: CardItem | null = null;
+  /** The card whose ribbon place the pointer is close to. */
+  let nearMark: CardItem | null = null;
   let gal: ReturnType<typeof computeLayout> | null = null;
   let raf = 0;
   let lastTick = 0;
@@ -792,6 +802,7 @@ export function mountDeck(): void {
     if (hovered === c) return;
     const prev = hovered;
     hovered = c;
+    if (nearMark !== c) setNearMark(null);
     if (prev) {
       const b = prev.body;
       b.hover = false;
@@ -801,7 +812,6 @@ export function mountDeck(): void {
       b.ry.t = 0;
       b.rz.t = 0;
       b.foil.t = 0;
-      prev.slot.classList.remove('is-up');
       window.clearTimeout(prev.zt);
       prev.zt = window.setTimeout(() => {
         if (hovered !== prev) prev.slot.style.zIndex = String(prev.k + 1);
@@ -818,7 +828,6 @@ export function mountDeck(): void {
       b.gx = 0;
       b.gy = 0;
       b.lift.v += 90;
-      c.slot.classList.add('is-up');
       window.clearTimeout(c.zt);
       c.slot.style.zIndex = '999';
       if (!quiet && gal) {
@@ -844,6 +853,25 @@ export function mountDeck(): void {
     };
   }
 
+  function setNearMark(c: CardItem | null) {
+    if (nearMark === c) return;
+    nearMark?.slot.classList.remove('is-near');
+    nearMark = c;
+    c?.slot.classList.add('is-near');
+  }
+
+  /**
+   * The place for a ribbon stays hidden until the pointer comes close to it, so a raised
+   * card is not marked by a shape nobody asked for. Once out, it takes a wider move to put
+   * it away, so it does not flicker at the edge.
+   */
+  function seekMark(c: CardItem, u: number, v: number) {
+    if (!c.mark) return;
+    const away = Math.hypot((u - MARK_U) * 10, (v - MARK_V) * 14);
+    if (away < (nearMark === c ? MARK_FAR : MARK_NEAR)) setNearMark(c);
+    else if (nearMark === c) setNearMark(null);
+  }
+
   /** Puts the light where the pointer is, without tilting the card. */
   function aimLight(c: CardItem, e: PointerEvent) {
     const at = onCard(c, e);
@@ -861,6 +889,7 @@ export function mountDeck(): void {
     const b = c.body;
     if (!at) return;
     const { u, v } = at;
+    seekMark(c, u, v);
     b.ry.t = u * b.tiltY;
     b.rx.t = -v * b.tiltX;
     b.mx = (u + 1) / 2;
@@ -1061,9 +1090,15 @@ export function mountDeck(): void {
   }
 
   function toggleMark(c: CardItem, from: HTMLElement) {
+    const held = document.activeElement === from;
     c.marked = !c.marked;
     setBookmark(c.slug, c.marked);
     showMark(c);
+    // On a touch screen the button goes with its ribbon, and focus passes to the card.
+    if (held && from.offsetParent === null) {
+      const link = from === c.mark ? c.hit : c.slot.querySelector<HTMLElement>('.pm-mobile-link');
+      link?.focus({ preventScroll: true });
+    }
     const title = c.slot.dataset.title || 'this card';
     if (saidEl) saidEl.textContent = c.marked ? `Bookmarked ${title}.` : `Removed the bookmark from ${title}.`;
     playTactile(from, c.marked ? 'lift' : 'drop', 1, c.pose && !isMobile() ? panOfX(c.pose.x) : undefined);
@@ -1086,10 +1121,16 @@ export function mountDeck(): void {
     marksTimer = window.setTimeout(redealMarks, 300);
   }
 
+  /** A finger cannot bring a hidden ribbon out, so a touch where one would go opens the card. */
+  function pressMark(c: CardItem, from: HTMLElement, link: HTMLElement, e: Event) {
+    if (!c.marked && (e as PointerEvent).pointerType === 'touch') link.click();
+    else toggleMark(c, from);
+  }
+
   for (const c of cards) {
     const mark = c.mark;
     if (mark) {
-      on(mark, 'click', () => toggleMark(c, mark));
+      on(mark, 'click', (e) => pressMark(c, mark, c.hit, e));
       on(mark, 'pointerenter', (e) => {
         const pe = e as PointerEvent;
         if (pe.pointerType === 'touch') return;
@@ -1121,7 +1162,8 @@ export function mountDeck(): void {
       });
     }
     const phoneMark = c.phoneMark;
-    if (phoneMark) on(phoneMark, 'click', () => toggleMark(c, phoneMark));
+    const phoneLink = c.slot.querySelector<HTMLElement>('.pm-mobile-link');
+    if (phoneMark && phoneLink) on(phoneMark, 'click', (e) => pressMark(c, phoneMark, phoneLink, e));
   }
 
   const stopMarks = onBookmarksElsewhere(() => {

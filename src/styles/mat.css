@@ -462,7 +462,8 @@ body {
 
 /* ---------- Bookmark: a ribbon over the top edge of a card the visitor has marked.
    It is cut from the card's own darkest colour, so it shows on the frame and on the window.
-   Before a card is marked the ribbon is a shadow of itself that says where to press. ---------- */
+   A card without one shows nothing until the pointer comes close to where the ribbon goes;
+   then a shadow of the ribbon unrolls there to say where to press. ---------- */
 .pm-ribbon,
 .pm-token i,
 .pm-with::before {
@@ -491,27 +492,22 @@ body {
     opacity var(--t-quick) ease;
 }
 
-/* A card that is raised, or any card where there is no hover, shows where its ribbon goes. */
-.pm-slot.is-up .pm-ribbon {
+/* The pointer is close to the ribbon's place (deck.ts sets is-near). */
+.pm-slot.is-near .pm-ribbon {
   --rb: rgba(8, 14, 13, 0.34);
   --rb-2: rgba(8, 14, 13, 0.34);
   transform: scaleY(0.5);
   opacity: 1;
 }
 
-@media (max-width: 619px), (hover: none) {
-  .pm-ribbon {
-    --rb: rgba(8, 14, 13, 0.3);
-    --rb-2: rgba(8, 14, 13, 0.3);
-    transform: scaleY(0.5);
-    opacity: 1;
-  }
-}
-
-.pm-slot.is-marking .pm-ribbon {
+/* The pointer or the keyboard is on the bookmark button. The phone deck has no script
+   following the pointer, so there the button itself is the place to come close to. */
+.pm-slot.is-marking .pm-ribbon,
+.pm-slot:not(.is-marked) .pm-card:has(.pm-mobile-mark:is(:hover, :focus-visible)) .pm-ribbon {
   --rb: rgba(8, 14, 13, 0.5);
   --rb-2: rgba(8, 14, 13, 0.5);
   transform: scaleY(0.78);
+  opacity: 1;
 }
 
 .pm-slot.is-marked .pm-ribbon {
@@ -526,7 +522,8 @@ body {
 }
 
 /* Pressing a marked ribbon takes it away, and it draws back a little to say so. */
-.pm-slot.is-marked.is-marking .pm-ribbon {
+.pm-slot.is-marked.is-marking .pm-ribbon,
+.pm-slot.is-marked .pm-card:has(.pm-mobile-mark:is(:hover, :focus-visible)) .pm-ribbon {
   transform: scaleY(0.86);
   transition-duration: var(--t-settle), var(--t-quick);
   transition-timing-function: var(--ease-settle), ease;
@@ -1455,6 +1452,18 @@ html[data-flight="deal"]::view-transition-old(card) {
   letter-spacing: var(--tracking-tight);
   color: var(--mat-ink);
   overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .pm-if-touch {
+    display: none;
+  }
+}
+
+@media (hover: none) {
+  .pm-if-hover {
+    display: none;
+  }
 }
 
 @media (max-width: 619px) {
