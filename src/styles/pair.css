@@ -10,7 +10,7 @@
   padding: 14px clamp(16px, 3vw, 28px) var(--s-5);
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 28px;
 }
 
 .pm-stage {
@@ -23,7 +23,7 @@
 .pm-set {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 28px;
   width: 100%;
   min-width: 0;
 }
@@ -31,7 +31,7 @@
 .pm-pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-5);
+  gap: var(--s-6);
   align-items: stretch;
 }
 
@@ -71,7 +71,7 @@
     0 1px 0 #eef2f6,
     0 3px 0 #98a3ae,
     0 4px 0 #e3e8ee,
-    0 6px 0 #4f5964,
+    0 var(--card-stack) 0 #4f5964,
     var(--shadow-card);
 }
 
@@ -81,12 +81,13 @@
   }
 }
 
+/* The slot is measured from the card as you see it, which includes the stacked edge below. */
 .pm-pair-card::before {
   content: "";
   position: absolute;
-  inset: -10px;
+  inset: calc(var(--slot-gap) * -1) calc(var(--slot-gap) * -1) calc((var(--slot-gap) + var(--card-stack)) * -1);
   z-index: -1;
-  border-radius: calc(var(--r-card) + 8px);
+  border-radius: calc(var(--r-card) + var(--slot-gap));
   border: 1.5px dashed var(--mat-slot);
   box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.24);
   pointer-events: none;
@@ -100,7 +101,7 @@
     0 1px 0 #d9dde0,
     0 3px 0 #8d959b,
     0 4px 0 #cfd4d7,
-    0 6px 0 #4a5257,
+    0 var(--card-stack) 0 #4a5257,
     var(--shadow-card);
   animation: pm-deal-left var(--t-deal) var(--ease-settle) both;
 }
