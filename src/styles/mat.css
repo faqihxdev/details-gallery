@@ -461,18 +461,28 @@ body {
 }
 
 /* ---------- Bookmark: a ribbon over the top edge of a card the visitor has marked.
-   It is cut from the card's own darkest colour, so it shows on the frame and on the window.
-   A card without one shows nothing until the pointer comes close to where the ribbon goes;
-   then a shadow of the ribbon unrolls there to say where to press. ---------- */
-.pm-ribbon,
-.pm-token i {
-  --rb: var(--card-lo);
-  --rb-2: color-mix(in srgb, var(--card-lo) 72%, #000);
-  --notch: 0.72em;
+   It is cut from the card's own colour, mid to deep, and the card's fine white line runs
+   down each side as stitching. A card without one shows nothing until the pointer comes
+   close to where the ribbon goes; then a pale ribbon unrolls there to say where to press.
+   The shape is clipped on a pseudo-element, so a shadow on the ribbon follows the notch. ---------- */
+.pm-ribbon::before,
+.pm-token i::before {
+  --stitch: rgba(255, 255, 255, 0.5);
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.72em), 0 100%);
   background:
-    linear-gradient(to bottom right, var(--rb-2) 48%, transparent 52%) left bottom / 50.5% var(--notch) no-repeat,
-    linear-gradient(to bottom left, var(--rb-2) 48%, transparent 52%) right bottom / 50.5% var(--notch) no-repeat,
-    linear-gradient(var(--rb), var(--rb-2)) top / 100% calc(100% - var(--notch) + 0.5px) no-repeat;
+    linear-gradient(
+      90deg,
+      transparent 0.22em,
+      var(--stitch) 0.22em 0.3em,
+      transparent 0.3em calc(100% - 0.3em),
+      var(--stitch) calc(100% - 0.3em) calc(100% - 0.22em),
+      transparent calc(100% - 0.22em)
+    ),
+    linear-gradient(rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0) 0.55em),
+    linear-gradient(var(--card-c), var(--card-lo));
 }
 
 .pm-ribbon {
@@ -493,28 +503,22 @@ body {
 
 /* The pointer is close to the ribbon's place (deck.ts sets is-near). */
 .pm-slot.is-near .pm-ribbon {
-  --rb: rgba(8, 14, 13, 0.34);
-  --rb-2: rgba(8, 14, 13, 0.34);
   transform: scaleY(0.5);
-  opacity: 1;
+  opacity: 0.4;
 }
 
 /* The pointer or the keyboard is on the bookmark button. The phone deck has no script
    following the pointer, so there the button itself is the place to come close to. */
 .pm-slot.is-marking .pm-ribbon,
 .pm-slot:not(.is-marked) .pm-card:has(.pm-mobile-mark:is(:hover, :focus-visible)) .pm-ribbon {
-  --rb: rgba(8, 14, 13, 0.5);
-  --rb-2: rgba(8, 14, 13, 0.5);
   transform: scaleY(0.78);
-  opacity: 1;
+  opacity: 0.75;
 }
 
 .pm-slot.is-marked .pm-ribbon {
-  --rb: var(--card-lo);
-  --rb-2: color-mix(in srgb, var(--card-lo) 72%, #000);
   transform: none;
   opacity: 1;
-  filter: drop-shadow(0 0.1em 0.12em rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 0.1em 0.12em rgba(0, 0, 0, 0.4));
   transition:
     transform var(--t-spring) var(--ease-pop),
     opacity var(--t-quick) ease;
