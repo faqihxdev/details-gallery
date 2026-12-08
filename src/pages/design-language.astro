@@ -804,9 +804,27 @@ const jsonLd = {
               <button type="button" aria-pressed="false">Hand</button>
               <span class="pm-seg-thumb" aria-hidden="true"></span>
             </div>
+            <div class="pm-seg pm-seg-icons" role="group" aria-label="Sample layout, as icons" data-on="1" data-dl-pick>
+              <button type="button" aria-pressed="true" aria-label="Spread" title="Spread">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="3.5" width="6.5" height="7.5" rx="1.6"></rect>
+                  <rect x="13.5" y="3.5" width="6.5" height="7.5" rx="1.6"></rect>
+                  <rect x="4" y="13" width="6.5" height="7.5" rx="1.6"></rect>
+                  <rect x="13.5" y="13" width="6.5" height="7.5" rx="1.6"></rect>
+                </svg>
+              </button>
+              <button type="button" aria-pressed="false" aria-label="Hand" title="Hand">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="9" y="5" width="6" height="9.5" rx="1.5" opacity="0.6" transform="rotate(-30 12 22)"></rect>
+                  <rect x="9" y="5" width="6" height="9.5" rx="1.5" opacity="0.6" transform="rotate(30 12 22)"></rect>
+                  <rect x="9" y="4.5" width="6" height="9.5" rx="1.5"></rect>
+                </svg>
+              </button>
+              <span class="pm-seg-thumb" aria-hidden="true"></span>
+            </div>
           </div>
           <h3>Segmented switch</h3>
-          <p>Chooses one of two layouts. The thumb slides; nothing else moves.</p>
+          <p>Chooses one of two layouts. The thumb slides; nothing else moves. In the deck’s bar the two choices are icons.</p>
         </div>
         <div class="pm-panel dl-panel">
           <div class="dl-controls">
@@ -823,7 +841,9 @@ const jsonLd = {
         </div>
       </div>
       <ul class="dl-rules dl-note">
-        <li>Search is a chip that opens into a field. Typing re-deals the deck to the cards that match, and the best match sits raised, ready for Enter.</li>
+        <li>The deck’s bar holds the brand, the filters and three icon controls: search, layout and sound. Each icon keeps its name for screen readers and as a tooltip.</li>
+        <li>Search is an icon chip that opens into a field. Typing re-deals the deck to the cards that match, and the best match sits raised, ready for Enter.</li>
+        <li>The last card in the deck is the rules card, which opens this page. It is not a detail, so it takes no card colour: it is black, with a prism finish no other card has.</li>
         <li>Opening a control never moves the ones beside it.</li>
         <li>Nothing has a scrollbar. Where there is more to see, the content fades out at that edge.</li>
         <li>A thin rail appears at the edge while you scroll. Point at it and it widens; press or drag it to move.</li>

@@ -164,13 +164,16 @@ export function mountDeck(): void {
   const hits = Array.from(hitsEl.querySelectorAll<HTMLAnchorElement>('.pm-hit'));
   if (slots.length === 0 || slots.length !== hits.length) return;
 
+  // Only a detail has a With slot to fly into. The rules card opens a page without one.
+  const flies = (link: HTMLAnchorElement) => link.pathname.startsWith('/details/');
+
   const bodies: CardBody[] = [];
 
   function mkBody(el: HTMLElement, card: HTMLElement, shadow: HTMLElement): CardBody {
     const b: CardBody = {
       el,
       card,
-      light: Array.from(card.querySelectorAll<HTMLElement>('.pm-foil-base, .pm-foil-tex, .pm-foil-glare, .pm-art-sheen, .pm-art-glint')),
+      light: Array.from(card.querySelectorAll<HTMLElement>('.pm-foil-base, .pm-foil-tex, .pm-foil-glare, .pm-art-sheen, .pm-art-glint, .pm-lit')),
       shadow,
       w: 0,
       h: 0,
@@ -790,17 +793,17 @@ export function mountDeck(): void {
     on(c.hit, 'click', (e) => {
       const me = e as MouseEvent;
       playTactile(c.hit, 'card-thwip');
-      if (!me.metaKey && !me.ctrlKey && !me.shiftKey && !me.altKey) takeOff(c.body.card);
+      if (!me.metaKey && !me.ctrlKey && !me.shiftKey && !me.altKey && flies(c.hit)) takeOff(c.body.card);
     });
   }
 
   // On a phone the link sits inside the card itself.
   on(field, 'click', (e) => {
-    const link = e.target instanceof Element ? e.target.closest<HTMLElement>('.pm-mobile-link') : null;
+    const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('.pm-mobile-link') : null;
     const card = link?.closest<HTMLElement>('.pm-card');
-    if (!card) return;
+    if (!link || !card) return;
     playTactile(card, 'card-thwip');
-    takeOff(card);
+    if (flies(link)) takeOff(card);
   });
 
   function pillPoint() {

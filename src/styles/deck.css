@@ -112,6 +112,39 @@
     0 0.42em 0 #4f5964;
 }
 
+/* The rules card is the deck's last card and opens the design language page. It is not a
+   detail, so it takes no card colour: it is black, with the prism finish (see finish.css)
+   showing through its window and running round its inner line. */
+.pm-card-rules {
+  --card-hi: var(--card-rules-1);
+  --card-c: var(--card-rules-2);
+  --card-lo: var(--card-rules-3);
+}
+
+.pm-card-rules .pm-art {
+  background: var(--card-rules-window);
+}
+
+.pm-rules-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pm-card-rules .pm-line {
+  padding: 0.1em;
+  border: 0;
+  background: var(--foil-rainbow) var(--px, 50%) var(--py, 50%) / 300% 300%;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0.8;
+}
+
 .pm-slot.is-focus .pm-card {
   outline: 3px solid var(--mat-focus);
   outline-offset: 4px;

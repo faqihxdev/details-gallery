@@ -47,6 +47,10 @@
   --card-plain-2: #838b90;
   --card-plain-3: #646c71;
   --card-plain-frame: #dfe3e5;
+  --card-rules-1: #2c313a;
+  --card-rules-2: #14171d;
+  --card-rules-3: #07080b;
+  --card-rules-window: rgba(5, 7, 10, 0.62);
   --card-full: 548px;
   --card-stack: 6px;
   --slot-gap: 10px;

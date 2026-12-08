@@ -131,7 +131,7 @@ body {
 
 @media (max-width: 1260px) {
   .pm-bar-deck {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: auto 1fr;
   }
   .pm-bar-deck .pm-bar-mid {
     grid-column: 1 / -1;
@@ -150,12 +150,26 @@ body {
     padding: 18px 18px 4px;
     gap: 10px;
   }
+  .pm-bar-page {
+    grid-template-columns: auto 1fr auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .pm-bar-page {
+    grid-template-columns: 1fr auto;
+  }
+  .pm-bar-page .pm-bar-mid {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+  }
 }
 
 /* On a card page the title sits between the links to the cards either side of it in the
    deck. The links hold their place whatever the title's length, so turning through the
    deck never moves the one under the pointer. */
-.pm-bar-page .pm-bar-mid {
+.pm-bar-card .pm-bar-mid {
   display: grid;
   grid-template-columns: minmax(36px, 1fr) auto minmax(36px, 1fr);
   align-items: center;
@@ -163,7 +177,7 @@ body {
   width: 400px;
 }
 
-.pm-bar-page .pm-title {
+.pm-bar-card .pm-title {
   justify-self: center;
   text-align: center;
 }
@@ -194,7 +208,7 @@ body {
 }
 
 @media (min-width: 1280px) {
-  .pm-bar-page .pm-bar-mid {
+  .pm-bar-card .pm-bar-mid {
     width: 720px;
   }
 
@@ -217,13 +231,29 @@ body {
 }
 
 @media (max-width: 960px) {
-  .pm-bar-page {
+  .pm-bar-card {
     grid-template-columns: 1fr auto;
   }
-  .pm-bar-page .pm-bar-mid {
+  .pm-bar-card .pm-bar-mid {
     grid-column: 1 / -1;
     grid-row: 2;
+    justify-self: center;
     width: min(100%, 420px);
+  }
+}
+
+/* On the narrowest phones Back to deck is the deck alone, so the row fits. */
+@media (max-width: 360px) {
+  .pm-back {
+    padding-right: 7px;
+  }
+  .pm-back > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
@@ -406,6 +436,20 @@ body {
   transition: transform var(--t-settle) var(--ease-bounce);
 }
 
+/* Where room is short the two choices are icons. */
+.pm-seg-icons button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  padding: 0;
+}
+
+.pm-seg-icons svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
 [data-mode="hand"] .pm-seg[data-pm-seg] .pm-seg-thumb,
 .pm-seg[data-on="2"] .pm-seg-thumb {
   transform: translateX(100%);
@@ -474,6 +518,32 @@ body {
   font-family: var(--font-mono);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+}
+
+/* An icon chip keeps its label for screen readers and shows only the icon. */
+.pm-chip-icon {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+
+.pm-chip-icon::after {
+  inset: -4px;
+}
+
+.pm-chip-icon > span:not(.pm-sound-led) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pm-chip-icon .pm-sound-led {
+  position: absolute;
+  top: 6px;
+  right: 6px;
 }
 
 @media (max-width: 720px) {
@@ -689,10 +759,16 @@ html::-webkit-scrollbar,
   }
 }
 
-/* A card page's bar has two rows at this width. */
+/* The bar has two rows at these widths. */
 @media (min-width: 720px) and (max-width: 960px) and (min-height: 600px) {
-  .pm-mat:has(.pm-bar-page) {
+  .pm-mat:has(.pm-bar-card) {
     --bar-h: 122px;
+  }
+}
+
+@media (min-width: 720px) and (max-width: 1260px) and (min-height: 600px) {
+  .pm-mat:has(.pm-bar-deck) {
+    --bar-h: 129px;
   }
 }
 
@@ -950,15 +1026,32 @@ html[data-flight="deal"]::view-transition-old(card) {
   }
 }
 
-/* ---------- Search: a chip that opens into a field. Typing re-deals the deck. ---------- */
-.pm-search {
+/* ---------- Search: an icon chip that opens into a field. Typing re-deals the deck.
+   The dock holds the chip's place and takes the spare room in the bar; the field opens
+   across that room, so nothing beside it moves. ---------- */
+.pm-bar-deck .pm-bar-right {
+  justify-self: stretch;
+  justify-content: flex-end;
+  min-height: 44px;
+}
+
+.pm-search-dock {
   position: relative;
+  flex: 1 1 36px;
+  min-width: 36px;
+  height: 36px;
+}
+
+.pm-search {
+  position: absolute;
+  top: 0;
+  right: 0;
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
-  width: 104px;
+  width: 36px;
   height: 36px;
-  padding: 0 11px;
+  padding: 0 10.5px;
   border-radius: var(--r-control);
   background: var(--mat-glass);
   box-shadow: inset 0 0 0 1px var(--mat-glass-line);
@@ -1017,7 +1110,8 @@ html[data-flight="deal"]::view-transition-old(card) {
 
 .pm-search:focus-within,
 .pm-search.has-value {
-  width: 220px;
+  width: min(220px, 100% - var(--s-2));
+  padding: 0 11px;
   background: var(--mat-well);
 }
 
@@ -1057,66 +1151,12 @@ html[data-flight="deal"]::view-transition-old(card) {
   display: grid;
 }
 
-/* Where the bar is tight the field rests as an icon and opens when used. */
-@media (max-width: 1400px) {
-  .pm-search:not(:focus-within):not(.has-value) {
-    width: 36px;
-    padding: 0 10.5px;
-  }
-
-  .pm-search:not(:focus-within):not(.has-value) input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    opacity: 0;
-    cursor: pointer;
-  }
-}
-
-/* Search and the Design language chip share a fixed width, so opening the field never moves
-   the pills beside it: the field grows into the room the label gives up. */
-.pm-bar-tools {
-  display: contents;
-}
-
-@media (min-width: 1261px) {
-  .pm-bar-tools {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    width: 262px;
-  }
-
-  .pm-bar-tools .pm-search:focus-within,
-  .pm-bar-tools .pm-search.has-value {
-    width: calc(100% - 46px);
-  }
-}
-
-@media (min-width: 1261px) and (max-width: 1400px) {
-  .pm-bar-tools {
-    width: 194px;
-  }
-}
-
-@media all {
-  .pm-bar-deck:has(.pm-search:focus-within) a.pm-chip-compact,
-  .pm-bar-deck:has(.pm-search.has-value) a.pm-chip-compact {
-    width: 36px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .pm-bar-deck:has(.pm-search:focus-within) a.pm-chip-compact > span,
-  .pm-bar-deck:has(.pm-search.has-value) a.pm-chip-compact > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+.pm-search:not(:focus-within):not(.has-value) input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
 }
 
 @media (max-width: 720px) {
@@ -1125,6 +1165,7 @@ html[data-flight="deal"]::view-transition-old(card) {
     font-size: 1rem;
   }
 
+  /* On a phone the brand steps aside and the field takes the row. */
   .pm-bar-deck:has(.pm-search:focus-within) .pm-bar-left,
   .pm-bar-deck:has(.pm-search.has-value) .pm-bar-left {
     display: none;
@@ -1132,23 +1173,17 @@ html[data-flight="deal"]::view-transition-old(card) {
 
   .pm-bar-deck:has(.pm-search:focus-within) .pm-bar-right,
   .pm-bar-deck:has(.pm-search.has-value) .pm-bar-right {
-    justify-self: stretch;
+    grid-column: 1 / -1;
   }
 
   .pm-search:focus-within,
   .pm-search.has-value {
-    flex: 1;
-    width: auto;
-    min-width: 0;
-  }
-
-  .pm-search input {
     width: 100%;
   }
 }
 
 @media (scripting: none) {
-  .pm-search {
+  .pm-search-dock {
     display: none;
   }
 }

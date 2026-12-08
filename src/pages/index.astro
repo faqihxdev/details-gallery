@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { DECK } from '@/cards/deck';
-import { CATEGORIES, getCardTheme } from '@/cards/card-theme';
+import { CATEGORIES, PALETTE, getCardTheme } from '@/cards/card-theme';
 import { getMini } from '@/cards/minis';
 import SoundChip from '@/components/SoundChip.astro';
 import '@/styles/deck.css';
@@ -41,6 +41,11 @@ const jsonLd = [
 ];
 
 const ALL_CATEGORIES = ['All', ...CATEGORIES] as const;
+
+// The deck's last card is its rules card. It opens the design language page.
+const RULES_LABEL = 'Design language, the rules of the deck';
+const RULES_HUES = ['Cobalt', 'Coral', 'Amber', 'Emerald'] as const;
+const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'type', 'shape', 'finish', 'motion', 'sound'];
 ---
 
 <BaseLayout
@@ -88,8 +93,8 @@ const ALL_CATEGORIES = ['All', ...CATEGORIES] as const;
     </div>
 
     <div class="pm-bar-right">
-      <div class="pm-bar-tools">
-        <label class="pm-search" data-pm-search>
+      <div class="pm-search-dock">
+        <label class="pm-search" data-pm-search title="Search">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="11" cy="11" r="6.5"></circle>
             <path d="M16 16l4.5 4.5"></path>
@@ -108,25 +113,28 @@ const ALL_CATEGORIES = ['All', ...CATEGORIES] as const;
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"></path></svg>
           </button>
         </label>
-
-        <a class="pm-chip pm-chip-compact" href="/design-language">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect>
-            <rect x="13.5" y="3.5" width="7" height="7" rx="3.5"></rect>
-            <path d="M7 13.5l3.6 7H3.4z"></path>
-            <rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect>
-          </svg>
-          <span>Design language</span>
-        </a>
       </div>
 
-      <div class="pm-seg" data-pm-seg role="group" aria-label="Layout">
-        <button type="button" data-mode="spread" aria-pressed="true">Spread</button>
-        <button type="button" data-mode="hand" aria-pressed="false">Hand</button>
+      <div class="pm-seg pm-seg-icons" data-pm-seg role="group" aria-label="Layout">
+        <button type="button" data-mode="spread" aria-pressed="true" aria-label="Spread" title="Spread">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="3.5" width="6.5" height="7.5" rx="1.6"></rect>
+            <rect x="13.5" y="3.5" width="6.5" height="7.5" rx="1.6"></rect>
+            <rect x="4" y="13" width="6.5" height="7.5" rx="1.6"></rect>
+            <rect x="13.5" y="13" width="6.5" height="7.5" rx="1.6"></rect>
+          </svg>
+        </button>
+        <button type="button" data-mode="hand" aria-pressed="false" aria-label="Hand" title="Hand">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="9" y="5" width="6" height="9.5" rx="1.5" opacity="0.6" transform="rotate(-30 12 22)"></rect>
+            <rect x="9" y="5" width="6" height="9.5" rx="1.5" opacity="0.6" transform="rotate(30 12 22)"></rect>
+            <rect x="9" y="4.5" width="6" height="9.5" rx="1.5"></rect>
+          </svg>
+        </button>
         <span class="pm-seg-thumb" aria-hidden="true"></span>
       </div>
 
-      <SoundChip compact />
+      <SoundChip icon />
     </div>
   </header>
 
@@ -186,6 +194,51 @@ const ALL_CATEGORIES = ['All', ...CATEGORIES] as const;
           );
         })
       }
+
+      <div
+        class="pm-slot"
+        id="card-design-language"
+        data-slug="design-language"
+        data-category="Rules"
+        data-title="Design language"
+        data-keywords={RULES_KEYWORDS.join('|')}
+        data-summary="The rules of the deck: words, colour, type, shape, finishes, motion and sound."
+        style={`--i:${DECK.length};`}
+      >
+        <div class="pm-shadow" aria-hidden="true" />
+        <div class="pm-float">
+          <div class="pm-card pm-card-rules" data-finish="prism">
+            <a class="pm-mobile-link" href="/design-language" aria-label={RULES_LABEL} />
+            <div class="pm-art" aria-hidden="true">
+              <svg class="pm-rules-art" viewBox="0 0 178 202">
+                <defs>
+                  {
+                    RULES_HUES.map((hue) => (
+                      <linearGradient id={`rules-${hue}`} x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color={PALETTE[hue].hi} />
+                        <stop offset="0.55" stop-color={PALETTE[hue].c} />
+                        <stop offset="1" stop-color={PALETTE[hue].lo} />
+                      </linearGradient>
+                    ))
+                  }
+                </defs>
+                <rect fill="url(#rules-Cobalt)" x="31" y="36" width="52" height="52" rx="10"></rect>
+                <circle fill="url(#rules-Coral)" cx="121" cy="62" r="26"></circle>
+                <path fill="url(#rules-Amber)" d="M57 114l27 50H30z"></path>
+                <path fill="url(#rules-Emerald)" d="M121 110l7.5 21.5L150 139l-21.5 7.5L121 168l-7.5-21.5L92 139l21.5-7.5z"></path>
+              </svg>
+              <i class="pm-art-glint" />
+            </div>
+            <div class="pm-name">
+              <span>Design language</span>
+            </div>
+            <i class="pm-line pm-lit" aria-hidden="true" />
+            <i class="pm-foil-base" aria-hidden="true" />
+            <i class="pm-foil-tex" aria-hidden="true" />
+            <i class="pm-foil-glare" aria-hidden="true" />
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="pm-hits" data-pm-hits>
@@ -199,6 +252,7 @@ const ALL_CATEGORIES = ['All', ...CATEGORIES] as const;
           />
         ))
       }
+      <a class="pm-hit" href="/design-language" data-deck-slug="design-language" aria-label={RULES_LABEL} />
     </div>
   </main>
 </BaseLayout>

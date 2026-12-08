@@ -5,7 +5,8 @@
      cosmos   Feedback     star field over a nebula sweep
      beam     Controls     vertical pinstripes with a scanning beam
      silk     Actions      brushed diagonal sheen
-     shards   Forms        cracked-ice mosaic */
+     shards   Forms        cracked-ice mosaic
+     prism    the rules card only: the whole spectrum on black */
 
 :root {
   --foil-rainbow: repeating-linear-gradient(
@@ -327,4 +328,56 @@
     rgba(0, 0, 0, 0.64) 40%,
     transparent 80%
   );
+}
+
+/* Prism (the rules card). The other finishes dodge a coloured card; this one adds its light
+   to a black one. */
+[data-finish="prism"] .pm-foil-base {
+  background: var(--foil-rainbow);
+  background-size: 250% 250%;
+  background-position: var(--px, 50%) var(--py, 50%);
+  filter: saturate(1.2);
+  mix-blend-mode: screen;
+  opacity: calc(0.3 + var(--foil, 0) * 0.5);
+  -webkit-mask-image: radial-gradient(
+    farthest-corner circle at var(--mx, 50%) var(--my, 50%),
+    #000 6%,
+    rgba(0, 0, 0, 0.56) 44%,
+    rgba(0, 0, 0, 0.22) 94%
+  );
+  mask-image: radial-gradient(
+    farthest-corner circle at var(--mx, 50%) var(--my, 50%),
+    #000 6%,
+    rgba(0, 0, 0, 0.56) 44%,
+    rgba(0, 0, 0, 0.22) 94%
+  );
+}
+
+[data-finish="prism"] .pm-foil-tex {
+  background-image: var(--sparkle-diamond, none), var(--foil-rainbow);
+  background-size: 96px 96px, 340% 340%;
+  background-position:
+    calc(var(--px, 50%) * 0.6) calc(var(--py, 50%) * 0.6),
+    calc(100% - var(--px, 50%)) calc(100% - var(--py, 50%));
+  background-blend-mode: multiply;
+  filter: brightness(1.5) contrast(1.5) saturate(1.3);
+  mix-blend-mode: screen;
+  opacity: calc(0.2 + var(--foil, 0) * 0.8);
+  -webkit-mask-image: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    #000 0%,
+    rgba(0, 0, 0, 0.6) 42%,
+    transparent 84%
+  );
+  mask-image: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    #000 0%,
+    rgba(0, 0, 0, 0.6) 42%,
+    transparent 84%
+  );
+}
+
+[data-finish="prism"] .pm-foil-glare {
+  mix-blend-mode: screen;
+  opacity: calc(var(--foil, 0) * 0.26);
 }
