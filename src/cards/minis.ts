@@ -9,17 +9,9 @@ const HEART =
 const M8_BEFORE = [0.9, 1.72, 2.54, 4.35, 5.17, 5.99, 7.6, 8.42, 9.95, 10.77];
 const M8_AFTER = [1, 1.86, 2.72, 4.28, 5.14, 6, 7.56, 8.42, 9.28, 10.14];
 
-// Each digit slides from where it was typed to where it belongs. The distances are written
-// into the keyframes as plain lengths: a keyframe that reads a custom property cannot run
-// off the main thread, and this miniature loops for as long as the deck is on screen.
-const FORGIVING_SLIDES = M8_BEFORE.map(
-  (a, i) =>
-    `@keyframes pm-m8d${i}{0%,46%{transform:none}54%,100%{transform:translateX(${(M8_AFTER[i] - a).toFixed(2)}em)}}`,
+const FORGIVING_DIGITS = M8_BEFORE.map(
+  (a, i) => `<i class="d" style="--a:${a}em;--b:${M8_AFTER[i]}em"></i>`,
 ).join('');
-
-const FORGIVING_DIGITS =
-  `<style>${FORGIVING_SLIDES}</style>` +
-  M8_BEFORE.map((a, i) => `<i class="d" style="left:${a}em;animation-name:pm-m8d${i}"></i>`).join('');
 
 export interface MiniSpec {
   cls: string;
