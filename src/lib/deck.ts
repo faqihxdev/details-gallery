@@ -87,6 +87,9 @@ interface CardBody {
   tiltY: number;
   mx: number;
   my: number;
+  /** Which way the pointer lies from a card it is near but not on, -1 to 1 each way. */
+  gx: number;
+  gy: number;
   o: number;
   ot: number;
   q: QueueTarget | null;
@@ -195,6 +198,8 @@ export function mountDeck(): void {
       tiltY: 11,
       mx: 0.5,
       my: 0.5,
+      gx: 0,
+      gy: 0,
       o: 1,
       ot: 1,
       q: null,
@@ -307,6 +312,12 @@ export function mountDeck(): void {
   let lastTick = 0;
   let destroyed = false;
   const ptr = { vx: 0, vy: 0 };
+  /** Where the pointer is over the field, or null when it is elsewhere. */
+  let over: { x: number; y: number } | null = null;
+  /** True while any card is catching light from a pointer that is near it. */
+  let glowing = false;
+  /** The card under a finger on a touch screen wide enough for the full deck. */
+  let touched: CardItem | null = null;
 
   const isMobile = () => window.innerWidth < 620;
 
@@ -374,8 +385,8 @@ export function mountDeck(): void {
       b.lastO = b.o;
     }
 
-    const px = clamp(50 - (ry / b.tiltY) * 34, 2, 98);
-    const py = clamp(50 + (rx / b.tiltX) * 34, 2, 98);
+    const px = clamp(50 - (ry / b.tiltY + b.gx) * 34, 2, 98);
+    const py = clamp(50 + (rx / b.tiltX - b.gy) * 34, 2, 98);
     const f = `${b.foil.x.toFixed(3)}|${px.toFixed(1)}|${py.toFixed(1)}|${b.mx.toFixed(3)}|${b.my.toFixed(3)}`;
     if (f !== b.lastF) {
       const foil = clamp(b.foil.x, 0, 1.25).toFixed(3);
@@ -400,6 +411,7 @@ export function mountDeck(): void {
     ptr.vx *= decay;
     ptr.vy *= decay;
     let busy = false;
+    if (over || glowing) glow();
 
     for (const b of bodies) {
       if (b.q) {
@@ -703,6 +715,44 @@ export function mountDeck(): void {
     }
   }
 
+  // Light does not stop at the edge of the card under the pointer. Cards near it catch some
+  // too, on the side that faces it, so the pointer reads as one light moving over the mat.
+  const GLOW = 0.36;
+  const REACH = 0.85;
+  function glow() {
+    glowing = false;
+    for (const c of cards) {
+      const b = c.body;
+      if (b.hover || c === touched) continue;
+      let near = 0;
+      if (over && c.pose && c.vis && !reduce) {
+        const dx = over.x - (b.x.x + b.ox.x);
+        const dy = over.y - (b.y.x + b.oy.x);
+        const a = (-(b.r.x + b.or.x) * Math.PI) / 180;
+        const u = (dx * Math.cos(a) - dy * Math.sin(a)) / b.w;
+        const v = (dx * Math.sin(a) + dy * Math.cos(a)) / b.h;
+        // How far the pointer is beyond the card's edge, in card widths.
+        const far = Math.hypot(Math.max(0, Math.abs(u) - 0.5), Math.max(0, Math.abs(v) - 0.5) * (b.h / b.w));
+        near = clamp(1 - far / REACH, 0, 1);
+        near = near * near * (3 - 2 * near);
+        if (near > 0) {
+          b.mx = clamp(u + 0.5, 0.03, 0.97);
+          b.my = clamp(v + 0.5, 0.03, 0.97);
+          b.gx = clamp(u, -1, 1) * near;
+          b.gy = clamp(v, -1, 1) * near;
+          b.dirty = true;
+          glowing = true;
+        }
+      }
+      if (near === 0 && (b.gx || b.gy)) {
+        b.gx = 0;
+        b.gy = 0;
+        b.dirty = true;
+      }
+      b.foil.t = GLOW * near;
+    }
+  }
+
   function setHover(c: CardItem | null, quiet = false) {
     if (hovered === c) return;
     const prev = hovered;
@@ -729,6 +779,8 @@ export function mountDeck(): void {
       b.foil.t = 1;
       b.mx = 0.5;
       b.my = 0.5;
+      b.gx = 0;
+      b.gy = 0;
       b.lift.v += 90;
       window.clearTimeout(c.zt);
       c.slot.style.zIndex = '999';
@@ -741,16 +793,37 @@ export function mountDeck(): void {
     wake();
   }
 
-  function aimHover(c: CardItem, e: PointerEvent) {
+  /** Where a pointer is on a card, -1 to 1 each way from its centre. */
+  function onCard(c: CardItem, e: PointerEvent) {
     const p = c.pose;
-    const b = c.body;
-    if (!p || !gal) return;
+    if (!p || !gal) return null;
     const fr = field!.getBoundingClientRect();
     const dx = e.clientX - fr.left - p.x;
     const dy = e.clientY - fr.top - p.y;
     const a = (-p.r * Math.PI) / 180;
-    const u = clamp((dx * Math.cos(a) - dy * Math.sin(a)) / (gal.cw / 2), -1, 1);
-    const v = clamp((dx * Math.sin(a) + dy * Math.cos(a)) / (gal.ch / 2), -1, 1);
+    return {
+      u: clamp((dx * Math.cos(a) - dy * Math.sin(a)) / (gal.cw / 2), -1, 1),
+      v: clamp((dx * Math.sin(a) + dy * Math.cos(a)) / (gal.ch / 2), -1, 1),
+    };
+  }
+
+  /** Puts the light where the pointer is, without tilting the card. */
+  function aimLight(c: CardItem, e: PointerEvent) {
+    const at = onCard(c, e);
+    if (!at) return;
+    const b = c.body;
+    b.mx = (at.u + 1) / 2;
+    b.my = (at.v + 1) / 2;
+    b.gx = at.u;
+    b.gy = at.v;
+    b.dirty = true;
+  }
+
+  function aimHover(c: CardItem, e: PointerEvent) {
+    const at = onCard(c, e);
+    const b = c.body;
+    if (!at) return;
+    const { u, v } = at;
     b.ry.t = u * b.tiltY;
     b.rx.t = -v * b.tiltX;
     b.mx = (u + 1) / 2;
@@ -796,17 +869,37 @@ export function mountDeck(): void {
       if (!c.hit.matches(':focus-visible')) return;
       c.slot.classList.add('is-focus');
       setHover(c);
+      // No pointer to tilt it, so a focused card turns a little on its own and shows its foil.
+      c.body.ry.t = 3.5;
+      c.body.rx.t = -2.5;
+      c.body.mx = 0.64;
+      c.body.my = 0.34;
     });
     on(c.hit, 'blur', () => {
       c.slot.classList.remove('is-focus');
       if (hovered === c) setHover(null);
     });
-    // A press dips the card before it leaves, so the click has weight.
+    // A press dips the card before it leaves, so the click has weight. It goes down
+    // hardest at the corner that was pressed.
     on(c.hit, 'pointerdown', (e) => {
       const pe = e as PointerEvent;
-      if (pe.button !== 0 || pe.pointerType === 'touch' || hovered !== c) return;
-      c.body.lift.t = 5;
-      c.body.pop.t = -0.012;
+      if (pe.button !== 0) return;
+      const b = c.body;
+      if (pe.pointerType === 'touch') {
+        // A finger has no hover: the card lights where it is touched for as long as it is held.
+        if (isMobile() || !c.pose || reduce) return;
+        touched = c;
+        aimLight(c, pe);
+        b.foil.t = 1;
+        wake();
+        return;
+      }
+      if (hovered !== c) return;
+      b.lift.t = 5;
+      b.pop.t = -0.012;
+      b.lift.v -= 140;
+      b.ry.v += (b.mx - 0.5) * 48;
+      b.rx.v -= (b.my - 0.5) * 42;
       wake();
     });
     on(c.hit, 'pointerup', () => {
@@ -815,12 +908,41 @@ export function mountDeck(): void {
       c.body.pop.t = 0.06;
       wake();
     });
+    for (const name of ['pointerup', 'pointercancel', 'pointerleave']) {
+      on(c.hit, name, () => {
+        if (touched !== c) return;
+        touched = null;
+        c.body.foil.t = 0;
+        wake();
+      });
+    }
     on(c.hit, 'click', (e) => {
       const me = e as MouseEvent;
       playTactile(c.hit, 'card-thwip', 1, c.pose ? panOfX(c.pose.x) : undefined);
       if (!me.metaKey && !me.ctrlKey && !me.shiftKey && !me.altKey && flies(c.hit)) takeOff(c.body.card);
     });
   }
+
+  // The pointer anywhere over the field lights the cards it is near.
+  on(field, 'pointermove', (e) => {
+    const pe = e as PointerEvent;
+    if (pe.pointerType === 'touch') {
+      if (touched) {
+        aimLight(touched, pe);
+        wake();
+      }
+      return;
+    }
+    if (isMobile()) return;
+    const fr = field!.getBoundingClientRect();
+    over = { x: pe.clientX - fr.left, y: pe.clientY - fr.top };
+    wake();
+  });
+  on(field, 'pointerleave', () => {
+    if (!over) return;
+    over = null;
+    wake();
+  });
 
   // On a phone the link sits inside the card itself.
   on(field, 'click', (e) => {

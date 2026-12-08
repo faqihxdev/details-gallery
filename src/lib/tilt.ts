@@ -6,9 +6,13 @@
 
 const RANGE = 28;
 const STEP = 0.02;
+/** Seconds for a new way of holding the phone to become its resting pose. */
+const SETTLE = 8;
 
 let x = 0;
 let y = 0;
+let rest: { beta: number; gamma: number } | null = null;
+let lastAt = 0;
 let live = false;
 let installed = false;
 let told = { x: 0, y: 0 };
@@ -19,9 +23,20 @@ const clamp = (v: number) => (v < -1 ? -1 : v > 1 ? 1 : v);
 function onOrientation(e: DeviceOrientationEvent): void {
   if (e.gamma === null || e.beta === null) return;
   live = true;
-  x = clamp(e.gamma / RANGE);
-  // A phone is usually held leaning back about 45 degrees; that is the resting pose.
-  y = clamp((e.beta - 45) / RANGE);
+  // However the phone is being held is its resting pose: upright in a hand, flat on a desk
+  // or tipped back in bed. The pose follows slowly, so a tilt reads as a tilt and a new
+  // way of holding it becomes the new rest within a few seconds.
+  const now = performance.now();
+  if (!rest) {
+    rest = { beta: e.beta, gamma: e.gamma };
+  } else {
+    const k = 1 - Math.exp(-Math.min(1, (now - lastAt) / 1000) / SETTLE);
+    rest.beta += (e.beta - rest.beta) * k;
+    rest.gamma += (e.gamma - rest.gamma) * k;
+  }
+  lastAt = now;
+  x = clamp((e.gamma - rest.gamma) / RANGE);
+  y = clamp((e.beta - rest.beta) / RANGE);
   // Sensors report constantly even when still, so only real movement is passed on.
   if (Math.abs(x - told.x) < STEP && Math.abs(y - told.y) < STEP) return;
   told = { x, y };

@@ -352,6 +352,11 @@ body {
 }
 
 .pm-pill:active {
+  transition:
+    transform var(--t-press) var(--ease-press),
+    box-shadow var(--t-press) var(--ease-press),
+    background var(--t-quick),
+    color var(--t-quick);
   transform: translateY(3px);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.09),
@@ -404,8 +409,17 @@ body {
   font-weight: 600;
   font-size: var(--fs-label);
   color: var(--mat-ink-3);
-  transition: color var(--t-quick);
+  transition:
+    color var(--t-quick),
+    transform var(--t-spring) var(--ease-spring);
   -webkit-tap-highlight-color: transparent;
+}
+
+.pm-seg button:active {
+  transition:
+    color var(--t-quick),
+    transform var(--t-press) var(--ease-press);
+  transform: scale(0.92);
 }
 
 .pm-seg button::after {
@@ -477,7 +491,7 @@ body {
   transition:
     background var(--t-quick),
     color var(--t-quick),
-    transform 120ms var(--ease-press);
+    transform var(--t-spring) var(--ease-spring);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -504,7 +518,25 @@ body {
 }
 
 .pm-chip:active {
+  transition:
+    background var(--t-quick),
+    color var(--t-quick),
+    transform var(--t-press) var(--ease-press);
   transform: scale(0.97);
+}
+
+/* A hover hints at what the chip does: an arrow leans the way it goes, and the deck fans out. */
+.pm-chip svg,
+.pm-deckico i {
+  transition: transform var(--t-spring) var(--ease-spring);
+}
+
+.pm-turn:hover svg {
+  transform: translateX(-2px);
+}
+
+.pm-turn-next:hover svg {
+  transform: translateX(2px);
 }
 
 .pm-chip[aria-expanded="true"],
@@ -616,6 +648,18 @@ body {
 .pm-deckico i:nth-child(2) {
   transform: translate(-1px, 1px) rotate(-4deg);
   filter: brightness(0.78);
+}
+
+.pm-back:hover .pm-deckico i:nth-child(1) {
+  transform: translate(-5px, 2px) rotate(-17deg);
+}
+
+.pm-back:hover .pm-deckico i:nth-child(2) {
+  transform: translate(-2px, 1px) rotate(-8deg);
+}
+
+.pm-back:hover .pm-deckico i:nth-child(3) {
+  transform: translate(1px, -1px) rotate(3deg);
 }
 
 /* ---------- Panel: dark glass that holds text or settings on the mat ---------- */

@@ -619,6 +619,7 @@ const jsonLd = {
       </ul>
       <ul class="dl-rules dl-note">
         <li>Foil is three layers: colour, texture and glare. The texture’s pattern is printed on the card and stays put; the colour and the glare travel across it with the pointer.</li>
+        <li>Light does not stop at a card’s edge. Cards near the pointer catch some of it on the side that faces it, and a With card answers the pointer from anywhere on the mat.</li>
         <li>No finish uses yellow.</li>
         <li>Under reduced motion the foil holds still at half strength.</li>
       </ul>
@@ -897,12 +898,13 @@ const jsonLd = {
             }
           </dl>
           <ul class="dl-rules">
-            <li>A press goes down in 60 ms and springs back. It never fades.</li>
+            <li>A press goes down in 60 ms and springs back. It never fades. A card goes down hardest at the corner that was pressed.</li>
+            <li>A hover hints at what a control does: an arrow leans the way it goes, and the deck in Back to deck fans out.</li>
             <li>Cards are dealt: they arrive from the side with a slight turn.</li>
             <li>An opened card flies from the deck into the With slot and turns over on the way.</li>
             <li>Moving to another card sends the pair on the mat back to the deck and draws the next pair from it.</li>
             <li>A slot never moves. Cards leave it and arrive into it.</li>
-            <li>Foil moves with the pointer, a finger or the tilt of a phone, and rests when nobody is using the page.</li>
+            <li>Foil moves with the pointer, a finger or the tilt of a phone, and rests when nobody is using the page. However the phone is held is its resting pose.</li>
             <li>A new move can interrupt one that is still running.</li>
             <li>Under reduced motion nothing travels. Colour and text carry the state.</li>
           </ul>

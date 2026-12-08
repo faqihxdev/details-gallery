@@ -81,6 +81,10 @@ export function mountPair(): void {
   let layers: HTMLElement[] = [];
   let withCleanup: (() => void) | null = null;
   let hovered = false;
+  /** Where the pointer is in the window, or null when it is off the mat. */
+  let pointer: { x: number; y: number } | null = null;
+  /** A brief extra brightness while the light is moving fast. */
+  let flash = 0;
   let targetMx = 0.5;
   let targetMy = 0.5;
   let curMx = 0.5;
@@ -102,32 +106,26 @@ export function mountPair(): void {
       activeWithCard = withCard;
       layers = Array.from(withCard.querySelectorAll<HTMLElement>('.pm-foil-base, .pm-foil-tex, .pm-foil-glare'));
 
+      // The card catches the light of a pointer anywhere on the mat: brightest under it,
+      // and from the side that faces it when the pointer is somewhere else. A finger has
+      // no hover, so it lights the card only while it is on it.
+      const mat = withCard.closest<HTMLElement>('.pm-mat') ?? withCard;
       const onMove = (e: Event) => {
         const pe = e as PointerEvent;
-        const r = withCard.getBoundingClientRect();
-        if (!r.width || !r.height) return;
-        hovered = true;
-        targetMx = clamp((pe.clientX - r.left) / r.width, 0, 1);
-        targetMy = clamp((pe.clientY - r.top) / r.height, 0, 1);
-        targetFoil = 1;
+        if (pe.pointerType === 'touch' && !withCard.contains(pe.target as Node)) return;
+        pointer = { x: pe.clientX, y: pe.clientY };
       };
-      const onLeave = () => {
-        hovered = false;
-        targetMx = 0.5;
-        targetMy = 0.5;
-        targetFoil = 0.45;
+      const onEnd = (e: Event) => {
+        if (e.type === 'pointerleave' || (e as PointerEvent).pointerType === 'touch') pointer = null;
       };
-      // A finger moves the light as well: it has no hover, so lifting it is the leave.
       const moves = ['pointermove', 'pointerdown'] as const;
       const leaves = ['pointerleave', 'pointerup', 'pointercancel'] as const;
-      const onEnd = (e: Event) => {
-        if (e.type === 'pointerleave' || (e as PointerEvent).pointerType === 'touch') onLeave();
-      };
-      for (const name of moves) withCard.addEventListener(name, onMove, { passive: true });
-      for (const name of leaves) withCard.addEventListener(name, onEnd, { passive: true });
+      for (const name of moves) mat.addEventListener(name, onMove, { passive: true });
+      for (const name of leaves) mat.addEventListener(name, onEnd, { passive: true });
       withCleanup = () => {
-        for (const name of moves) withCard.removeEventListener(name, onMove);
-        for (const name of leaves) withCard.removeEventListener(name, onEnd);
+        for (const name of moves) mat.removeEventListener(name, onMove);
+        for (const name of leaves) mat.removeEventListener(name, onEnd);
+        pointer = null;
       };
     }
   }
@@ -175,27 +173,50 @@ export function mountPair(): void {
       }
 
       if (document.visibilityState === 'visible') {
-        const live = hovered || isActive(now);
-        const lean = hovered ? null : tilt();
-        if (lean) {
-          targetMx = 0.5 + lean.x * 0.45;
-          targetMy = 0.5 + lean.y * 0.45;
-          targetFoil = 0.8;
+        const box = pointer ? card.getBoundingClientRect() : null;
+        if (pointer && box && box.width && box.height) {
+          const u = (pointer.x - box.left) / box.width;
+          const v = (pointer.y - box.top) / box.height;
+          hovered = u >= 0 && u <= 1 && v >= 0 && v <= 1;
+          if (hovered) {
+            targetMx = u;
+            targetMy = v;
+            targetFoil = 1;
+          } else {
+            // Beyond the card: the light sits at the edge nearest the pointer and fades with distance.
+            const far = Math.hypot(Math.max(0, -u, u - 1) * box.width, Math.max(0, -v, v - 1) * box.height);
+            const near = clamp(1 - far / (box.width * 1.5), 0, 1);
+            targetMx = clamp(u, 0.05, 0.95);
+            targetMy = clamp(v, 0.05, 0.95);
+            targetFoil = 0.45 + near * 0.3;
+          }
+        } else {
+          hovered = false;
+          const lean = tilt();
+          targetMx = lean ? 0.5 + lean.x * 0.45 : 0.5;
+          targetMy = lean ? 0.5 + lean.y * 0.45 : 0.5;
+          targetFoil = lean ? 0.8 : 0.45;
         }
+        const live = hovered || isActive(now);
+        const fromX = curMx;
+        const fromY = curMy;
         energy += ((live ? 1 : 0) - energy) * ease(live ? 0.08 : 0.03, frames);
         curMx += (targetMx - curMx) * ease(0.14, frames);
         curMy += (targetMy - curMy) * ease(0.14, frames);
         curFoil += (targetFoil - curFoil) * ease(0.12, frames);
+        const speed = Math.hypot(curMx - fromX, curMy - fromY) / frames;
+        flash += ((hovered ? clamp(speed * 7, 0, 0.2) : 0) - flash) * ease(0.2, frames);
 
         const idle = (Math.sin(now / 1700) * 16 + Math.sin(now / 610) * 4) * energy;
         const px = clamp(50 + (curMx - 0.5) * 64 + (hovered ? idle * 0.25 : idle), 4, 96);
         const py = clamp(50 + (curMy - 0.5) * 60 + (hovered ? idle * 0.15 : idle * 0.6), 4, 96);
 
-        light(curFoil.toFixed(3), `${px.toFixed(1)}%`, `${py.toFixed(1)}%`, `${(curMx * 100).toFixed(1)}%`, `${(curMy * 100).toFixed(1)}%`);
+        light((curFoil + flash).toFixed(3), `${px.toFixed(1)}%`, `${py.toFixed(1)}%`, `${(curMx * 100).toFixed(1)}%`, `${(curMy * 100).toFixed(1)}%`);
 
         const atRest =
           !live &&
           energy < 0.004 &&
+          flash < 0.004 &&
           Math.abs(targetMx - curMx) < 0.002 &&
           Math.abs(targetMy - curMy) < 0.002 &&
           Math.abs(targetFoil - curFoil) < 0.004;
