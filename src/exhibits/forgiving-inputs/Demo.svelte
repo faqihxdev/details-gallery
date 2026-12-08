@@ -114,34 +114,36 @@
         <span class="specimen-mark" aria-hidden="true"></span>
         Without
       </figcaption>
-      <form class="phone-form" novalidate onsubmit={onStrictSubmit}>
-        <label class="field-label" for="phone-strict">Phone number</label>
-        <input
-          class="field"
-          id="phone-strict"
-          name="phone"
-          maxlength={STRICT_MAX_LENGTH}
-          inputmode="numeric"
-          autocomplete="off"
-          aria-describedby="phone-strict-error"
-          aria-invalid={strictError ? 'true' : undefined}
-          bind:value={strictValue}
-          oninput={() => checkStrict(strictValue)}
-        />
-        <div class="field-feedback">
-          <p class="field-error" id="phone-strict-error" aria-live="polite">{strictError}</p>
-        </div>
-        <button type="submit" class="save">Save number</button>
-        <p
-          class="status form-result"
-          class:is-hit={strictResultState === 'hit'}
-          class:is-miss={strictResultState === 'miss'}
-          aria-hidden={strictResult ? 'true' : undefined}
-        >
-          {strictResult || 'Try a sample above, then press Save number.'}
-        </p>
-        <p class="vh" role="status">{strictResult}</p>
-      </form>
+      <div class="specimen-art">
+        <form class="phone-form" novalidate onsubmit={onStrictSubmit}>
+          <label class="field-label" for="phone-strict">Phone number</label>
+          <input
+            class="field"
+            id="phone-strict"
+            name="phone"
+            maxlength={STRICT_MAX_LENGTH}
+            inputmode="numeric"
+            autocomplete="off"
+            aria-describedby="phone-strict-error"
+            aria-invalid={strictError ? 'true' : undefined}
+            bind:value={strictValue}
+            oninput={() => checkStrict(strictValue)}
+          />
+          <div class="field-feedback">
+            <p class="field-error" id="phone-strict-error" aria-live="polite">{strictError}</p>
+          </div>
+          <button type="submit" class="save">Save number</button>
+          <p
+            class="status form-result"
+            class:is-hit={strictResultState === 'hit'}
+            class:is-miss={strictResultState === 'miss'}
+            aria-hidden={strictResult ? 'true' : undefined}
+          >
+            {strictResult || 'Try a sample below, then press Save number.'}
+          </p>
+          <p class="vh" role="status">{strictResult}</p>
+        </form>
+      </div>
     </figure>
 
     <figure class="specimen specimen-with">
@@ -149,39 +151,41 @@
         <span class="specimen-mark" aria-hidden="true"></span>
         With
       </figcaption>
-      <form class="phone-form" novalidate onsubmit={onGoodSubmit}>
-        <label class="field-label" for="phone-good">Phone number</label>
-        <input
-          class="field"
-          id="phone-good"
-          name="phone"
-          type="tel"
-          inputmode="tel"
-          autocomplete="tel-national"
-          aria-describedby="phone-good-hint phone-good-error"
-          aria-invalid={goodError ? 'true' : undefined}
-          bind:this={goodInputEl}
-          bind:value={goodValue}
-          onblur={settleGood}
-          oninput={onGoodInput}
-        />
-        <div class="field-feedback">
-          <p class="field-hint" id="phone-good-hint">
-            Singapore number. Spaces, dashes and +65 are fine.
+      <div class="specimen-art">
+        <form class="phone-form" novalidate onsubmit={onGoodSubmit}>
+          <label class="field-label" for="phone-good">Phone number</label>
+          <input
+            class="field"
+            id="phone-good"
+            name="phone"
+            type="tel"
+            inputmode="tel"
+            autocomplete="tel-national"
+            aria-describedby="phone-good-hint phone-good-error"
+            aria-invalid={goodError ? 'true' : undefined}
+            bind:this={goodInputEl}
+            bind:value={goodValue}
+            onblur={settleGood}
+            oninput={onGoodInput}
+          />
+          <div class="field-feedback">
+            <p class="field-hint" id="phone-good-hint">
+              Singapore number. Spaces, dashes and +65 are fine.
+            </p>
+            <p class="field-error" id="phone-good-error" aria-live="polite">{goodError}</p>
+          </div>
+          <button type="submit" class="save">Save number</button>
+          <p
+            class="status form-result"
+            class:is-hit={goodResultState === 'hit'}
+            class:is-miss={goodResultState === 'miss'}
+            aria-hidden={goodResult ? 'true' : undefined}
+          >
+            {goodResult || 'Try a sample below, then press Save number.'}
           </p>
-          <p class="field-error" id="phone-good-error" aria-live="polite">{goodError}</p>
-        </div>
-        <button type="submit" class="save">Save number</button>
-        <p
-          class="status form-result"
-          class:is-hit={goodResultState === 'hit'}
-          class:is-miss={goodResultState === 'miss'}
-          aria-hidden={goodResult ? 'true' : undefined}
-        >
-          {goodResult || 'Try a sample above, then press Save number.'}
-        </p>
-        <p class="vh" role="status">{goodResult}</p>
-      </form>
+          <p class="vh" role="status">{goodResult}</p>
+        </form>
+      </div>
     </figure>
   </div>
 </div>

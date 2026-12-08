@@ -11,7 +11,9 @@
         <span class="specimen-mark" aria-hidden="true"></span>
         Without
       </figcaption>
-      <Toolbar mode="fixed" />
+      <div class="specimen-art">
+        <Toolbar mode="fixed" />
+      </div>
     </figure>
 
     <figure class="specimen specimen-with">
@@ -24,7 +26,9 @@
           Show warmup
         </label>
       </figcaption>
-      <Toolbar mode="warmup" showState={showWarmup} />
+      <div class="specimen-art">
+        <Toolbar mode="warmup" showState={showWarmup} />
+      </div>
     </figure>
   </div>
 </div>

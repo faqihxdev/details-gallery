@@ -11,7 +11,9 @@
         <span class="specimen-mark" aria-hidden="true"></span>
         Without
       </figcaption>
-      <MenuStage mode="naive" idPrefix="menu-naive" />
+      <div class="specimen-art">
+        <MenuStage mode="naive" idPrefix="menu-naive" />
+      </div>
     </figure>
 
     <figure class="specimen specimen-with">
@@ -24,7 +26,9 @@
           Show the triangle
         </label>
       </figcaption>
-      <MenuStage mode="aim" {showAim} idPrefix="menu-aim" />
+      <div class="specimen-art">
+        <MenuStage mode="aim" {showAim} idPrefix="menu-aim" />
+      </div>
     </figure>
   </div>
 </div>

@@ -11,7 +11,9 @@
         <span class="specimen-mark" aria-hidden="true"></span>
         Without
       </figcaption>
-      <TileTray mode="instant" idPrefix="tiles-instant" />
+      <div class="specimen-art">
+        <TileTray mode="instant" idPrefix="tiles-instant" />
+      </div>
     </figure>
 
     <figure class="specimen specimen-with">
@@ -24,7 +26,9 @@
           Show dead zone
         </label>
       </figcaption>
-      <TileTray mode="dead-zone" idPrefix="tiles-zone" {showZone} />
+      <div class="specimen-art">
+        <TileTray mode="dead-zone" idPrefix="tiles-zone" {showZone} />
+      </div>
     </figure>
   </div>
 </div>

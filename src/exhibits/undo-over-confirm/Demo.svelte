@@ -13,7 +13,7 @@
   $effect(() => {
     if (!confirmOpen || typeof document === 'undefined') return;
     const targets = document.querySelectorAll<HTMLElement>(
-      '.skip, .fn-exhibit-head, .fn-spec-section, .fn-paddles, .fn-colophon',
+      '.skip, .pm-bar, .pm-notes, .pm-paddles',
     );
     const previous = Array.from(targets, (el) => [el, el.inert] as const);
     for (const el of targets) el.inert = true;
@@ -39,7 +39,9 @@
         <span class="specimen-mark" aria-hidden="true"></span>
         Without
       </figcaption>
-      <NoteList mode="confirm" idPrefix="notes-confirm" bind:modalOpen={confirmOpen} />
+      <div class="specimen-art">
+        <NoteList mode="confirm" idPrefix="notes-confirm" bind:modalOpen={confirmOpen} />
+      </div>
     </figure>
 
     <figure class="specimen specimen-with" inert={confirmOpen}>
@@ -47,7 +49,9 @@
         <span class="specimen-mark" aria-hidden="true"></span>
         With
       </figcaption>
-      <NoteList mode="undo" idPrefix="notes-undo" externalModalOpen={confirmOpen} />
+      <div class="specimen-art">
+        <NoteList mode="undo" idPrefix="notes-undo" externalModalOpen={confirmOpen} />
+      </div>
     </figure>
   </div>
 </div>
@@ -57,7 +61,7 @@
     position: fixed;
     inset: 0;
     z-index: 40;
-    background: rgb(228 224 215 / 0.56);
+    background: rgba(6, 11, 10, 0.56);
     -webkit-backdrop-filter: blur(1.5px);
     backdrop-filter: blur(1.5px);
   }

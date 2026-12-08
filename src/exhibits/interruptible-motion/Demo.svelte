@@ -37,7 +37,9 @@
         <span class="specimen-mark" aria-hidden="true"></span>
         Without
       </figcaption>
-      <Shutter mode="locked" {speed} />
+      <div class="specimen-art">
+        <Shutter mode="locked" {speed} />
+      </div>
     </figure>
 
     <figure class="specimen specimen-with">
@@ -50,7 +52,9 @@
           Show velocity
         </label>
       </figcaption>
-      <Shutter mode="spring" {speed} showTrace={showVelocity} />
+      <div class="specimen-art">
+        <Shutter mode="spring" {speed} showTrace={showVelocity} />
+      </div>
     </figure>
   </div>
 </div>

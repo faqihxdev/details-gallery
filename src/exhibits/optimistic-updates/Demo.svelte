@@ -36,7 +36,9 @@
         <span class="specimen-mark" aria-hidden="true"></span>
         Without
       </figcaption>
-      <LikeCard mode="wait" {delay} {fail} />
+      <div class="specimen-art">
+        <LikeCard mode="wait" {delay} {fail} />
+      </div>
     </figure>
 
     <figure class="specimen specimen-with">
@@ -44,7 +46,9 @@
         <span class="specimen-mark" aria-hidden="true"></span>
         With
       </figcaption>
-      <LikeCard mode="optimistic" {delay} {fail} />
+      <div class="specimen-art">
+        <LikeCard mode="optimistic" {delay} {fail} />
+      </div>
     </figure>
   </div>
 </div>

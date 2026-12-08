@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { EXHIBITS, getAdjacentExhibits, getExhibitBySlug } from '@/exhibits/registry';
-import '@/styles/precision-exhibit.css';
+import { getCardTheme } from '@/exhibits/card-theme';
 import '@/styles/exhibit-shared.css';
 import '@/styles/precision-controls.css';
+import '@/styles/playmat-exhibit.css';
 
 interface Props {
   slug: string;
@@ -15,6 +16,7 @@ if (!exhibit) {
   throw new Error(`Unknown exhibit slug: ${slug}`);
 }
 
+const cardTheme = getCardTheme(exhibit);
 const { prev, next } = getAdjacentExhibits(exhibit.slug);
 const exhibitIndex = EXHIBITS.findIndex((item) => item.slug === exhibit.slug);
 const codeNumber = exhibitIndex >= 0 ? String(exhibitIndex + 1).padStart(2, '0') : '00';
@@ -79,150 +81,145 @@ const jsonLd = [
   ogType="article"
   keywords={exhibit.keywords}
   {jsonLd}
+  {cardTheme}
 >
-  <main id="main" class="fn-page fn-exhibit">
-    <header class="fn-exhibit-head">
-      <div class="fn-exhibit-title-row">
-        <div class="fn-exhibit-title-group">
-          <a
-            class="fn-back-key"
-            href={`/#exhibit-${exhibit.slug}`}
-            data-back-to-catalog={exhibit.slug}
-            aria-label="Back to details.gallery"
-          >
-            <svg class="fn-back-arrow" viewBox="0 0 16 16" aria-hidden="true">
-              <path
-                d="M10 3.5 5.5 8 10 12.5"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.75"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </a>
-          <h1 class="fn-exhibit-title">{exhibit.title}</h1>
+  <header class="pm-bar pm-bar-exhibit">
+    <div class="pm-bar-left">
+      <a
+        class="pm-chip pm-back"
+        href={`/#exhibit-${exhibit.slug}`}
+        data-back-to-catalog={exhibit.slug}
+      >
+        <span class="pm-deckico" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Back to deck</span>
+      </a>
+    </div>
+
+    <div class="pm-bar-mid">
+      <h1 class="pm-xtitle">{exhibit.title}</h1>
+    </div>
+
+    <div class="pm-bar-right">
+      <button
+        type="button"
+        class="pm-chip"
+        data-pm-notes-btn
+        aria-expanded="false"
+        aria-controls="pm-notes"
+      >
+        Notes
+      </button>
+
+      <button
+        type="button"
+        class="pm-chip pm-sound"
+        data-sound-toggle
+        aria-pressed="true"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+          <path class="pm-sound-waves" d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"></path>
+        </svg>
+        <span>Sound</span>
+        <span class="pm-sound-led" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <aside
+    id="pm-notes"
+    class="pm-notes"
+    role="region"
+    aria-label="Specification and accessibility notes"
+    hidden
+  >
+    <div class="pm-notes-head">
+      <span class="pm-notes-cat">{exhibit.category}</span>
+      <span class="pm-notes-index">{codeNumber} / {totalCode}</span>
+    </div>
+
+    <p class="pm-notes-desc">{exhibit.description}</p>
+
+    <dl class="pm-notes-rules">
+      <dt class="is-do">Do</dt>
+      <dd>{exhibit.doRule}</dd>
+      <dt class="is-dont">Don’t</dt>
+      <dd>{exhibit.dontRule}</dd>
+    </dl>
+
+    <div class="pm-notes-a11y">
+      <h2 class="pm-notes-a11y-title">Accessibility</h2>
+      <div class="pm-notes-a11y-grid">
+        <div class="pm-notes-a11y-col">
+          <h3>Keyboard</h3>
+          <ul>
+            {exhibit.a11y.keyboard.map((item) => <li>{item}</li>)}
+          </ul>
         </div>
-        <p class="fn-exhibit-index">
-          <span class="vh">Exhibit </span>{codeNumber}<span class="fn-index-sep" aria-hidden="true">/</span><span class="vh"> of </span>{totalCode}
-        </p>
+
+        <div class="pm-notes-a11y-col">
+          <h3>Pointer &amp; touch</h3>
+          <ul>
+            {exhibit.a11y.pointerAndTouch.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+
+        <div class="pm-notes-a11y-col">
+          <h3>Screen readers</h3>
+          <ul>
+            {exhibit.a11y.screenReader.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+
+        {
+          exhibit.a11y.motion && (
+            <div class="pm-notes-a11y-col">
+              <h3>Motion</h3>
+              <p>{exhibit.a11y.motion}</p>
+            </div>
+          )
+        }
       </div>
-    </header>
+    </div>
+  </aside>
 
-    <section class="fn-demo-stage" aria-label="Interactive comparison">
+  <main id="main" class="pm-exhibit-main">
+    <section class="pm-stage" data-pm-stage aria-label="Interactive comparison">
       <slot />
-    </section>
-
-    <section class="fn-spec-section" aria-label="Specification and accessibility notes">
-      <details class="fn-spec-drawer">
-        <summary class="fn-spec-summary">
-          <span class="fn-spec-summary-left">
-            <span class="fn-spec-summary-code">{exhibit.category}</span>
-            <span class="fn-spec-summary-title">Notes, rules &amp; accessibility</span>
-          </span>
-          <span class="fn-spec-toggle" aria-hidden="true">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-              <path d="M3.5 8h9" />
-              <path class="fn-spec-toggle-v" d="M8 3.5v9" />
-            </svg>
-          </span>
-        </summary>
-
-        <div class="fn-spec-body">
-          <p class="fn-spec-desc">{exhibit.description}</p>
-
-          <div class="fn-rules-grid">
-            <div class="fn-rule-card fn-rule-do">
-              <h2 class="fn-rule-heading">
-                <span class="fn-rule-led fn-rule-led-do" aria-hidden="true"></span>
-                Do
-              </h2>
-              <p>{exhibit.doRule}</p>
-            </div>
-
-            <div class="fn-rule-card fn-rule-dont">
-              <h2 class="fn-rule-heading">
-                <span class="fn-rule-led fn-rule-led-dont" aria-hidden="true"></span>
-                Don’t
-              </h2>
-              <p>{exhibit.dontRule}</p>
-            </div>
-          </div>
-
-          <div class="fn-a11y-block">
-            <h2 class="fn-a11y-heading">Accessibility</h2>
-            <div class="fn-a11y-grid" data-cols={exhibit.a11y.motion ? '4' : '3'}>
-              <div class="fn-a11y-col">
-                <h3>Keyboard</h3>
-                <ul>
-                  {exhibit.a11y.keyboard.map((item) => <li>{item}</li>)}
-                </ul>
-              </div>
-
-              <div class="fn-a11y-col">
-                <h3>Pointer &amp; touch</h3>
-                <ul>
-                  {exhibit.a11y.pointerAndTouch.map((item) => <li>{item}</li>)}
-                </ul>
-              </div>
-
-              <div class="fn-a11y-col">
-                <h3>Screen readers</h3>
-                <ul>
-                  {exhibit.a11y.screenReader.map((item) => <li>{item}</li>)}
-                </ul>
-              </div>
-
-              {
-                exhibit.a11y.motion && (
-                  <div class="fn-a11y-col">
-                    <h3>Motion</h3>
-                    <p class="fn-a11y-motion">{exhibit.a11y.motion}</p>
-                  </div>
-                )
-              }
-            </div>
-          </div>
-        </div>
-      </details>
     </section>
 
     {
       (prev || next) && (
-        <nav class="fn-paddles" aria-label="More exhibits">
+        <nav class="pm-paddles" aria-label="More exhibits">
           {prev && (
-            <a class="fn-paddle fn-paddle-prev" href={`/details/${prev.slug}`} rel="prev">
-              <span class="fn-paddle-key" aria-hidden="true">
-                <svg viewBox="0 0 16 16">
-                  <path
-                    d="M10 3.5 5.5 8 10 12.5"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.75"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </span>
-              <span class="fn-paddle-title">{prev.title}</span>
+            <a class="pm-paddle pm-paddle-prev" href={`/details/${prev.slug}`} rel="prev">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d="M10 3.5 5.5 8 10 12.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span>{prev.title}</span>
             </a>
           )}
 
           {next && (
-            <a class="fn-paddle fn-paddle-next" href={`/details/${next.slug}`} rel="next">
-              <span class="fn-paddle-title">{next.title}</span>
-              <span class="fn-paddle-key" aria-hidden="true">
-                <svg viewBox="0 0 16 16">
-                  <path
-                    d="M6 3.5 10.5 8 6 12.5"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.75"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </span>
+            <a class="pm-paddle pm-paddle-next" href={`/details/${next.slug}`} rel="next">
+              <span>{next.title}</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d="M6 3.5 10.5 8 6 12.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
             </a>
           )}
         </nav>

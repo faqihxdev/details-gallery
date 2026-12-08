@@ -1,15 +1,10 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { EXHIBITS } from '@/exhibits/registry';
-import { POINTER_PATH as POINTER } from '@/exhibits/mini';
-import '@/styles/precision-catalog.css';
-import '@/styles/precision-minis.css';
-import TooltipWarmupMini from '@/exhibits/tooltip-warmup/Mini.astro';
-import DragDeadZoneMini from '@/exhibits/drag-dead-zone/Mini.astro';
-import InterruptibleMotionMini from '@/exhibits/interruptible-motion/Mini.astro';
-import UndoOverConfirmMini from '@/exhibits/undo-over-confirm/Mini.astro';
-import GenerousHitTargetsMini from '@/exhibits/generous-hit-targets/Mini.astro';
-import SkeletonScreensMini from '@/exhibits/skeleton-screens/Mini.astro';
+import { CATEGORIES, getCardTheme } from '@/exhibits/card-theme';
+import { getPlaymatMini } from '@/exhibits/playmat-minis';
+import '@/styles/playmat-gallery.css';
+import '@/styles/playmat-minis.css';
 
 const siteUrl = Astro.site ?? new URL('https://details.gallery');
 
@@ -44,24 +39,7 @@ const jsonLd = [
   },
 ];
 
-const padIndex = (index: number) => String(index + 1).padStart(2, '0');
-
-// The miniatures share one 7.2s clock. Along a row each card starts a third of
-// a cycle after the one before it, and each row trails the row above by a
-// ninth, so the action sweeps across the catalog and no two cards move in step.
-const SIM_CYCLE = 7.2;
-const SIM_COLUMNS = 3;
-const SIM_COLUMN_STEP = SIM_CYCLE / SIM_COLUMNS;
-const SIM_ROW_STEP = SIM_COLUMN_STEP / SIM_COLUMNS;
-const simDelay = (index: number) => {
-  const column = index % SIM_COLUMNS;
-  const row = Math.floor(index / SIM_COLUMNS) % SIM_COLUMNS;
-  return `--sim-delay:${(column * SIM_COLUMN_STEP + row * SIM_ROW_STEP - SIM_CYCLE).toFixed(1)}s`;
-};
-
-const ST_ROWS = ['Fruit', 'Vegetables', 'Bakery', 'Dairy'];
-const CHEVRON = 'M4.5 2.5 8 6 4.5 9.5';
-const CHECK = 'M3 7.3 5.7 10 11 4.4';
+const ALL_CATEGORIES = ['All', ...CATEGORIES] as const;
 ---
 
 <BaseLayout
@@ -85,250 +63,110 @@ const CHECK = 'M3 7.3 5.7 10 11 4.4';
     'skeleton screens',
   ]}
   {jsonLd}
-  showFooterHomeLink={false}
 >
-  <main id="main" class="fn-page fn-index">
-    <header class="fn-index-header">
-      <h1 class="fn-wordmark">
-        <span class="vh">details.gallery</span><span aria-hidden="true">details<span class="fn-wordmark-dot"></span>gallery</span>
-      </h1>
-    </header>
+  <header class="pm-bar pm-bar-gallery">
+    <div class="pm-bar-left" data-pm-brand>
+      <h1 class="pm-brand">details.gallery</h1>
+    </div>
 
-    <section class="fn-catalog" aria-label="Exhibits">
-      <ul class="fn-catalog-grid">
+    <div class="pm-bar-mid">
+      <div class="pm-filters" data-pm-filters role="group" aria-label="Filter by category">
         {
-          EXHIBITS.map((exhibit, index) => (
-            <li class="fn-catalog-item" id={`exhibit-${exhibit.slug}`}>
-              <a
-                class="fn-module-card"
-                href={`/details/${exhibit.slug}`}
-                data-catalog-slug={exhibit.slug}
-                aria-label={`${exhibit.title}, ${exhibit.category}`}
-              >
-                <div class="fn-well" aria-hidden="true">
-                  {exhibit.slug === 'safe-triangle' && (
-                    <div class="fn-sim fn-sim-st" style={simDelay(index)}>
-                      <div class="fn-mini fn-st-shell">
-                        <div class="fn-st-inner">
-                          <div class="fn-st-menu">
-                            {ST_ROWS.map((row, rowIndex) => (
-                              <div
-                                class:list={[
-                                  'fn-st-row',
-                                  rowIndex === 0 && 'fn-st-row-active',
-                                  rowIndex === 1 && 'fn-st-row-veg',
-                                ]}
-                              >
-                                <span>{row}</span>
-                                <svg class="fn-st-chev" viewBox="0 0 12 12">
-                                  <path
-                                    d={CHEVRON}
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="1.5"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                  />
-                                </svg>
-                              </div>
-                            ))}
-                          </div>
-
-                          <div class="fn-st-sub">
-                            <div class="fn-st-sub-item">Apples</div>
-                            <div class="fn-st-sub-item fn-st-sub-mid">Mangoes</div>
-                            <div class="fn-st-sub-item fn-st-sub-target">
-                              <span class="fn-st-target-label">
-                                <span class="fn-st-target-rest">Passionfruit</span>
-                                <span class="fn-st-target-lit">Passionfruit</span>
-                              </span>
-                              <svg class="fn-st-pick" viewBox="0 0 14 14">
-                                <path
-                                  d={CHECK}
-                                  fill="none"
-                                  stroke="currentColor"
-                                  stroke-width="2"
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                />
-                              </svg>
-                            </div>
-                          </div>
-
-                          <svg class="fn-st-tri" viewBox="0 0 100 100" preserveAspectRatio="none">
-                            <defs>
-                              <linearGradient id="fn-tri-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                <stop offset="0%" stop-color="#2456d6" stop-opacity="0.4" />
-                                <stop offset="100%" stop-color="#2456d6" stop-opacity="0.14" />
-                              </linearGradient>
-                            </defs>
-                            <polygon class="fn-st-tri-rest" points="26,13 50,0 50,100" />
-                            <polygon
-                              class="fn-st-tri-hold"
-                              points="26,13 50,0 50,100"
-                              fill="url(#fn-tri-grad)"
-                            />
-                          </svg>
-                          <span class="fn-st-apex" />
-                          <span class="fn-st-ripple" />
-
-                          <div class="fn-fly fn-st-fly">
-                            <div class="fn-cursor fn-st-cursor">
-                              <svg viewBox="0 0 20 24">
-                                <path
-                                  d={POINTER}
-                                  fill="#191a1c"
-                                  stroke="#ffffff"
-                                  stroke-width="1.6"
-                                  stroke-linejoin="round"
-                                />
-                              </svg>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {exhibit.slug === 'optimistic-updates' && (
-                    <div class="fn-sim fn-sim-ou" style={simDelay(index)}>
-                      <div class="fn-mini fn-ou-card">
-                        <div class="fn-ou-head">
-                          <span class="fn-ou-avatar">MT</span>
-                          <div class="fn-ou-meta">
-                            <span class="fn-ou-name">Mira Tan</span>
-                            <span class="fn-ou-time">2h ago</span>
-                          </div>
-                          <span class="fn-ou-sync">
-                            <span class="fn-ou-sync-led" />
-                            <span class="fn-ou-sync-labels">
-                              <span class="fn-ou-sync-idle">Ready</span>
-                              <span class="fn-ou-sync-busy">Syncing</span>
-                              <span class="fn-ou-sync-done">Saved</span>
-                            </span>
-                          </span>
-                        </div>
-
-                        <div class="fn-ou-lines">
-                          <span class="fn-ou-line fn-ou-line-a" />
-                          <span class="fn-ou-line fn-ou-line-b" />
-                        </div>
-
-                        <div class="fn-ou-bar">
-                          <div class="fn-ou-pill">
-                            <span class="fn-ou-ripple" />
-                            <span class="fn-ou-heart-wrap">
-                              <svg class="fn-ou-heart fn-ou-heart-rest" viewBox="0 0 24 24">
-                                <path d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z" />
-                              </svg>
-                              <svg class="fn-ou-heart fn-ou-heart-lit" viewBox="0 0 24 24">
-                                <path d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z" />
-                              </svg>
-                            </span>
-                            <span class="fn-ou-pill-label">Like</span>
-                            <span class="fn-ou-count">
-                              <span class="fn-ou-count-reel">
-                                <span>128</span>
-                                <span>129</span>
-                              </span>
-                            </span>
-                          </div>
-                        </div>
-
-                        <div class="fn-fly fn-ou-fly">
-                          <div class="fn-cursor fn-ou-cursor">
-                            <svg viewBox="0 0 20 24">
-                              <path
-                                d={POINTER}
-                                fill="#191a1c"
-                                stroke="#ffffff"
-                                stroke-width="1.6"
-                                stroke-linejoin="round"
-                              />
-                            </svg>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {exhibit.slug === 'forgiving-inputs' && (
-                    <div class="fn-sim fn-sim-fi" style={simDelay(index)}>
-                      <div class="fn-mini fn-fi-panel">
-                        <div class="fn-fi-top">
-                          <span class="fn-fi-label">Phone</span>
-                          <span class="fn-fi-badge">
-                            <span class="fn-fi-led" />
-                            <span class="fn-fi-badge-text">
-                              <span class="fn-fi-badge-rest">Valid</span>
-                              <span class="fn-fi-badge-ok">Valid</span>
-                            </span>
-                          </span>
-                        </div>
-
-                        <div class="fn-fi-field">
-                          <span class="fn-fi-raw"><span class="fn-fi-typed">+65 9123-4567</span><span class="fn-fi-mask" /><span class="fn-fi-caret" /></span>
-                          <span class="fn-fi-prefix">+65</span>
-                          <div class="fn-fi-track">
-                            <span class="fn-fi-clean">9123 4567</span>
-                          </div>
-                          <span class="fn-fi-check">
-                            <svg viewBox="0 0 14 14">
-                              <path
-                                d={CHECK}
-                                pathLength="1"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.9"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              />
-                            </svg>
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {exhibit.slug === 'tooltip-warmup' && (
-                    <TooltipWarmupMini simStyle={simDelay(index)} />
-                  )}
-
-                  {exhibit.slug === 'drag-dead-zone' && (
-                    <DragDeadZoneMini simStyle={simDelay(index)} />
-                  )}
-
-                  {exhibit.slug === 'interruptible-motion' && (
-                    <InterruptibleMotionMini simStyle={simDelay(index)} />
-                  )}
-
-                  {exhibit.slug === 'undo-over-confirm' && (
-                    <UndoOverConfirmMini simStyle={simDelay(index)} />
-                  )}
-
-                  {exhibit.slug === 'generous-hit-targets' && (
-                    <GenerousHitTargetsMini simStyle={simDelay(index)} />
-                  )}
-
-                  {exhibit.slug === 'skeleton-screens' && (
-                    <SkeletonScreensMini simStyle={simDelay(index)} />
-                  )}
-                </div>
-
-                <div class="fn-card-footer">
-                  <div class="fn-card-titles">
-                    <span class="fn-card-code">
-                      {padIndex(index)} · {exhibit.category}
-                    </span>
-                    <h2 class="fn-card-title">{exhibit.title}</h2>
-                  </div>
-                  <span class="fn-card-indicator" aria-hidden="true" />
-                </div>
-              </a>
-            </li>
+          ALL_CATEGORIES.map((category, idx) => (
+            <button
+              type="button"
+              class="pm-pill"
+              data-cat={category}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+            >
+              {category}
+            </button>
           ))
         }
-      </ul>
-    </section>
+      </div>
+    </div>
+
+    <div class="pm-bar-right">
+      <div class="pm-seg" data-pm-seg role="group" aria-label="Layout">
+        <button type="button" data-mode="spread" aria-pressed="true">Spread</button>
+        <button type="button" data-mode="hand" aria-pressed="false">Hand</button>
+        <span class="pm-seg-thumb" aria-hidden="true"></span>
+      </div>
+
+      <button
+        type="button"
+        class="pm-chip pm-sound"
+        data-sound-toggle
+        aria-pressed="true"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+          <path class="pm-sound-waves" d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"></path>
+        </svg>
+        <span>Sound</span>
+        <span class="pm-sound-led" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="pm-field" data-pm-field aria-label="Exhibits">
+    <div class="pm-zones" data-pm-zones aria-hidden="true"></div>
+
+    <div class="pm-cards">
+      {
+        EXHIBITS.map((exhibit, index) => {
+          const theme = getCardTheme(exhibit);
+          const mini = getPlaymatMini(exhibit.slug);
+          return (
+            <div
+              class="pm-slot"
+              id={`exhibit-${exhibit.slug}`}
+              data-slug={exhibit.slug}
+              data-category={exhibit.category}
+              style={`--c:${theme.c};--hi:${theme.hi};--lo:${theme.lo};--i:${index};`}
+            >
+              <div class="pm-shadow" aria-hidden="true" />
+              <div class="pm-float">
+                <div class="pm-card" data-holo={theme.holo}>
+                  <a
+                    class="pm-mobile-link"
+                    href={`/details/${exhibit.slug}`}
+                    aria-label={`${exhibit.title}, ${exhibit.category}`}
+                  />
+                  <div class="pm-art" aria-hidden="true">
+                    <div
+                      class={`pm-mini ${mini.cls}`}
+                      style={`--t:${(-index * 0.83).toFixed(2)}s;`}
+                      set:html={mini.html}
+                    />
+                    <i class="pm-art-sheen" />
+                  </div>
+                  <div class="pm-name">
+                    <span>{exhibit.title}</span>
+                  </div>
+                  <i class="pm-line" aria-hidden="true" />
+                  <i class="pm-foil-base" aria-hidden="true" />
+                  <i class="pm-foil-tex" aria-hidden="true" />
+                  <i class="pm-foil-glare" aria-hidden="true" />
+                </div>
+              </div>
+            </div>
+          );
+        })
+      }
+    </div>
+
+    <div class="pm-hits" data-pm-hits>
+      {
+        EXHIBITS.map((exhibit) => (
+          <a
+            class="pm-hit"
+            href={`/details/${exhibit.slug}`}
+            data-catalog-slug={exhibit.slug}
+            aria-label={`${exhibit.title}, ${exhibit.category}`}
+          />
+        ))
+      }
+    </div>
   </main>
 </BaseLayout>

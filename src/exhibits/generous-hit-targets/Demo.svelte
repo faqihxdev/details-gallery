@@ -11,7 +11,9 @@
         <span class="specimen-mark" aria-hidden="true"></span>
         Without
       </figcaption>
-      <IconTray mode="tight" />
+      <div class="specimen-art">
+        <IconTray mode="tight" />
+      </div>
     </figure>
 
     <figure class="specimen specimen-with">
@@ -24,7 +26,9 @@
           Show hit areas
         </label>
       </figcaption>
-      <IconTray mode="padded" {showPads} />
+      <div class="specimen-art">
+        <IconTray mode="padded" {showPads} />
+      </div>
     </figure>
   </div>
 </div>

@@ -6,7 +6,9 @@ import '@fontsource/instrument-sans/latin-600.css';
 import '@fontsource/instrument-sans/latin-700.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import '@/styles/base.css';
-import '@/styles/precision-shell.css';
+import '@/styles/playmat-shell.css';
+import '@/styles/playmat-holo.css';
+import type { CardTheme } from '@/exhibits/card-theme';
 
 interface Props {
   title: string;
@@ -18,7 +20,7 @@ interface Props {
   keywords?: string[];
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   noindex?: boolean;
-  showFooterHomeLink?: boolean;
+  cardTheme?: CardTheme;
 }
 
 const {
@@ -31,21 +33,21 @@ const {
   keywords,
   jsonLd,
   noindex = false,
-  showFooterHomeLink = true,
+  cardTheme,
 } = Astro.props;
 
 const siteUrl = Astro.site ?? new URL('https://details.gallery');
 const canonicalUrl = new URL(canonicalPath, siteUrl).href;
 const ogImageUrl = new URL(ogImagePath, siteUrl).href;
-const structuredData = jsonLd
-  ? Array.isArray(jsonLd)
-    ? jsonLd
-    : [jsonLd]
-  : [];
+const structuredData = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+
+const matStyle = cardTheme
+  ? `--pm-c:${cardTheme.c};--pm-hi:${cardTheme.hi};--pm-lo:${cardTheme.lo};--pm-k:${cardTheme.k};`
+  : undefined;
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-mode="spread">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -74,7 +76,7 @@ const structuredData = jsonLd
     <meta name="twitter:image" content={ogImageUrl} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <meta name="theme-color" content="#eae6df" />
+    <meta name="theme-color" content="#101817" />
 
     {
       structuredData.map((schema) => (
@@ -87,25 +89,37 @@ const structuredData = jsonLd
   <body>
     <a class="skip" href="#main">Skip to content</a>
 
-    <slot />
+    <div class="pm-mat" style={matStyle} data-holo={cardTheme?.holo}>
+      <svg class="pm-stitch" aria-hidden="true">
+        <rect class="seam"></rect>
+        <rect class="s1"></rect>
+        <rect class="s2"></rect>
+      </svg>
 
-    <footer class="fn-colophon">
-      <div class="fn-page">
-        <div class:list={['fn-colophon-inner', !showFooterHomeLink && 'fn-colophon-end']}>
-          {showFooterHomeLink && <a class="fn-footer-mark" href="/">details.gallery</a>}
-          <button type="button" class="fn-sound-btn" data-sound-toggle aria-pressed="true">
-            <span class="fn-sound-cap">
-              <span class="fn-sound-led" aria-hidden="true"></span>
-              <span class="fn-sound-label">Sound</span>
-            </span>
-          </button>
-        </div>
-      </div>
-    </footer>
+      <slot />
+    </div>
 
     <script>
+      import { initPlaymatTextures } from '@/lib/playmat-textures';
       import { initPrecisionHardware } from '@/lib/tactile-audio';
+      import { mountPlaymatGallery, unmountPlaymatGallery } from '@/lib/playmat-gallery';
+      import { mountPlaymatExhibit, unmountPlaymatExhibit } from '@/lib/playmat-exhibit';
+
+      initPlaymatTextures();
       initPrecisionHardware();
+
+      const bootPlaymat = () => {
+        initPlaymatTextures();
+        mountPlaymatGallery();
+        mountPlaymatExhibit();
+      };
+
+      document.addEventListener('astro:before-swap', () => {
+        unmountPlaymatGallery();
+        unmountPlaymatExhibit();
+      });
+      document.addEventListener('astro:page-load', bootPlaymat);
+      bootPlaymat();
     </script>
   </body>
 </html>

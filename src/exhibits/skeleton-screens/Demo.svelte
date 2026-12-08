@@ -42,7 +42,9 @@
         <span class="specimen-mark" aria-hidden="true"></span>
         Without
       </figcaption>
-      <LoadCard mode="spinner" {delay} {run} />
+      <div class="specimen-art">
+        <LoadCard mode="spinner" {delay} {run} />
+      </div>
     </figure>
 
     <figure class="specimen specimen-with">
@@ -50,7 +52,9 @@
         <span class="specimen-mark" aria-hidden="true"></span>
         With
       </figcaption>
-      <LoadCard mode="skeleton" {delay} {run} />
+      <div class="specimen-art">
+        <LoadCard mode="skeleton" {delay} {run} />
+      </div>
     </figure>
   </div>
 </div>

@@ -28,13 +28,18 @@ export type Voice =
   | 'drawer-close'
   | 'tip'
   | 'lift'
-  | 'drop';
+  | 'drop'
+  | 'card-flick'
+  | 'card-riffle'
+  | 'card-thwip'
+  | 'card-thuck'
+  | 'card-shimmer';
 
 const STORAGE_KEY = 'dg-tactile-sound';
 const TACTILE_EVENT = 'dg:tactile';
 
 const KEY_SELECTOR =
-  '.fn-module-card, .fn-brand-link, .fn-back-key, .fn-paddle, .sample, .save, .key, .note-delete, .toast-undo, .sub-item, .menu-item, .retry, .like';
+  '.pm-paddle, .pm-back, .fn-module-card, .fn-brand-link, .fn-back-key, .fn-paddle, .sample, .save, .key, .note-delete, .toast-undo, .sub-item, .menu-item, .retry, .like';
 const DARK_CAP_SELECTOR = '.save, .key-dark, .key-danger';
 const DARK_KEY_SELECTOR = `${DARK_CAP_SELECTOR}, .menu-item[aria-expanded="true"]`;
 
@@ -300,6 +305,38 @@ class HardwareAudioSynth {
         tick(t, 2200, 1, 0.05, 0.006);
         ring(t, 940, 0.014, 0.016);
         break;
+      case 'card-flick': {
+        const f = 2250 * Math.max(0.75, Math.min(1.4, amount));
+        tick(t, f, 2.4, 0.11, 0.014);
+        tick(t, 5600, 0.9, 0.035, 0.008);
+        ring(t, f * 0.5, 0.016, 0.016, f * 0.38);
+        break;
+      }
+      case 'card-riffle': {
+        for (let k = 0; k < 6; k++) {
+          const at = t + k * 0.022;
+          const f = 1950 + k * 210;
+          tick(at, f, 2.3, 0.085, 0.013);
+          ring(at, f * 0.48, 0.012, 0.014, f * 0.36);
+        }
+        thump(t + 0.15, 160, 62, 0.14, 0.065);
+        break;
+      }
+      case 'card-thwip':
+        slide(t, 1800, 0.085, 0.095);
+        tick(t + 0.075, 4200, 1.1, 0.055, 0.014);
+        break;
+      case 'card-thuck':
+        thump(t, 172, 60, 0.24, 0.09);
+        slide(t, 760, 0.045, 0.055);
+        tick(t, 2500, 1.8, 0.04, 0.01);
+        break;
+      case 'card-shimmer':
+        [2637, 3136, 3951, 4699, 5274].forEach((freq, i) => {
+          ring(t + i * 0.028, freq, 0.012, 0.28 + i * 0.04, freq * 1.004);
+        });
+        slide(t, 5200, 0.012, 0.14);
+        break;
     }
   }
 }
@@ -494,7 +531,7 @@ export function initPrecisionHardware(): void {
 
   const observeExhibit = () => {
     observer.disconnect();
-    const stage = document.querySelector('.fn-demo-stage');
+    const stage = document.querySelector('.pm-stage, .fn-demo-stage');
     if (!stage) return;
     observer.observe(stage, {
       subtree: true,
@@ -602,7 +639,7 @@ export function initPrecisionHardware(): void {
   const observeMiniatures = () => {
     simObserver?.disconnect();
     simObserver = null;
-    const sims = document.querySelectorAll<HTMLElement>('.fn-sim');
+    const sims = document.querySelectorAll<HTMLElement>('.pm-mini, .fn-sim');
     if (sims.length === 0 || typeof IntersectionObserver === 'undefined') return;
     simObserver = new IntersectionObserver(
       (entries) => {
