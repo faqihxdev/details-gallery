@@ -63,6 +63,9 @@ interface QueueTarget {
 interface CardBody {
   el: HTMLElement;
   card: HTMLElement;
+  /** The layers that show foil. Light is written on these, not on the card, so a frame
+   *  of tilt restyles five leaves instead of the card and its animated miniature. */
+  light: HTMLElement[];
   shadow: HTMLElement;
   w: number;
   h: number;
@@ -98,9 +101,28 @@ interface CardBody {
   lastCrisp: boolean;
 }
 
+interface Hay {
+  title: string;
+  titleWords: string[];
+  category: string;
+  keywords: string[];
+  summaryWords: string[];
+}
+
+const normalise = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
 interface CardItem {
   slug: string;
   category: string;
+  /** Search score for the current query; 1 when nothing is being searched. */
+  rank: number;
+  hay: Hay;
   index: number;
   slot: HTMLElement;
   hit: HTMLAnchorElement;
@@ -148,6 +170,7 @@ export function mountDeck(): void {
     const b: CardBody = {
       el,
       card,
+      light: Array.from(card.querySelectorAll<HTMLElement>('.pm-foil-base, .pm-foil-tex, .pm-foil-glare, .pm-art-sheen, .pm-art-glint')),
       shadow,
       w: 0,
       h: 0,
@@ -231,6 +254,14 @@ export function mountDeck(): void {
     return {
       slug: slot.dataset.slug || '',
       category: slot.dataset.category || '',
+      rank: 1,
+      hay: {
+        title: normalise(slot.dataset.title || ''),
+        titleWords: normalise(slot.dataset.title || '').split(' '),
+        category: normalise(slot.dataset.category || ''),
+        keywords: normalise((slot.dataset.keywords || '').replace(/\|/g, ' ')).split(' '),
+        summaryWords: normalise(slot.dataset.summary || '').split(' '),
+      },
       index,
       slot,
       hit,
@@ -241,6 +272,11 @@ export function mountDeck(): void {
       zt: 0,
     };
   });
+
+  // A keyword most cards share says nothing about any one of them, so it is not searched.
+  const keywordUse = new Map<string, number>();
+  for (const c of cards) for (const w of new Set(c.hay.keywords)) keywordUse.set(w, (keywordUse.get(w) ?? 0) + 1);
+  for (const c of cards) c.hay.keywords = c.hay.keywords.filter((w) => (keywordUse.get(w) ?? 0) <= cards.length / 2);
 
   const params = new URLSearchParams(window.location.search);
   let savedMode: string | null = null;
@@ -256,6 +292,12 @@ export function mountDeck(): void {
 
   let mode: 'spread' | 'hand' = initialMode;
   let filter = 'All';
+  let tokens: string[] = [];
+  const searchBox = document.querySelector<HTMLElement>('[data-pm-search]');
+  const searchInput = searchBox?.querySelector<HTMLInputElement>('input') ?? null;
+  const clearEls = Array.from(document.querySelectorAll<HTMLElement>('[data-pm-search-clear]'));
+  const noMatchEl = field.querySelector<HTMLElement>('[data-pm-nomatch]');
+  const countEl = field.querySelector<HTMLElement>('[data-pm-count]');
   let hovered: CardItem | null = null;
   let gal: ReturnType<typeof computeLayout> | null = null;
   let raf = 0;
@@ -333,12 +375,15 @@ export function mountDeck(): void {
     const py = clamp(50 + (rx / b.tiltX) * 34, 2, 98);
     const f = `${b.foil.x.toFixed(3)}|${px.toFixed(1)}|${py.toFixed(1)}|${b.mx.toFixed(3)}|${b.my.toFixed(3)}`;
     if (f !== b.lastF) {
-      const st = b.card.style;
-      st.setProperty('--foil', clamp(b.foil.x, 0, 1.25).toFixed(3));
-      st.setProperty('--px', `${px.toFixed(1)}%`);
-      st.setProperty('--py', `${py.toFixed(1)}%`);
-      st.setProperty('--mx', `${(b.mx * 100).toFixed(1)}%`);
-      st.setProperty('--my', `${(b.my * 100).toFixed(1)}%`);
+      const foil = clamp(b.foil.x, 0, 1.25).toFixed(3);
+      for (const layer of b.light) {
+        const st = layer.style;
+        st.setProperty('--foil', foil);
+        st.setProperty('--px', `${px.toFixed(1)}%`);
+        st.setProperty('--py', `${py.toFixed(1)}%`);
+        st.setProperty('--mx', `${(b.mx * 100).toFixed(1)}%`);
+        st.setProperty('--my', `${(b.my * 100).toFixed(1)}%`);
+      }
       b.lastF = f;
     }
   }
@@ -425,7 +470,7 @@ export function mountDeck(): void {
   function computeLayout() {
     const W = field!.clientWidth;
     const minH = minFieldH();
-    const vis = cards.filter((c) => c.vis);
+    const vis = visible();
     const n = vis.length;
     const poses = new Map<CardItem, Pose>();
     const zones: { x: number; y: number; w: number; h: number; r?: number }[] = [];
@@ -521,9 +566,11 @@ export function mountDeck(): void {
     } = {},
   ) {
     field!.classList.toggle('is-live', !isMobile());
+    const order = new Map(visible().map((c, i) => [c, i] as const));
     if (isMobile()) {
       for (const c of cards) {
         c.slot.dataset.filtered = c.vis ? 'false' : 'true';
+        c.slot.style.order = String(order.get(c) ?? 0);
       }
       return;
     }
@@ -535,8 +582,9 @@ export function mountDeck(): void {
     drawZones(L);
 
     const now = performance.now();
-    let k = 0;
     for (const c of cards) {
+      const k = order.get(c) ?? 0;
+      c.slot.style.order = '';
       const b = c.body;
       const p = L.poses.get(c);
       c.pose = p || null;
@@ -578,7 +626,6 @@ export function mountDeck(): void {
         b.q = null;
         aimBody(b, T);
       }
-      k++;
     }
     part();
     wake();
@@ -779,7 +826,8 @@ export function mountDeck(): void {
       p.setAttribute('aria-pressed', p.dataset.cat === cat ? 'true' : 'false');
     });
     setHover(null, true);
-    for (const c of cards) c.vis = cat === 'All' || c.category === cat;
+    recompute();
+    announce();
     const pt = pillPoint();
     if (!quiet) playTactile(filtersEl!, 'card-riffle');
     applyLayout({ stagger: 32, from: pt, hide: pt, flick: !quiet });
@@ -806,6 +854,133 @@ export function mountDeck(): void {
     setHover(null, true);
     if (!quiet) playTactile(segEl!, 'card-riffle');
     applyLayout({ stagger: 24, flick: false });
+  }
+
+
+  // --- Search: typing re-deals the deck to the cards that match, best match raised ---
+  function visible(): CardItem[] {
+    const list = cards.filter((c) => c.vis);
+    return tokens.length ? list.sort((a, b) => b.rank - a.rank || a.index - b.index) : list;
+  }
+
+  function scoreOf(c: CardItem): number {
+    let total = 0;
+    for (const token of tokens) {
+      const h = c.hay;
+      let s = 0;
+      if (h.title.startsWith(token)) s = 100;
+      else if (h.titleWords.some((w) => w.startsWith(token))) s = 80;
+      else if (h.title.includes(token)) s = 60;
+      else if (h.category.startsWith(token)) s = 50;
+      else if (h.keywords.some((w) => w.startsWith(token))) s = 40;
+      else if (token.length >= 3 && h.summaryWords.some((w) => w.startsWith(token))) s = 20;
+      if (!s) return 0;
+      total += s;
+    }
+    return total;
+  }
+
+  function recompute() {
+    for (const c of cards) {
+      c.rank = tokens.length ? scoreOf(c) : 1;
+      c.vis = (filter === 'All' || c.category === filter) && c.rank > 0;
+    }
+  }
+
+  function searchPoint() {
+    const f = field!.getBoundingClientRect();
+    const box = searchBox?.getBoundingClientRect();
+    if (!box) return pillPoint();
+    return { x: box.left + box.width / 2 - f.left, y: box.top + box.height / 2 - f.top };
+  }
+
+  function announce() {
+    const n = cards.filter((c) => c.vis).length;
+    const searching = tokens.length > 0;
+    if (noMatchEl) {
+      noMatchEl.hidden = n > 0;
+      const quoted = noMatchEl.querySelector('[data-pm-nomatch-q]');
+      if (quoted) quoted.textContent = searchInput?.value.trim() ?? '';
+    }
+    if (countEl) {
+      countEl.textContent = !searching ? '' : n === 0 ? 'No card matches.' : n === 1 ? '1 card.' : `${n} cards.`;
+    }
+    searchBox?.classList.toggle('has-value', Boolean(searchInput?.value));
+  }
+
+  let lastRiffle = 0;
+  function search(value: string) {
+    const next = normalise(value).split(' ').filter(Boolean);
+    const before = visible().map((c) => c.slug).join(',');
+    tokens = next;
+    recompute();
+    const list = visible();
+    const after = list.map((c) => c.slug).join(',');
+    announce();
+    if (after === before) return;
+
+    setHover(null, true);
+    const pt = searchPoint();
+    applyLayout({ stagger: 22, from: pt, hide: pt });
+    const now = performance.now();
+    if (now - lastRiffle > 220) {
+      lastRiffle = now;
+      playTactile(searchBox ?? field!, 'card-riffle', 0.8);
+    }
+    // The best match sits raised, ready for Enter.
+    if (tokens.length && list[0] && !isMobile()) setHover(list[0], true);
+  }
+
+  function step(by: number) {
+    const list = visible();
+    if (!list.length || isMobile()) return;
+    const at = hovered ? list.indexOf(hovered) : -1;
+    setHover(list[(at + by + list.length) % list.length]);
+  }
+
+  if (searchInput && searchBox) {
+    on(searchInput, 'input', () => search(searchInput.value));
+    on(searchInput, 'keydown', (e) => {
+      const ke = e as KeyboardEvent;
+      if (ke.key === 'ArrowDown' || ke.key === 'ArrowUp') {
+        ke.preventDefault();
+        step(ke.key === 'ArrowDown' ? 1 : -1);
+      } else if (ke.key === 'Enter') {
+        const pick = (hovered && hovered.vis ? hovered : visible()[0]) ?? null;
+        if (!pick) return;
+        ke.preventDefault();
+        if (isMobile()) pick.slot.querySelector<HTMLElement>('.pm-mobile-link')?.click();
+        else pick.hit.click();
+      } else if (ke.key === 'Escape') {
+        ke.preventDefault();
+        if (searchInput.value) {
+          searchInput.value = '';
+          search('');
+        } else {
+          searchInput.blur();
+        }
+      }
+    });
+    on(searchInput, 'blur', () => {
+      if (!tokens.length && hovered && !hovered.hit.matches(':hover')) setHover(null, true);
+    });
+    for (const el of clearEls) {
+      on(el, 'click', () => {
+        searchInput.value = '';
+        search('');
+        searchInput.focus();
+      });
+    }
+    on(document, 'keydown', (e) => {
+      const ke = e as KeyboardEvent;
+      const typing = ke.target instanceof HTMLElement && ke.target.matches('input, textarea, select, [contenteditable="true"]');
+      const slash = ke.key === '/' && !ke.ctrlKey && !ke.metaKey && !ke.altKey && !typing;
+      const palette = ke.key.toLowerCase() === 'k' && (ke.ctrlKey || ke.metaKey) && !ke.altKey;
+      if (!slash && !palette) return;
+      ke.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    });
   }
 
   for (const btn of segButtons) {
@@ -908,10 +1083,17 @@ export function mountDeck(): void {
   if (reqCat && filterButtons.some((b) => b.dataset.cat === reqCat)) {
     filter = reqCat;
     filterButtons.forEach((p) => p.setAttribute('aria-pressed', p.dataset.cat === reqCat ? 'true' : 'false'));
-    for (const c of cards) c.vis = reqCat === 'All' || c.category === reqCat;
   }
+  const reqQuery = params.get('q');
+  if (reqQuery && searchInput) {
+    searchInput.value = reqQuery;
+    tokens = normalise(reqQuery).split(' ').filter(Boolean);
+  }
+  recompute();
+  announce();
 
-  const quietBoot = reduce || params.has('mode') || params.has('hover') || params.has('cat') || isMobile();
+  const quietBoot =
+    reduce || params.has('mode') || params.has('hover') || params.has('cat') || params.has('q') || isMobile();
   if (quietBoot) {
     applyLayout({ instant: true });
     // The phone deck deals itself in with CSS; this is the sound of it.

@@ -596,6 +596,7 @@ const jsonLd = {
                         set:html={item.mini.html}
                       />
                       <i class="pm-art-sheen" />
+                      <i class="pm-art-glint" />
                     </div>
                     <div class="pm-name" aria-hidden="true"><span>{item.name}</span></div>
                     <i class="pm-line" aria-hidden="true" />
@@ -782,7 +783,7 @@ const jsonLd = {
       <div class="dl-head">
         <span class="pm-eyebrow is-card">{num('controls')}</span>
         <h2 id="h-controls">Mat controls</h2>
-        <p>Three controls sit directly on the mat. Whichever one is selected turns white.</p>
+        <p>Pills, the segmented switch and chips sit directly on the mat. Whichever one is selected turns white.</p>
       </div>
       <div class="dl-grid">
         <div class="pm-panel dl-panel">
@@ -820,6 +821,8 @@ const jsonLd = {
         </div>
       </div>
       <ul class="dl-rules dl-note">
+        <li>Search is a chip that opens into a field. Typing re-deals the deck to the cards that match, and the best match sits raised, ready for Enter.</li>
+        <li>Opening a control never moves the ones beside it.</li>
         <li>Nothing has a scrollbar. Where there is more to see, the content fades out at that edge.</li>
         <li>A thin rail appears at the edge while you scroll. Point at it and it widens; press or drag it to move.</li>
         <li>On a wide screen the mat fills the window and its contents scroll inside it, so the bar and Notes stay put. On a phone the page scrolls.</li>
@@ -872,6 +875,8 @@ const jsonLd = {
           <ul class="dl-rules">
             <li>A press goes down in 60 ms and springs back. It never fades.</li>
             <li>Cards are dealt: they arrive from the side with a slight turn.</li>
+            <li>An opened card flies from the deck into the With slot and turns over on the way.</li>
+            <li>Foil moves with the pointer, a finger or the tilt of a phone, and rests when nobody is using the page.</li>
             <li>A new move can interrupt one that is still running.</li>
             <li>Under reduced motion nothing travels. Colour and text carry the state.</li>
           </ul>

@@ -77,6 +77,8 @@ export function mountPair(): void {
 
   // --- Enhance Without / With cards with foil + grain layers ---
   let activeWithCard: HTMLElement | null = null;
+  // Light is written on the foil layers only, so a frame of shimmer does not restyle the demo.
+  let layers: HTMLElement[] = [];
   let withCleanup: (() => void) | null = null;
   let hovered = false;
   let targetMx = 0.5;
@@ -97,6 +99,7 @@ export function mountPair(): void {
         withCleanup = null;
       }
       activeWithCard = withCard;
+      layers = Array.from(withCard.querySelectorAll<HTMLElement>('.pm-foil-base, .pm-foil-tex, .pm-foil-glare'));
 
       const onMove = (e: Event) => {
         const pe = e as PointerEvent;
@@ -141,11 +144,13 @@ export function mountPair(): void {
     const card = activeWithCard;
     if (card && card.isConnected) {
       if (reduce) {
-        card.style.setProperty('--foil', '0.5');
-        card.style.setProperty('--px', '50%');
-        card.style.setProperty('--py', '50%');
-        card.style.setProperty('--mx', '50%');
-        card.style.setProperty('--my', '50%');
+        for (const layer of layers) {
+          layer.style.setProperty('--foil', '0.5');
+          layer.style.setProperty('--px', '50%');
+          layer.style.setProperty('--py', '50%');
+          layer.style.setProperty('--mx', '50%');
+          layer.style.setProperty('--my', '50%');
+        }
         return;
       }
 
@@ -166,11 +171,13 @@ export function mountPair(): void {
         const px = clamp(50 + (curMx - 0.5) * 64 + (hovered ? idle * 0.25 : idle), 4, 96);
         const py = clamp(50 + (curMy - 0.5) * 60 + (hovered ? idle * 0.15 : idle * 0.6), 4, 96);
 
-        card.style.setProperty('--foil', curFoil.toFixed(3));
-        card.style.setProperty('--px', `${px.toFixed(1)}%`);
-        card.style.setProperty('--py', `${py.toFixed(1)}%`);
-        card.style.setProperty('--mx', `${(curMx * 100).toFixed(1)}%`);
-        card.style.setProperty('--my', `${(curMy * 100).toFixed(1)}%`);
+        for (const layer of layers) {
+          layer.style.setProperty('--foil', curFoil.toFixed(3));
+          layer.style.setProperty('--px', `${px.toFixed(1)}%`);
+          layer.style.setProperty('--py', `${py.toFixed(1)}%`);
+          layer.style.setProperty('--mx', `${(curMx * 100).toFixed(1)}%`);
+          layer.style.setProperty('--my', `${(curMy * 100).toFixed(1)}%`);
+        }
 
         const atRest =
           !live &&

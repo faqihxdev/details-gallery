@@ -13,6 +13,7 @@ const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
 interface FoilCard {
   el: HTMLElement;
+  layers: HTMLElement[];
   seed: number;
   visible: boolean;
   hovered: boolean;
@@ -115,6 +116,7 @@ export function mountLanguage(): void {
     root.querySelectorAll<HTMLElement>('[data-dl-foil]'),
     (el, index) => ({
       el,
+      layers: Array.from(el.querySelectorAll<HTMLElement>('.pm-foil-base, .pm-foil-tex, .pm-foil-glare, .pm-art-sheen, .pm-art-glint')),
       seed: index * 900,
       visible: false,
       hovered: false,
@@ -154,12 +156,14 @@ export function mountLanguage(): void {
   }
 
   const paint = (card: FoilCard, px: number, py: number) => {
-    const style = card.el.style;
-    style.setProperty('--foil', card.foil.toFixed(3));
-    style.setProperty('--px', `${px.toFixed(1)}%`);
-    style.setProperty('--py', `${py.toFixed(1)}%`);
-    style.setProperty('--mx', `${(card.mx * 100).toFixed(1)}%`);
-    style.setProperty('--my', `${(card.my * 100).toFixed(1)}%`);
+    for (const layer of card.layers) {
+      const style = layer.style;
+      style.setProperty('--foil', card.foil.toFixed(3));
+      style.setProperty('--px', `${px.toFixed(1)}%`);
+      style.setProperty('--py', `${py.toFixed(1)}%`);
+      style.setProperty('--mx', `${(card.mx * 100).toFixed(1)}%`);
+      style.setProperty('--my', `${(card.my * 100).toFixed(1)}%`);
+    }
   };
 
   let raf = 0;

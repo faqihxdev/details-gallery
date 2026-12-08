@@ -132,8 +132,7 @@
     0 0 0 0.16em rgba(255, 255, 255, 0.28);
 }
 
-.pm-art::after {
-  content: "";
+.pm-art-glint {
   position: absolute;
   inset: 0;
   pointer-events: none;

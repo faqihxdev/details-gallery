@@ -88,21 +88,43 @@ const ALL_CATEGORIES = ['All', ...CATEGORIES] as const;
     </div>
 
     <div class="pm-bar-right">
+      <div class="pm-bar-tools">
+        <label class="pm-search" data-pm-search>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5"></circle>
+            <path d="M16 16l4.5 4.5"></path>
+          </svg>
+          <input
+            type="search"
+            placeholder="Search"
+            aria-label="Search the deck"
+            aria-keyshortcuts="/"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="go"
+          />
+          <button type="button" class="pm-search-clear" data-pm-search-clear aria-label="Clear search">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"></path></svg>
+          </button>
+        </label>
+
+        <a class="pm-chip pm-chip-compact" href="/design-language">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect>
+            <rect x="13.5" y="3.5" width="7" height="7" rx="3.5"></rect>
+            <path d="M7 13.5l3.6 7H3.4z"></path>
+            <rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect>
+          </svg>
+          <span>Design language</span>
+        </a>
+      </div>
+
       <div class="pm-seg" data-pm-seg role="group" aria-label="Layout">
         <button type="button" data-mode="spread" aria-pressed="true">Spread</button>
         <button type="button" data-mode="hand" aria-pressed="false">Hand</button>
         <span class="pm-seg-thumb" aria-hidden="true"></span>
       </div>
-
-      <a class="pm-chip pm-chip-compact" href="/design-language">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect>
-          <rect x="13.5" y="3.5" width="7" height="7" rx="3.5"></rect>
-          <path d="M7 13.5l3.6 7H3.4z"></path>
-          <rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect>
-        </svg>
-        <span>Design language</span>
-      </a>
 
       <SoundChip compact />
     </div>
@@ -110,6 +132,13 @@ const ALL_CATEGORIES = ['All', ...CATEGORIES] as const;
 
   <main id="main" class="pm-field" data-pm-field aria-label="Deck">
     <div class="pm-zones" data-pm-zones aria-hidden="true"></div>
+
+    <div class="pm-empty pm-nomatch" data-pm-nomatch hidden>
+      <p class="pm-eyebrow">Search</p>
+      <p class="pm-nomatch-text">No card for “<span data-pm-nomatch-q></span>”.</p>
+      <button type="button" class="pm-chip" data-pm-search-clear>Clear search</button>
+    </div>
+    <p class="vh" aria-live="polite" data-pm-count></p>
 
     <div class="pm-cards">
       {
@@ -122,6 +151,9 @@ const ALL_CATEGORIES = ['All', ...CATEGORIES] as const;
               id={`card-${card.slug}`}
               data-slug={card.slug}
               data-category={card.category}
+              data-title={card.title}
+              data-keywords={card.keywords.join('|')}
+              data-summary={card.cardSummary}
               style={`--card-c:${theme.c};--card-hi:${theme.hi};--card-lo:${theme.lo};--i:${index};`}
             >
               <div class="pm-shadow" aria-hidden="true" />
@@ -139,6 +171,7 @@ const ALL_CATEGORIES = ['All', ...CATEGORIES] as const;
                       set:html={mini.html}
                     />
                     <i class="pm-art-sheen" />
+                    <i class="pm-art-glint" />
                   </div>
                   <div class="pm-name">
                     <span>{card.title}</span>
