@@ -7,6 +7,7 @@
 
 import { isActive, onActivity, touchActivity } from './activity';
 import { isLanding } from './flight';
+import { onTilt, tilt } from './tilt';
 import { playTactile } from './tactile-audio';
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -150,6 +151,12 @@ export function mountPair(): void {
 
       if (document.visibilityState === 'visible') {
         const live = hovered || isActive(now);
+        const lean = hovered ? null : tilt();
+        if (lean) {
+          targetMx = 0.5 + lean.x * 0.45;
+          targetMy = 0.5 + lean.y * 0.45;
+          targetFoil = 0.8;
+        }
         energy += ((live ? 1 : 0) - energy) * (live ? 0.08 : 0.03);
         curMx += (targetMx - curMx) * 0.14;
         curMy += (targetMy - curMy) * 0.14;
@@ -182,6 +189,7 @@ export function mountPair(): void {
     if (!raf && !destroyed && !reduce) raf = requestAnimationFrame(step);
   };
   const stopWaking = onActivity(wake);
+  const stopTilt = onTilt(touchActivity);
   touchActivity();
 
   const onRmChange = (e: MediaQueryListEvent) => {
@@ -211,6 +219,7 @@ export function mountPair(): void {
   activeCleanup = () => {
     destroyed = true;
     stopWaking();
+    stopTilt();
     if (raf) cancelAnimationFrame(raf);
     window.clearTimeout(hideTimer);
     if (withCleanup) withCleanup();

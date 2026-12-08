@@ -7,6 +7,7 @@
  */
 
 import { takeOff } from './flight';
+import { onTilt, tilt } from './tilt';
 import { playTactile } from './tactile-audio';
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -815,6 +816,71 @@ export function mountDeck(): void {
   }
 
   let landTimer = 0;
+
+  // --- Phone: there is no pointer to tilt a card, so the foil follows the scroll and,
+  //     where the device reports it, the way the phone is held ---
+  const inView = new Set<CardItem>();
+  const glares = new Map<CardItem, HTMLElement | null>();
+  const lit = new Set<CardItem>();
+  const phoneTimers: number[] = [];
+  let phoneFrame = 0;
+  let leaned = false;
+  const setLight = (style: CSSStyleDeclaration, px: number, py: number) => {
+    style.setProperty('--px', `${px.toFixed(1)}%`);
+    style.setProperty('--py', `${py.toFixed(1)}%`);
+    style.setProperty('--mx', `${px.toFixed(1)}%`);
+    style.setProperty('--my', `${py.toFixed(1)}%`);
+  };
+  const paintPhone = () => {
+    phoneFrame = 0;
+    if (!isMobile()) return;
+    const vh = window.innerHeight;
+    const lean = reduce ? null : tilt();
+    const all = leaned;
+    leaned = false;
+    for (const c of inView) {
+      const r = c.slot.getBoundingClientRect();
+      const v = reduce ? 0.5 : clamp((r.top + r.height / 2) / vh, 0, 1);
+      const side = c.index % 2 ? 9 : -9;
+      const px = clamp(50 + (lean ? lean.x * 40 : (v - 0.5) * 34 + side), 4, 96);
+      const py = clamp(16 + v * 68 + (lean ? lean.y * 22 : 0), 4, 96);
+
+      // The colour layers are costly to repaint, so they are set once and again only when
+      // the phone is tilted. While scrolling, just the glare band travels.
+      if (!lit.has(c) || all) {
+        lit.add(c);
+        c.body.card.style.setProperty('--foil', reduce ? '0.4' : '0.72');
+        setLight(c.body.card.style, lean ? px : 50 + side * 2, lean ? py : 38 + (c.index % 3) * 12);
+      }
+      let glare = glares.get(c);
+      if (glare === undefined) {
+        glare = c.body.card.querySelector<HTMLElement>('.pm-foil-glare');
+        glares.set(c, glare);
+      }
+      if (glare) setLight(glare.style, px, py);
+    }
+  };
+  const wakePhone = () => {
+    if (!phoneFrame && !destroyed && isMobile()) phoneFrame = requestAnimationFrame(paintPhone);
+  };
+  const phoneObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const c = cards.find((item) => item.slot === entry.target);
+        if (!c) continue;
+        if (entry.isIntersecting) inView.add(c);
+        else inView.delete(c);
+      }
+      wakePhone();
+    },
+    { rootMargin: '48px 0px' },
+  );
+  for (const c of cards) phoneObserver.observe(c.slot);
+  on(window, 'scroll', wakePhone, { passive: true });
+  const stopTilt = onTilt(() => {
+    leaned = true;
+    wakePhone();
+  });
   let seenW = field.clientWidth;
   let seenH = minFieldH();
   const ro = new ResizeObserver(() => {
@@ -848,6 +914,12 @@ export function mountDeck(): void {
   const quietBoot = reduce || params.has('mode') || params.has('hover') || params.has('cat') || isMobile();
   if (quietBoot) {
     applyLayout({ instant: true });
+    // The phone deck deals itself in with CSS; this is the sound of it.
+    if (isMobile() && !reduce) {
+      cards.slice(0, 6).forEach((c, k) => {
+        phoneTimers.push(window.setTimeout(() => playTactile(c.slot, 'card-flick', 0.88 + k * 0.05), 70 + k * 45));
+      });
+    }
   } else {
     applyLayout({ instant: true });
     const deck = deckPoint();
@@ -880,6 +952,10 @@ export function mountDeck(): void {
     destroyed = true;
     if (raf) cancelAnimationFrame(raf);
     window.clearTimeout(landTimer);
+    for (const timer of phoneTimers) window.clearTimeout(timer);
+    if (phoneFrame) cancelAnimationFrame(phoneFrame);
+    phoneObserver.disconnect();
+    stopTilt();
     ro.disconnect();
     rmQuery.removeEventListener('change', onRmChange);
     for (const c of cards) window.clearTimeout(c.zt);
