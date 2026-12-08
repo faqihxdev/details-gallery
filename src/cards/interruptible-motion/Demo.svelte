@@ -14,6 +14,7 @@
 <div class="pm-set">
   <div class="pm-pair">
     <figure class="pm-pair-card pm-without">
+      <i class="pm-card-grain" aria-hidden="true"></i>
       <figcaption class="pm-pair-name">
         <span class="pm-pip" aria-hidden="true"></span>
         Without
@@ -24,6 +25,10 @@
     </figure>
 
     <figure class="pm-pair-card pm-with">
+      <i class="pm-card-line" aria-hidden="true"></i>
+      <i class="pm-foil-base" aria-hidden="true"></i>
+      <i class="pm-foil-tex" aria-hidden="true"></i>
+      <i class="pm-foil-glare" aria-hidden="true"></i>
       <figcaption class="pm-pair-name">
         <span class="pm-pip" aria-hidden="true"></span>
         With

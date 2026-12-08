@@ -684,6 +684,11 @@
   margin-left: auto;
 }
 
+/* A card that is flying in must not also deal itself in. */
+[data-flight] .pm-with {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pm-without,
   .pm-with {

@@ -6,6 +6,7 @@
  * - Real <a href="/details/..."> links preserved for SEO, keyboard & native browser navigation
  */
 
+import { takeOff } from './flight';
 import { playTactile } from './tactile-audio';
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -724,10 +725,35 @@ export function mountDeck(): void {
       c.slot.classList.remove('is-focus');
       if (hovered === c) setHover(null);
     });
-    on(c.hit, 'click', () => {
+    // A press dips the card before it leaves, so the click has weight.
+    on(c.hit, 'pointerdown', (e) => {
+      const pe = e as PointerEvent;
+      if (pe.button !== 0 || pe.pointerType === 'touch' || hovered !== c) return;
+      c.body.lift.t = 5;
+      c.body.pop.t = -0.012;
+      wake();
+    });
+    on(c.hit, 'pointerup', () => {
+      if (hovered !== c) return;
+      c.body.lift.t = 16;
+      c.body.pop.t = 0.06;
+      wake();
+    });
+    on(c.hit, 'click', (e) => {
+      const me = e as MouseEvent;
       playTactile(c.hit, 'card-thwip');
+      if (!me.metaKey && !me.ctrlKey && !me.shiftKey && !me.altKey) takeOff(c.body.card);
     });
   }
+
+  // On a phone the link sits inside the card itself.
+  on(field, 'click', (e) => {
+    const link = e.target instanceof Element ? e.target.closest<HTMLElement>('.pm-mobile-link') : null;
+    const card = link?.closest<HTMLElement>('.pm-card');
+    if (!card) return;
+    playTactile(card, 'card-thwip');
+    takeOff(card);
+  });
 
   function pillPoint() {
     const active = filtersEl!.querySelector<HTMLElement>('[aria-pressed="true"]');
@@ -788,6 +814,7 @@ export function mountDeck(): void {
     });
   }
 
+  let landTimer = 0;
   let seenW = field.clientWidth;
   let seenH = minFieldH();
   const ro = new ResizeObserver(() => {
@@ -828,7 +855,10 @@ export function mountDeck(): void {
       c.body.o = c.body.ot = 0;
       placeBody(c.body, { x: deck.x, y: deck.y, r: 0, s: 0.16 });
     }
-    applyLayout({ stagger: 42, delay0: 110, from: deck });
+    applyLayout({ stagger: 42, delay0: 110, from: deck, flick: true });
+    // One soft landing once the last card is down.
+    const last = cards.filter((c) => c.vis).length - 1;
+    landTimer = window.setTimeout(() => playTactile(field, 'card-thuck', 0.6), 110 + last * 42 + 300);
   }
 
   if (params.has('hover') && !isMobile()) {
@@ -849,6 +879,7 @@ export function mountDeck(): void {
   activeCleanup = () => {
     destroyed = true;
     if (raf) cancelAnimationFrame(raf);
+    window.clearTimeout(landTimer);
     ro.disconnect();
     rmQuery.removeEventListener('change', onRmChange);
     for (const c of cards) window.clearTimeout(c.zt);

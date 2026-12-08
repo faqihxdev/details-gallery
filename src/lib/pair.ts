@@ -1,13 +1,12 @@
 /**
  * Pair page controller:
  * - Notes panel (open/close, outside click, Esc)
- * - Adds foil layers to the With card and matte grain to the Without card
- *   (re-applied if island hydration replaces them)
  * - Runs the pointer-tracked and ambient foil sweep on the With card, which comes to
  *   rest when nobody is using the page
  */
 
 import { isActive, onActivity, touchActivity } from './activity';
+import { isLanding } from './flight';
 import { playTactile } from './tactile-audio';
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -23,8 +22,6 @@ export function mountPair(): void {
   const stage = document.querySelector<HTMLElement>('[data-pm-stage]');
   if (!stage) return;
 
-  const mat = document.querySelector<HTMLElement>('.pm-mat');
-  const finish = mat?.dataset.finish || 'diamond';
   const notesBtn = document.querySelector<HTMLButtonElement>('[data-pm-notes-btn]');
   const notesPanel = document.getElementById('pm-notes');
   const rmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -90,31 +87,8 @@ export function mountPair(): void {
   let energy = 0;
 
   function ensureCardFx() {
-    const withoutCard = stage!.querySelector<HTMLElement>('.pm-without');
-    if (withoutCard && !withoutCard.querySelector('.pm-card-grain')) {
-      const grain = document.createElement('i');
-      grain.className = 'pm-card-grain';
-      grain.setAttribute('aria-hidden', 'true');
-      withoutCard.prepend(grain);
-    }
-
     const withCard = stage!.querySelector<HTMLElement>('.pm-with');
     if (!withCard) return;
-
-    if (withCard.dataset.finish !== finish) {
-      withCard.dataset.finish = finish;
-    }
-
-    if (!withCard.querySelector('.pm-foil-base')) {
-      const frag = document.createDocumentFragment();
-      for (const cls of ['pm-card-line', 'pm-foil-base', 'pm-foil-tex', 'pm-foil-glare']) {
-        const el = document.createElement('i');
-        el.className = cls;
-        el.setAttribute('aria-hidden', 'true');
-        frag.append(el);
-      }
-      withCard.prepend(frag);
-    }
 
     if (withCard !== activeWithCard) {
       if (withCleanup) {
@@ -125,7 +99,6 @@ export function mountPair(): void {
 
       const onMove = (e: Event) => {
         const pe = e as PointerEvent;
-        if (pe.pointerType === 'touch') return;
         const r = withCard.getBoundingClientRect();
         if (!r.width || !r.height) return;
         hovered = true;
@@ -139,20 +112,22 @@ export function mountPair(): void {
         targetMy = 0.5;
         targetFoil = 0.45;
       };
-      withCard.addEventListener('pointermove', onMove, { passive: true });
-      withCard.addEventListener('pointerleave', onLeave);
+      // A finger moves the light as well: it has no hover, so lifting it is the leave.
+      const moves = ['pointermove', 'pointerdown'] as const;
+      const leaves = ['pointerleave', 'pointerup', 'pointercancel'] as const;
+      const onEnd = (e: Event) => {
+        if (e.type === 'pointerleave' || (e as PointerEvent).pointerType === 'touch') onLeave();
+      };
+      for (const name of moves) withCard.addEventListener(name, onMove, { passive: true });
+      for (const name of leaves) withCard.addEventListener(name, onEnd, { passive: true });
       withCleanup = () => {
-        withCard.removeEventListener('pointermove', onMove);
-        withCard.removeEventListener('pointerleave', onLeave);
+        for (const name of moves) withCard.removeEventListener(name, onMove);
+        for (const name of leaves) withCard.removeEventListener(name, onEnd);
       };
     }
   }
 
   ensureCardFx();
-
-  // Re-apply if Svelte island hydration replaces or trims non-Svelte children/attributes
-  const mo = new MutationObserver(() => ensureCardFx());
-  mo.observe(stage, { childList: true, subtree: true });
 
   // --- Ambient and pointer-tracked foil on the With card ---
   let raf = 0;
@@ -161,9 +136,7 @@ export function mountPair(): void {
   const step = (now: number) => {
     raf = 0;
     if (destroyed) return;
-    if (!activeWithCard || !activeWithCard.isConnected || activeWithCard.dataset.finish !== finish || !activeWithCard.querySelector('.pm-foil-base')) {
-      ensureCardFx();
-    }
+    if (!activeWithCard || !activeWithCard.isConnected) ensureCardFx();
     const card = activeWithCard;
     if (card && card.isConnected) {
       if (reduce) {
@@ -217,13 +190,22 @@ export function mountPair(): void {
   };
   rmQuery.addEventListener('change', onRmChange);
 
-  // Soft landing shimmer if audio is already primed
+  // Arrival: a card that flew in lands first, then its foil catches the light.
   if (!reduce) {
-    window.setTimeout(() => {
-      if (!destroyed && activeWithCard?.isConnected) {
-        playTactile(activeWithCard, 'card-shimmer', 0.85);
-      }
-    }, 160);
+    const landing = isLanding();
+    if (landing) {
+      window.setTimeout(() => {
+        if (!destroyed && activeWithCard?.isConnected) playTactile(activeWithCard, 'card-thuck', 0.8);
+      }, 400);
+    }
+    window.setTimeout(
+      () => {
+        if (!destroyed && activeWithCard?.isConnected) {
+          playTactile(activeWithCard, 'card-shimmer', 0.85);
+        }
+      },
+      landing ? 520 : 160,
+    );
   }
 
   activeCleanup = () => {
@@ -231,7 +213,6 @@ export function mountPair(): void {
     stopWaking();
     if (raf) cancelAnimationFrame(raf);
     window.clearTimeout(hideTimer);
-    mo.disconnect();
     if (withCleanup) withCleanup();
     rmQuery.removeEventListener('change', onRmChange);
     for (const off of listeners) off();
