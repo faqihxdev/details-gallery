@@ -5,7 +5,6 @@
  */
 
 const NAME = 'card';
-const AIR_MS = 700;
 
 let pending = false;
 let started = false;
@@ -24,7 +23,7 @@ export function takeOff(card: HTMLElement): void {
   pending = true;
 }
 
-/** True on a page that a card is currently landing on. */
+/** True on a page whose With card arrived by flight. */
 export const isLanding = (): boolean => 'flight' in document.documentElement.dataset;
 
 export function initFlight(): void {
@@ -34,13 +33,14 @@ export function initFlight(): void {
   // A card page already holds a card in the With slot, so moving on from one is a flight too.
   document.addEventListener('astro:before-swap', () => {
     if (document.querySelector('.pm-with')) pending = true;
+    delete document.documentElement.dataset.flight;
   });
 
+  // The mark stays for the life of the page. It is what keeps the card's own deal-in
+  // switched off, and taking it away would start that animation from invisible.
   document.addEventListener('astro:after-swap', () => {
     if (!pending) return;
     pending = false;
-    const root = document.documentElement;
-    root.dataset.flight = '';
-    window.setTimeout(() => delete root.dataset.flight, AIR_MS);
+    document.documentElement.dataset.flight = '';
   });
 }
