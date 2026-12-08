@@ -17,9 +17,20 @@ body {
   padding: 10px;
 }
 
-@media (max-width: 560px) {
+/* How far in from the mat's edge its stitching ends. Content keeps clear of this line, and
+   whatever fades out at an edge is gone by the time it gets here. */
+:root {
+  --stitch-in: 17px;
+}
+
+/* On a narrow screen the mat is the whole screen. */
+@media (max-width: 619px) {
+  :root {
+    --stitch-in: 9px;
+  }
+
   body {
-    padding: 6px;
+    padding: 0;
   }
 }
 
@@ -47,9 +58,13 @@ body {
     0 18px 40px rgba(0, 0, 0, 0.6);
 }
 
-@media (max-width: 560px) {
+@media (max-width: 619px) {
   .pm-mat {
     --r-mat: 18px;
+    border-radius: 0;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      inset 0 0 90px rgba(0, 0, 0, 0.35);
   }
 }
 
@@ -113,35 +128,20 @@ body {
   .pm-stitch .seam {
     display: none;
   }
-
-  /* The room that frees goes to the content. A bar lines up with the cards under it. */
-  .pm-bar.pm-bar-deck {
-    padding-inline: 12px;
-  }
-
-  .pm-bar.pm-bar-deck .pm-bar-mid {
-    max-width: calc(100% + 24px);
-    margin-inline: -12px;
-  }
-
-  .pm-bar.pm-bar-deck .pm-filters {
-    padding-inline: 14px;
-  }
-
-  .pm-bar.pm-bar-card {
-    padding-inline: 16px;
-  }
 }
 
 /* ---------- Top bar ---------- */
 .pm-bar {
+  /* The bar's side padding, and how far the deck's row of pills reaches out past it. */
+  --bar-pad: var(--s-6);
+  --mid-out: 14px;
   position: relative;
   z-index: 30;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: var(--s-3) var(--s-4);
-  padding: var(--s-5) var(--s-6) 6px;
+  padding: var(--s-5) var(--bar-pad) 6px;
   min-height: 76px;
 }
 
@@ -173,22 +173,28 @@ body {
   .pm-bar-deck .pm-bar-mid {
     grid-column: 1 / -1;
     grid-row: 2;
-    max-width: calc(100% + 28px);
-    margin: 0 -14px -19px;
+    max-width: calc(100% + var(--mid-out) * 2);
+    margin: 0 calc(var(--mid-out) * -1) -19px;
     overflow-x: auto;
     scrollbar-width: none;
   }
+  /* As wide as its pills, so the padding after the last one is part of what scrolls and
+     the last pill comes to rest in line with the bar's edge. */
   .pm-bar-deck .pm-filters {
-    padding: 2px 16px 26px;
+    width: max-content;
+    padding: 2px calc(var(--mid-out) + 2px) 26px;
   }
   .pm-bar-deck .pm-bar-mid::-webkit-scrollbar {
     display: none;
   }
 }
 
+/* Up to here the bar's controls sit the same distance inside the stitching above and to
+   each side. They are 36px tall in a 44px row, so the row starts 4px higher. */
 @media (max-width: 720px) {
   .pm-bar {
-    padding: 18px 18px 4px;
+    --bar-pad: calc(var(--stitch-in) + 7px);
+    padding: calc(var(--bar-pad) - 4px) var(--bar-pad) 4px;
     gap: 10px;
   }
   .pm-bar-page {
@@ -977,22 +983,17 @@ html::-webkit-scrollbar,
     margin-top: calc(var(--bar-h) * -1);
     padding-top: var(--bar-h);
     scroll-padding-top: var(--bar-h);
-    -webkit-mask-image: linear-gradient(
+    --fade-mask: linear-gradient(
       to bottom,
       rgb(0 0 0 / calc(1 - var(--fade-top))) 0,
       rgb(0 0 0 / calc(1 - var(--fade-top))) calc(var(--bar-h) - 8px),
       #000 calc(var(--bar-h) + var(--fade-size)),
-      #000 calc(100% - var(--fade-size)),
+      #000 calc(100% - var(--stitch-in) - var(--fade-size)),
+      rgb(0 0 0 / calc(1 - var(--fade-bottom))) calc(100% - var(--stitch-in)),
       rgb(0 0 0 / calc(1 - var(--fade-bottom))) 100%
     );
-    mask-image: linear-gradient(
-      to bottom,
-      rgb(0 0 0 / calc(1 - var(--fade-top))) 0,
-      rgb(0 0 0 / calc(1 - var(--fade-top))) calc(var(--bar-h) - 8px),
-      #000 calc(var(--bar-h) + var(--fade-size)),
-      #000 calc(100% - var(--fade-size)),
-      rgb(0 0 0 / calc(1 - var(--fade-bottom))) 100%
-    );
+    -webkit-mask-image: var(--fade-mask);
+    mask-image: var(--fade-mask);
     transition:
       --fade-top 180ms ease,
       --fade-bottom 180ms ease;
@@ -1073,10 +1074,12 @@ html::-webkit-scrollbar,
   transition-duration: 120ms, var(--t-quick), var(--t-quick);
 }
 
+/* The thumb runs in the gutter between the mat's edge and its stitching, and stays there
+   when it widens. */
 .pm-rail:hover .pm-thumb,
 .pm-rail.is-drag .pm-thumb {
-  right: 3px;
-  width: 8px;
+  right: 2px;
+  width: 5px;
   opacity: 0.82;
   transition-duration: 120ms, var(--t-quick), var(--t-quick);
 }
@@ -1085,23 +1088,35 @@ html::-webkit-scrollbar,
   opacity: 1;
 }
 
+/* One row of stitches leaves no gutter, so there the thumb runs just inside it. */
+@media (max-width: 619px) {
+  .pm-rail {
+    width: 22px;
+  }
+
+  .pm-thumb,
+  .pm-rail:hover .pm-thumb,
+  .pm-rail.is-drag .pm-thumb {
+    right: var(--stitch-in);
+  }
+}
+
 @media (max-width: 1260px) {
   .pm-bar-deck .pm-bar-mid {
     --fade-size: 28px;
-    -webkit-mask-image: linear-gradient(
+    /* How far the stitching reaches into the row from each end. */
+    --fade-clear: max(0px, var(--stitch-in) - var(--bar-pad) + var(--mid-out));
+    --fade-mask: linear-gradient(
       to right,
       rgb(0 0 0 / calc(1 - var(--fade-left))) 0,
-      #000 var(--fade-size),
-      #000 calc(100% - var(--fade-size)),
+      rgb(0 0 0 / calc(1 - var(--fade-left))) var(--fade-clear),
+      #000 calc(var(--fade-clear) + var(--fade-size)),
+      #000 calc(100% - var(--fade-clear) - var(--fade-size)),
+      rgb(0 0 0 / calc(1 - var(--fade-right))) calc(100% - var(--fade-clear)),
       rgb(0 0 0 / calc(1 - var(--fade-right))) 100%
     );
-    mask-image: linear-gradient(
-      to right,
-      rgb(0 0 0 / calc(1 - var(--fade-left))) 0,
-      #000 var(--fade-size),
-      #000 calc(100% - var(--fade-size)),
-      rgb(0 0 0 / calc(1 - var(--fade-right))) 100%
-    );
+    -webkit-mask-image: var(--fade-mask);
+    mask-image: var(--fade-mask);
     transition:
       --fade-left 180ms ease,
       --fade-right 180ms ease;
