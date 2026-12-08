@@ -211,6 +211,11 @@
   opacity: calc(0.14 + var(--foil, 0) * 0.7);
 }
 
+/* The pinstripes are laid on plainly. White dodged over a colour is white as well, but a
+   dodge divides by what is left of the stripe's colour, and on stripes that are partly
+   transparent some graphics chips turn that into stray black and coloured lines. The
+   gradient repeats by itself; cut into 6px tiles, its stripes come out uneven on screens
+   where 6px is not a whole number of dots. */
 [data-finish="beam"] .pm-foil-tex {
   background: repeating-linear-gradient(
     90deg,
@@ -218,10 +223,8 @@
     rgba(255, 255, 255, 0.5) 2px 3px,
     rgba(255, 255, 255, 0) 3px 6px
   );
-  background-size: 6px 100%;
-  background-position: 0 0;
   background-blend-mode: normal;
-  mix-blend-mode: color-dodge;
+  mix-blend-mode: normal;
   filter: none;
   opacity: calc(var(--foil, 0) * 0.52);
   -webkit-mask-image: linear-gradient(
