@@ -103,7 +103,17 @@ export function initFlight(): void {
   document.addEventListener('astro:after-swap', () => {
     if (!kind) return;
     chart({ ...leaving, ...toDeck() });
-    document.documentElement.dataset.flight = kind;
+    const root = document.documentElement;
+    root.dataset.flight = kind;
     kind = null;
+
+    // While cards are in the air the page says so, and whatever is costly to draw for the
+    // first time waits (see deck.css). Drawn under the flight, it takes the flight's frames.
+    root.dataset.air = '';
+    const flight = landed;
+    const land = () => {
+      if (landed === flight) delete root.dataset.air;
+    };
+    void flight.then(land, land);
   });
 }

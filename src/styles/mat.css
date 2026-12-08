@@ -98,6 +98,32 @@ body {
   stroke-dasharray: none;
 }
 
+/* Where the mat's gutter is too narrow for two rows of stitches beside the content, the
+   border is one row, close to the edge. */
+@media (max-width: 619px) {
+  .pm-stitch .s1 {
+    x: 5px;
+    y: 5px;
+    width: calc(100% - 10px);
+    height: calc(100% - 10px);
+    rx: calc(var(--r-mat) - 5px);
+  }
+
+  .pm-stitch .s2,
+  .pm-stitch .seam {
+    display: none;
+  }
+
+  /* The room that frees goes to the content. A bar lines up with the cards under it. */
+  .pm-bar.pm-bar-deck {
+    padding-inline: 12px;
+  }
+
+  .pm-bar.pm-bar-card {
+    padding-inline: 16px;
+  }
+}
+
 /* ---------- Top bar ---------- */
 .pm-bar {
   position: relative;
@@ -133,12 +159,18 @@ body {
   .pm-bar-deck {
     grid-template-columns: auto 1fr;
   }
+  /* A row that scrolls sideways also cuts off what hangs below it, so the row is made
+     deep and wide enough to hold the pills' shadows and is pulled back by the same amount. */
   .pm-bar-deck .pm-bar-mid {
     grid-column: 1 / -1;
     grid-row: 2;
-    max-width: 100%;
+    max-width: calc(100% + 28px);
+    margin: 0 -14px -19px;
     overflow-x: auto;
     scrollbar-width: none;
+  }
+  .pm-bar-deck .pm-filters {
+    padding: 2px 16px 26px;
   }
   .pm-bar-deck .pm-bar-mid::-webkit-scrollbar {
     display: none;

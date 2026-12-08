@@ -242,7 +242,7 @@
 
   .pm-field {
     height: auto !important;
-    padding: 16px 14px 30px;
+    padding: 16px 12px 30px;
   }
 
   .pm-zones,
@@ -284,6 +284,17 @@
   .pm-cards .pm-shadow {
     animation: pm-phone-shadow var(--t-deal) ease both;
     animation-delay: calc(170ms + var(--i, 0) * 45ms);
+  }
+
+  /* A pair flying back has the mat to itself, and the deck is dealt once it is down.
+     Drawing ten cards for the first time under the flight takes its frames. */
+  html[data-air] .pm-cards .pm-slot {
+    visibility: hidden !important;
+  }
+
+  html[data-air] .pm-cards .pm-float,
+  html[data-air] .pm-cards .pm-shadow {
+    animation: none;
   }
 
   .pm-cards .pm-float:has(.pm-mobile-link:active) {

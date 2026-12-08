@@ -215,6 +215,13 @@
     0 0 34px color-mix(in srgb, var(--card-hi) 64%, transparent);
 }
 
+/* Beside a single row of stitches the slots sit closer to their cards, clear of the thread. */
+@media (max-width: 619px) {
+  .pm-pair {
+    --slot-gap: 6px;
+  }
+}
+
 @media (max-width: 440px) {
   .pm-pair {
     --r-card: 20px;

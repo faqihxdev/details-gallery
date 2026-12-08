@@ -1261,9 +1261,14 @@ export function mountDeck(): void {
     applyLayout({ instant: true });
     // The phone deck deals itself in with CSS; this is the sound of it.
     if (isMobile() && !reduce) {
-      cards.slice(0, 6).forEach((c, k) => {
-        phoneTimers.push(window.setTimeout(() => playTactile(c.slot, 'card-flick', 0.88 + k * 0.05), 70 + k * 45));
-      });
+      const flick = () => {
+        if (destroyed) return;
+        cards.slice(0, 6).forEach((c, k) => {
+          phoneTimers.push(window.setTimeout(() => playTactile(c.slot, 'card-flick', 0.88 + k * 0.05), 70 + k * 45));
+        });
+      };
+      if (isLanding()) void whenLanded().then(flick);
+      else flick();
     }
   } else {
     applyLayout({ instant: true });
