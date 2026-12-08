@@ -3,9 +3,11 @@
  * - Notes panel (open/close, outside click, Esc)
  * - Adds foil layers to the With card and matte grain to the Without card
  *   (re-applied if island hydration replaces them)
- * - Runs the pointer-tracked and ambient foil sweep on the With card
+ * - Runs the pointer-tracked and ambient foil sweep on the With card, which comes to
+ *   rest when nobody is using the page
  */
 
+import { isActive, onActivity, touchActivity } from './activity';
 import { playTactile } from './tactile-audio';
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -85,6 +87,7 @@ export function mountPair(): void {
   let curMy = 0.5;
   let curFoil = 0.45;
   let targetFoil = 0.45;
+  let energy = 0;
 
   function ensureCardFx() {
     const withoutCard = stage!.querySelector<HTMLElement>('.pm-without');
@@ -173,11 +176,13 @@ export function mountPair(): void {
       }
 
       if (document.visibilityState === 'visible') {
+        const live = hovered || isActive(now);
+        energy += ((live ? 1 : 0) - energy) * (live ? 0.08 : 0.03);
         curMx += (targetMx - curMx) * 0.14;
         curMy += (targetMy - curMy) * 0.14;
         curFoil += (targetFoil - curFoil) * 0.12;
 
-        const idle = Math.sin(now / 1700) * 16 + Math.sin(now / 610) * 4;
+        const idle = (Math.sin(now / 1700) * 16 + Math.sin(now / 610) * 4) * energy;
         const px = clamp(50 + (curMx - 0.5) * 64 + (hovered ? idle * 0.25 : idle), 4, 96);
         const py = clamp(50 + (curMy - 0.5) * 60 + (hovered ? idle * 0.15 : idle * 0.6), 4, 96);
 
@@ -186,13 +191,25 @@ export function mountPair(): void {
         card.style.setProperty('--py', `${py.toFixed(1)}%`);
         card.style.setProperty('--mx', `${(curMx * 100).toFixed(1)}%`);
         card.style.setProperty('--my', `${(curMy * 100).toFixed(1)}%`);
+
+        const atRest =
+          !live &&
+          energy < 0.004 &&
+          Math.abs(targetMx - curMx) < 0.002 &&
+          Math.abs(targetMy - curMy) < 0.002 &&
+          Math.abs(targetFoil - curFoil) < 0.004;
+        if (atRest) return;
       }
     }
 
     raf = requestAnimationFrame(step);
   };
 
-  raf = requestAnimationFrame(step);
+  const wake = () => {
+    if (!raf && !destroyed && !reduce) raf = requestAnimationFrame(step);
+  };
+  const stopWaking = onActivity(wake);
+  touchActivity();
 
   const onRmChange = (e: MediaQueryListEvent) => {
     reduce = e.matches;
@@ -211,6 +228,7 @@ export function mountPair(): void {
 
   activeCleanup = () => {
     destroyed = true;
+    stopWaking();
     if (raf) cancelAnimationFrame(raf);
     window.clearTimeout(hideTimer);
     mo.disconnect();

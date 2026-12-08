@@ -3,9 +3,10 @@
  * - Sample controls (pills, segmented switch, toggles, tray slider)
  * - Card colour picker that re-tints the whole page
  * - Curve playback and voice previews
- * - Pointer-tracked and ambient foil on the sample cards
+ * - Pointer-tracked and ambient foil on the sample cards, at rest when the page is not in use
  */
 
+import { isActive, onActivity, touchActivity } from './activity';
 import { playTactile, type Voice } from './tactile-audio';
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -162,6 +163,7 @@ export function mountLanguage(): void {
   };
 
   let raf = 0;
+  let energy = 0;
   const step = (now: number) => {
     raf = 0;
     if (rmQuery.matches) {
@@ -173,20 +175,25 @@ export function mountLanguage(): void {
       }
       return;
     }
+    let moving = false;
     if (document.visibilityState === 'visible') {
+      const live = isActive(now) || cards.some((card) => card.hovered);
+      energy += ((live ? 1 : 0) - energy) * (live ? 0.08 : 0.03);
+      moving = live || energy >= 0.004;
       for (const card of cards) {
         if (!card.visible) continue;
         card.mx += (card.targetMx - card.mx) * 0.14;
         card.my += (card.targetMy - card.my) * 0.14;
         card.foil += (card.targetFoil - card.foil) * 0.12;
         const t = now + card.seed;
-        const idle = Math.sin(t / 1700) * 16 + Math.sin(t / 610) * 4;
+        const idle = (Math.sin(t / 1700) * 16 + Math.sin(t / 610) * 4) * energy;
+        if (Math.abs(card.targetFoil - card.foil) > 0.004 || Math.abs(card.targetMx - card.mx) > 0.002) moving = true;
         const px = clamp(50 + (card.mx - 0.5) * 64 + (card.hovered ? idle * 0.25 : idle), 4, 96);
         const py = clamp(50 + (card.my - 0.5) * 60 + (card.hovered ? idle * 0.15 : idle * 0.6), 4, 96);
         paint(card, px, py);
       }
     }
-    if (cards.some((card) => card.visible)) raf = requestAnimationFrame(step);
+    if (moving && cards.some((card) => card.visible)) raf = requestAnimationFrame(step);
   };
 
   const wake = () => {
@@ -206,10 +213,13 @@ export function mountLanguage(): void {
   cards.forEach((card) => observer.observe(card.el));
 
   rmQuery.addEventListener('change', wake, { signal });
+  const stopWaking = onActivity(wake);
+  touchActivity();
   document.addEventListener('visibilitychange', wake, { signal });
 
   cleanup = () => {
     controller.abort();
+    stopWaking();
     observer.disconnect();
     if (raf) cancelAnimationFrame(raf);
     mat?.style.removeProperty('--card-c');
