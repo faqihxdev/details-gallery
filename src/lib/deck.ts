@@ -1756,10 +1756,27 @@ export function mountDeck(): void {
     setHover(next);
   }
 
+  // The deck re-deals once typing pauses, so cards do not fly in and out with every letter.
+  // Emptying the field brings the deck back at once, and a key that acts on the results
+  // (Enter, the arrows) first catches up with what has been typed.
+  const SEARCH_WAIT_MS = 240;
+  let searchTimer = 0;
+  const searchNow = () => {
+    window.clearTimeout(searchTimer);
+    searchTimer = 0;
+    if (searchInput) search(searchInput.value);
+  };
+
   if (searchInput && searchBox) {
-    on(searchInput, 'input', () => search(searchInput.value));
+    on(searchInput, 'input', () => {
+      searchBox.classList.toggle('has-value', Boolean(searchInput.value));
+      window.clearTimeout(searchTimer);
+      if (!searchInput.value.trim()) searchNow();
+      else searchTimer = window.setTimeout(searchNow, SEARCH_WAIT_MS);
+    });
     on(searchInput, 'keydown', (e) => {
       const ke = e as KeyboardEvent;
+      if (searchTimer && (ke.key === 'ArrowDown' || ke.key === 'ArrowUp' || ke.key === 'Enter')) searchNow();
       if (ke.key === 'ArrowDown' || ke.key === 'ArrowUp') {
         ke.preventDefault();
         step(ke.key === 'ArrowDown' ? 1 : -1);
@@ -1773,7 +1790,7 @@ export function mountDeck(): void {
         ke.preventDefault();
         if (searchInput.value) {
           searchInput.value = '';
-          search('');
+          searchNow();
         } else {
           searchInput.blur();
         }
@@ -1785,7 +1802,7 @@ export function mountDeck(): void {
     for (const el of clearEls) {
       on(el, 'click', () => {
         searchInput.value = '';
-        search('');
+        searchNow();
         searchInput.focus();
       });
     }
@@ -1988,6 +2005,7 @@ export function mountDeck(): void {
     rmQuery.removeEventListener('change', onRmChange);
     for (const c of cards) window.clearTimeout(c.zt);
     window.clearTimeout(spotTimer);
+    window.clearTimeout(searchTimer);
     moveSpot(null);
     hovered?.hit.classList.remove('is-raised');
     for (const off of listeners) off();
