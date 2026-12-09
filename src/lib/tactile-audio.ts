@@ -599,7 +599,8 @@ export function initTactileAudio(): void {
     for (const anim of el.getAnimations({ subtree: true })) {
       void anim.ready
         .then(() => {
-          if (el.isConnected && el.dataset.offscreen !== 'true' && anim.startTime !== 0) {
+          // Timing a paused animation would start it, and from then on it ignores CSS that pauses it.
+          if (el.isConnected && anim.playState === 'running' && anim.startTime !== 0) {
             anim.startTime = 0;
           }
         })
