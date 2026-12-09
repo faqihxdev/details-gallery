@@ -1,11 +1,11 @@
 /**
  * Pair page controller:
  * - Notes panel (open/close, outside click, Esc)
- * - Runs the pointer-tracked and ambient foil sweep on the With card, which comes to
- *   rest when nobody is using the page
+ * - Lights the foil on the With card from a lamp at the pointer. The card lies still, so
+ *   the light moves only when the lamp does.
  */
 
-import { isActive, onActivity, touchActivity } from './activity';
+import { onActivity, touchActivity } from './activity';
 import { isBookmarked, onBookmarksElsewhere, setBookmark } from './bookmarks';
 import { isLanding, whenLanded } from './flight';
 import { openedCard } from './fresh';
@@ -108,19 +108,18 @@ export function mountPair(): void {
   // Light is written on the foil layers only, so a frame of shimmer does not restyle the demo.
   let layers: HTMLElement[] = [];
   let withCleanup: (() => void) | null = null;
-  let hovered = false;
   /** Where the pointer is in the window, or null when it is off the mat. */
   let pointer: { x: number; y: number } | null = null;
-  /** A brief extra brightness while the light is moving fast. */
-  let flash = 0;
-  let targetMx = 0.5;
-  let targetMy = 0.5;
-  let curMx = 0.5;
-  let curMy = 0.5;
+  /** The room's light when no lamp is held over the card: high and to the left. */
+  const REST = { x: 0.32, y: 0.14 };
+  let targetMx = REST.x;
+  let targetMy = REST.y;
+  // The light comes in from beyond the top-left corner, so a card catches it once as it arrives.
+  let curMx = -0.2;
+  let curMy = -0.2;
   // Starts at the resting level the stylesheet gives the card, so the light rises from it.
   let curFoil = 0.3;
   let targetFoil = 0.45;
-  let energy = 0;
 
   function ensureCardFx() {
     const withCard = stage!.querySelector<HTMLElement>('.pm-with');
@@ -132,7 +131,8 @@ export function mountPair(): void {
         withCleanup = null;
       }
       activeWithCard = withCard;
-      layers = Array.from(withCard.querySelectorAll<HTMLElement>('.pm-foil-base, .pm-foil-tex, .pm-foil-glare'));
+      withCard.dataset.light = 'lamp';
+      layers =Array.from(withCard.querySelectorAll<HTMLElement>('.pm-foil-base, .pm-foil-tex, .pm-foil-glare'));
 
       // The card catches the light of a pointer anywhere on the mat: brightest under it,
       // and from the side that faces it when the pointer is somewhere else. A finger has
@@ -174,6 +174,8 @@ export function mountPair(): void {
       layer.style.setProperty('--foil', foil);
       layer.style.setProperty('--px', px);
       layer.style.setProperty('--py', py);
+      layer.style.setProperty('--tx', px);
+      layer.style.setProperty('--ty', py);
       layer.style.setProperty('--mx', mx);
       layer.style.setProperty('--my', my);
     }
@@ -195,7 +197,7 @@ export function mountPair(): void {
     lastStep = now;
     if (card && card.isConnected) {
       if (reduce) {
-        light('0.5', '50%', '50%', '50%', '50%');
+        light('0.5', `${50 + (REST.x - 0.5) * 64}%`, `${50 + (REST.y - 0.5) * 60}%`, `${REST.x * 100}%`, `${REST.y * 100}%`);
         lastStep = 0;
         return;
       }
@@ -205,8 +207,7 @@ export function mountPair(): void {
         if (pointer && box && box.width && box.height) {
           const u = (pointer.x - box.left) / box.width;
           const v = (pointer.y - box.top) / box.height;
-          hovered = u >= 0 && u <= 1 && v >= 0 && v <= 1;
-          if (hovered) {
+          if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
             targetMx = u;
             targetMy = v;
             targetFoil = 1;
@@ -219,32 +220,22 @@ export function mountPair(): void {
             targetFoil = 0.45 + near * 0.3;
           }
         } else {
-          hovered = false;
+          // A phone that is tipped turns the card under the room's light.
           const lean = tilt();
-          targetMx = lean ? 0.5 + lean.x * 0.45 : 0.5;
-          targetMy = lean ? 0.5 + lean.y * 0.45 : 0.5;
+          targetMx = lean ? REST.x + lean.x * 0.45 : REST.x;
+          targetMy = lean ? REST.y + lean.y * 0.45 : REST.y;
           targetFoil = lean ? 0.8 : 0.45;
         }
-        const live = hovered || isActive(now);
-        const fromX = curMx;
-        const fromY = curMy;
-        energy += ((live ? 1 : 0) - energy) * ease(live ? 0.08 : 0.03, frames);
         curMx += (targetMx - curMx) * ease(0.14, frames);
         curMy += (targetMy - curMy) * ease(0.14, frames);
         curFoil += (targetFoil - curFoil) * ease(0.12, frames);
-        const speed = Math.hypot(curMx - fromX, curMy - fromY) / frames;
-        flash += ((hovered ? clamp(speed * 7, 0, 0.2) : 0) - flash) * ease(0.2, frames);
 
-        const idle = (Math.sin(now / 1700) * 16 + Math.sin(now / 610) * 4) * energy;
-        const px = clamp(50 + (curMx - 0.5) * 64 + (hovered ? idle * 0.25 : idle), 4, 96);
-        const py = clamp(50 + (curMy - 0.5) * 60 + (hovered ? idle * 0.15 : idle * 0.6), 4, 96);
+        const px = clamp(50 + (curMx - 0.5) * 64, 4, 96);
+        const py = clamp(50 + (curMy - 0.5) * 60, 4, 96);
 
-        light((curFoil + flash).toFixed(3), `${px.toFixed(1)}%`, `${py.toFixed(1)}%`, `${(curMx * 100).toFixed(1)}%`, `${(curMy * 100).toFixed(1)}%`);
+        light(curFoil.toFixed(3), `${px.toFixed(1)}%`, `${py.toFixed(1)}%`, `${(curMx * 100).toFixed(1)}%`, `${(curMy * 100).toFixed(1)}%`);
 
         const atRest =
-          !live &&
-          energy < 0.004 &&
-          flash < 0.004 &&
           Math.abs(targetMx - curMx) < 0.002 &&
           Math.abs(targetMy - curMy) < 0.002 &&
           Math.abs(targetFoil - curFoil) < 0.004;

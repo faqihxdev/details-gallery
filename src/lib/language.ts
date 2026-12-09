@@ -6,7 +6,7 @@
  * - Pointer-tracked and ambient foil on the sample cards, at rest when the page is not in use
  */
 
-import { isActive, onActivity, touchActivity } from './activity';
+import { onActivity, touchActivity } from './activity';
 import { playTactile, type Voice } from './tactile-audio';
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -14,9 +14,7 @@ const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 interface FoilCard {
   el: HTMLElement;
   layers: HTMLElement[];
-  seed: number;
   visible: boolean;
-  hovered: boolean;
   mx: number;
   my: number;
   foil: number;
@@ -26,6 +24,8 @@ interface FoilCard {
 }
 
 const REST_FOIL = 0.45;
+/** The room's light on a sample card that no pointer is over: high and to the left. */
+const REST = { x: 0.32, y: 0.14 };
 
 let cleanup: (() => void) | null = null;
 
@@ -114,29 +114,28 @@ export function mountLanguage(): void {
   const rmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const cards: FoilCard[] = Array.from(
     root.querySelectorAll<HTMLElement>('[data-dl-foil]'),
-    (el, index) => ({
+    (el) => ({
       el,
       layers: Array.from(el.querySelectorAll<HTMLElement>('.pm-foil-base, .pm-foil-tex, .pm-foil-glare, .pm-art-sheen, .pm-art-glint')),
-      seed: index * 900,
       visible: false,
-      hovered: false,
-      mx: 0.5,
-      my: 0.5,
+      mx: REST.x,
+      my: REST.y,
       foil: REST_FOIL,
-      targetMx: 0.5,
-      targetMy: 0.5,
+      targetMx: REST.x,
+      targetMy: REST.y,
       targetFoil: REST_FOIL,
     }),
   );
 
+  // The sample cards lie still, so the pointer is a lamp over them, not a hand that tilts them.
   for (const card of cards) {
+    card.el.dataset.light = 'lamp';
     card.el.addEventListener(
       'pointermove',
       (e) => {
         if (e.pointerType === 'touch') return;
         const rect = card.el.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
-        card.hovered = true;
         card.targetMx = clamp((e.clientX - rect.left) / rect.width, 0, 1);
         card.targetMy = clamp((e.clientY - rect.top) / rect.height, 0, 1);
         card.targetFoil = 1;
@@ -146,9 +145,8 @@ export function mountLanguage(): void {
     card.el.addEventListener(
       'pointerleave',
       () => {
-        card.hovered = false;
-        card.targetMx = 0.5;
-        card.targetMy = 0.5;
+        card.targetMx = REST.x;
+        card.targetMy = REST.y;
         card.targetFoil = REST_FOIL;
       },
       { signal },
@@ -161,40 +159,40 @@ export function mountLanguage(): void {
       style.setProperty('--foil', card.foil.toFixed(3));
       style.setProperty('--px', `${px.toFixed(1)}%`);
       style.setProperty('--py', `${py.toFixed(1)}%`);
+      style.setProperty('--tx', `${px.toFixed(1)}%`);
+      style.setProperty('--ty', `${py.toFixed(1)}%`);
       style.setProperty('--mx', `${(card.mx * 100).toFixed(1)}%`);
       style.setProperty('--my', `${(card.my * 100).toFixed(1)}%`);
     }
   };
 
   let raf = 0;
-  let energy = 0;
-  const step = (now: number) => {
+  const step = () => {
     raf = 0;
     if (rmQuery.matches) {
       for (const card of cards) {
         card.foil = 0.5;
-        card.mx = 0.5;
-        card.my = 0.5;
-        paint(card, 50, 50);
+        card.mx = REST.x;
+        card.my = REST.y;
+        paint(card, 50 + (REST.x - 0.5) * 64, 50 + (REST.y - 0.5) * 60);
       }
       return;
     }
     let moving = false;
     if (document.visibilityState === 'visible') {
-      const live = isActive(now) || cards.some((card) => card.hovered);
-      energy += ((live ? 1 : 0) - energy) * (live ? 0.08 : 0.03);
-      moving = live || energy >= 0.004;
       for (const card of cards) {
         if (!card.visible) continue;
         card.mx += (card.targetMx - card.mx) * 0.14;
         card.my += (card.targetMy - card.my) * 0.14;
         card.foil += (card.targetFoil - card.foil) * 0.12;
-        const t = now + card.seed;
-        const idle = (Math.sin(t / 1700) * 16 + Math.sin(t / 610) * 4) * energy;
-        if (Math.abs(card.targetFoil - card.foil) > 0.004 || Math.abs(card.targetMx - card.mx) > 0.002) moving = true;
-        const px = clamp(50 + (card.mx - 0.5) * 64 + (card.hovered ? idle * 0.25 : idle), 4, 96);
-        const py = clamp(50 + (card.my - 0.5) * 60 + (card.hovered ? idle * 0.15 : idle * 0.6), 4, 96);
-        paint(card, px, py);
+        if (
+          Math.abs(card.targetFoil - card.foil) > 0.004 ||
+          Math.abs(card.targetMx - card.mx) > 0.002 ||
+          Math.abs(card.targetMy - card.my) > 0.002
+        ) {
+          moving = true;
+        }
+        paint(card, clamp(50 + (card.mx - 0.5) * 64, 4, 96), clamp(50 + (card.my - 0.5) * 60, 4, 96));
       }
     }
     if (moving && cards.some((card) => card.visible)) raf = requestAnimationFrame(step);
