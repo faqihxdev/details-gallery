@@ -1,8 +1,10 @@
 /**
  * The site menu: on the deck the wordmark opens it, and on a reading page the Pages chip
  * beside Back to deck. It is a disclosure: a button and a list of links.
- * - A mouse that rests on the button opens it, and it closes a moment after the mouse has
- *   left both, so crossing the gap to the menu keeps it open
+ * - A mouse that rests on the Pages chip opens it, and it closes a moment after the mouse has
+ *   left both, so crossing the gap to the menu keeps it open. The wordmark opens only on a
+ *   click (data-site-menu-click): it sits where Back to deck was, under the mouse that just
+ *   pressed it
  * - A click opens it to stay, and a click on a menu the mouse opened keeps it instead of
  *   closing it
  * - Escape, a press outside, focus leaving it or choosing a link closes it
@@ -42,7 +44,8 @@ export function mountSiteMenu(): void {
     { signal },
   );
 
-  for (const el of [button, menu]) {
+  const hoverOpens = !button.hasAttribute('data-site-menu-click');
+  for (const el of hoverOpens ? [button, menu] : []) {
     el.addEventListener(
       'pointerenter',
       (e) => {
