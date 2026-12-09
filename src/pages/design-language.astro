@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import BackChip from '@/components/BackChip.astro';
-import SoundChip from '@/components/SoundChip.astro';
+import PageBar from '@/components/PageBar.astro';
 import { DECK } from '@/cards/deck';
 import {
   CATEGORIES,
@@ -269,23 +268,9 @@ const jsonLd = {
   keywords={['design language', 'design system', 'design tokens', 'holographic card UI', 'UI kit']}
   {jsonLd}
 >
-  <header class="pm-bar pm-bar-page" slot="bar">
-    <div class="pm-bar-left">
-      <BackChip />
-    </div>
-    <div class="pm-bar-mid">
-      <h1 class="pm-title">Design language</h1>
-    </div>
-    <div class="pm-bar-right">
-      <SoundChip />
-    </div>
-  </header>
+  <PageBar slot="bar" heading="Design language" path="/design-language" sections={SECTIONS} />
 
   <main id="main" class="dl-main" data-dl>
-    <nav class="dl-toc" aria-label="Sections">
-      {SECTIONS.map((section) => <a class="pm-chip" href={`#${section.id}`}>{section.label}</a>)}
-    </nav>
-
     <section class="dl-section" id="principles" aria-labelledby="h-principles">
       <div class="dl-head">
         <span class="pm-eyebrow is-card">{num('principles')}</span>

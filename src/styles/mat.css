@@ -197,12 +197,15 @@ body {
     z-index: 66;
   }
 
+  /* A fixed grid item that is not stretched shrinks to its content, and the row could then
+     run off the screen without scrolling. */
   .pm-bar.pm-bar-deck .pm-bar-mid {
     --mid-out: var(--bar-pad);
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
+    justify-self: stretch;
     max-width: none;
     margin: 0;
   }
@@ -238,6 +241,90 @@ body {
     grid-column: 1 / -1;
     grid-row: 2;
     justify-self: start;
+  }
+}
+
+/* ---------- Reading pages: Pages, beside Back to deck, opens the site menu (site-menu.ts)
+   with the open page's sections under it ---------- */
+.pm-bar-page .pm-bar-left {
+  gap: var(--s-2);
+}
+
+@media (max-width: 560px) {
+  .pm-pages-btn {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .pm-pages-btn span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The sections follow the reader (sections.ts). Where the page itself scrolls, the bar goes
+   with it, so they sit at the foot of the screen like the deck's pills. Where the mat is
+   framed the bar stays, and the menu holds them. */
+.pm-sections {
+  display: none;
+  --mid-out: var(--bar-pad);
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  justify-self: stretch;
+  overflow-x: auto;
+  scrollbar-width: none;
+  --fade-size: 28px;
+  --fade-clear: max(0px, var(--stitch-in) - var(--bar-pad) + var(--mid-out));
+  --fade-mask: linear-gradient(
+    to right,
+    rgb(0 0 0 / calc(1 - var(--fade-left))) 0,
+    rgb(0 0 0 / calc(1 - var(--fade-left))) var(--fade-clear),
+    #000 calc(var(--fade-clear) + var(--fade-size)),
+    #000 calc(100% - var(--fade-clear) - var(--fade-size)),
+    rgb(0 0 0 / calc(1 - var(--fade-right))) calc(100% - var(--fade-clear)),
+    rgb(0 0 0 / calc(1 - var(--fade-right))) 100%
+  );
+  -webkit-mask-image: var(--fade-mask);
+  mask-image: var(--fade-mask);
+  transition:
+    --fade-left 180ms ease,
+    --fade-right 180ms ease;
+}
+
+.pm-sections::-webkit-scrollbar {
+  display: none;
+}
+
+.pm-sections-row {
+  display: flex;
+  gap: var(--s-2);
+  width: max-content;
+  padding: 12px calc(var(--mid-out) + 2px) calc(var(--stitch-in) + 16px);
+}
+
+@media (max-width: 719px), (max-height: 599px) {
+  .pm-sections {
+    display: block;
+  }
+
+  .pm-bar.pm-bar-page:has(.pm-sections) {
+    z-index: 66;
+  }
+
+  body:has(.pm-sections) .pm-edge-bottom {
+    height: 120px;
+    background: linear-gradient(transparent, var(--mat-bg) 62%);
+  }
+
+  body:has(.pm-sections) main {
+    padding-bottom: 120px;
   }
 }
 
@@ -435,9 +522,62 @@ body {
   }
 }
 
+/* On a reading page the menu hangs from the bar's left edge and grows out of Pages. */
+.pm-bar-page .pm-site-menu {
+  left: 0;
+  transform-origin: 170px 0;
+  max-height: calc(100dvh - 110px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .pm-site-menu ul {
   display: grid;
   gap: 2px;
+}
+
+/* The open page carries the title's gem. */
+.pm-site-menu a[aria-current="page"] .pm-site-menu-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.pm-site-menu a[aria-current="page"] .pm-site-menu-title::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--card-hi), var(--card-c));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--card-c) 72%, transparent);
+}
+
+.pm-site-menu .pm-site-menu-sections {
+  gap: 1px;
+  margin: 2px 0 8px 20px;
+  padding-left: 8px;
+  border-left: 1px solid var(--mat-panel-line);
+}
+
+.pm-site-menu .pm-site-menu-sections a {
+  display: block;
+  padding: 6px 10px;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+  color: var(--mat-ink-3);
+}
+
+.pm-site-menu .pm-site-menu-sections a:hover,
+.pm-site-menu .pm-site-menu-sections a[aria-current] {
+  color: var(--mat-ink);
+}
+
+.pm-site-menu .pm-site-menu-sections a[aria-current] {
+  background: var(--mat-glass);
 }
 
 .pm-site-menu a {
@@ -1321,12 +1461,13 @@ html::-webkit-scrollbar,
    From the deck, the card you opened travels to the With slot and turns over on the way.
    From a card page, the pair on the mat flies back to the deck and the next pair is drawn
    from it. The Without card is always drawn from the deck and returned to it.
-   Slots are part of the mat, so they stay where they are throughout. ---------- */
-.pm-with {
+   Slots are part of the mat, so they stay where they are throughout. Only a card page's
+   own pair flies: the sample pair on the design language page stays put. ---------- */
+.pm-stage .pm-with {
   view-transition-name: card;
 }
 
-.pm-without {
+.pm-stage .pm-without {
   view-transition-name: plain;
 }
 

@@ -1,0 +1,76 @@
+---
+import BackChip from '@/components/BackChip.astro';
+import SoundChip from '@/components/SoundChip.astro';
+import { PAGES } from '@/docs/site';
+
+interface Props {
+  heading: string;
+  /** The page's own path, so the menu shows it as the one open. */
+  path: string;
+  /** The page's sections. The menu lists them under the page, and a phone keeps them at
+   *  the foot of the screen (sections.ts marks the one being read). */
+  sections?: readonly { id: string; label: string }[];
+}
+
+const { heading, path, sections = [] } = Astro.props;
+---
+
+<header class="pm-bar pm-bar-page">
+  <div class="pm-bar-left">
+    <BackChip />
+    <button
+      type="button"
+      class="pm-chip pm-pages-btn"
+      aria-expanded="false"
+      aria-controls="pm-site-menu"
+      data-site-menu-btn
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"></path></svg>
+      <span>Pages</span>
+    </button>
+    <nav id="pm-site-menu" class="pm-site-menu pm-panel" aria-label="Pages" data-site-menu>
+      <ul>
+        {
+          PAGES.map((page) => (
+            <li>
+              <a href={page.href} aria-current={page.href === path ? 'page' : undefined}>
+                <span class="pm-site-menu-title">{page.title}</span>
+                <span class="pm-site-menu-summary">{page.summary}</span>
+              </a>
+              {page.href === path && sections.length > 0 && (
+                <ul class="pm-site-menu-sections" aria-label={`Sections of ${page.title}`}>
+                  {sections.map((section) => (
+                    <li>
+                      <a href={`#${section.id}`} data-section>
+                        {section.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+  <div class="pm-bar-mid">
+    <h1 class="pm-title">{heading}</h1>
+  </div>
+  <div class="pm-bar-right">
+    <SoundChip />
+  </div>
+  {
+    sections.length > 0 && (
+      <nav class="pm-sections" aria-label="On this page" data-pm-scroll="x" data-sections>
+        <div class="pm-sections-row">
+          {sections.map((section) => (
+            <a class="pm-chip" href={`#${section.id}`} data-section>
+              {section.label}
+            </a>
+          ))}
+        </div>
+      </nav>
+    )
+  }
+</header>

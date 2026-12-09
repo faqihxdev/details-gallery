@@ -1,7 +1,7 @@
 /**
- * The wordmark on the deck opens a menu of the site's other pages. It is a disclosure: a
- * button and a list of links, closed by the button, Escape, a press outside it, or focus
- * leaving it.
+ * The site menu: on the deck the wordmark opens it, and on a reading page the Pages chip
+ * beside Back to deck. It is a disclosure: a button and a list of links, closed by the
+ * button, Escape, a press outside it, focus leaving it, or choosing a link.
  */
 
 let cleanup: (() => void) | null = null;
@@ -22,6 +22,15 @@ export function mountSiteMenu(): void {
   };
 
   button.addEventListener('click', () => setOpen(!isOpen()), { signal });
+
+  // A section of this page is reached without leaving it, so the menu closes behind the reader.
+  menu.addEventListener(
+    'click',
+    (e) => {
+      if (e.target instanceof Element && e.target.closest('a')) setOpen(false);
+    },
+    { signal },
+  );
 
   document.addEventListener(
     'keydown',

@@ -15,10 +15,8 @@ const titleOf = (id: (typeof DOC_SECTIONS)[number]['id']) => DOC_SECTIONS.find((
   heading="Docs"
   description="How details.gallery chooses its details, the accessibility floor every card assumes, every card in plain text, and a skill that teaches them to coding agents."
   path="/docs"
+  sections={DOC_SECTIONS.map((section) => ({ id: section.id, label: section.title }))}
 >
-  <nav class="tx-toc" aria-label="Sections">
-    {DOC_SECTIONS.map((section) => <a class="pm-chip" href={`#${section.id}`}>{section.title}</a>)}
-  </nav>
 
   <section class="tx-section" id="choosing" aria-labelledby="h-choosing">
     <h2 id="h-choosing">{titleOf('choosing')}</h2>

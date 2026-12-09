@@ -12,17 +12,16 @@
   gap: 56px;
 }
 
-.tx-toc {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-}
-
+/* Clear of the fade under the bar, so a section opened from the bar starts in full view. */
 .tx-section {
   display: grid;
   gap: var(--s-4);
   min-width: 0;
-  scroll-margin-top: var(--s-5);
+  scroll-margin-top: 56px;
+}
+
+.tx-section > h2:focus {
+  outline: none;
 }
 
 .tx-section > h2 {
@@ -220,35 +219,5 @@
   line-height: 1.85;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--mat-ink-3);
-}
-
-/* ---------- The other pages, at the foot of each ---------- */
-.tx-more {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: var(--s-3);
-}
-
-.tx-more-link {
-  display: grid;
-  gap: 4px;
-  padding: 16px 18px;
-  text-decoration: none;
-  transition: background var(--t-quick);
-}
-
-.tx-more-link:hover {
-  background: rgba(16, 26, 24, 0.9);
-}
-
-.tx-more-title {
-  font-weight: 700;
-  color: var(--mat-ink);
-}
-
-.tx-more-summary {
-  font-size: var(--fs-small);
-  line-height: 1.5;
   color: var(--mat-ink-3);
 }

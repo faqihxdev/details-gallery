@@ -14,7 +14,10 @@ type Vector = { x: number; y: number };
 type Vectors = Partial<Record<'with' | 'without', Vector>>;
 
 const NAME = 'card';
-const CARDS = { with: '.pm-pair-card.pm-with', without: '.pm-pair-card.pm-without' } as const;
+const CARDS = {
+  with: '[data-pm-stage] .pm-pair-card.pm-with',
+  without: '[data-pm-stage] .pm-pair-card.pm-without',
+} as const;
 /** The view-transition name each card flies under. */
 const FLIES = { with: 'card', without: 'plain' } as const;
 
