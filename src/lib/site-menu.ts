@@ -1,8 +1,15 @@
 /**
  * The site menu: on the deck the wordmark opens it, and on a reading page the Pages chip
- * beside Back to deck. It is a disclosure: a button and a list of links, closed by the
- * button, Escape, a press outside it, focus leaving it, or choosing a link.
+ * beside Back to deck. It is a disclosure: a button and a list of links.
+ * - A mouse that rests on the button opens it, and it closes a moment after the mouse has
+ *   left both, so crossing the gap to the menu keeps it open
+ * - A click opens it to stay, and a click on a menu the mouse opened keeps it instead of
+ *   closing it
+ * - Escape, a press outside, focus leaving it or choosing a link closes it
  */
+
+const OPEN_MS = 120;
+const CLOSE_MS = 280;
 
 let cleanup: (() => void) | null = null;
 
@@ -15,13 +22,46 @@ export function mountSiteMenu(): void {
   const controller = new AbortController();
   const { signal } = controller;
   const isOpen = () => button.getAttribute('aria-expanded') === 'true';
+  /** Opened by a resting mouse, so leaving closes it; a click keeps it open. */
+  let byHover = false;
+  let timer = 0;
 
-  const setOpen = (open: boolean) => {
+  const setOpen = (open: boolean, hover = false) => {
+    window.clearTimeout(timer);
+    byHover = open && hover;
     button.setAttribute('aria-expanded', String(open));
     menu.toggleAttribute('data-open', open);
   };
 
-  button.addEventListener('click', () => setOpen(!isOpen()), { signal });
+  button.addEventListener(
+    'click',
+    () => {
+      if (isOpen() && byHover) setOpen(true);
+      else setOpen(!isOpen());
+    },
+    { signal },
+  );
+
+  for (const el of [button, menu]) {
+    el.addEventListener(
+      'pointerenter',
+      (e) => {
+        if (e.pointerType !== 'mouse') return;
+        window.clearTimeout(timer);
+        if (!isOpen() && el === button) timer = window.setTimeout(() => setOpen(true, true), OPEN_MS);
+      },
+      { signal },
+    );
+    el.addEventListener(
+      'pointerleave',
+      (e) => {
+        if (e.pointerType !== 'mouse') return;
+        window.clearTimeout(timer);
+        if (isOpen() && byHover) timer = window.setTimeout(() => setOpen(false), CLOSE_MS);
+      },
+      { signal },
+    );
+  }
 
   // A section of this page is reached without leaving it, so the menu closes behind the reader.
   menu.addEventListener(

@@ -10,9 +10,11 @@ interface Props {
   /** The page's sections. The menu lists them under the page, and a phone keeps them at
    *  the foot of the screen (sections.ts marks the one being read). */
   sections?: readonly { id: string; label: string }[];
+  /** Only a page that makes sounds of its own offers the switch. */
+  sound?: boolean;
 }
 
-const { heading, path, sections = [] } = Astro.props;
+const { heading, path, sections = [], sound = false } = Astro.props;
 ---
 
 <header class="pm-bar pm-bar-page">
@@ -58,7 +60,7 @@ const { heading, path, sections = [] } = Astro.props;
     <h1 class="pm-title">{heading}</h1>
   </div>
   <div class="pm-bar-right">
-    <SoundChip />
+    {sound && <SoundChip />}
   </div>
   {
     sections.length > 0 && (
