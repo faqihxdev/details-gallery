@@ -1804,10 +1804,13 @@
   96%, 100% { transform: translate(6.4em, 7.6em); }
 }
 
+/* Under reduced motion each miniature holds one frame from the middle of its story. It keeps
+   its own length, which base.css would cut to nothing, so there is a middle to hold. */
 @media (prefers-reduced-motion: reduce) {
   .pm-mini *,
   .pm-mini *::before,
   .pm-mini *::after {
+    animation-duration: var(--dur) !important;
     animation-play-state: paused !important;
     animation-delay: calc(var(--dur) * -0.62) !important;
   }
