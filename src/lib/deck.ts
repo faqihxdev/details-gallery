@@ -1382,9 +1382,10 @@ export function mountDeck(): void {
   function redealMarks() {
     setHover(null, true);
     recompute();
-    announce();
+    announce(true);
     const pt = pillPoint(marksPill);
     applyLayout({ stagger: 26, from: pt, hide: pt });
+    announce();
   }
 
   function toggleMark(c: CardItem, from: HTMLElement) {
@@ -1620,9 +1621,10 @@ export function mountDeck(): void {
     setHover(null, true);
     restHand();
     recompute();
-    announce();
+    announce(true);
     if (!quiet) playTactile(filtersEl!, 'card-riffle', 1, panOfX(pt.x));
     applyLayout({ stagger: 32, from: pt, hide: pt, flick: !quiet });
+    announce();
   }
 
   for (const btn of filterButtons) {
@@ -1690,13 +1692,24 @@ export function mountDeck(): void {
     return { x: box.left + box.width / 2 - f.left, y: box.top + box.height / 2 - f.top };
   }
 
-  function announce() {
+  /**
+   * On a phone a message stands in the grid above the cards. One that goes away goes before
+   * the cards are measured for their move (`hideOnly`), and one that comes shows after the
+   * cards that leave are pinned where they were, or it would push them down first.
+   */
+  function announce(hideOnly = false) {
     const n = cards.filter((c) => c.vis).length;
     const searching = tokens.length > 0;
     const noMarks = n === 0 && !searching && filter === 'Bookmarked';
+    const noMatch = !(n > 0 || noMarks);
+    if (hideOnly) {
+      if (noMarksEl && !noMarks) noMarksEl.hidden = true;
+      if (noMatchEl && !noMatch) noMatchEl.hidden = true;
+      return;
+    }
     if (noMarksEl) noMarksEl.hidden = !noMarks;
     if (noMatchEl) {
-      noMatchEl.hidden = n > 0 || noMarks;
+      noMatchEl.hidden = !noMatch;
       const quoted = noMatchEl.querySelector('[data-pm-nomatch-q]');
       if (quoted) quoted.textContent = searchInput?.value.trim() ?? '';
     }
@@ -1714,13 +1727,17 @@ export function mountDeck(): void {
     recompute();
     const list = visible();
     const after = list.map((c) => c.slug).join(',');
-    announce();
-    if (after === before) return;
+    if (after === before) {
+      announce();
+      return;
+    }
+    announce(true);
 
     setHover(null, true);
     restHand();
     const pt = searchPoint();
     applyLayout({ stagger: 22, from: pt, hide: pt });
+    announce();
     const now = performance.now();
     if (now - lastRiffle > 220) {
       lastRiffle = now;

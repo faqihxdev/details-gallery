@@ -215,10 +215,22 @@
     0 0 34px color-mix(in srgb, var(--card-hi) 64%, transparent);
 }
 
-/* Beside a single row of stitches the slots sit closer to their cards, clear of the thread. */
+/* On a phone the cards are stacked and the height is precious, so the slots go and each
+   card keeps a card's shape however little its demo holds. */
 @media (max-width: 619px) {
   .pm-pair {
-    --slot-gap: 6px;
+    --slot-gap: 0px;
+    gap: 22px;
+    container-type: inline-size;
+  }
+
+  .pm-pair::before,
+  .pm-pair::after {
+    display: none;
+  }
+
+  .pm-pair-card {
+    min-height: 130cqw;
   }
 }
 

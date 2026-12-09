@@ -193,8 +193,11 @@ body {
    them. The deck leaves room under its last row (deck.css), and the fade at the foot of
    the screen is tall enough to stand behind them. */
 @media (max-width: 619px) {
+  /* The bar is one row of controls here, so it is only as tall as they are: they sit as
+     far inside the stitching as the cards do, and the cards follow at the grid's own gap. */
   .pm-bar.pm-bar-deck {
     z-index: 66;
+    min-height: 0;
   }
 
   /* A fixed grid item that is not stretched shrinks to its content, and the row could then
