@@ -257,6 +257,40 @@
   outline-offset: 4px;
 }
 
+/* While the pointer or keyboard is on a card, that card alone plays: the rest of the deck
+   holds still, a shade darker (deck.ts sets is-spot). The shade keeps each card's colour,
+   since a grey card means the one without the detail. Its shadow covers the card's edge. */
+.pm-slot .pm-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: inherit;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.42);
+  box-shadow: 0 0.42em 0 rgba(0, 0, 0, 0.42);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-settle);
+}
+
+.pm-field.is-spot .pm-slot:not(.is-spot) .pm-card::after {
+  opacity: 1;
+  transition-duration: 0.18s;
+}
+
+.pm-field.is-spot .pm-slot:not(.is-spot) .pm-float,
+.pm-field.is-spot .pm-slot:not(.is-spot) .pm-mini *,
+.pm-field.is-spot .pm-slot:not(.is-spot) .pm-mini *::before,
+.pm-field.is-spot .pm-slot:not(.is-spot) .pm-mini *::after {
+  animation-play-state: paused !important;
+}
+
+@media (forced-colors: active) {
+  .pm-slot .pm-card::after {
+    display: none;
+  }
+}
+
 .pm-art {
   position: absolute;
   z-index: 2;

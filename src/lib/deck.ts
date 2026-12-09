@@ -350,7 +350,10 @@ export function mountDeck(): void {
   let hovered: CardItem | null = null;
   /** The card whose ribbon place the pointer is close to. */
   let nearMark: CardItem | null = null;
-  let gal: ReturnType<typeof computeLayout> | null = null;
+  /** The card the pointer or keyboard is on. While there is one, the rest of the deck holds still, a shade darker. */
+  let spot: CardItem | null = null;
+  let spotTimer = 0;
+  let gal:ReturnType<typeof computeLayout> | null = null;
   let raf = 0;
   let lastTick = 0;
   let destroyed = false;
@@ -776,7 +779,7 @@ export function mountDeck(): void {
     if (L.useHand && !hovered?.pose) {
       const held = visible().filter((c) => c.pose);
       const middle = held[Math.floor((held.length - 1) / 2)];
-      if (middle) setHover(middle, true);
+      if (middle) setHover(middle, true, true);
     }
     part();
     wake();
@@ -790,6 +793,7 @@ export function mountDeck(): void {
       return;
     }
     setNearMark(null);
+    setSpot(null);
     c.body.rx.t = 0;
     c.body.ry.t = 0;
     wake();
@@ -1068,7 +1072,24 @@ export function mountDeck(): void {
     }
   }
 
-  function setHover(c: CardItem | null, quiet = false) {
+  function moveSpot(c: CardItem | null) {
+    if (spot === c) return;
+    spot?.slot.classList.remove('is-spot');
+    spot = c;
+    c?.slot.classList.add('is-spot');
+    field?.classList.toggle('is-spot', c !== null);
+  }
+
+  function setSpot(c: CardItem | null) {
+    window.clearTimeout(spotTimer);
+    // Kept a moment, so a pointer crossing the gap between two cards does not wake the whole deck on the way.
+    if (!c) spotTimer = window.setTimeout(() => moveSpot(null), 160);
+    else moveSpot(c);
+  }
+
+  /** `auto` is for a card the deck raises on its own, like the middle of a hand: it is shown, not singled out. */
+  function setHover(c: CardItem | null, quiet = false, auto = false) {
+    setSpot(auto ? null : c);
     if (hovered === c) return;
     const prev = hovered;
     hovered = c;
@@ -1942,6 +1963,8 @@ export function mountDeck(): void {
     ro.disconnect();
     rmQuery.removeEventListener('change', onRmChange);
     for (const c of cards) window.clearTimeout(c.zt);
+    window.clearTimeout(spotTimer);
+    moveSpot(null);
     for (const off of listeners) off();
   };
 }
