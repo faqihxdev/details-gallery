@@ -95,6 +95,26 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
     cls: 'm19',
     html: '<div class="sur vw"><div class="strip"><i class="s s1"><b></b></i><i class="s s2"><b></b></i><i class="s s3"><b></b></i></div></div><div class="dots"><i></i><i></i><i></i></div><b class="nx"></b><div class="cur"></div>',
   },
+  'kept-drafts': {
+    cls: 'm20',
+    html: '<div class="sur win"><i class="tabs"></i><i class="hl"></i><i class="tl t1"></i><i class="tl t2"></i><i class="tl t3"></i><i class="dot"></i><i class="msg"></i><i class="fld"><i class="txt"></i><i class="cover"></i><i class="caret"></i></i><i class="ok"></i><b class="send"></b></div><div class="cur"></div>',
+  },
+  'ime-safe-enter': {
+    cls: 'm21',
+    html: '<div class="sur thr"><i class="in"></i><i class="in in2"></i><i class="out"></i></div><div class="sur fld"><i class="hl"></i><i class="k1"></i><i class="j1"></i><i class="u1"></i><i class="k2"></i><i class="u2"></i><i class="caret"></i></div><b class="snd"></b><b class="sur key"></b>',
+  },
+  'timeout-warnings': {
+    cls: 'm22',
+    html: '<div class="sur frm"><i class="t"></i><i class="l l1"></i><i class="l l2"></i><i class="l l3"></i><b class="snd"></b><i class="scr"></i></div><i class="trk"><b class="fill"></b></i><div class="sur dlg"><i class="h"></i><b class="cd"></b><b class="ok"></b><b class="no"></b></div><div class="cur"></div>',
+  },
+  'hoverable-popovers': {
+    cls: 'm23',
+    html: '<div class="sur post"><i class="av"></i><i class="nm"></i><i class="tm"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i></div><i class="br"></i><div class="sur pop"><i class="pa"></i><b class="fb"></b><i class="pn"></i><i class="pm"></i><i class="pc"></i></div><i class="gr"><b></b></i><div class="cur"></div>',
+  },
+  'steady-caret': {
+    cls: 'm24',
+    html: '<i class="lab"></i><div class="sur fld"><div class="txt"><i class="g a"></i><i class="g b"></i><i class="cm"></i><i class="g five"></i><i class="g seven"></i><i class="g c"></i><i class="g d"></i><i class="caret"><b class="tag"></b></i></div></div><i class="sur k k1"><b></b></i><i class="sur k k7"><b></b></i><div class="cur"></div>',
+  },
 };
 
 export const hasMini = (slug: string): boolean => slug in MINIS_BY_SLUG;

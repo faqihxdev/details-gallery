@@ -18,21 +18,31 @@ import { meta as oneTimeCodes } from './one-time-codes/meta';
 import { meta as latestResults } from './latest-results/meta';
 import { meta as delayedSpinners } from './delayed-spinners/meta';
 import { meta as enabledSubmit } from './enabled-submit/meta';
+import { meta as keptDrafts } from './kept-drafts/meta';
+import { meta as imeSafeEnter } from './ime-safe-enter/meta';
+import { meta as timeoutWarnings } from './timeout-warnings/meta';
+import { meta as hoverablePopovers } from './hoverable-popovers/meta';
+import { meta as steadyCaret } from './steady-caret/meta';
 
 /** Deck order: the details people are least likely to have met come first. */
 export const DECK: readonly CardMeta[] = [
   safeTriangle,
   tooltipWarmup,
+  imeSafeEnter,
   dragDeadZone,
   interruptibleMotion,
+  steadyCaret,
   generousHitTargets,
   undoOverConfirm,
+  hoverablePopovers,
   optimisticUpdates,
   forgivingInputs,
+  keptDrafts,
   skeletonScreens,
   anchoredMotion,
   patientValidation,
   busyButtons,
+  timeoutWarnings,
   scrollMemory,
   latestResults,
   delayedSpinners,
