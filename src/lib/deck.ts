@@ -651,15 +651,12 @@ export function mountDeck(): void {
   ) {
     field!.classList.toggle('is-live', !isMobile());
     const order = new Map(visible().map((c, i) => [c, i] as const));
+    const { instant = false, stagger = 0, delay0 = 0, from = null, hide = null, flick = false } = opts;
     if (isMobile()) {
-      for (const c of cards) {
-        c.slot.dataset.filtered = c.vis ? 'false' : 'true';
-        c.slot.style.order = String(order.get(c) ?? 0);
-      }
+      dealPhone(order, instant || reduce);
       return;
     }
 
-    const { instant = false, stagger = 0, delay0 = 0, from = null, hide = null, flick = false } = opts;
     const L = (gal = computeLayout());
     field!.style.setProperty('--cw', `${L.cw}px`);
     field!.style.height = `${L.H}px`;
@@ -714,6 +711,123 @@ export function mountDeck(): void {
     }
     part();
     wake();
+  }
+
+  // --- Phone: the grid is laid out by CSS, so a change of cards is animated from where each
+  //     card was to where the grid puts it. A card that leaves goes off the nearer side of
+  //     the screen, and one that joins comes in from its side. ---
+  const phoneMoves = new Set<Animation>();
+  const phoneLeaving = new Map<CardItem, () => void>();
+  const easeOf = (name: string, fallback: string) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
+
+  function settlePhone() {
+    for (const a of phoneMoves) a.cancel();
+    phoneMoves.clear();
+    for (const done of Array.from(phoneLeaving.values())) done();
+    phoneLeaving.clear();
+  }
+
+  function movePhone(c: CardItem, frames: Keyframe[], timing: KeyframeAnimationOptions, done?: () => void) {
+    const a = c.slot.animate(frames, { fill: 'backwards', ...timing });
+    phoneMoves.add(a);
+    const end = () => {
+      phoneMoves.delete(a);
+      done?.();
+      a.cancel();
+    };
+    a.finished.then(end, () => phoneMoves.delete(a));
+  }
+
+  function dealPhone(order: Map<CardItem, number>, instant: boolean) {
+    const place = () => {
+      for (const c of cards) {
+        c.slot.dataset.filtered = c.vis ? 'false' : 'true';
+        c.slot.style.order = String(order.get(c) ?? 0);
+      }
+    };
+    const shown = cards.filter((c) => c.slot.dataset.filtered !== 'true');
+    const changed = cards.some((c) => c.vis !== shown.includes(c)) || shown.some((c) => c.slot.style.order !== String(order.get(c) ?? 0));
+    if (instant || !changed) {
+      settlePhone();
+      place();
+      return;
+    }
+
+    // Only what is on the screen, or close to it, is worth moving.
+    const vh = window.innerHeight;
+    const vw = window.innerWidth;
+    const near = (r: DOMRect) => r.bottom > -120 && r.top < vh + 120;
+    const fieldBox = field!.getBoundingClientRect();
+    const first = new Map<CardItem, DOMRect>();
+    for (const c of shown) first.set(c, c.slot.getBoundingClientRect());
+    settlePhone();
+    // The deal-in that CSS plays would run again for every card shown again.
+    field!.classList.add('is-dealt');
+
+    place();
+    const leavers = shown.filter((c) => !c.vis && near(first.get(c)!));
+    for (const c of leavers) {
+      const r = first.get(c)!;
+      const st = c.slot.style;
+      st.position = 'absolute';
+      st.left = `${(r.left - fieldBox.left).toFixed(1)}px`;
+      st.top = `${(r.top - fieldBox.top).toFixed(1)}px`;
+      st.width = `${r.width.toFixed(1)}px`;
+      st.height = `${r.height.toFixed(1)}px`;
+      c.slot.dataset.filtered = 'false';
+    }
+
+    const leave = easeOf('--ease-leave', 'ease-in');
+    const settle = easeOf('--ease-settle', 'ease-out');
+    const toSide = (r: DOMRect) => (r.left + r.width / 2 < vw / 2 ? -(r.right + 24) : vw - r.left + 24);
+
+    leavers.forEach((c, i) => {
+      const r = first.get(c)!;
+      const dx = toSide(r);
+      const done = () => {
+        phoneLeaving.delete(c);
+        const st = c.slot.style;
+        st.position = st.left = st.top = st.width = st.height = '';
+        c.slot.dataset.filtered = c.vis ? 'false' : 'true';
+      };
+      phoneLeaving.set(c, done);
+      movePhone(
+        c,
+        [
+          { translate: '0 0', rotate: '0deg' },
+          { translate: `${dx.toFixed(1)}px 14px`, rotate: `${dx < 0 ? -9 : 9}deg` },
+        ],
+        { duration: 300, delay: i * 28, easing: leave, fill: 'both' },
+        done,
+      );
+    });
+
+    let joined = 0;
+    for (const c of cards) {
+      if (!c.vis) continue;
+      const last = c.slot.getBoundingClientRect();
+      const was = first.get(c);
+      if (was) {
+        const dx = was.left - last.left;
+        const dy = was.top - last.top;
+        if ((Math.abs(dx) < 1 && Math.abs(dy) < 1) || (!near(was) && !near(last))) continue;
+        movePhone(c, [{ translate: `${dx.toFixed(1)}px ${dy.toFixed(1)}px` }, { translate: '0 0' }], {
+          duration: 420,
+          delay: leavers.length ? 70 : 0,
+          easing: settle,
+        });
+      } else if (near(last)) {
+        const dx = toSide(last);
+        movePhone(
+          c,
+          [
+            { translate: `${dx.toFixed(1)}px 14px`, rotate: `${dx < 0 ? -9 : 9}deg` },
+            { translate: '0 0', rotate: '0deg' },
+          ],
+          { duration: 460, delay: (leavers.length ? 110 : 0) + joined++ * 36, easing: settle },
+        );
+      }
+    }
   }
 
   function part() {
@@ -1553,6 +1667,7 @@ export function mountDeck(): void {
     stopMarks();
     for (const token of Array.from(document.querySelectorAll('.pm-token'))) token.remove();
     for (const timer of phoneTimers) window.clearTimeout(timer);
+    settlePhone();
     if (phoneFrame) cancelAnimationFrame(phoneFrame);
     phoneObserver.disconnect();
     stopTilt();
