@@ -113,6 +113,47 @@
   display: none;
 }
 
+/* A hand holds twelve cards. Under a longer deck the pager turns it, and says which cards
+   are in it (deck.ts places it under the fan). */
+.pm-pager {
+  position: absolute;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  translate: -50% 0;
+}
+
+.pm-pager[hidden] {
+  display: none;
+}
+
+.pm-pager .pm-chip {
+  justify-content: center;
+  width: 36px;
+  padding: 0;
+}
+
+.pm-pager .pm-chip::after {
+  inset: -4px;
+}
+
+.pm-pager .pm-chip[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.pm-pager .pm-eyebrow {
+  min-width: 11ch;
+  text-align: center;
+}
+
+/* A finger dragged sideways across a long hand turns it; up and down still scrolls. */
+.pm-field.is-paged .pm-hits {
+  touch-action: pan-y;
+}
+
 .pm-shadow {
   position: absolute;
   inset: 3% 4% 0;
@@ -296,7 +337,8 @@
   }
 
   .pm-zones,
-  .pm-hits {
+  .pm-hits,
+  .pm-pager {
     display: none;
   }
 

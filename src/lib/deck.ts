@@ -107,6 +107,8 @@ interface CardBody {
   lastO: number;
   lastCrisp: boolean;
   lastLit: boolean;
+  /** True for a card sliding off the mat: it stays solid until it is over the edge. */
+  hold: boolean;
 }
 
 interface Hay {
@@ -157,6 +159,10 @@ const MARK_V = -0.89;
     that is put away, in the card's own units (a card is 20 wide and 28 tall). */
 const MARK_NEAR = 6;
 const MARK_FAR = 7.5;
+
+/** How many cards a hand holds, and where the hand's first card is kept between pages. */
+const HAND_MAX = 12;
+const HAND_STORAGE_KEY = 'dg-hand-at';
 
 let activeCleanup: (() => void) | null = null;
 
@@ -232,6 +238,7 @@ export function mountDeck(): void {
       lastO: -1,
       lastCrisp: false,
       lastLit: false,
+      hold: false,
     };
     b.sp = [b.x, b.y, b.r, b.s, b.ox, b.oy, b.or, b.lift, b.pop, b.rx, b.ry, b.rz, b.foil];
     bodies.push(b);
@@ -324,6 +331,13 @@ export function mountDeck(): void {
       : 'spread';
 
   let mode: 'spread' | 'hand' = initialMode;
+  /** Which card of those dealt is first in the hand. */
+  let handAt = 0;
+  try {
+    handAt = Math.max(0, parseInt(sessionStorage.getItem(HAND_STORAGE_KEY) || '0', 10) || 0);
+  } catch {
+    handAt = 0;
+  }
   let filter = 'All';
   let tokens: string[] = [];
   const searchBox = document.querySelector<HTMLElement>('[data-pm-search]');
@@ -497,8 +511,12 @@ export function mountDeck(): void {
           moving = true;
         }
         if (b.o !== b.ot) {
-          b.o += (b.ot - b.o) * Math.min(1, dt * (b.ot > b.o ? 20 : 10));
-          if (Math.abs(b.ot - b.o) < 0.012) b.o = b.ot;
+          if (b.hold && b.ot < b.o) {
+            if (Math.abs(b.x.t - b.x.x) < 24) b.o = b.ot;
+          } else {
+            b.o += (b.ot - b.o) * Math.min(1, dt * (b.ot > b.o ? 20 : 10));
+            if (Math.abs(b.ot - b.o) < 0.012) b.o = b.ot;
+          }
           moving = true;
         }
       }
@@ -533,6 +551,11 @@ export function mountDeck(): void {
     minH: number;
     left: number;
     winW: number;
+    /** How tall the part of the mat that shows is, and how far down it the field starts. */
+    viewH: number;
+    top: number;
+    /** True when the mat scrolls inside its frame, false when the page scrolls. */
+    framed: boolean;
     deck: { x: number; y: number };
   }
   let seen: Seen | null = null;
@@ -544,10 +567,15 @@ export function mountDeck(): void {
       minH: minFieldH(),
       left: f.left,
       winW: window.innerWidth,
+      viewH: viewH(),
+      top: fieldTop(),
+      framed: framed(),
       deck: a ? { x: a.left - f.left + 22, y: a.top + a.height / 2 - f.top } : { x: 40, y: 0 },
     };
   };
   const see = (): Seen => (seen ??= look());
+  /** How far the mat is scrolled, kept from its scroll events so that dealing never has to ask. */
+  let scrolledY = framed() ? scroller!.scrollTop : window.scrollY;
   /** Where a point across the field sits between the speakers. */
   const panOfX = (x: number) => panAt(see().left + x, see().winW);
 
@@ -557,15 +585,18 @@ export function mountDeck(): void {
     const vis = visible();
     const n = vis.length;
     const poses = new Map<CardItem, Pose>();
+    /** Where a card waits when the hand is full without it: just past the end it is nearer. */
+    const away = new Map<CardItem, Pose>();
     const zones: { x: number; y: number; w: number; h: number; r?: number }[] = [];
     let cw: number;
     let ch: number;
     let H: number;
     let spacing = 0;
     let gap = 0;
+    let shown = n;
+    let pagerY: number | null = null;
 
-    // Graceful scaling: Hand fans cleanly up to 11 cards; larger sets use Spread geometry.
-    const useHand = mode === 'hand' && n <= 11 && !isMobile();
+    const useHand = mode === 'hand' && !isMobile();
 
     if (!useHand) {
       gap = Math.round(clamp(W * 0.02, 16, 28));
@@ -593,24 +624,34 @@ export function mountDeck(): void {
         zones.push({ x: x - cw / 2 - 7, y: y - ch / 2 - 7, w: cw + 14, h: ch + 14 + cw * STACK });
       });
     } else {
+      // A hand holds twelve cards. A longer deck is turned through it: cards leave by one
+      // end and join at the other.
+      const m = Math.min(n, HAND_MAX);
+      shown = m;
+      handAt = clamp(handAt, 0, n - m);
+      const paged = n > m;
+      const room = paged ? 44 : 0;
       cw = Math.round(clamp(W * 0.165, 148, 228));
       ch = Math.round(cw * 1.4);
-      spacing = n > 1 ? Math.min(cw * 0.74, (W - cw - 108) / (n - 1)) : 0;
+      spacing = m > 1 ? Math.min(cw * 0.74, (W - cw - 108) / (m - 1)) : 0;
       const R = clamp(W * 1.15, 760, 1700);
       const step = spacing / R;
-      const drop = R * (1 - Math.cos((step * (n - 1)) / 2));
-      H = Math.max(ch + drop + 150, minH);
-      const cy = Math.round(H / 2 - drop / 2 - 6);
+      const drop = R * (1 - Math.cos((step * (m - 1)) / 2));
+      H = Math.max(ch + drop + 150 + room, minH);
+      const cy = Math.round(H / 2 - drop / 2 - 6 - room / 2);
+      const onArc = (j: number): Pose => {
+        const a = (j - (m - 1) / 2) * step;
+        return { x: W / 2 + R * Math.sin(a), y: cy + R * (1 - Math.cos(a)), r: (a * 180) / Math.PI };
+      };
+      // A card outside the hand lies off the mat, past the end of the fan it is nearer.
+      const off = (j: number, x: number): Pose => ({ ...onArc(j), x });
       vis.forEach((c, k) => {
-        const a = (k - (n - 1) / 2) * step;
-        poses.set(c, {
-          x: W / 2 + R * Math.sin(a),
-          y: cy + R * (1 - Math.cos(a)),
-          r: (a * 180) / Math.PI,
-        });
+        const j = k - handAt;
+        if (j >= 0 && j < m) poses.set(c, onArc(j));
+        else away.set(c, j < 0 ? off(-2, -cw) : off(m + 1, W + cw));
       });
-      if (n) {
-        const half = R * Math.sin((step * (n - 1)) / 2) + cw / 2 + 30;
+      if (m) {
+        const half = R * Math.sin((step * (m - 1)) / 2) + cw / 2 + 30;
         zones.push({
           x: W / 2 - half,
           y: cy - ch / 2 - 26,
@@ -618,9 +659,10 @@ export function mountDeck(): void {
           h: ch + drop + 62,
           r: 34,
         });
+        if (paged) pagerY = cy - ch / 2 - 26 + ch + drop + 62 + 12;
       }
     }
-    return { W, n, cw, ch, H, poses, zones, spacing, gap, useHand };
+    return { W, n, shown, cw, ch, H, poses, away, zones, spacing, gap, useHand, pagerY };
   }
 
   function drawZones(L: ReturnType<typeof computeLayout>) {
@@ -661,8 +703,16 @@ export function mountDeck(): void {
     field!.style.setProperty('--cw', `${L.cw}px`);
     field!.style.height = `${L.H}px`;
     drawZones(L);
+    drawPager(L);
+
+    // A card that is out of sight now and will be out of sight after is put straight in its
+    // place. Moving it would cost the frames of the cards that can be seen.
+    const viewTop = scrolledY - see().top;
+    const viewBottom = viewTop + see().viewH;
+    const unseen = (y: number) => y + L.ch < viewTop - 80 || y - L.ch > viewBottom + 80;
 
     const now = performance.now();
+    let turn = 0;
     for (const c of cards) {
       const k = order.get(c) ?? 0;
       c.slot.style.order = '';
@@ -672,13 +722,23 @@ export function mountDeck(): void {
       c.slot.dataset.filtered = p ? 'false' : 'true';
       b.w = L.cw;
       b.h = L.ch;
+      b.hold = false;
       if (b.box) b.box.hidden = !p;
       if (!p) {
         c.hit.hidden = true;
-        const h = hide || from || { x: b.x.t, y: b.y.t };
         b.q = null;
-        aimBody(b, { x: h.x, y: h.y, r: 0, s: 0.2, o: 0 });
-        if (instant || reduce) snapBody(b);
+        const w = L.away.get(c);
+        if (w && b.o < 0.05) {
+          placeBody(b, { ...w, s: 1 });
+          b.ot = 0;
+        } else if (w) {
+          b.hold = true;
+          aimBody(b, { ...w, s: 1, o: 0 });
+        } else {
+          const h = hide || from || { x: b.x.t, y: b.y.t };
+          aimBody(b, { x: h.x, y: h.y, r: 0, s: 0.2, o: 0 });
+        }
+        if (instant || reduce || b.o < 0.05 || unseen(b.y.x)) snapBody(b);
         continue;
       }
       c.hit.hidden = false;
@@ -688,10 +748,11 @@ export function mountDeck(): void {
       c.slot.style.setProperty('--i', String(k));
       c.hit.style.transform = `translate(${Math.round(p.x - L.cw / 2)}px,${Math.round(p.y - L.ch / 2)}px) rotate(${p.r.toFixed(2)}deg)`;
       const T = { x: p.x, y: p.y, r: p.r, s: 1, o: 1 };
-      if (from && b.o < 0.05) {
+      const still = unseen(p.y) && (b.o < 0.05 || unseen(b.y.x));
+      if (from && b.o < 0.05 && !still) {
         placeBody(b, { x: from.x, y: from.y, r: k % 2 ? 12 : -12, s: 0.2 });
       }
-      if (instant || reduce) {
+      if (instant || reduce || still) {
         b.q = null;
         aimBody(b, T);
         snapBody(b);
@@ -699,7 +760,7 @@ export function mountDeck(): void {
         const hitEl = c.hit;
         const pitchAmount = 0.88 + (k / Math.max(1, L.n - 1)) * 0.26;
         b.q = {
-          at: now + delay0 + k * stagger,
+          at: now + delay0 + turn++ * stagger,
           ...T,
           kick: { vr: (k % 2 ? 1 : -1) * 70, hop: from ? -520 : 0 },
           fx: flick ? () => playTactile(hitEl, 'card-flick', pitchAmount, panOfX(p.x)) : null,
@@ -711,6 +772,66 @@ export function mountDeck(): void {
     }
     part();
     wake();
+  }
+
+  // --- A hand longer than it can hold: the pager under the fan, and turning through it ---
+  const pagerEl = field.querySelector<HTMLElement>('[data-pm-pager]');
+  const pagerAt = pagerEl?.querySelector<HTMLElement>('[data-pm-page-at]') ?? null;
+  const pagerButtons = Array.from(pagerEl?.querySelectorAll<HTMLButtonElement>('[data-pm-page]') ?? []);
+
+  function drawPager(L: ReturnType<typeof computeLayout>) {
+    const paged = L.pagerY !== null;
+    field!.classList.toggle('is-paged', paged);
+    if (!pagerEl) return;
+    pagerEl.hidden = !paged;
+    if (!paged) return;
+    pagerEl.style.top = `${Math.round(L.pagerY!)}px`;
+    if (pagerAt) pagerAt.textContent = `${handAt + 1}–${handAt + L.shown} of ${L.n}`;
+    for (const btn of pagerButtons) {
+      const by = Number(btn.dataset.pmPage);
+      btn.setAttribute('aria-disabled', String(by < 0 ? handAt === 0 : handAt + L.shown >= L.n));
+    }
+  }
+
+  let lastTurnSound = 0;
+  /** Turns the deck through the hand by so many cards. False when there is nowhere to turn. */
+  function turnHand(by: number, opts: { riffle?: boolean; say?: boolean } = {}): boolean {
+    const L = gal;
+    if (!L || !L.useHand || L.pagerY === null) return false;
+    const next = clamp(handAt + by, 0, L.n - L.shown);
+    if (next === handAt) return false;
+    handAt = next;
+    try {
+      sessionStorage.setItem(HAND_STORAGE_KEY, String(handAt));
+    } catch {
+      // Storage blocked: the hand starts from its first card on the next page.
+    }
+    setHover(null, true);
+    applyLayout(opts.riffle ? { stagger: 14 } : {});
+    const now = performance.now();
+    if (now - lastTurnSound > 70) {
+      lastTurnSound = now;
+      playTactile(field!, opts.riffle ? 'card-riffle' : 'card-flick', by > 0 ? 1.04 : 0.94);
+    }
+    if (opts.say && saidEl && gal) saidEl.textContent = `Cards ${handAt + 1} to ${handAt + gal.shown} of ${gal.n}.`;
+    return true;
+  }
+
+  /** Brings a card that is waiting outside the hand into it. */
+  function reveal(c: CardItem) {
+    if (!gal?.useHand || c.pose || !c.vis) return;
+    const at = visible().indexOf(c);
+    if (at < 0) return;
+    turnHand(at < handAt ? at - handAt : at - (handAt + gal.shown - 1));
+  }
+
+  function restHand() {
+    handAt = 0;
+    try {
+      sessionStorage.removeItem(HAND_STORAGE_KEY);
+    } catch {
+      // Storage blocked
+    }
   }
 
   // --- Phone: the grid is laid out by CSS, so a change of cards is animated from where each
@@ -1285,6 +1406,99 @@ export function mountDeck(): void {
     if (filter === 'Bookmarked') redealMarks();
   });
 
+  const keepScroll = () => {
+    scrolledY = see().framed ? scroller!.scrollTop : window.scrollY;
+  };
+  on(window, 'scroll', keepScroll, { passive: true });
+  if (scroller) on(scroller, 'scroll', keepScroll, { passive: true });
+
+  // --- Turning a long hand: the pager, the wheel, a swipe, and the arrow keys ---
+  for (const btn of pagerButtons) {
+    on(btn, 'click', () => {
+      if (btn.getAttribute('aria-disabled') === 'true') return;
+      playTactile(btn, 'press');
+      turnHand(Number(btn.dataset.pmPage) * (HAND_MAX / 2), { riffle: true, say: true });
+    });
+  }
+
+  // A wheel turns the hand a card at a time. Up and down only do so when the mat has
+  // nowhere to scroll, so the page is never held back.
+  let wheelRun = 0;
+  on(
+    field,
+    'wheel',
+    (e) => {
+      const we = e as WheelEvent;
+      if (!gal?.useHand || gal.pagerY === null || we.ctrlKey) return;
+      const unit = we.deltaMode === 1 ? 32 : 1;
+      const tall = scroller ? scroller.scrollHeight - scroller.clientHeight > 1 : false;
+      const across = Math.abs(we.deltaX) > Math.abs(we.deltaY) ? we.deltaX : we.shiftKey || !tall ? we.deltaY : 0;
+      if (!across) return;
+      const by = Math.sign(across);
+      if ((by < 0 && handAt === 0) || (by > 0 && handAt + gal.shown >= gal.n)) {
+        wheelRun = 0;
+        return;
+      }
+      we.preventDefault();
+      wheelRun += across * unit;
+      const steps = Math.trunc(wheelRun / 90);
+      if (!steps) return;
+      wheelRun -= steps * 90;
+      turnHand(clamp(steps, -2, 2));
+    },
+    { passive: false },
+  );
+
+  // A finger drags the hand sideways. The tap that would follow such a drag opens nothing.
+  let swipe: { id: number; x: number; y: number; turned: number; on: boolean } | null = null;
+  let swipedAt = 0;
+  on(field, 'pointerdown', (e) => {
+    const pe = e as PointerEvent;
+    swipe = pe.pointerType === 'touch' && gal?.useHand && gal.pagerY !== null ? { id: pe.pointerId, x: pe.clientX, y: pe.clientY, turned: 0, on: false } : null;
+  });
+  on(field, 'pointermove', (e) => {
+    const pe = e as PointerEvent;
+    if (!swipe || pe.pointerId !== swipe.id || !gal) return;
+    const dx = pe.clientX - swipe.x;
+    if (!swipe.on && (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(pe.clientY - swipe.y))) return;
+    swipe.on = true;
+    const want = -Math.round(dx / Math.max(40, gal.spacing * 0.8));
+    if (want !== swipe.turned && turnHand(want - swipe.turned)) {
+      swipe.turned = want;
+      swipedAt = performance.now();
+    }
+  });
+  for (const name of ['pointerup', 'pointercancel']) {
+    on(field, name, () => {
+      if (swipe?.on) swipedAt = performance.now();
+      swipe = null;
+    });
+  }
+  on(
+    field,
+    'click',
+    (e) => {
+      if (performance.now() - swipedAt > 350) return;
+      e.preventDefault();
+      e.stopPropagation();
+    },
+    { capture: true },
+  );
+
+  // Left and right move from card to card, and bring the next one into a hand that is full.
+  for (const c of cards) {
+    on(c.hit, 'keydown', (e) => {
+      const ke = e as KeyboardEvent;
+      if ((ke.key !== 'ArrowLeft' && ke.key !== 'ArrowRight') || ke.altKey || ke.ctrlKey || ke.metaKey) return;
+      const list = visible();
+      const next = list[list.indexOf(c) + (ke.key === 'ArrowRight' ? 1 : -1)];
+      if (!next) return;
+      ke.preventDefault();
+      reveal(next);
+      next.hit.focus();
+    });
+  }
+
   // The pointer anywhere over the field lights the cards it is near.
   on(field, 'pointermove', (e) => {
     const pe = e as PointerEvent;
@@ -1336,6 +1550,7 @@ export function mountDeck(): void {
       p.setAttribute('aria-pressed', p.dataset.cat === cat ? 'true' : 'false');
     });
     setHover(null, true);
+    restHand();
     recompute();
     announce();
     if (!quiet) playTactile(filtersEl!, 'card-riffle', 1, panOfX(pt.x));
@@ -1363,6 +1578,7 @@ export function mountDeck(): void {
     }
     segButtons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === next ? 'true' : 'false'));
     setHover(null, true);
+    restHand();
     if (!quiet) playTactile(segEl!, 'card-riffle');
     applyLayout({ stagger: 24, flick: false });
   }
@@ -1434,6 +1650,7 @@ export function mountDeck(): void {
     if (after === before) return;
 
     setHover(null, true);
+    restHand();
     const pt = searchPoint();
     applyLayout({ stagger: 22, from: pt, hide: pt });
     const now = performance.now();
@@ -1449,7 +1666,9 @@ export function mountDeck(): void {
     const list = visible();
     if (!list.length || isMobile()) return;
     const at = hovered ? list.indexOf(hovered) : -1;
-    setHover(list[(at + by + list.length) % list.length]);
+    const next = list[(at + by + list.length) % list.length];
+    reveal(next);
+    setHover(next);
   }
 
   if (searchInput && searchBox) {

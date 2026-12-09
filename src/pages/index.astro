@@ -304,5 +304,15 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
       }
       <a class="pm-hit" href="/design-language" data-deck-slug="design-language" aria-label={RULES_LABEL} />
     </div>
+
+    <div class="pm-pager" data-pm-pager role="group" aria-label="Cards in the hand" hidden>
+      <button type="button" class="pm-chip" data-pm-page="-1" aria-label="Earlier cards" title="Earlier cards">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"></path></svg>
+      </button>
+      <span class="pm-eyebrow" data-pm-page-at></span>
+      <button type="button" class="pm-chip" data-pm-page="1" aria-label="More cards" title="More cards">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
+      </button>
+    </div>
   </main>
 </BaseLayout>

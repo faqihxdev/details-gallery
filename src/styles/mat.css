@@ -979,6 +979,8 @@ html::-webkit-scrollbar,
     flex: 1 1 0;
     min-height: 0;
     overflow-y: auto;
+    /* Cards that wait off the side of the mat must not give it a sideways scroll. */
+    overflow-x: hidden;
     overscroll-behavior: contain;
     margin-top: calc(var(--bar-h) * -1);
     padding-top: var(--bar-h);
