@@ -57,11 +57,10 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
   },
 };
 
-const FALLBACK_MINI: MiniSpec = {
-  cls: 'm-fallback',
-  html: '<div class="sur fb"><i class="a"></i><i class="b"></i></div>',
-};
+export const hasMini = (slug: string): boolean => slug in MINIS_BY_SLUG;
 
 export function getMini(slug: string): MiniSpec {
-  return MINIS_BY_SLUG[slug] ?? FALLBACK_MINI;
+  const mini = MINIS_BY_SLUG[slug];
+  if (!mini) throw new Error(`Card "${slug}" has no miniature. Add one to src/cards/minis.ts and style it in src/styles/minis.css.`);
+  return mini;
 }

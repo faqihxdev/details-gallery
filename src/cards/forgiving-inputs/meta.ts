@@ -5,6 +5,7 @@ export const meta: CardMeta = {
   title: 'Forgiving inputs',
   medium: 'Forms and text entry',
   category: 'Forms',
+  hue: 'Teal',
   cardSummary:
     'Accept spaces, dashes, and country codes, tidy them up, and wait until blur before showing errors.',
   description:

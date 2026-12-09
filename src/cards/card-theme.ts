@@ -1,17 +1,8 @@
-import type { CardCategory, CardMeta } from './types';
+import type { CardCategory, CardMeta, Hue } from './types';
+
+export type { Hue };
 
 export type Finish = 'rainbow' | 'diamond' | 'cosmos' | 'beam' | 'silk' | 'shards';
-
-export type Hue =
-  | 'Cobalt'
-  | 'Sky'
-  | 'Coral'
-  | 'Emerald'
-  | 'Violet'
-  | 'Amber'
-  | 'Rose'
-  | 'Teal'
-  | 'Indigo';
 
 export interface CardPalette {
   /** Base card colour */
@@ -69,35 +60,16 @@ export const PALETTE: Record<Hue, CardPalette> = {
   Rose: { c: '#f2437f', hi: '#ff93b7', lo: '#b81a55', k: '#d42a68' },
   Teal: { c: '#0bb3a4', hi: '#66e5d8', lo: '#067a72', k: '#067d73' },
   Indigo: { c: '#5a4ae3', hi: '#9b90ff', lo: '#3526a8', k: '#5a4ae3' },
+  Lime: { c: '#74b816', hi: '#c0eb75', lo: '#4a7a08', k: '#447207' },
+  Magenta: { c: '#d43fd9', hi: '#f0a0f2', lo: '#93189a', k: '#b524bb' },
+  Tangerine: { c: '#ff7a1a', hi: '#ffb980', lo: '#c24a00', k: '#b84500' },
 };
 
-/** The colour identifies the card. */
-const CARD_HUE: Record<string, Hue> = {
-  'safe-triangle': 'Cobalt',
-  'tooltip-warmup': 'Sky',
-  'drag-dead-zone': 'Coral',
-  'interruptible-motion': 'Emerald',
-  'generous-hit-targets': 'Violet',
-  'undo-over-confirm': 'Amber',
-  'optimistic-updates': 'Rose',
-  'forgiving-inputs': 'Teal',
-  'skeleton-screens': 'Indigo',
-};
-
-const CATEGORY_HUE: Record<CardCategory, Hue> = {
-  Navigation: 'Cobalt',
-  Feedback: 'Sky',
-  Controls: 'Coral',
-  Motion: 'Emerald',
-  Actions: 'Amber',
-  Forms: 'Teal',
-};
-
-export function getCardTheme(card: Pick<CardMeta, 'slug' | 'category'>): CardTheme {
-  const hue = CARD_HUE[card.slug] ?? CATEGORY_HUE[card.category];
+/** The colour identifies the card (it names its own in meta.ts); the finish, its category. */
+export function getCardTheme(card: Pick<CardMeta, 'hue' | 'category'>): CardTheme {
   return {
-    ...PALETTE[hue],
-    hue,
+    ...PALETTE[card.hue],
+    hue: card.hue,
     finish: CATEGORY_FINISH[card.category],
   };
 }

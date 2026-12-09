@@ -146,12 +146,12 @@ const STOPS = [
   ['k', 'Text and icons on white'],
 ] as const;
 
-const hueCards = new Map<Hue, string>();
-for (const card of DECK) hueCards.set(getCardTheme(card).hue, card.title);
 const HUES = (Object.keys(PALETTE) as Hue[]).map((hue) => ({
   hue,
   ...PALETTE[hue],
-  card: hueCards.get(hue),
+  card: DECK.filter((card) => card.hue === hue)
+    .map((card) => card.title)
+    .join(', '),
 }));
 const DEFAULT_HUE: Hue = 'Emerald';
 
@@ -353,9 +353,10 @@ const jsonLd = {
       <div class="pm-panel dl-panel">
         <h3>Card colours</h3>
         <p class="dl-note">
-          Nine colours. A new card takes one of these and never invents its own. The colour
-          identifies the card; its finish says which category it belongs to. Press a colour to
-          tint this page with it.
+          {HUES.length} colours. A new card takes one of these and never invents its own, and
+          no colour is used twice until every colour has been used once. The colour identifies
+          the card; its finish says which category it belongs to. Press a colour to tint this
+          page with it.
         </p>
         <div class="dl-hues" role="group" aria-label="Card colour" data-dl-hues>
           {
@@ -373,7 +374,7 @@ const jsonLd = {
               >
                 <span class="dl-hue-card" aria-hidden="true"><i /></span>
                 <span class="dl-hue-name">{item.hue}</span>
-                <span class="dl-hue-card-name">{item.card ?? 'Free'}</span>
+                <span class="dl-hue-card-name">{item.card || 'Free'}</span>
               </button>
             ))
           }

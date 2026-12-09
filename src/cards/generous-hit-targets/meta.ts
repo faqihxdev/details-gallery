@@ -5,6 +5,7 @@ export const meta: CardMeta = {
   title: 'Generous hit targets',
   medium: 'Small icons, touch and mouse',
   category: 'Controls',
+  hue: 'Violet',
   cardSummary: 'Keep icons small and crisp, and give each one an invisible 44 px hit area.',
   description:
     'A 16 px icon looks right in a toolbar, but a fingertip covers about three times that. When only the glyph itself is clickable, people miss, tap again and blame themselves. Padding the hit area out to 44 px changes nothing you can see and almost everything you can feel.',

@@ -5,6 +5,7 @@ export const meta: CardMeta = {
   title: 'Skeleton screens',
   medium: 'Loading states and layout stability',
   category: 'Feedback',
+  hue: 'Indigo',
   cardSummary: 'Hold the layout still while content loads, so nothing jumps when it arrives.',
   description:
     'A spinner says something is happening, but not what or where. When the content lands, everything below it lurches and the button you were about to press is somewhere else. A skeleton draws the shape of what’s coming at its real size, so the page stays still and the content simply fills in.',

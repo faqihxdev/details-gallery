@@ -695,11 +695,6 @@
 @keyframes pm-m9shim { to { transform: translateX(21em); } }
 @keyframes pm-m9ct { 0%, 50% { opacity: 0; } 57%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
 
-/* Shown for a card that has no miniature of its own yet */
-.pm-mini.m-fallback .fb { left: 2.2em; top: 3.4em; width: 13.4em; height: 13.4em; }
-.pm-mini.m-fallback .a { left: 1.4em; right: 1.4em; top: 2em; height: 3.6em; border-radius: 0.5em; background: color-mix(in srgb, var(--card-c) 18%, #eef2f6); }
-.pm-mini.m-fallback .b { left: 1.4em; right: 4em; top: 7em; height: 1em; border-radius: 0.5em; background: var(--mini-muted); }
-
 @media (prefers-reduced-motion: reduce) {
   .pm-mini *,
   .pm-mini *::before,

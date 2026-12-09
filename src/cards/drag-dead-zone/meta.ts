@@ -5,6 +5,7 @@ export const meta: CardMeta = {
   title: 'Drag dead zone',
   medium: 'Draggable tiles, mouse and touch',
   category: 'Controls',
+  hue: 'Coral',
   cardSummary: 'Ignore the first few pixels of movement, so a shaky click still counts as a click.',
   description:
     'No hand holds perfectly still. Between pressing and letting go, a pointer usually slides a pixel or two, and a fingertip more. If anything draggable starts moving at the first pixel, those ordinary clicks turn into tiny drags that open nothing and nudge things out of place. A dead zone of about 8 px around the press point absorbs the drift: inside it the press is still a click, and only crossing it begins a drag.',

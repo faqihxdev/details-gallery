@@ -1,12 +1,15 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { DECK } from '@/cards/deck';
+import { checkDeck } from '@/cards/check';
 import { CATEGORIES, PALETTE, getCardTheme } from '@/cards/card-theme';
 import { getMini } from '@/cards/minis';
 import SoundChip from '@/components/SoundChip.astro';
 import { BOOKMARK_PATH } from '@/lib/bookmarks';
 import '@/styles/deck.css';
 import '@/styles/minis.css';
+
+checkDeck();
 
 const siteUrl = Astro.site ?? new URL('https://details.gallery');
 

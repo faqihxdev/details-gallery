@@ -5,6 +5,7 @@ export const meta: CardMeta = {
   title: 'Undo over confirm',
   medium: 'Destructive actions and recovery',
   category: 'Actions',
+  hue: 'Amber',
   cardSummary: 'Let people delete in one click, then give them a few seconds to take it back.',
   description:
     'A confirmation dialog asks the same question every time, so people learn to click through it without reading, including the one time it mattered. Doing the action straight away and offering Undo keeps the common case fast and makes the rare mistake cheap to fix.',

@@ -5,6 +5,7 @@ export const meta: CardMeta = {
   title: 'Safe triangle',
   medium: 'Nested menus, mouse and trackpad',
   category: 'Navigation',
+  hue: 'Cobalt',
   cardSummary:
     'Keep nested submenus open while the pointer travels diagonally toward them.',
   description:
