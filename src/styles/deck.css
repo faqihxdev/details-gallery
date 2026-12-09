@@ -59,6 +59,12 @@
   display: block;
 }
 
+/* A card that is not dealt leaves no target behind: one left at its old place would keep
+   the mat scrolling down to it. */
+.pm-hit[hidden] {
+  display: none;
+}
+
 .pm-hit:focus-visible {
   outline: none;
 }

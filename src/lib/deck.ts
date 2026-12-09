@@ -814,6 +814,17 @@ export function mountDeck(): void {
     }
   }
 
+  /** Where the pointer last was, and where it was resting when the hand last turned. */
+  let pointerAt: { x: number; y: number } | null = null;
+  let restedAt: { x: number; y: number } | null = null;
+  /** False while the pointer is where it rested as the hand turned under it. */
+  function points(e: PointerEvent): boolean {
+    pointerAt = { x: e.clientX, y: e.clientY };
+    if (restedAt && Math.abs(e.clientX - restedAt.x) < 2 && Math.abs(e.clientY - restedAt.y) < 2) return false;
+    restedAt = null;
+    return true;
+  }
+
   let lastTurnSound = 0;
   /** Turns the deck through the hand by so many cards. False when there is nowhere to turn. */
   function turnHand(by: number, opts: { riffle?: boolean; say?: boolean } = {}): boolean {
@@ -827,6 +838,10 @@ export function mountDeck(): void {
     } catch {
       // Storage blocked: the hand starts from its first card on the next page.
     }
+    // A turned hand shows its new middle card, unless the keyboard is on one of its cards.
+    // The cards slide under a pointer that has not moved, which is not pointing at them.
+    restedAt = pointerAt;
+    if (!hovered?.slot.classList.contains('is-focus')) setHover(null, true);
     applyLayout(opts.riffle ? { stagger: 14 } : {});
     const now = performance.now();
     if (now - lastTurnSound > 70) {
@@ -1173,13 +1188,13 @@ export function mountDeck(): void {
   for (const c of cards) {
     on(c.hit, 'pointerenter', (e) => {
       const pe = e as PointerEvent;
-      if (pe.pointerType === 'touch') return;
+      if (pe.pointerType === 'touch' || !points(pe)) return;
       setHover(c);
       aimHover(c, pe);
     });
     on(c.hit, 'pointermove', (e) => {
       const pe = e as PointerEvent;
-      if (pe.pointerType === 'touch') return;
+      if (pe.pointerType === 'touch' || !points(pe)) return;
       if (hovered !== c) setHover(c);
       aimHover(c, pe);
     });
@@ -1388,14 +1403,16 @@ export function mountDeck(): void {
       on(mark, 'click', (e) => pressMark(c, mark, c.hit, e));
       on(mark, 'pointerenter', (e) => {
         const pe = e as PointerEvent;
-        if (pe.pointerType === 'touch') return;
+        if (pe.pointerType === 'touch' || !points(pe)) return;
         c.slot.classList.add('is-marking');
         setHover(c);
         aimHover(c, pe);
       });
       on(mark, 'pointermove', (e) => {
         const pe = e as PointerEvent;
-        if (pe.pointerType !== 'touch') aimHover(c, pe);
+        if (pe.pointerType === 'touch' || !points(pe)) return;
+        if (hovered !== c) setHover(c);
+        aimHover(c, pe);
       });
       on(mark, 'pointerleave', (e) => {
         c.slot.classList.remove('is-marking');
@@ -1460,6 +1477,8 @@ export function mountDeck(): void {
         return;
       }
       we.preventDefault();
+      pointerAt = { x: we.clientX, y: we.clientY };
+      if (wheelRun * across < 0) wheelRun = 0;
       wheelRun += across * unit;
       const steps = Math.trunc(wheelRun / 90);
       if (!steps) return;
@@ -1530,6 +1549,7 @@ export function mountDeck(): void {
       return;
     }
     if (isMobile()) return;
+    pointerAt = { x: pe.clientX, y: pe.clientY };
     const fr = field!.getBoundingClientRect();
     over = { x: pe.clientX - fr.left, y: pe.clientY - fr.top };
     wake();
