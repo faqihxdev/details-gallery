@@ -350,7 +350,7 @@ export function mountDeck(): void {
   let hovered: CardItem | null = null;
   /** The card whose ribbon place the pointer is close to. */
   let nearMark: CardItem | null = null;
-  /** The card the pointer or keyboard is on. While there is one, the rest of the deck holds still, a shade darker. */
+  /** The card the pointer or keyboard is on. While there is one, the other cards' windows hold still, a shade darker. */
   let spot: CardItem | null = null;
   let spotTimer = 0;
   let gal:ReturnType<typeof computeLayout> | null = null;
