@@ -452,6 +452,8 @@ body {
   fill: currentColor;
 }
 
+/* Every pill says how many cards it deals. */
+.pm-pill-n,
 .pm-pill-marks span {
   display: inline-block;
   min-width: 1ch;
@@ -462,8 +464,43 @@ body {
   text-align: center;
 }
 
+.pm-pill-n {
+  margin-left: 6px;
+  opacity: 0.6;
+}
+
 .pm-pill-marks:not(.has-marks) span {
   opacity: 0.6;
+}
+
+/* ---------- New: a tab on the top edge of a card added since the visitor last saw the
+   deck (lib/fresh.ts). It sits beside the bookmark ribbon's place, where it still shows
+   when cards overlap in a hand. ---------- */
+.pm-new {
+  position: absolute;
+  z-index: 5;
+  top: -0.55em;
+  left: 4.5em;
+  display: none;
+  padding: 0.22em 0.55em 0.2em;
+  border-radius: 0.45em;
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-weight: 600;
+  font-size: 1.02em;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--card-lo);
+  background: linear-gradient(#ffffff, #e6ecf1);
+  box-shadow:
+    0 0.08em 0 #8a97a0,
+    0 0.2em 0.35em rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+.pm-slot.is-new .pm-new {
+  display: block;
 }
 
 /* ---------- Bookmark: a ribbon over the top edge of a card the visitor has marked.

@@ -95,13 +95,14 @@ const TERMS = [
   ['Card', 'A detail you can pick up. One card per detail.'],
   ['Deck', 'Every card. The home page.'],
   ['Mat', 'The surface everything sits on.'],
-  ['Spread, Hand', 'The two ways to lay out the deck.'],
+  ['Spread, Hand', 'The two ways to lay out the deck. A hand holds twelve cards.'],
   ['Pair', 'The Without card and the With card, side by side.'],
   ['Window', 'The light area of a card, where the demo runs.'],
   ['Tray', 'Settings that change both cards of a pair.'],
   ['Notes', 'The rule, the do and don’t, and the accessibility notes for a card.'],
   ['Finish', 'The foil on a With card. One finish per category.'],
   ['Bookmark', 'A ribbon on a card you want to come back to. It is kept in your browser.'],
+  ['New', 'A card added since you last saw the deck. It carries a tab until you open it.'],
 ];
 
 const MAT_TOKENS = [
@@ -794,16 +795,21 @@ const jsonLd = {
       <div class="dl-grid">
         <div class="pm-panel dl-panel">
           <div class="dl-controls pm-filters" role="group" aria-label="Sample filter" data-dl-pick>
-            <button type="button" class="pm-pill" aria-pressed="true">All</button>
-            <button type="button" class="pm-pill" aria-pressed="false">Motion</button>
-            <button type="button" class="pm-pill" aria-pressed="false">Forms</button>
+            <button type="button" class="pm-pill" aria-pressed="true">All<span class="pm-pill-n">{DECK.length + 1}</span></button>
+            {
+              (['Motion', 'Forms'] as const).map((category) => (
+                <button type="button" class="pm-pill" aria-pressed="false">
+                  {category}<span class="pm-pill-n">{DECK.filter((card) => card.category === category).length}</span>
+                </button>
+              ))
+            }
             <button type="button" class="pm-pill pm-pill-marks has-marks" aria-pressed="false" aria-label="Bookmarked, 3 cards">
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d={BOOKMARK_PATH}></path></svg>
               <span>3</span>
             </button>
           </div>
           <h3>Pill</h3>
-          <p>Filters the deck. Each pill is a small stack, because it stands for a pile of cards. The pill with the ribbon deals the bookmarked cards and counts them.</p>
+          <p>Filters the deck. Each pill is a small stack, because it stands for a pile of cards, and says how many it deals. The pill with the ribbon deals the bookmarked cards.</p>
         </div>
         <div class="pm-panel dl-panel">
           <div class="dl-controls">
@@ -918,6 +924,9 @@ const jsonLd = {
             <li>Moving to another card sends the pair on the mat back to the deck and draws the next pair from it.</li>
             <li>A slot never moves. Cards leave it and arrive into it.</li>
             <li>A pair flying back has the mat to itself. The deck is dealt once the pair is down.</li>
+            <li>A card leaves the mat by the nearest way out. On a wide screen a filtered card goes back to its pill. On a phone it goes off the nearer side, and comes back from it.</li>
+            <li>A deck longer than a hand is turned through it, by the pager, a wheel, a sideways drag or the arrow keys. Cards slide off one end of the fan and on at the other.</li>
+            <li>Only cards that can be seen are moved. One that is out of sight before and after a change is put straight in its place.</li>
             <li>A bookmark’s ribbon unrolls from the top edge with a spring, the card jumps, and a copy of the ribbon flies to the bookmarked pill, which counts it in. Taken off, the ribbon rolls back up. Among the bookmarked cards, the card then leaves.</li>
             <li>Foil moves with the pointer, a finger or the tilt of a phone, and rests when nobody is using the page. However the phone is held is its resting pose.</li>
             <li>A new move can interrupt one that is still running.</li>

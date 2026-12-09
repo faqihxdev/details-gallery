@@ -45,6 +45,9 @@ const jsonLd = [
 ];
 
 const ALL_CATEGORIES = ['All', ...CATEGORIES] as const;
+/** How many cards each pill deals. All deals the rules card too. */
+const dealt = (category: string) =>
+  category === 'All' ? DECK.length + 1 : DECK.filter((card) => card.category === category).length;
 
 // The deck's last card is its rules card. It opens the design language page.
 const RULES_LABEL = 'Design language, the rules of the deck';
@@ -89,8 +92,9 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
                 class="pm-pill"
                 data-cat={category}
                 aria-pressed={idx === 0 ? 'true' : 'false'}
+                aria-label={`${category}, ${dealt(category)} ${dealt(category) === 1 ? 'card' : 'cards'}`}
               >
-                {category}
+                {category}<span class="pm-pill-n">{dealt(category)}</span>
               </button>
               {idx === 0 && (
                 <button
@@ -227,6 +231,7 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
                   <i class="pm-foil-tex" aria-hidden="true" />
                   <i class="pm-foil-glare" aria-hidden="true" />
                   <i class="pm-ribbon" aria-hidden="true" />
+                  <i class="pm-new" aria-hidden="true">New</i>
                 </div>
               </div>
             </div>
