@@ -71,6 +71,30 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
     cls: 'm13',
     html: `<div class="sur pg"><div class="rows">${'<i></i>'.repeat(6)}<i class="on"></i>${'<i></i>'.repeat(3)}</div><u class="thumb"></u><div class="det"><b class="bk"></b><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div></div><div class="cur"></div>`,
   },
+  'latest-results': {
+    cls: 'm14',
+    html: '<div class="sur fld"><i class="glass"></i><i class="txt"></i><i class="caret"></i></div><div class="sur lst"><i class="r r1"></i><i class="r r2"></i><i class="r r3"></i><i class="upd"></i></div><i class="q q1"><b></b></i><i class="q q2"><b></b></i>',
+  },
+  'delayed-spinners': {
+    cls: 'm15',
+    html: '<div class="sur pnl"><b class="rf"></b><i class="r r1"></i><i class="r r2"></i><i class="r r3"></i><i class="spin"></i></div><i class="tl"><b class="fill"></b></i><i class="mk"></i><div class="cur"></div>',
+  },
+  'focus-return': {
+    cls: 'm16',
+    html: '<div class="sur lst"><i class="r r1"><b></b></i><i class="r r2"><b></b></i><i class="r r3"><b></b></i></div><div class="sur dlg"><i class="t"></i><i class="f"></i><b class="no"></b><b class="ok"></b></div><i class="ring"></i><b class="key"></b>',
+  },
+  'one-time-codes': {
+    cls: 'm17',
+    html: `<div class="sur msg"><i class="a"></i><i class="code"></i></div><div class="boxes">${[0, 1, 2, 3, 4, 5].map((k) => `<i style="--t:${(k * 0.04).toFixed(2)}s"></i>`).join('')}</div><i class="ok"></i><div class="cur"></div>`,
+  },
+  'enabled-submit': {
+    cls: 'm18',
+    html: '<div class="sur frm"><i class="sum"></i><i class="lab"></i><i class="fld"></i><i class="box"></i><i class="bl"></i><b class="btn"></b><i class="done"></i></div><div class="cur"></div>',
+  },
+  'still-carousels': {
+    cls: 'm19',
+    html: '<div class="sur vw"><div class="strip"><i class="s s1"><b></b></i><i class="s s2"><b></b></i><i class="s s3"><b></b></i></div></div><div class="dots"><i></i><i></i><i></i></div><b class="nx"></b><div class="cur"></div>',
+  },
 };
 
 export const hasMini = (slug: string): boolean => slug in MINIS_BY_SLUG;

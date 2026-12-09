@@ -12,6 +12,12 @@ import { meta as anchoredMotion } from './anchored-motion/meta';
 import { meta as patientValidation } from './patient-validation/meta';
 import { meta as busyButtons } from './busy-buttons/meta';
 import { meta as scrollMemory } from './scroll-memory/meta';
+import { meta as focusReturn } from './focus-return/meta';
+import { meta as stillCarousels } from './still-carousels/meta';
+import { meta as oneTimeCodes } from './one-time-codes/meta';
+import { meta as latestResults } from './latest-results/meta';
+import { meta as delayedSpinners } from './delayed-spinners/meta';
+import { meta as enabledSubmit } from './enabled-submit/meta';
 
 /** Deck order: the details people are least likely to have met come first. */
 export const DECK: readonly CardMeta[] = [
@@ -28,6 +34,12 @@ export const DECK: readonly CardMeta[] = [
   patientValidation,
   busyButtons,
   scrollMemory,
+  latestResults,
+  delayedSpinners,
+  focusReturn,
+  oneTimeCodes,
+  enabledSubmit,
+  stillCarousels,
 ];
 
 export function getCard(slug: string): CardMeta | undefined {
