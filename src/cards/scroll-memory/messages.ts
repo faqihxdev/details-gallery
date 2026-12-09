@@ -1,0 +1,223 @@
+export interface Message {
+  id: string;
+  from: string;
+  subject: string;
+  when: string;
+  body: string;
+}
+
+/** How long the row that was opened stays marked after the return. */
+export const MARK_MS = 1600;
+
+export const MESSAGES: readonly Message[] = [
+  {
+    id: 'budget',
+    from: 'Priya Nair',
+    subject: 'March budget figures',
+    when: '09:42',
+    body: 'The March figures are attached. Travel came in under and printing a little over. Could you check them before Thursday?',
+  },
+  {
+    id: 'lunch',
+    from: 'Tom Okafor',
+    subject: 'Lunch on Friday?',
+    when: '09:15',
+    body: 'A few of us are trying the new noodle place at half past twelve. Shall I add you to the booking?',
+  },
+  {
+    id: 'lift',
+    from: 'Facilities',
+    subject: 'Lift maintenance on Tuesday',
+    when: '08:58',
+    body: 'The east lift will be out of service from 8 until noon. Please use the west lift or the stairs.',
+  },
+  {
+    id: 'offsite',
+    from: 'Hana Sato',
+    subject: 'Draft agenda for the offsite',
+    when: '08:31',
+    body: 'Here is a first pass at the agenda. The afternoon is still open, so send me anything you want covered.',
+  },
+  {
+    id: 'invoice',
+    from: 'Accounts',
+    subject: 'Invoice 2041 has been paid',
+    when: '08:04',
+    body: 'Payment for invoice 2041 reached us this morning. No further action is needed.',
+  },
+  {
+    id: 'photos',
+    from: 'Leo Marchetti',
+    subject: 'Photos from the open day',
+    when: '07:50',
+    body: 'I have put the best forty in the shared folder. The group shot by the entrance came out well.',
+  },
+  {
+    id: 'reading',
+    from: 'Book club',
+    subject: 'Next month’s pick',
+    when: 'Yesterday',
+    body: 'The vote was close, but the travel memoir won. We meet on the last Thursday as usual.',
+  },
+  {
+    id: 'printer',
+    from: 'Ines Duarte',
+    subject: 'Printer on the second floor',
+    when: 'Yesterday',
+    body: 'It is jamming on every double-sided job. I have logged it, so use the one by the kitchen for now.',
+  },
+  {
+    id: 'review',
+    from: 'Mina Okafor',
+    subject: 'Notes on your draft',
+    when: 'Yesterday',
+    body: 'A clear read overall. I left comments on the second section, where the order of the steps confused me.',
+  },
+  {
+    id: 'parking',
+    from: 'Facilities',
+    subject: 'Car park resurfacing',
+    when: 'Yesterday',
+    body: 'Rows A to C are closed next Monday and Tuesday. Rows D and E stay open throughout.',
+  },
+  {
+    id: 'handover',
+    from: 'Arjun Mehta',
+    subject: 'Handover before my leave',
+    when: 'Mon',
+    body: 'I am away for two weeks from Friday. The open tasks and who covers each are in the attached sheet.',
+  },
+  {
+    id: 'survey',
+    from: 'People team',
+    subject: 'Two-minute survey',
+    when: 'Mon',
+    body: 'We would like your view on the new desk booking. Five questions, and the answers are anonymous.',
+  },
+  {
+    id: 'train',
+    from: 'Rosa Lindqvist',
+    subject: 'Train times for the 14th',
+    when: 'Mon',
+    body: 'The 07:52 gets us there with half an hour to spare. The return at 17:20 is the last direct one.',
+  },
+  {
+    id: 'glossary',
+    from: 'Daniel Abiodun',
+    subject: 'Glossary, second pass',
+    when: 'Mon',
+    body: 'I merged the duplicates and added twelve terms. Three definitions still need someone from legal.',
+  },
+  {
+    id: 'keys',
+    from: 'Reception',
+    subject: 'Spare key returned',
+    when: 'Sun',
+    body: 'The spare key for the storeroom is back in the cabinet. Thank you to whoever handed it in.',
+  },
+  {
+    id: 'workshop',
+    from: 'Yuki Tanaka',
+    subject: 'Workshop slides',
+    when: 'Sat',
+    body: 'Slides are attached as promised. The exercise on page 9 works best in groups of three.',
+  },
+  {
+    id: 'quote',
+    from: 'Marta Kowalczyk',
+    subject: 'Quote for the signage',
+    when: 'Fri',
+    body: 'The supplier came back at a little under the estimate. Delivery would take three weeks from approval.',
+  },
+  {
+    id: 'cake',
+    from: 'Tom Okafor',
+    subject: 'Cake in the kitchen',
+    when: 'Fri',
+    body: 'Lemon drizzle, left over from the weekend. It will not last the morning.',
+  },
+  {
+    id: 'rota',
+    from: 'Ines Duarte',
+    subject: 'Rota for January',
+    when: 'Fri',
+    body: 'The first draft is up. Swap requests by the 20th, please, so I can publish it before the break.',
+  },
+  {
+    id: 'minutes',
+    from: 'Hana Sato',
+    subject: 'Minutes from Thursday',
+    when: 'Fri',
+    body: 'Minutes attached. Two actions are yours: the venue shortlist and the catering numbers.',
+  },
+  {
+    id: 'password',
+    from: 'IT support',
+    subject: 'Your password expires soon',
+    when: '3 Dec',
+    body: 'Your password expires in seven days. You can change it from your account page at any time.',
+  },
+  {
+    id: 'plants',
+    from: 'Leo Marchetti',
+    subject: 'Who waters the plants?',
+    when: '3 Dec',
+    body: 'The fern by the window is looking sorry for itself. I can take Mondays if someone takes Thursdays.',
+  },
+  {
+    id: 'interview',
+    from: 'People team',
+    subject: 'Interview panel next week',
+    when: '2 Dec',
+    body: 'You are on the panel for Wednesday at 2. The candidate packs will follow on Monday.',
+  },
+  {
+    id: 'map',
+    from: 'Rosa Lindqvist',
+    subject: 'Updated floor plan',
+    when: '2 Dec',
+    body: 'The new plan shows the quiet room and the moved lockers. Old copies can go in the recycling.',
+  },
+  {
+    id: 'thanks',
+    from: 'Priya Nair',
+    subject: 'Thank you for Tuesday',
+    when: '1 Dec',
+    body: 'The client said it was the clearest walkthrough they have had. Thank you for stepping in at short notice.',
+  },
+  {
+    id: 'bike',
+    from: 'Facilities',
+    subject: 'New bike racks',
+    when: '1 Dec',
+    body: 'Twelve more spaces are now open behind the loading bay. The old racks come out next week.',
+  },
+  {
+    id: 'newsletter',
+    from: 'Daniel Abiodun',
+    subject: 'Anything for the newsletter?',
+    when: '30 Nov',
+    body: 'The December issue closes on Friday. A paragraph and a photo is plenty.',
+  },
+  {
+    id: 'expenses',
+    from: 'Accounts',
+    subject: 'Expenses cut-off',
+    when: '28 Nov',
+    body: 'Claims for November need to be in by the 5th to make this month’s run.',
+  },
+  {
+    id: 'chairs',
+    from: 'Marta Kowalczyk',
+    subject: 'Chairs for the meeting room',
+    when: '27 Nov',
+    body: 'The sample chair is in room 4 until Friday. Sit in it and tell me what you think.',
+  },
+  {
+    id: 'welcome',
+    from: 'Arjun Mehta',
+    subject: 'Welcome, Yuki',
+    when: '26 Nov',
+    body: 'Yuki joins the team on Monday. Say hello if you see a new face by the window desks.',
+  },
+];

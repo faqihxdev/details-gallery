@@ -8,6 +8,10 @@ import { meta as undoOverConfirm } from './undo-over-confirm/meta';
 import { meta as optimisticUpdates } from './optimistic-updates/meta';
 import { meta as forgivingInputs } from './forgiving-inputs/meta';
 import { meta as skeletonScreens } from './skeleton-screens/meta';
+import { meta as anchoredMotion } from './anchored-motion/meta';
+import { meta as patientValidation } from './patient-validation/meta';
+import { meta as busyButtons } from './busy-buttons/meta';
+import { meta as scrollMemory } from './scroll-memory/meta';
 
 /** Deck order: the details people are least likely to have met come first. */
 export const DECK: readonly CardMeta[] = [
@@ -20,6 +24,10 @@ export const DECK: readonly CardMeta[] = [
   optimisticUpdates,
   forgivingInputs,
   skeletonScreens,
+  anchoredMotion,
+  patientValidation,
+  busyButtons,
+  scrollMemory,
 ];
 
 export function getCard(slug: string): CardMeta | undefined {

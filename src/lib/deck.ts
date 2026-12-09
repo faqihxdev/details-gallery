@@ -161,8 +161,9 @@ const MARK_V = -0.89;
 const MARK_NEAR = 6;
 const MARK_FAR = 7.5;
 
-/** How many cards a hand holds, and where the hand's first card is kept between pages. */
-const HAND_MAX = 12;
+/** How many cards a hand holds, odd so that one of them is in the middle, and where the
+    hand's first card is kept between pages. */
+const HAND_MAX = 11;
 const HAND_STORAGE_KEY = 'dg-hand-at';
 
 let activeCleanup: (() => void) | null = null;
@@ -625,7 +626,7 @@ export function mountDeck(): void {
         zones.push({ x: x - cw / 2 - 7, y: y - ch / 2 - 7, w: cw + 14, h: ch + 14 + cw * STACK });
       });
     } else {
-      // A hand holds twelve cards. A longer deck is turned through it: cards leave by one
+      // A hand holds eleven cards. A longer deck is turned through it: cards leave by one
       // end and join at the other.
       const m = Math.min(n, HAND_MAX);
       shown = m;
@@ -745,7 +746,7 @@ export function mountDeck(): void {
       c.hit.hidden = false;
       c.k = k;
       window.clearTimeout(c.zt);
-      c.slot.style.zIndex = String(k + 1);
+      c.slot.style.zIndex = c === hovered ? '999' : String(k + 1);
       c.slot.style.setProperty('--i', String(k));
       c.hit.style.transform = `translate(${Math.round(p.x - L.cw / 2)}px,${Math.round(p.y - L.ch / 2)}px) rotate(${p.r.toFixed(2)}deg)`;
       const T = { x: p.x, y: p.y, r: p.r, s: 1, o: 1 };
@@ -771,7 +772,26 @@ export function mountDeck(): void {
         aimBody(b, T);
       }
     }
+    // A hand always shows one card: the last one pointed at, or else the one in the middle.
+    if (L.useHand && !hovered?.pose) {
+      const held = visible().filter((c) => c.pose);
+      const middle = held[Math.floor((held.length - 1) / 2)];
+      if (middle) setHover(middle, true);
+    }
     part();
+    wake();
+  }
+
+  /** The pointer or the keyboard has left a card. In a hand it stays shown, lying flat. */
+  function letGo(c: CardItem) {
+    if (hovered !== c) return;
+    if (!gal?.useHand) {
+      setHover(null);
+      return;
+    }
+    setNearMark(null);
+    c.body.rx.t = 0;
+    c.body.ry.t = 0;
     wake();
   }
 
@@ -807,7 +827,6 @@ export function mountDeck(): void {
     } catch {
       // Storage blocked: the hand starts from its first card on the next page.
     }
-    setHover(null, true);
     applyLayout(opts.riffle ? { stagger: 14 } : {});
     const now = performance.now();
     if (now - lastTurnSound > 70) {
@@ -1167,7 +1186,7 @@ export function mountDeck(): void {
     on(c.hit, 'pointerleave', (e) => {
       // The ribbon is part of the card: a pointer that moves onto it has not left.
       if (c.mark && (e as PointerEvent).relatedTarget === c.mark) return;
-      if (hovered === c && !c.slot.classList.contains('is-focus')) setHover(null);
+      if (!c.slot.classList.contains('is-focus')) letGo(c);
     });
     on(c.hit, 'focus', () => {
       if (!c.hit.matches(':focus-visible')) return;
@@ -1182,7 +1201,7 @@ export function mountDeck(): void {
     on(c.hit, 'blur', (e) => {
       c.slot.classList.remove('is-focus');
       if (c.mark && (e as FocusEvent).relatedTarget === c.mark) return;
-      if (hovered === c) setHover(null);
+      letGo(c);
     });
     // A press dips the card before it leaves, so the click has weight. It goes down
     // hardest at the corner that was pressed.
@@ -1381,7 +1400,7 @@ export function mountDeck(): void {
       on(mark, 'pointerleave', (e) => {
         c.slot.classList.remove('is-marking');
         if ((e as PointerEvent).relatedTarget === c.hit) return;
-        if (hovered === c && !mark.matches(':focus-visible')) setHover(null);
+        if (!mark.matches(':focus-visible')) letGo(c);
       });
       on(mark, 'focus', () => {
         if (!mark.matches(':focus-visible')) return;
@@ -1394,7 +1413,7 @@ export function mountDeck(): void {
       });
       on(mark, 'blur', () => {
         c.slot.classList.remove('is-marking');
-        if (hovered === c && !c.hit.matches(':hover')) setHover(null);
+        if (!c.hit.matches(':hover')) letGo(c);
       });
     }
     const phoneMark = c.phoneMark;
@@ -1418,7 +1437,7 @@ export function mountDeck(): void {
     on(btn, 'click', () => {
       if (btn.getAttribute('aria-disabled') === 'true') return;
       playTactile(btn, 'press');
-      turnHand(Number(btn.dataset.pmPage) * (HAND_MAX / 2), { riffle: true, say: true });
+      turnHand(Number(btn.dataset.pmPage) * Math.floor(HAND_MAX / 2), { riffle: true, say: true });
     });
   }
 
@@ -1696,7 +1715,7 @@ export function mountDeck(): void {
       }
     });
     on(searchInput, 'blur', () => {
-      if (!tokens.length && hovered && !hovered.hit.matches(':hover')) setHover(null, true);
+      if (!tokens.length && hovered && !hovered.hit.matches(':hover') && !gal?.useHand) setHover(null, true);
     });
     for (const el of clearEls) {
       on(el, 'click', () => {

@@ -113,7 +113,7 @@
   display: none;
 }
 
-/* A hand holds twelve cards. Under a longer deck the pager turns it, and says which cards
+/* A hand holds eleven cards. Under a longer deck the pager turns it, and says which cards
    are in it (deck.ts places it under the fan). */
 .pm-pager {
   position: absolute;

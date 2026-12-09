@@ -55,6 +55,22 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
     cls: 'm9',
     html: '<div class="sur pg"><div class="sk"><i class="av"></i><i class="a"></i><i class="b"></i><i class="im"></i><i class="e"></i><i class="f"></i><u class="shim"></u></div><div class="ct"><i class="av"></i><i class="a"></i><i class="b"></i><i class="im"></i><i class="e"></i><i class="f"></i></div></div>',
   },
+  'anchored-motion': {
+    cls: 'm10',
+    html: '<div class="sur scr"><i class="l1"></i><i class="l2"></i></div><b class="btn"></b><div class="sur pop"><i></i><i></i><i></i></div><i class="dot"></i><div class="cur"></div>',
+  },
+  'patient-validation': {
+    cls: 'm11',
+    html: '<i class="lab"></i><div class="sur fld"><i class="txt"></i><i class="cover"></i><i class="caret"></i></div><i class="help"></i><i class="ok"></i>',
+  },
+  'busy-buttons': {
+    cls: 'm12',
+    html: '<i class="sur row"></i><b class="btn"><i class="spin"></i><i class="tick"></i></b><div class="well"><i class="o1"></i></div><i class="rip r1"></i><i class="rip r2"></i><div class="cur"></div>',
+  },
+  'scroll-memory': {
+    cls: 'm13',
+    html: `<div class="sur pg"><div class="rows">${'<i></i>'.repeat(6)}<i class="on"></i>${'<i></i>'.repeat(3)}</div><u class="thumb"></u><div class="det"><b class="bk"></b><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div></div><div class="cur"></div>`,
+  },
 };
 
 export const hasMini = (slug: string): boolean => slug in MINIS_BY_SLUG;
