@@ -1,0 +1,16 @@
+# details.gallery
+
+Astro static site with Svelte 5 islands, built with pnpm. `pnpm check` and `pnpm build` must pass. The build stops on a broken deck (`src/cards/check.ts`).
+The rules for words, colour, type, shape, motion and sound are at `/design-language` (`src/pages/design-language.astro`). New work follows them.
+
+## Adding a card
+
+2026-12-09
+Copy the closest existing card and change it. A card is:
+1. `src/cards/<slug>/meta.ts`: title, category, copy, accessibility notes and `colour`. Any colour that keeps the colour rules works. Try it in the "Try a colour" field on `/design-language`.
+2. `src/cards/<slug>/Demo.svelte`: the Without and With pair, and the components it uses.
+3. `src/cards/deck.ts`: import the meta and place it in `DECK`.
+4. `src/pages/details/<slug>.astro`: `CardPage` around the Demo.
+5. The deck miniature: an entry in `src/cards/minis.ts` and a CSS loop in `src/styles/minis.css` with its `--dur`. Reduced motion shows the frame at 62% of the loop. If that frame does not show the detail, set `--still` to the fraction that does.
+
+`pnpm build` names anything missing, and any colour too close to another card's.
