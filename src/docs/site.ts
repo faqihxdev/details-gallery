@@ -9,16 +9,14 @@ export interface DocLink {
 /** The pages besides the deck and the cards. The wordmark menu and llms.txt list them. */
 export const PAGES: readonly DocLink[] = [
   { href: '/about', title: 'About', summary: 'What details.gallery is, and how to read a card.' },
-  { href: '/docs', title: 'Docs', summary: 'How details are chosen, the Access floor, every card in plain text, and a skill for agents.' },
+  { href: '/docs', title: 'Docs', summary: 'How details are chosen, and a skill that teaches them to coding agents.' },
   { href: '/design-language', title: 'Design language', summary: 'The rules the site itself is built by.' },
 ];
 
 /** The sections of /docs, in reading order. */
 export const DOC_SECTIONS = [
   { id: 'choosing', title: 'How details are chosen', summary: 'Intent and feedback: the test a detail passes to become a card.' },
-  { id: 'access', title: 'Access', summary: 'The floor every interface needs before any detail helps.' },
-  { id: 'cards', title: 'Cards', summary: 'Every card in plain text, with its rule.' },
-  { id: 'agents', title: 'For agents', summary: 'Every detail as a skill for coding agents.' },
+  { id: 'agents', title: 'For agents', summary: 'Every detail, and the accessibility floor, as a skill for coding agents.' },
 ] as const;
 
 export const FAMILIES: Record<CardFamily, { title: string; test: string }> = {
@@ -32,12 +30,6 @@ export const FAMILIES: Record<CardFamily, { title: string; test: string }> = {
   },
 };
 
-/** HTML for a line of text written for Markdown, where only `code` spans are marked up. */
-export function inlineHtml(text: string): string {
-  const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return escaped.replace(/`([^`]+)`/g, '<code>$1</code>');
-}
-
 export interface AccessItem {
   title: string;
   rule: string;
@@ -46,7 +38,7 @@ export interface AccessItem {
 
 /**
  * The floor: what makes an interface usable by everyone. These are not cards, since they
- * neither read intent nor give feedback, and every card assumes them.
+ * neither read intent nor give feedback, and every card assumes them. The skill lists them.
  */
 export const ACCESS: readonly AccessItem[] = [
   {

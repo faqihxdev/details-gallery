@@ -21,4 +21,4 @@ The black card at the end of the deck opens the [design language](/design-langua
 
 People who design and build interfaces, and the coding agents they work with. Agents can learn the same details from a [skill file](/docs#agents).
 
-How details are chosen, the accessibility floor every card assumes, and every card in plain text are in the [docs](/docs).
+How details are chosen is in the [docs](/docs).

@@ -60,16 +60,11 @@
 }
 
 .tx-prose p,
-.tx-prose li,
-.tx-lead {
+.tx-prose li {
   font-size: 1rem;
   line-height: 1.6;
   color: var(--mat-ink-2);
   text-wrap: pretty;
-}
-
-.tx-lead {
-  max-width: 64ch;
 }
 
 .tx-prose ul {
@@ -130,94 +125,4 @@
   background: none;
   font-size: var(--fs-small);
   line-height: 1.7;
-}
-
-/* ---------- Lists of rules: the Access floor and the cards ---------- */
-.tx-floor,
-.tx-cards {
-  display: grid;
-  gap: var(--s-3);
-}
-
-.tx-item {
-  display: grid;
-  gap: 6px;
-  padding: 18px 20px 20px;
-  min-width: 0;
-}
-
-.tx-item h3,
-.tx-item h4 {
-  margin: 0;
-  font-size: var(--fs-body);
-  font-weight: 700;
-  letter-spacing: -0.014em;
-  color: var(--mat-ink);
-}
-
-.tx-item p,
-.tx-item dd {
-  font-size: var(--fs-small);
-  line-height: 1.55;
-  color: var(--mat-ink-2);
-  text-wrap: pretty;
-}
-
-.tx-why {
-  color: var(--mat-ink-3);
-}
-
-.tx-family {
-  display: grid;
-  gap: var(--s-3);
-}
-
-.tx-family + .tx-family {
-  margin-top: var(--s-4);
-}
-
-.tx-family > h3 {
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--mat-ink);
-}
-
-.tx-family > p {
-  font-size: 1rem;
-  line-height: 1.6;
-  color: var(--mat-ink-2);
-}
-
-/* A card's name carries its gem, in the card's own colour. */
-.tx-card-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.tx-card-name::before {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  transform: rotate(45deg);
-  background: linear-gradient(135deg, var(--card-hi), var(--card-c));
-}
-
-.tx-card-rules {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 4px var(--s-3);
-  margin-top: 4px;
-}
-
-.tx-card-rules dt {
-  font-family: var(--font-mono);
-  font-size: var(--fs-micro);
-  font-weight: 500;
-  line-height: 1.85;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--mat-ink-3);
 }

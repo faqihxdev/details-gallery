@@ -3,7 +3,7 @@ Everything on this site is also written up for coding agents, as a skill: one Ma
 ### What it holds
 
 - The test for intent and feedback, so the agent looks for the gap between what a person means and what the app does.
-- The [Access](#access) floor, as a checklist.
+- The accessibility floor every card assumes, as a checklist.
 - Every card's rule, with what to do and what not to do, and a link to try it.
 
 The skill is built from the same files as the site, so it changes whenever a card does.

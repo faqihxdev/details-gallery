@@ -16,7 +16,7 @@ The app shows what it is doing, honestly and at the moment it helps.
 
 ### What is not a card
 
-Some practices matter just as much but neither read intent nor give feedback. They make an app usable by everyone, or make it work at all: focus you can see, real buttons and labels, a way to move things without dragging. Those are the floor, listed under [Access](#access), and every card assumes them.
+Some practices matter just as much but neither read intent nor give feedback. They make an app usable by everyone: focus you can see, real buttons, links and labels, a way to move things without dragging, less motion when someone asks for it. They are the floor rather than details, and every card assumes them. The [skill for agents](#agents) lists them as a checklist.
 
 ### Which details come first
 

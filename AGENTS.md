@@ -2,7 +2,7 @@
 
 Astro static site with Svelte 5 islands, built with pnpm. `pnpm check` and `pnpm build` must pass. The build stops on a broken deck (`src/cards/check.ts`).
 The rules for words, colour, type, shape, motion and sound are at `/design-language` (`src/pages/design-language.astro`). New work follows them.
-`/about` and `/docs` are written in `src/docs/` (Markdown, plus the Access floor in `site.ts`). `/SKILL.md` and `/llms.txt` are generated from the cards and that floor (`src/docs/skill.ts`).
+`/about` and `/docs` are written in Markdown in `src/docs/`. `/SKILL.md` and `/llms.txt` are generated from the cards and the Access floor in `src/docs/site.ts` (`src/docs/skill.ts`).
 
 ## Adding a card
 
