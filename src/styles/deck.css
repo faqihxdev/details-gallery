@@ -69,6 +69,19 @@
   outline: none;
 }
 
+/* A raised card keeps the pointer for as long as the pointer is on it, over the cards it
+   overlaps. Its target also covers the 16 px it is lifted and the 6% it grows (deck.ts). */
+.pm-hit.is-raised {
+  z-index: 1;
+}
+
+.pm-hit.is-raised::before {
+  content: "";
+  position: absolute;
+  inset: calc(-3% - 16px) -3% 0;
+  border-radius: inherit;
+}
+
 /* The bookmark button rides in a box the size of its card, which the deck moves with the
    card (deck.ts), so the button stays on the ribbon while the card is raised or turned. */
 .pm-mark-box {

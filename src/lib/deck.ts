@@ -1031,6 +1031,11 @@ export function mountDeck(): void {
       b.ox.t = ox;
       b.oy.t = oy;
       b.or.t = or;
+      // The hit target goes where the card is going, so a parted card's neighbour does not
+      // keep the place it slid out of.
+      if (c.pose) {
+        c.hit.style.transform = `translate(${Math.round(c.pose.x + ox - L.cw / 2)}px,${Math.round(c.pose.y + oy - L.ch / 2)}px) rotate(${(c.pose.r + or).toFixed(2)}deg)`;
+      }
     }
   }
 
@@ -1095,6 +1100,7 @@ export function mountDeck(): void {
     hovered = c;
     if (nearMark !== c) setNearMark(null);
     if (prev) {
+      prev.hit.classList.remove('is-raised');
       const b = prev.body;
       b.hover = false;
       b.lift.t = 0;
@@ -1121,6 +1127,7 @@ export function mountDeck(): void {
       b.lift.v += 90;
       window.clearTimeout(c.zt);
       c.slot.style.zIndex = '999';
+      c.hit.classList.add('is-raised');
       if (!quiet && gal) {
         const pitchAmount = 0.86 + (c.k / Math.max(1, gal.n - 1)) * 0.28;
         playTactile(c.hit, 'card-flick', pitchAmount, panOfX(c.pose.x));
@@ -1965,6 +1972,7 @@ export function mountDeck(): void {
     for (const c of cards) window.clearTimeout(c.zt);
     window.clearTimeout(spotTimer);
     moveSpot(null);
+    hovered?.hit.classList.remove('is-raised');
     for (const off of listeners) off();
   };
 }
