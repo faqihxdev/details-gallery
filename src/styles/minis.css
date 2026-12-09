@@ -2058,26 +2058,23 @@
   border-radius: 0.7em;
   background: var(--card-c);
 }
-.pm-mini.m21 .snd::before {
+.pm-mini.m21 .snd::before,
+.pm-mini.m21 .key::before {
   content: "";
   position: absolute;
-  left: 1.53em;
-  top: 0.85em;
-  width: 0.16em;
-  height: 1.35em;
-  border-radius: 0.08em;
-  background: #fff;
+  inset: 0;
+  margin: auto;
+  background: currentColor;
+  -webkit-mask: var(--glyph) center / contain no-repeat;
+  mask: var(--glyph) center / contain no-repeat;
 }
-.pm-mini.m21 .snd::after {
-  content: "";
-  position: absolute;
-  left: 1.21em;
-  top: 0.95em;
-  width: 0.62em;
-  height: 0.62em;
-  border: solid #fff;
-  border-width: 0.16em 0 0 0.16em;
-  rotate: 45deg;
+.pm-mini.m21 .snd {
+  color: #fff;
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19.5V4.5M5.5 11 12 4.5l6.5 6.5'/%3E%3C/svg%3E");
+}
+.pm-mini.m21 .snd::before {
+  width: 1.6em;
+  height: 1.6em;
 }
 .pm-mini.m21 .key {
   left: 5.9em;
@@ -2091,26 +2088,11 @@
     0 0.22em 0 #c9d1db,
     0 0.4em 0.8em rgba(24, 39, 62, 0.12);
   animation: pm-m21key var(--dur) linear infinite;
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 5.5V11a2.5 2.5 0 0 1-2.5 2.5H5.5M9.5 9.5l-4 4 4 4'/%3E%3C/svg%3E");
 }
 .pm-mini.m21 .key::before {
-  content: "";
-  position: absolute;
-  left: 2.3em;
-  top: 0.62em;
-  width: 1.5em;
-  height: 0.85em;
-  border: solid currentColor;
-  border-width: 0 0.17em 0.17em 0;
-  border-radius: 0 0 0.12em 0;
-}
-.pm-mini.m21 .key::after {
-  content: "";
-  position: absolute;
-  left: 2.05em;
-  top: 1.2em;
-  border: solid transparent;
-  border-width: 0.32em 0.42em 0.32em 0;
-  border-right-color: currentColor;
+  width: 1.9em;
+  height: 1.9em;
 }
 @keyframes pm-m21k1 {
   0%, 6% { width: 0; opacity: 1; animation-timing-function: steps(4, jump-start); }
