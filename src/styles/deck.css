@@ -439,6 +439,13 @@
   }
 }
 
+/* Room under the last row for the pills at the foot of the screen (mat.css). */
+@media (max-width: 619px) and (scripting: enabled) {
+  .pm-field {
+    padding-bottom: 112px;
+  }
+}
+
 /* A finger cannot bring a hidden ribbon out, so where nothing hovers only a ribbon that
    shows can be pressed. Cards are bookmarked from their own pages there. */
 @media (hover: none) {

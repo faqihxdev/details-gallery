@@ -1,7 +1,6 @@
-import { PALETTE } from './card-theme';
+import { colourProblems, paletteOf, tooAlike } from './card-theme';
 import { DECK } from './deck';
 import { hasMini } from './minis';
-import type { Hue } from './types';
 
 const PAGES = Object.keys(import.meta.glob('../pages/details/*.astro')).map((path) =>
   path.slice(path.lastIndexOf('/') + 1, -'.astro'.length),
@@ -27,16 +26,17 @@ export function checkDeck(): void {
     if (!slugs.includes(page)) problems.push(`src/pages/details/${page}.astro has no card in src/cards/deck.ts.`);
   }
 
-  const used = new Map<Hue, string[]>((Object.keys(PALETTE) as Hue[]).map((hue) => [hue, []]));
-  for (const card of DECK) used.get(card.hue)?.push(card.slug);
-  const counts = [...used.values()].map((cards) => cards.length);
-  const least = Math.min(...counts);
-  for (const [hue, cards] of used) {
-    if (cards.length - least > 1) {
-      const free = [...used].filter(([, list]) => list.length === least).map(([name]) => name);
-      problems.push(`${hue} is used by ${cards.join(', ')} while ${free.join(', ')} ${free.length === 1 ? 'is' : 'are'} used less. Give the newest of them one of those.`);
-    }
+  // A card chooses its own colour. It has to be one a card can wear, and its own.
+  for (const card of DECK) {
+    for (const problem of colourProblems(card.colour)) problems.push(`"${card.slug}": ${problem}.`);
   }
+  DECK.forEach((card, i) => {
+    for (const other of DECK.slice(0, i)) {
+      if (tooAlike(card.colour, other.colour)) {
+        problems.push(`"${card.slug}" (${paletteOf(card.colour).c}) is too close in colour to "${other.slug}" (${paletteOf(other.colour).c}). Pick one further off.`);
+      }
+    }
+  });
 
   if (problems.length) throw new Error(`The deck is not ready:\n- ${problems.join('\n- ')}`);
 }

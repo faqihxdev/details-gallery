@@ -189,6 +189,34 @@ body {
   }
 }
 
+/* On a narrow screen the pills run along the foot of the screen, where a thumb reaches
+   them. The deck leaves room under its last row (deck.css), and the fade at the foot of
+   the screen is tall enough to stand behind them. */
+@media (max-width: 619px) {
+  .pm-bar.pm-bar-deck {
+    z-index: 66;
+  }
+
+  .pm-bar.pm-bar-deck .pm-bar-mid {
+    --mid-out: var(--bar-pad);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-width: none;
+    margin: 0;
+  }
+
+  .pm-bar.pm-bar-deck .pm-filters {
+    padding-block: 12px calc(var(--stitch-in) + 20px);
+  }
+
+  body:has(.pm-bar-deck) .pm-edge-bottom {
+    height: 136px;
+    background: linear-gradient(transparent, var(--mat-bg) 62%);
+  }
+}
+
 /* Up to here the bar's controls sit the same distance inside the stitching above and to
    each side. They are 36px tall in a 44px row, so the row starts 4px higher. */
 @media (max-width: 720px) {

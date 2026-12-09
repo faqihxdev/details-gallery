@@ -6,20 +6,12 @@ export type CardCategory =
   | 'Controls'
   | 'Motion';
 
-/** The card colours. Each has its stops in card-theme.ts. */
-export type Hue =
-  | 'Cobalt'
-  | 'Sky'
-  | 'Coral'
-  | 'Emerald'
-  | 'Violet'
-  | 'Amber'
-  | 'Rose'
-  | 'Teal'
-  | 'Indigo'
-  | 'Lime'
-  | 'Magenta'
-  | 'Tangerine';
+/**
+ * A card's colour, as a six-digit hex. One colour is enough: the highlight, the shade and
+ * the stop for text on white are worked out from it. A card may give any of them itself.
+ * What a colour has to satisfy is in card-theme.ts.
+ */
+export type CardColour = string | { c: string; hi?: string; lo?: string; k?: string };
 
 export interface CardA11yNotes {
   keyboard: string[];
@@ -33,8 +25,8 @@ export interface CardMeta {
   title: string;
   medium: string;
   category: CardCategory;
-  /** The card's colour. No colour is used twice until every colour has been used once. */
-  hue: Hue;
+  /** The card's own colour: any that is vivid, mid in lightness and unlike every other card's. */
+  colour: CardColour;
   /** One-sentence hook for share images and search results */
   cardSummary: string;
   /** Body text shown in Notes on the card page */

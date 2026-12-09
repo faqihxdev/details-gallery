@@ -7,9 +7,8 @@ import {
   CATEGORIES,
   CATEGORY_FINISH,
   FINISH_NOTE,
-  PALETTE,
   getCardTheme,
-  type Hue,
+  paletteOf,
 } from '@/cards/card-theme';
 import { getMini } from '@/cards/minis';
 import { BOOKMARK_PATH } from '@/lib/bookmarks';
@@ -147,14 +146,9 @@ const STOPS = [
   ['k', 'Text and icons on white'],
 ] as const;
 
-const HUES = (Object.keys(PALETTE) as Hue[]).map((hue) => ({
-  hue,
-  ...PALETTE[hue],
-  card: DECK.filter((card) => card.hue === hue)
-    .map((card) => card.title)
-    .join(', '),
-}));
-const DEFAULT_HUE: Hue = 'Emerald';
+const HUES = DECK.map((card) => ({ hue: card.slug, name: card.title, ...paletteOf(card.colour) }));
+/** The card whose colour this page wears until another is pressed. */
+const DEFAULT_HUE = HUES.find((item) => item.hue === 'interruptible-motion') ?? HUES[0];
 
 const TYPE = [
   { token: '--fs-display', sample: 'Card not in deck.', weight: 700, tracking: '-0.03em' },
@@ -354,10 +348,11 @@ const jsonLd = {
       <div class="pm-panel dl-panel">
         <h3>Card colours</h3>
         <p class="dl-note">
-          {HUES.length} colours. A new card takes one of these and never invents its own, and
-          no colour is used twice until every colour has been used once. The colour identifies
-          the card; its finish says which category it belongs to. Press a colour to tint this
-          page with it.
+          Every card chooses its own colour. Any colour will do that is vivid, since grey is
+          the Without card, neither very light nor very dark, and unlike every other card’s.
+          Its highlight, its shade and its stop for text on white are worked out from that one
+          colour. The colour identifies the card; its finish says which category it belongs
+          to. Press a colour to tint this page with it.
         </p>
         <div class="dl-hues" role="group" aria-label="Card colour" data-dl-hues>
           {
@@ -365,7 +360,7 @@ const jsonLd = {
               <button
                 type="button"
                 class="dl-hue"
-                aria-pressed={item.hue === DEFAULT_HUE ? 'true' : 'false'}
+                aria-pressed={item === DEFAULT_HUE ? 'true' : 'false'}
                 data-dl-hue={item.hue}
                 data-c={item.c}
                 data-hi={item.hi}
@@ -374,8 +369,8 @@ const jsonLd = {
                 style={`--c:${item.c};--hi:${item.hi};--lo:${item.lo};--k:${item.k};`}
               >
                 <span class="dl-hue-card" aria-hidden="true"><i /></span>
-                <span class="dl-hue-name">{item.hue}</span>
-                <span class="dl-hue-card-name">{item.card || 'Free'}</span>
+                <span class="dl-hue-name">{item.name}</span>
+                <span class="dl-hue-card-name">{item.c}</span>
               </button>
             ))
           }
@@ -387,7 +382,7 @@ const jsonLd = {
                 <span class="dl-swatch" style={`background:var(--card-${stop});`} />
                 <span class="dl-token-name">{role}</span>
                 <span class="dl-token-value">
-                  --card-{stop} <span data-dl-stop={stop}>{PALETTE[DEFAULT_HUE][stop]}</span>
+                  --card-{stop} <span data-dl-stop={stop}>{DEFAULT_HUE[stop]}</span>
                 </span>
               </li>
             ))
@@ -866,6 +861,7 @@ const jsonLd = {
         <li>A thin rail appears at the edge while you scroll. Point at it and it widens; press or drag it to move.</li>
         <li>On a wide screen the mat fills the window and its contents scroll inside it, so the bar and Notes stay put. On a phone the page scrolls.</li>
         <li>The mat is edged with two rows of stitching. Where the gutter is too narrow to hold both beside the content, on screens up to 619 px wide, the mat fills the screen and it is one row, 5 px from the edge.</li>
+        <li>On those screens the pills run along the foot of the screen, where a thumb reaches them, and the deck leaves room for them under its last row.</li>
         <li>Spacing is measured from the stitching, not from the mat’s edge. The bar’s controls sit the same distance inside it above and to each side.</li>
         <li>Nothing overlaps the stitching. What fades out at an edge is gone before it gets there, and a row that scrolls sideways comes to rest with its last item in line with the bar.</li>
         <li>A card page fits the mat. The pair takes the height that is left, up to a full-size card, and the mat scrolls only when it is too short for a card’s contents.</li>

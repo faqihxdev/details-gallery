@@ -5,7 +5,7 @@ export const meta: CardMeta = {
   title: 'Optimistic updates',
   medium: 'Buttons and network requests',
   category: 'Feedback',
-  hue: 'Rose',
+  colour: { c: '#f2437f', hi: '#ff93b7', lo: '#b81a55', k: '#d42a68' },
   cardSummary:
     'Show the result of a low-risk action immediately, and roll back cleanly if the server disagrees.',
   description:

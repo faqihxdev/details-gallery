@@ -1,6 +1,5 @@
-import type { CardCategory, CardMeta, Hue } from './types';
-
-export type { Hue };
+import { apart, contrast, darkenFor, hexOf, isHex, lchOf } from './colour';
+import type { CardCategory, CardMeta } from './types';
 
 export type Finish = 'rainbow' | 'diamond' | 'cosmos' | 'beam' | 'silk' | 'shards';
 
@@ -16,7 +15,6 @@ export interface CardPalette {
 }
 
 export interface CardTheme extends CardPalette {
-  hue: Hue;
   finish: Finish;
 }
 
@@ -48,28 +46,62 @@ export const FINISH_NOTE: Record<Finish, string> = {
   shards: 'Cracked-ice mosaic',
 };
 
-/** The fixed palette. A new card picks one of these; it never invents a colour.
- *  None of them is grey: grey belongs to the Without card. */
-export const PALETTE: Record<Hue, CardPalette> = {
-  Cobalt: { c: '#2d5bff', hi: '#7fa4ff', lo: '#1738b8', k: '#224ce6' },
-  Sky: { c: '#18a4f2', hi: '#84d6ff', lo: '#0b6fc0', k: '#0b78cf' },
-  Coral: { c: '#ff5a3d', hi: '#ffa08a', lo: '#c92d16', k: '#d93a1e' },
-  Emerald: { c: '#0fae6b', hi: '#62e2a7', lo: '#067a48', k: '#078552' },
-  Violet: { c: '#8a4bff', hi: '#bf9bff', lo: '#5a22c9', k: '#7a3df0' },
-  Amber: { c: '#f2a007', hi: '#ffd98a', lo: '#a85a00', k: '#9a5200' },
-  Rose: { c: '#f2437f', hi: '#ff93b7', lo: '#b81a55', k: '#d42a68' },
-  Teal: { c: '#0bb3a4', hi: '#66e5d8', lo: '#067a72', k: '#067d73' },
-  Indigo: { c: '#5a4ae3', hi: '#9b90ff', lo: '#3526a8', k: '#5a4ae3' },
-  Lime: { c: '#74b816', hi: '#c0eb75', lo: '#4a7a08', k: '#447207' },
-  Magenta: { c: '#d43fd9', hi: '#f0a0f2', lo: '#93189a', k: '#b524bb' },
-  Tangerine: { c: '#ff7a1a', hi: '#ffb980', lo: '#c24a00', k: '#b84500' },
-};
+/**
+ * What makes a colour fit to be a card's. A card picks any colour it likes; these are the
+ * limits it has to stay inside. Grey is out because grey is the Without card.
+ */
+export const COLOUR_RULES = {
+  /** Least chroma: below this a colour reads as grey. */
+  vivid: 0.1,
+  /** Lightness of the base colour. Darker and the foil has nothing to light; lighter and
+      the white name has nothing to stand on. */
+  lightest: 0.82,
+  darkest: 0.46,
+  /** The white name sits on the shade, and text on white is set in the text stop. */
+  nameContrast: 4.5,
+  textContrast: 4.5,
+  /** Least difference between two cards' colours, so each card can be told by its colour. */
+  apart: 0.06,
+} as const;
 
-/** The colour identifies the card (it names its own in meta.ts); the finish, its category. */
-export function getCardTheme(card: Pick<CardMeta, 'hue' | 'category'>): CardTheme {
+/** The stops a card does not give itself are worked out from its base colour. */
+export function paletteOf(colour: CardMeta['colour']): CardPalette {
+  const given = typeof colour === 'string' ? { c: colour } : colour;
+  const base = lchOf(given.c);
   return {
-    ...PALETTE[card.hue],
-    hue: card.hue,
-    finish: CATEGORY_FINISH[card.category],
+    c: given.c,
+    hi: given.hi ?? hexOf({ l: Math.min(0.92, base.l + 0.155), c: base.c * 0.7, h: base.h }),
+    lo: given.lo ?? darkenFor(hexOf({ l: base.l - 0.15, c: base.c * 0.86, h: base.h }), 5),
+    k: given.k ?? darkenFor(given.c, 4.6),
   };
 }
+
+/** The colour identifies the card (it names its own in meta.ts); the finish, its category. */
+export function getCardTheme(card: Pick<CardMeta, 'colour' | 'category'>): CardTheme {
+  return { ...paletteOf(card.colour), finish: CATEGORY_FINISH[card.category] };
+}
+
+/** Why a colour will not do as a card's colour. Empty when it will. */
+export function colourProblems(colour: CardMeta['colour']): string[] {
+  const given = typeof colour === 'string' ? { c: colour } : colour;
+  const stops = Object.entries(given).filter(([, value]) => value !== undefined) as [string, string][];
+  const bad = stops.filter(([, value]) => !isHex(value)).map(([stop, value]) => `${stop} "${value}" is not a six-digit hex colour`);
+  if (bad.length) return bad;
+
+  const R = COLOUR_RULES;
+  const p = paletteOf(colour);
+  const base = lchOf(p.c);
+  const problems: string[] = [];
+  if (base.c < R.vivid) problems.push(`${p.c} is too grey (chroma ${base.c.toFixed(2)}, at least ${R.vivid}); grey is the Without card`);
+  if (base.l > R.lightest) problems.push(`${p.c} is too light (lightness ${base.l.toFixed(2)}, at most ${R.lightest})`);
+  if (base.l < R.darkest) problems.push(`${p.c} is too dark (lightness ${base.l.toFixed(2)}, at least ${R.darkest})`);
+  if (lchOf(p.hi).l <= base.l) problems.push(`its highlight ${p.hi} is not lighter than ${p.c}`);
+  if (lchOf(p.lo).l >= base.l) problems.push(`its shade ${p.lo} is not darker than ${p.c}`);
+  if (contrast(p.lo, '#ffffff') < R.nameContrast) problems.push(`the white name does not stand out on its shade ${p.lo} (${contrast(p.lo, '#ffffff').toFixed(2)}:1, at least ${R.nameContrast}:1)`);
+  if (contrast(p.k, '#ffffff') < R.textContrast) problems.push(`its text stop ${p.k} is too pale on white (${contrast(p.k, '#ffffff').toFixed(2)}:1, at least ${R.textContrast}:1)`);
+  return problems;
+}
+
+/** True when two cards' colours are too alike to tell the cards apart by. */
+export const tooAlike = (a: CardMeta['colour'], b: CardMeta['colour']): boolean =>
+  apart(paletteOf(a).c, paletteOf(b).c) < COLOUR_RULES.apart;

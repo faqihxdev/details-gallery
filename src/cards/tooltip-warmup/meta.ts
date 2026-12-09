@@ -5,7 +5,7 @@ export const meta: CardMeta = {
   title: 'Tooltip warmup',
   medium: 'Toolbars, mouse and trackpad',
   category: 'Feedback',
-  hue: 'Sky',
+  colour: { c: '#18a4f2', hi: '#84d6ff', lo: '#0b6fc0', k: '#0b78cf' },
   cardSummary: 'Delay the first tooltip, then show the neighbours’ at once while the group is warm.',
   description:
     'A tooltip that opens the instant a pointer touches an icon flickers every time the pointer passes through, so tooltips wait about half a second first. But once someone has waited for one label they are reading the toolbar, and making them wait again on every icon turns a glance into a chore. A shared warm state pays the delay once: while it lasts, each neighbour answers at once, and it cools a moment after the pointer leaves.',

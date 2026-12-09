@@ -5,7 +5,7 @@ export const meta: CardMeta = {
   title: 'Interruptible motion',
   medium: 'Panels, drawers and sheets',
   category: 'Motion',
-  hue: 'Emerald',
+  colour: { c: '#0fae6b', hi: '#62e2a7', lo: '#067a48', k: '#078552' },
   cardSummary: 'Let a moving panel reverse mid-flight, from its current position and speed.',
   description:
     'People change their minds faster than animations finish. If a panel ignores input until its transition ends, a second click goes missing and the interface feels stuck. If it restarts from one end instead, it jumps. Driving the panel with a spring that keeps its current position and velocity lets it turn around the moment it’s asked: it slows, reverses and settles as one continuous movement.',
