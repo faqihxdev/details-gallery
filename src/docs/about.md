@@ -22,3 +22,7 @@ The black card at the end of the deck opens the [design language](/design-langua
 People who design and build interfaces, and the coding agents they work with. Agents can learn the same details from a [skill file](/docs#agents).
 
 How details are chosen is in the [docs](/docs).
+
+## Made by
+
+<a href="https://x.com/faqihxv" target="_blank" rel="noopener me">@faqihxv<span class="vh"> (opens in a new tab)</span></a> on X, and <a href="https://github.com/faqihxdev" target="_blank" rel="noopener me">faqihxdev<span class="vh"> (opens in a new tab)</span></a> on GitHub.
