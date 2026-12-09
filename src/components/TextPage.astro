@@ -26,8 +26,8 @@ const jsonLd = {
   title={`${heading} — details.gallery`}
   {description}
   canonicalPath={path}
-  ogImagePath="/og/index.png"
-  ogImageAlt="details.gallery — Small interface details, felt side by side."
+  ogImagePath={`/og${path}.jpg`}
+  ogImageAlt={`${heading} on details.gallery, with cards on a felt mat.`}
   {jsonLd}
 >
   <PageBar slot="bar" {heading} {path} {sections} />

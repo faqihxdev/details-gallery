@@ -5,6 +5,7 @@ import { getCardTheme } from '@/cards/card-theme';
 import BackChip from '@/components/BackChip.astro';
 import SoundChip from '@/components/SoundChip.astro';
 import { BOOKMARK_PATH } from '@/lib/bookmarks';
+import { AUTHOR } from '@/docs/site';
 import '@/styles/pair.css';
 import '@/styles/kit.css';
 
@@ -27,7 +28,7 @@ const totalCode = String(DECK.length).padStart(2, '0');
 const siteUrl = Astro.site ?? new URL('https://details.gallery');
 const canonicalPath = `/details/${card.slug}`;
 const canonicalUrl = new URL(canonicalPath, siteUrl).href;
-const ogImagePath = `/og/${card.slug}.png`;
+const ogImagePath = `/og/${card.slug}.jpg`;
 const ogImageUrl = new URL(ogImagePath, siteUrl).href;
 
 const title = `${card.title} — details.gallery`;
@@ -61,6 +62,7 @@ const jsonLd = [
     datePublished: card.publishedAt,
     dateModified: card.updatedAt,
     keywords: card.keywords.join(', '),
+    author: AUTHOR,
     about: {
       '@type': 'Thing',
       name: card.category,
@@ -80,7 +82,7 @@ const jsonLd = [
   description={card.seoDescription}
   {canonicalPath}
   {ogImagePath}
-  ogImageAlt={`${card.title}, shown without and with, on details.gallery`}
+  ogImageAlt={`${card.title}: a grey Without card behind a coloured With card, on a felt mat.`}
   ogType="article"
   keywords={card.keywords}
   {jsonLd}

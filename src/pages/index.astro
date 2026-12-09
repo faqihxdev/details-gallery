@@ -6,7 +6,7 @@ import { CATEGORIES, getCardTheme, paletteOf } from '@/cards/card-theme';
 import { getMini } from '@/cards/minis';
 import SoundChip from '@/components/SoundChip.astro';
 import { BOOKMARK_PATH } from '@/lib/bookmarks';
-import { PAGES } from '@/docs/site';
+import { AUTHOR, PAGES } from '@/docs/site';
 import '@/styles/deck.css';
 import '@/styles/minis.css';
 
@@ -25,6 +25,7 @@ const jsonLd = [
     name: 'details.gallery',
     url: siteUrl.href,
     description,
+    author: AUTHOR,
   },
   {
     '@context': 'https://schema.org',
@@ -71,8 +72,8 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
   {title}
   {description}
   canonicalPath="/"
-  ogImagePath="/og/index.png"
-  ogImageAlt="details.gallery — Small interface details, felt side by side."
+  ogImagePath="/og/index.jpg"
+  ogImageAlt="A hand of colourful cards fanned on a felt mat, under the line: Small interface details, felt side by side."
   keywords={[
     'UI details',
     'UX micro-interactions',

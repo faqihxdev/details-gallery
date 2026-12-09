@@ -1,5 +1,15 @@
 import type { CardFamily } from '@/cards/types';
 
+/** Who makes the site, for structured data and share cards. */
+export const AUTHOR = {
+  '@type': 'Person',
+  name: 'faqihxv',
+  url: 'https://x.com/faqihxv',
+  sameAs: ['https://x.com/faqihxv', 'https://github.com/faqihxdev'],
+} as const;
+
+export const X_HANDLE = '@faqihxv';
+
 export interface DocLink {
   href: string;
   title: string;
