@@ -5,6 +5,7 @@ export const meta: CardMeta = {
   title: 'Drag dead zone',
   medium: 'Draggable tiles, mouse and touch',
   category: 'Controls',
+  family: 'Intent',
   colour: { c: '#ff5a3d', hi: '#ffa08a', lo: '#c92d16', k: '#d93a1e' },
   cardSummary: 'Ignore the first few pixels of movement, so a shaky click still counts as a click.',
   description:

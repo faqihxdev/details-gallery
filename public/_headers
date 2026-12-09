@@ -20,3 +20,18 @@
 
 /design-language
   Cache-Control: public, max-age=60
+
+/about
+  Cache-Control: public, max-age=60
+
+/docs
+  Cache-Control: public, max-age=60
+
+# Read by agents and by people, so they open as text in a browser instead of downloading.
+/SKILL.md
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300

@@ -1,0 +1,62 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BackChip from '@/components/BackChip.astro';
+import SoundChip from '@/components/SoundChip.astro';
+import { PAGES } from '@/docs/site';
+import '@/styles/text.css';
+
+interface Props {
+  /** The page's name, shown in the bar. */
+  heading: string;
+  description: string;
+  path: string;
+}
+
+const { heading, description, path } = Astro.props;
+const siteUrl = Astro.site ?? new URL('https://details.gallery');
+const others = PAGES.filter((page) => page.href !== path);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: heading,
+  description,
+  url: new URL(path, siteUrl).href,
+  isPartOf: { '@type': 'WebSite', name: 'details.gallery', url: siteUrl.href },
+};
+---
+
+<BaseLayout
+  title={`${heading} — details.gallery`}
+  {description}
+  canonicalPath={path}
+  ogImagePath="/og/index.png"
+  ogImageAlt="details.gallery — Small interface details, felt side by side."
+  {jsonLd}
+>
+  <header class="pm-bar pm-bar-page" slot="bar">
+    <div class="pm-bar-left">
+      <BackChip />
+    </div>
+    <div class="pm-bar-mid">
+      <h1 class="pm-title">{heading}</h1>
+    </div>
+    <div class="pm-bar-right">
+      <SoundChip />
+    </div>
+  </header>
+
+  <main id="main" class="tx-main">
+    <slot />
+
+    <nav class="tx-more" aria-label="More pages">
+      {
+        others.map((page) => (
+          <a class="tx-more-link pm-panel" href={page.href}>
+            <span class="tx-more-title">{page.title}</span>
+            <span class="tx-more-summary">{page.summary}</span>
+          </a>
+        ))
+      }
+    </nav>
+  </main>
+</BaseLayout>

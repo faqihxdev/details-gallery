@@ -5,6 +5,7 @@ export const meta: CardMeta = {
   title: 'Undo over confirm',
   medium: 'Destructive actions and recovery',
   category: 'Actions',
+  family: 'Intent',
   colour: { c: '#f2a007', hi: '#ffd98a', lo: '#a85a00', k: '#9a5200' },
   cardSummary: 'Let people delete in one click, then give them a few seconds to take it back.',
   description:

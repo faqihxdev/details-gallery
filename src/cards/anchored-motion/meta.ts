@@ -5,6 +5,7 @@ export const meta: CardMeta = {
   title: 'Anchored motion',
   medium: 'Menus and popovers',
   category: 'Motion',
+  family: 'Feedback',
   colour: '#d43fd9',
   cardSummary: 'A menu grows out of the button that opened it, and shrinks back into it.',
   description:

@@ -2,12 +2,13 @@
 
 Astro static site with Svelte 5 islands, built with pnpm. `pnpm check` and `pnpm build` must pass. The build stops on a broken deck (`src/cards/check.ts`).
 The rules for words, colour, type, shape, motion and sound are at `/design-language` (`src/pages/design-language.astro`). New work follows them.
+`/about` and `/docs` are written in `src/docs/` (Markdown, plus the Access floor in `site.ts`). `/SKILL.md` and `/llms.txt` are generated from the cards and that floor (`src/docs/skill.ts`).
 
 ## Adding a card
 
 2026-12-09
-Copy the closest existing card and change it. A card is:
-1. `src/cards/<slug>/meta.ts`: title, category, copy, accessibility notes and `colour`. Any colour that keeps the colour rules works. Try it in the "Try a colour" field on `/design-language`.
+A detail gets a card only if it reads intent or gives feedback (`/docs#choosing`). Copy the closest existing card and change it. A card is:
+1. `src/cards/<slug>/meta.ts`: title, category, `family` (Intent or Feedback), copy, accessibility notes and `colour`. Any colour that keeps the colour rules works. Try it in the "Try a colour" field on `/design-language`.
 2. `src/cards/<slug>/Demo.svelte`: the Without and With pair, and the components it uses.
 3. `src/cards/deck.ts`: import the meta and place it in `DECK`.
 4. `src/pages/details/<slug>.astro`: `CardPage` around the Demo.

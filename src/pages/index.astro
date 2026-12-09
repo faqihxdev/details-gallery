@@ -6,6 +6,7 @@ import { CATEGORIES, getCardTheme, paletteOf } from '@/cards/card-theme';
 import { getMini } from '@/cards/minis';
 import SoundChip from '@/components/SoundChip.astro';
 import { BOOKMARK_PATH } from '@/lib/bookmarks';
+import { PAGES } from '@/docs/site';
 import '@/styles/deck.css';
 import '@/styles/minis.css';
 
@@ -90,7 +91,26 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
 >
   <header class="pm-bar pm-bar-deck" slot="bar">
     <div class="pm-bar-left" data-pm-brand>
-      <h1 class="pm-brand">details.gallery</h1>
+      <h1 class="pm-brand">
+        <button type="button" class="pm-brand-btn" aria-expanded="false" aria-controls="pm-site-menu" data-site-menu-btn>
+          details.gallery
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.5l4 4 4-4"></path></svg>
+        </button>
+      </h1>
+      <nav id="pm-site-menu" class="pm-site-menu pm-panel" aria-label="Site" data-site-menu>
+        <ul>
+          {
+            PAGES.map((page) => (
+              <li>
+                <a href={page.href}>
+                  <span class="pm-site-menu-title">{page.title}</span>
+                  <span class="pm-site-menu-summary">{page.summary}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
     </div>
 
     <div class="pm-bar-mid" data-pm-scroll="x">

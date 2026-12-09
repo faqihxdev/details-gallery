@@ -5,6 +5,7 @@ export const meta: CardMeta = {
   title: 'One-time codes',
   medium: 'Verification code fields',
   category: 'Forms',
+  family: 'Intent',
   colour: '#0f9bb3',
   cardSummary: 'A code field drawn as six boxes is one real input, so a paste or the phone’s autofill fills it at once.',
   description:

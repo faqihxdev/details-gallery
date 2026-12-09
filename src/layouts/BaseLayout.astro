@@ -121,6 +121,7 @@ const matStyle = cardTheme
       import { mountPair, unmountPair } from '@/lib/pair';
       import { mountLanguage, unmountLanguage } from '@/lib/language';
       import { mountScroll, unmountScroll } from '@/lib/scroll';
+      import { mountSiteMenu, unmountSiteMenu } from '@/lib/site-menu';
       import { initFlight } from '@/lib/flight';
       import { initWarm } from '@/lib/warm';
 
@@ -135,9 +136,11 @@ const matStyle = cardTheme
         mountDeck();
         mountPair();
         mountLanguage();
+        mountSiteMenu();
       };
 
       document.addEventListener('astro:before-swap', () => {
+        unmountSiteMenu();
         unmountDeck();
         unmountPair();
         unmountLanguage();

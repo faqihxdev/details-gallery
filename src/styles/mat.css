@@ -352,6 +352,127 @@ body {
   text-wrap: balance;
 }
 
+/* ---------- The wordmark opens the menu of the site's other pages (site-menu.ts) ---------- */
+.pm-bar-left:has(.pm-site-menu) {
+  position: relative;
+}
+
+.pm-brand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: -6px -8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: background var(--t-quick);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pm-brand-btn:hover,
+.pm-brand-btn[aria-expanded="true"] {
+  background: var(--mat-glass);
+}
+
+.pm-brand-btn:focus-visible {
+  outline: 2px solid var(--mat-focus);
+  outline-offset: 1px;
+}
+
+.pm-brand-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--mat-ink-3);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--t-spring) var(--ease-spring);
+}
+
+.pm-brand-btn[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+/* The menu grows out of the wordmark, and shrinks back into it. */
+.pm-site-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: -8px;
+  z-index: 70;
+  width: min(330px, calc(100vw - 32px));
+  padding: 6px;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  transform-origin: 24px 0;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.94);
+  transition:
+    opacity var(--t-quick),
+    transform var(--t-quick) var(--ease-leave),
+    visibility 0s var(--t-quick);
+}
+
+.pm-site-menu[data-open] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--t-quick),
+    transform var(--t-spring) var(--ease-spring),
+    visibility 0s;
+}
+
+@media (max-width: 619px) {
+  .pm-site-menu {
+    left: 0;
+  }
+}
+
+.pm-site-menu ul {
+  display: grid;
+  gap: 2px;
+}
+
+.pm-site-menu a {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--r-control);
+  text-decoration: none;
+  transition: background var(--t-quick);
+}
+
+.pm-site-menu a:hover {
+  background: var(--mat-glass);
+}
+
+.pm-site-menu a:focus-visible {
+  outline: 2px solid var(--mat-focus);
+  outline-offset: -2px;
+}
+
+.pm-site-menu-title {
+  font-size: var(--fs-body);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--mat-ink);
+}
+
+.pm-site-menu-summary {
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--mat-ink-3);
+}
+
 /* The gem carries the card's colour into the bar. */
 .pm-title::before {
   content: "";

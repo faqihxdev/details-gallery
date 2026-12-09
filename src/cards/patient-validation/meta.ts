@@ -5,6 +5,7 @@ export const meta: CardMeta = {
   title: 'Patient validation',
   medium: 'Form fields',
   category: 'Forms',
+  family: 'Intent',
   colour: '#b5673a',
   cardSummary: 'A field waits until you have finished before it says you are wrong.',
   description:

@@ -5,6 +5,7 @@ export const meta: CardMeta = {
   title: 'Focus return',
   medium: 'Dialogs and menus that close',
   category: 'Navigation',
+  family: 'Intent',
   colour: '#1c7ed6',
   cardSummary: 'When a dialog closes, focus goes back to the button that opened it.',
   description:

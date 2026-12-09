@@ -5,6 +5,7 @@ export const meta: CardMeta = {
   title: 'Scroll memory',
   medium: 'Lists and the Back button',
   category: 'Navigation',
+  family: 'Intent',
   colour: '#74b816',
   cardSummary: 'Going back to a list returns you to the row you left, not to the top.',
   description:

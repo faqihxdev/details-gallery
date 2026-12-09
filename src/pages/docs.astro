@@ -1,0 +1,89 @@
+---
+import TextPage from '@/components/TextPage.astro';
+import { Content as Choosing } from '@/docs/choosing.md';
+import { Content as Agents } from '@/docs/agents.md';
+import { DECK } from '@/cards/deck';
+import { getCardTheme } from '@/cards/card-theme';
+import type { CardFamily } from '@/cards/types';
+import { ACCESS, DOC_SECTIONS, FAMILIES, inlineHtml } from '@/docs/site';
+
+const families: CardFamily[] = ['Intent', 'Feedback'];
+const titleOf = (id: (typeof DOC_SECTIONS)[number]['id']) => DOC_SECTIONS.find((section) => section.id === id)!.title;
+---
+
+<TextPage
+  heading="Docs"
+  description="How details.gallery chooses its details, the accessibility floor every card assumes, every card in plain text, and a skill that teaches them to coding agents."
+  path="/docs"
+>
+  <nav class="tx-toc" aria-label="Sections">
+    {DOC_SECTIONS.map((section) => <a class="pm-chip" href={`#${section.id}`}>{section.title}</a>)}
+  </nav>
+
+  <section class="tx-section" id="choosing" aria-labelledby="h-choosing">
+    <h2 id="h-choosing">{titleOf('choosing')}</h2>
+    <div class="tx-prose">
+      <Choosing />
+    </div>
+  </section>
+
+  <section class="tx-section" id="access" aria-labelledby="h-access">
+    <h2 id="h-access">{titleOf('access')}</h2>
+    <p class="tx-lead">
+      Before any detail can help, an interface has to work for everyone who uses it. These are not cards, because they
+      neither read intent nor give feedback, but every card assumes them.
+    </p>
+    <ul class="tx-floor">
+      {
+        ACCESS.map((item) => (
+          <li class="tx-item pm-panel">
+            <h3>{item.title}</h3>
+            <p set:html={inlineHtml(item.rule)} />
+            <p class="tx-why" set:html={inlineHtml(item.why)} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="tx-section" id="cards" aria-labelledby="h-cards">
+    <h2 id="h-cards">{titleOf('cards')}</h2>
+    <p class="tx-lead">Every card in the deck, with its rule. Open one to try it.</p>
+    {
+      families.map((family) => (
+        <div class="tx-family">
+          <h3>{FAMILIES[family].title}</h3>
+          <p>{FAMILIES[family].test}</p>
+          <ul class="tx-cards">
+            {DECK.filter((card) => card.family === family).map((card) => {
+              const theme = getCardTheme(card);
+              return (
+                <li class="tx-item pm-panel" style={`--card-c:${theme.c};--card-hi:${theme.hi};`}>
+                  <h4>
+                    <a class="tx-card-name" href={`/details/${card.slug}`}>
+                      {card.title}
+                    </a>
+                  </h4>
+                  <p>{card.cardSummary}</p>
+                  <dl class="tx-card-rules">
+                    <dt>Do</dt>
+                    <dd>{card.doRule}</dd>
+                    <dt>Don’t</dt>
+                    <dd>{card.dontRule}</dd>
+                  </dl>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))
+    }
+  </section>
+
+  <section class="tx-section" id="agents" aria-labelledby="h-agents">
+    <h2 id="h-agents">{titleOf('agents')}</h2>
+    <div class="tx-prose">
+      <Agents />
+    </div>
+  </section>
+</TextPage>

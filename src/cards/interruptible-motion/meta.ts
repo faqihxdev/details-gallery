@@ -5,6 +5,7 @@ export const meta: CardMeta = {
   title: 'Interruptible motion',
   medium: 'Panels, drawers and sheets',
   category: 'Motion',
+  family: 'Intent',
   colour: { c: '#0fae6b', hi: '#62e2a7', lo: '#067a48', k: '#078552' },
   cardSummary: 'Let a moving panel reverse mid-flight, from its current position and speed.',
   description:

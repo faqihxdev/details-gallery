@@ -1,0 +1,254 @@
+/* Reading pages on the mat: /about and /docs (TextPage.astro). */
+
+.tx-main {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 14px clamp(16px, 3vw, 28px) 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.tx-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.tx-section {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+  scroll-margin-top: var(--s-5);
+}
+
+.tx-section > h2 {
+  font-size: var(--fs-display);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--mat-ink);
+  text-wrap: balance;
+}
+
+/* ---------- Prose written in Markdown ---------- */
+.tx-prose {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+  max-width: 64ch;
+}
+
+.tx-prose h2,
+.tx-prose h3 {
+  margin-top: var(--s-4);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.014em;
+  color: var(--mat-ink);
+  text-wrap: balance;
+}
+
+.tx-prose h2 {
+  font-size: 1.375rem;
+}
+
+.tx-prose h3 {
+  font-size: 1.125rem;
+}
+
+.tx-prose p,
+.tx-prose li,
+.tx-lead {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--mat-ink-2);
+  text-wrap: pretty;
+}
+
+.tx-lead {
+  max-width: 64ch;
+}
+
+.tx-prose ul {
+  display: grid;
+  gap: 6px;
+  padding-left: 1.25em;
+  list-style: disc;
+}
+
+.tx-prose li::marker {
+  color: var(--mat-ink-3);
+}
+
+.tx-prose strong {
+  font-weight: 600;
+  color: var(--mat-ink);
+}
+
+.tx-main a:not([class]) {
+  color: var(--mat-ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--mat-ink) 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--t-quick);
+}
+
+.tx-main a:not([class]):hover {
+  text-decoration-color: currentColor;
+}
+
+.tx-main a:focus-visible {
+  outline: 2px solid var(--mat-focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.tx-main code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  padding: 0.1em 0.35em;
+  border-radius: 6px;
+  background: var(--mat-glass);
+  color: var(--mat-ink);
+}
+
+.tx-prose pre {
+  margin-block: var(--s-1);
+  padding: 14px 16px;
+  border-radius: var(--r-control);
+  background: var(--mat-panel);
+  box-shadow: inset 0 0 0 1px var(--mat-panel-line);
+  overflow-x: auto;
+}
+
+.tx-prose pre code {
+  padding: 0;
+  background: none;
+  font-size: var(--fs-small);
+  line-height: 1.7;
+}
+
+/* ---------- Lists of rules: the Access floor and the cards ---------- */
+.tx-floor,
+.tx-cards {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.tx-item {
+  display: grid;
+  gap: 6px;
+  padding: 18px 20px 20px;
+  min-width: 0;
+}
+
+.tx-item h3,
+.tx-item h4 {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  letter-spacing: -0.014em;
+  color: var(--mat-ink);
+}
+
+.tx-item p,
+.tx-item dd {
+  font-size: var(--fs-small);
+  line-height: 1.55;
+  color: var(--mat-ink-2);
+  text-wrap: pretty;
+}
+
+.tx-why {
+  color: var(--mat-ink-3);
+}
+
+.tx-family {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.tx-family + .tx-family {
+  margin-top: var(--s-4);
+}
+
+.tx-family > h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--mat-ink);
+}
+
+.tx-family > p {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--mat-ink-2);
+}
+
+/* A card's name carries its gem, in the card's own colour. */
+.tx-card-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.tx-card-name::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--card-hi), var(--card-c));
+}
+
+.tx-card-rules {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px var(--s-3);
+  margin-top: 4px;
+}
+
+.tx-card-rules dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  line-height: 1.85;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--mat-ink-3);
+}
+
+/* ---------- The other pages, at the foot of each ---------- */
+.tx-more {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--s-3);
+}
+
+.tx-more-link {
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px;
+  text-decoration: none;
+  transition: background var(--t-quick);
+}
+
+.tx-more-link:hover {
+  background: rgba(16, 26, 24, 0.9);
+}
+
+.tx-more-title {
+  font-weight: 700;
+  color: var(--mat-ink);
+}
+
+.tx-more-summary {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--mat-ink-3);
+}

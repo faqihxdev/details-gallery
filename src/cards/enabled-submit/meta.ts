@@ -5,6 +5,7 @@ export const meta: CardMeta = {
   title: 'Enabled submit',
   medium: 'Buttons that send a form',
   category: 'Actions',
+  family: 'Feedback',
   colour: '#c92a2a',
   cardSummary: 'A submit button that always works, and says what is missing when something is.',
   description:

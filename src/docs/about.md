@@ -1,0 +1,24 @@
+details.gallery collects small interface details: the decisions that make an app seem to understand you. Each detail is a card, and each card can be tried.
+
+## Reading a card
+
+A card page shows the same small interface twice, side by side.
+
+- **Without**, the grey card, is built the common way.
+- **With**, the foil card, has the detail.
+
+Use both and feel the difference. A good detail usually goes unnoticed until it is missing, so the Without card is where you find out what it does.
+
+Settings that change both cards, such as slowing the motion down, sit in the **tray** under the pair. **Notes** give the rule, what to do and not to do, and how the detail works with a keyboard, a screen reader and touch.
+
+## The deck
+
+The home page is the deck. **Spread** lays out every card, and **Hand** holds eleven at a time. Filter the deck by category, search it, or bookmark a card to come back to. Bookmarks stay in this browser.
+
+The black card at the end of the deck opens the [design language](/design-language): the rules the site itself is built by.
+
+## Who it is for
+
+People who design and build interfaces, and the coding agents they work with. Agents can learn the same details from a [skill file](/docs#agents).
+
+How details are chosen, the accessibility floor every card assumes, and every card in plain text are in the [docs](/docs).
