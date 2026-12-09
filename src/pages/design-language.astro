@@ -94,7 +94,7 @@ const TERMS = [
   ['Card', 'A detail you can pick up. One card per detail.'],
   ['Deck', 'Every card. The home page.'],
   ['Mat', 'The surface everything sits on.'],
-  ['Spread, Hand', 'The two ways to lay out the deck. A hand holds eleven cards, an odd number so that one sits in the middle, and always shows one of them: the middle one, until you point at another. A raised card stays raised until the pointer leaves it, even over the cards it overlaps. Turning the hand shows its new middle card.'],
+  ['Spread, Hand', 'The two ways to lay out the deck. A hand holds eleven cards and always shows one raised: the one you point at, or else the middle one.'],
   ['Pair', 'The Without card and the With card, side by side.'],
   ['Window', 'The light area of a card, where the demo runs.'],
   ['Tray', 'Settings that change both cards of a pair.'],
@@ -857,24 +857,45 @@ const jsonLd = {
           <p>Every action and link on the mat: Back to deck, Notes, Sound, the next card, a tray button.</p>
         </div>
       </div>
-      <ul class="dl-rules dl-note">
-        <li>The deck’s bar holds the brand, the filters and three icon controls: search, layout and sound. Each icon keeps its name for screen readers and as a tooltip.</li>
-        <li>Search is an icon chip that opens into a field. Typing re-deals the deck to the cards that match, and the best match sits raised, ready for Enter.</li>
-        <li>The last card in the deck is the rules card, which opens this page. It is not a detail, so it takes no card colour: it is black, with a prism finish no other card has.</li>
-        <li>A ribbon over the top edge of a card bookmarks it. The ribbon is cut from the card’s own colour, mid to deep, with the card’s fine white line down each side as stitching. A card without one shows nothing until the pointer comes close to its top left corner. Then a pale ribbon unrolls where it would go. On a touch screen only a ribbon that shows can be pressed, and a card is bookmarked from its own page.</li>
-        <li>On a card page a chip in the bar does the bookmarking.</li>
-        <li>Bookmarks are kept in the browser and sent nowhere.</li>
-        <li>Opening a control never moves the ones beside it.</li>
-        <li>Nothing has a scrollbar. Where there is more to see, the content fades out at that edge.</li>
-        <li>A thin rail appears at the edge while you scroll. Point at it and it widens; press or drag it to move.</li>
-        <li>On a wide screen the mat fills the window and its contents scroll inside it, so the bar and Notes stay put. On a phone the page scrolls.</li>
-        <li>The mat is edged with two rows of stitching. Where the gutter is too narrow to hold both beside the content, on screens up to 619 px wide, the mat fills the screen and it is one row, 5 px from the edge.</li>
-        <li>On those screens the pills run along the foot of the screen, where a thumb reaches them, and the deck leaves room for them under its last row.</li>
-        <li>Spacing is measured from the stitching, not from the mat’s edge. The bar’s controls sit the same distance inside it above and to each side.</li>
-        <li>Nothing overlaps the stitching. What fades out at an edge is gone before it gets there, and a row that scrolls sideways comes to rest with its last item in line with the bar.</li>
-        <li>A card page fits the mat. The pair takes the height that is left, up to a full-size card, and the mat scrolls only when it is too short for a card’s contents.</li>
-        <li>The cards either side in the deck are linked from the bar, beside the title. Those two links keep their place from card to card.</li>
-      </ul>
+      <div class="dl-grid dl-grid-wide">
+        <div class="pm-panel dl-panel">
+          <h3>The bar</h3>
+          <ul class="dl-rules">
+            <li>The deck’s bar holds the wordmark, the filters and three icon controls: search, layout and sound. Each icon keeps its name for screen readers and as a tooltip.</li>
+            <li>The wordmark opens the menu of the site’s other pages. Elsewhere Pages, beside Back to deck, opens it with the open page’s sections listed under it. Resting the pointer on either opens it too.</li>
+            <li>Search opens into a field. Typing re-deals the deck to the cards that match, and the best match sits raised, ready for Enter.</li>
+            <li>On a card page the cards either side in the deck are linked beside the title, and the two links keep their place from card to card.</li>
+            <li>Opening a control never moves the ones beside it.</li>
+          </ul>
+        </div>
+        <div class="pm-panel dl-panel">
+          <h3>The deck</h3>
+          <ul class="dl-rules">
+            <li>A raised card in a hand keeps the pointer until the pointer leaves it, even over the cards it overlaps.</li>
+            <li>The last card is the rules card, which opens this page. It is not a detail, so it is black, with a prism finish no other card has.</li>
+            <li>A ribbon over a card’s top edge bookmarks it, cut from the card’s own colour with its white line as stitching. Where there is none, a pale ribbon unrolls when the pointer nears the top left corner.</li>
+            <li>On a touch screen only a ribbon that shows can be pressed. A card page bookmarks with a chip in its bar.</li>
+          </ul>
+        </div>
+        <div class="pm-panel dl-panel">
+          <h3>Scrolling</h3>
+          <ul class="dl-rules">
+            <li>Nothing has a scrollbar. Where there is more to see, the content fades out at that edge.</li>
+            <li>A thin rail appears at the edge while you scroll. Point at it and it widens; press or drag it to move.</li>
+            <li>On a wide screen the mat fills the window and scrolls inside it, so the bar and Notes stay put. On a phone the page scrolls.</li>
+            <li>A card page fits the mat. The pair takes the height that is left, up to a full-size card.</li>
+          </ul>
+        </div>
+        <div class="pm-panel dl-panel">
+          <h3>Edges</h3>
+          <ul class="dl-rules">
+            <li>The mat is edged with two rows of stitching, and spacing is measured from them, not from the mat’s edge. The bar’s controls sit the same distance inside them above and to each side.</li>
+            <li>Nothing overlaps the stitching. What fades out at an edge is gone before it gets there, and a row that scrolls sideways comes to rest with its last item in line with the bar.</li>
+            <li>Up to 619 px wide the mat fills the screen with one row of stitching, 5 px from the edge.</li>
+            <li>On a phone the deck’s pills and a page’s sections run along the foot of the screen, where a thumb reaches them.</li>
+          </ul>
+        </div>
+      </div>
     </section>
 
     <section class="dl-section" id="motion" aria-labelledby="h-motion">
@@ -920,22 +941,32 @@ const jsonLd = {
               ))
             }
           </dl>
+          <h3>Presses</h3>
           <ul class="dl-rules">
             <li>A press goes down in 60 ms and springs back. It never fades. A card goes down hardest at the corner that was pressed.</li>
             <li>A hover hints at what a control does: an arrow leans the way it goes, and the deck in Back to deck fans out.</li>
-            <li>Cards are dealt: they arrive from the side with a slight turn.</li>
-            <li>An opened card flies from the deck into the With slot and turns over on the way, catching the light as its face comes up.</li>
-            <li>Moving to another card sends the pair on the mat back to the deck and draws the next pair from it.</li>
-            <li>A slot never moves. Cards leave it and arrive into it.</li>
-            <li>A pair flying back has the mat to itself. The deck is dealt once the pair is down.</li>
-            <li>A card leaves the mat by the nearest way out. On a wide screen a filtered card goes back to its pill. On a phone it goes off the nearer side, and comes back from it.</li>
-            <li>A deck longer than a hand is turned through it, by the pager, a wheel, a sideways drag or the arrow keys. Cards slide off one end of the fan and on at the other.</li>
-            <li>While the pointer or the keyboard is on a card, only that card’s window plays. The windows of the other cards hold still, and those cards go a shade darker but keep their colour. The cards themselves keep moving.</li>
-            <li>Only cards that can be seen are moved. One that is out of sight before and after a change is put straight in its place.</li>
-            <li>A bookmark’s ribbon unrolls from the top edge with a spring, the card jumps, and a copy of the ribbon flies to the bookmarked pill, which counts it in. Taken off, the ribbon rolls back up. Among the bookmarked cards, the card then leaves.</li>
-            <li>Foil moves with the pointer, a finger or the tilt of a phone, and rests when nobody is using the page. However the phone is held is its resting pose.</li>
             <li>A new move can interrupt one that is still running.</li>
             <li>Under reduced motion nothing travels. Colour and text carry the state.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="dl-grid dl-grid-wide">
+        <div class="pm-panel dl-panel">
+          <h3>Cards</h3>
+          <ul class="dl-rules">
+            <li>Cards are dealt: they arrive from the side with a slight turn.</li>
+            <li>An opened card flies from the deck into the With slot, turning over as it goes. Moving to another card sends the pair back to the deck, and the next pair is drawn once it is down.</li>
+            <li>A slot never moves. Cards leave it and arrive into it.</li>
+            <li>A card leaves by the nearest way out: back to its pill on a wide screen, off the nearer side on a phone.</li>
+            <li>A long deck turns through the hand by the pager, a wheel, a sideways drag or the arrow keys. Only cards that can be seen are moved.</li>
+          </ul>
+        </div>
+        <div class="pm-panel dl-panel">
+          <h3>Light and stillness</h3>
+          <ul class="dl-rules">
+            <li>Foil moves with the pointer, a finger or the tilt of a phone, and rests when nobody is using the page.</li>
+            <li>While the pointer or the keyboard is on a card, only its window plays. The others hold still, a shade darker but in their own colour, and keep moving.</li>
+            <li>A bookmark’s ribbon unrolls with a spring, the card jumps, and a copy of the ribbon flies to the bookmarked pill. Taken off, it rolls back up.</li>
           </ul>
         </div>
       </div>
