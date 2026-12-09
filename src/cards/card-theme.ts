@@ -81,25 +81,88 @@ export function getCardTheme(card: Pick<CardMeta, 'colour' | 'category'>): CardT
   return { ...paletteOf(card.colour), finish: CATEGORY_FINISH[card.category] };
 }
 
+export interface ColourCheck {
+  /** The rule, as the design language states it. */
+  rule: string;
+  ok: boolean;
+  /** What is wrong, as the build reports it. */
+  problem: string;
+  /** Whether the design language lists it. The stops a card works out always pass the others. */
+  listed: boolean;
+}
+
+/** Each rule a card's colour has to keep, and whether this colour keeps it. Its stops must be hex. */
+export function colourChecks(colour: CardMeta['colour']): ColourCheck[] {
+  const R = COLOUR_RULES;
+  const p = paletteOf(colour);
+  const base = lchOf(p.c);
+  const onShade = contrast(p.lo, '#ffffff');
+  const onWhite = contrast(p.k, '#ffffff');
+  return [
+    {
+      rule: 'Vivid, since grey is the Without card',
+      ok: base.c >= R.vivid,
+      problem: `${p.c} is too grey (chroma ${base.c.toFixed(2)}, at least ${R.vivid}); grey is the Without card`,
+      listed: true,
+    },
+    {
+      rule: 'Not too light',
+      ok: base.l <= R.lightest,
+      problem: `${p.c} is too light (lightness ${base.l.toFixed(2)}, at most ${R.lightest})`,
+      listed: true,
+    },
+    {
+      rule: 'Not too dark',
+      ok: base.l >= R.darkest,
+      problem: `${p.c} is too dark (lightness ${base.l.toFixed(2)}, at least ${R.darkest})`,
+      listed: true,
+    },
+    {
+      rule: 'Highlight lighter than the colour',
+      ok: lchOf(p.hi).l > base.l,
+      problem: `its highlight ${p.hi} is not lighter than ${p.c}`,
+      listed: false,
+    },
+    {
+      rule: 'Shade darker than the colour',
+      ok: lchOf(p.lo).l < base.l,
+      problem: `its shade ${p.lo} is not darker than ${p.c}`,
+      listed: false,
+    },
+    {
+      rule: `The white name stands out on the shade (${onShade.toFixed(1)}:1, at least ${R.nameContrast}:1)`,
+      ok: onShade >= R.nameContrast,
+      problem: `the white name does not stand out on its shade ${p.lo} (${onShade.toFixed(2)}:1, at least ${R.nameContrast}:1)`,
+      listed: true,
+    },
+    {
+      rule: `Text in its colour reads on white (${onWhite.toFixed(1)}:1, at least ${R.textContrast}:1)`,
+      ok: onWhite >= R.textContrast,
+      problem: `its text stop ${p.k} is too pale on white (${onWhite.toFixed(2)}:1, at least ${R.textContrast}:1)`,
+      listed: true,
+    },
+  ];
+}
+
 /** Why a colour will not do as a card's colour. Empty when it will. */
 export function colourProblems(colour: CardMeta['colour']): string[] {
   const given = typeof colour === 'string' ? { c: colour } : colour;
   const stops = Object.entries(given).filter(([, value]) => value !== undefined) as [string, string][];
   const bad = stops.filter(([, value]) => !isHex(value)).map(([stop, value]) => `${stop} "${value}" is not a six-digit hex colour`);
   if (bad.length) return bad;
+  return colourChecks(colour)
+    .filter((check) => !check.ok)
+    .map((check) => check.problem);
+}
 
-  const R = COLOUR_RULES;
-  const p = paletteOf(colour);
-  const base = lchOf(p.c);
-  const problems: string[] = [];
-  if (base.c < R.vivid) problems.push(`${p.c} is too grey (chroma ${base.c.toFixed(2)}, at least ${R.vivid}); grey is the Without card`);
-  if (base.l > R.lightest) problems.push(`${p.c} is too light (lightness ${base.l.toFixed(2)}, at most ${R.lightest})`);
-  if (base.l < R.darkest) problems.push(`${p.c} is too dark (lightness ${base.l.toFixed(2)}, at least ${R.darkest})`);
-  if (lchOf(p.hi).l <= base.l) problems.push(`its highlight ${p.hi} is not lighter than ${p.c}`);
-  if (lchOf(p.lo).l >= base.l) problems.push(`its shade ${p.lo} is not darker than ${p.c}`);
-  if (contrast(p.lo, '#ffffff') < R.nameContrast) problems.push(`the white name does not stand out on its shade ${p.lo} (${contrast(p.lo, '#ffffff').toFixed(2)}:1, at least ${R.nameContrast}:1)`);
-  if (contrast(p.k, '#ffffff') < R.textContrast) problems.push(`its text stop ${p.k} is too pale on white (${contrast(p.k, '#ffffff').toFixed(2)}:1, at least ${R.textContrast}:1)`);
-  return problems;
+/** The card whose colour is nearest this one, and how far apart they are. */
+export function nearestCard<T extends { colour: CardMeta['colour'] }>(colour: string, cards: readonly T[]): { card: T; distance: number } | null {
+  let best: { card: T; distance: number } | null = null;
+  for (const card of cards) {
+    const distance = apart(colour, paletteOf(card.colour).c);
+    if (!best || distance < best.distance) best = { card, distance };
+  }
+  return best;
 }
 
 /** True when two cards' colours are too alike to tell the cards apart by. */

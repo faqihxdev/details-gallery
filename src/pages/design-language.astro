@@ -7,6 +7,7 @@ import {
   CATEGORIES,
   CATEGORY_FINISH,
   FINISH_NOTE,
+  colourChecks,
   getCardTheme,
   paletteOf,
 } from '@/cards/card-theme';
@@ -146,9 +147,12 @@ const STOPS = [
   ['k', 'Text and icons on white'],
 ] as const;
 
-const HUES = DECK.map((card) => ({ hue: card.slug, name: card.title, ...paletteOf(card.colour) }));
-/** The card whose colour this page wears until another is pressed. */
-const DEFAULT_HUE = HUES.find((item) => item.hue === 'interruptible-motion') ?? HUES[0];
+/** The colour the page starts on, the same one it wears by default. */
+const TRY_CARD = DECK.find((card) => card.slug === 'interruptible-motion') ?? DECK[0];
+const TRY = paletteOf(TRY_CARD.colour);
+const TRY_CHECKS = colourChecks(TRY.c).filter((check) => check.listed);
+/** Every card's colour, so a colour being tried can be told apart from them. */
+const TRY_DECK = JSON.stringify(DECK.map((card) => ({ name: card.title, colour: paletteOf(card.colour).c })));
 
 const TYPE = [
   { token: '--fs-display', sample: 'Card not in deck.', weight: 700, tracking: '-0.03em' },
@@ -345,44 +349,62 @@ const jsonLd = {
         <p>Dark felt outside, light windows inside, and one colour for each card.</p>
       </div>
 
-      <div class="pm-panel dl-panel">
+      <div
+        class="pm-panel dl-panel"
+        data-dl-tried
+        style={`--c:${TRY.c};--hi:${TRY.hi};--lo:${TRY.lo};--k:${TRY.k};`}
+      >
         <h3>Card colours</h3>
         <p class="dl-note">
-          Every card chooses its own colour. Any colour will do that is vivid, since grey is
-          the Without card, neither very light nor very dark, and unlike every other card’s.
-          Its highlight, its shade and its stop for text on white are worked out from that one
-          colour. The colour identifies the card; its finish says which category it belongs
-          to. Press a colour to tint this page with it.
+          Every card chooses its own colour, any colour that keeps the rules below. Its
+          highlight, its shade and its stop for text on white are worked out from that one
+          colour. The colour identifies the card; its finish says which category it belongs to.
+          Try one: the page wears it while it keeps the rules.
         </p>
-        <div class="dl-hues" role="group" aria-label="Card colour" data-dl-hues>
-          {
-            HUES.map((item) => (
-              <button
-                type="button"
-                class="dl-hue"
-                aria-pressed={item === DEFAULT_HUE ? 'true' : 'false'}
-                data-dl-hue={item.hue}
-                data-c={item.c}
-                data-hi={item.hi}
-                data-lo={item.lo}
-                data-k={item.k}
-                style={`--c:${item.c};--hi:${item.hi};--lo:${item.lo};--k:${item.k};`}
-              >
-                <span class="dl-hue-card" aria-hidden="true"><i /></span>
-                <span class="dl-hue-name">{item.name}</span>
-                <span class="dl-hue-card-name">{item.c}</span>
-              </button>
-            ))
-          }
+        <div class="dl-try" data-dl-try data-deck={TRY_DECK}>
+          <span class="dl-hue-card dl-try-card" aria-hidden="true"><i /></span>
+          <div class="dl-try-body">
+            <label class="dl-try-label" for="dl-try-hex">Try a colour</label>
+            <div class="dl-try-field">
+              <input class="dl-try-swatch" type="color" value={TRY.c} aria-label="Pick a colour" data-dl-swatch />
+              <input
+                class="dl-try-hex"
+                id="dl-try-hex"
+                type="text"
+                value={TRY.c}
+                maxlength="7"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-describedby="dl-try-verdict"
+                data-dl-hex
+              />
+            </div>
+            <p class="dl-try-verdict" id="dl-try-verdict" role="status" data-dl-verdict>The colour of {TRY_CARD.title}.</p>
+            <ul class="dl-try-checks" aria-label="Rules for a card’s colour" data-dl-checks>
+              {
+                TRY_CHECKS.map((check) => (
+                  <li data-ok={String(check.ok)}>
+                    {check.rule}
+                    <span class="vh">{check.ok ? ': kept' : ': broken'}</span>
+                  </li>
+                ))
+              }
+              <li data-ok="true">
+                Unlike every other card’s colour
+                <span class="vh">: kept</span>
+              </li>
+            </ul>
+          </div>
         </div>
-        <ul class="dl-stops" aria-label="The four stops of the selected colour">
+        <ul class="dl-stops" aria-label="The four stops of the colour being tried">
           {
             STOPS.map(([stop, role]) => (
               <li class="dl-token">
-                <span class="dl-swatch" style={`background:var(--card-${stop});`} />
+                <span class="dl-swatch" style={`background:var(--${stop});`} />
                 <span class="dl-token-name">{role}</span>
                 <span class="dl-token-value">
-                  --card-{stop} <span data-dl-stop={stop}>{DEFAULT_HUE[stop]}</span>
+                  --card-{stop} <span data-dl-stop={stop}>{TRY[stop]}</span>
                 </span>
               </li>
             ))
@@ -461,7 +483,7 @@ const jsonLd = {
       <ul class="dl-rules dl-note">
         <li>On a window, text and icons in the card’s colour use the k stop. It is the only one that clears 4.5:1 on white.</li>
         <li>Selected is white on the mat and tinted in a window. Nothing else uses those two looks.</li>
-        <li>Green and red are for results only. They never decorate.</li>
+        <li>A card may be any colour that keeps the rules, red and green included. In a window, green and red signals are for results only, and a result always says what happened in words, so it never rests on colour alone.</li>
         <li>Grey belongs to the Without card. No card colour is grey.</li>
       </ul>
     </section>
@@ -772,7 +794,7 @@ const jsonLd = {
           <h3>Window kit</h3>
           <ul class="dl-rules">
             <li>Flat. Solid fills and 1 px lines. No gradients, glows or raised edges.</li>
-            <li>One solid button in the card’s colour per window, for the action the detail is about. Red is only for deleting.</li>
+            <li>One solid button in the card’s colour per window, for the action the detail is about, whatever that colour is. A button that deletes says Delete; the danger style backs up its label and never replaces it.</li>
             <li>Selected is tinted: the card’s colour as text, over a soft fill of the same colour.</li>
             <li>A well groups items that belong together: a toolbar, a list, a set of tiles.</li>
             <li>A meter makes a hidden state visible. A count is a value the demo measured.</li>

@@ -1,11 +1,14 @@
 /**
  * Design language page controller:
  * - Sample controls (pills, segmented switch, toggles, tray slider)
- * - Card colour picker that re-tints the whole page
+ * - A field that tries any colour against the rules for a card's colour, and tints the page
+ *   with it while it keeps them
  * - Curve playback and voice previews
- * - Pointer-tracked and ambient foil on the sample cards, at rest when the page is not in use
+ * - Foil on the sample cards, lit by a lamp at the pointer
  */
 
+import { colourChecks, nearestCard, paletteOf, tooAlike } from '../cards/card-theme';
+import { isHex } from '../cards/colour';
 import { onActivity, touchActivity } from './activity';
 import { playTactile, type Voice } from './tactile-audio';
 
@@ -48,21 +51,6 @@ export function mountLanguage(): void {
       const voice = target.closest<HTMLElement>('[data-dl-voice]');
       if (voice) {
         playTactile(voice, voice.dataset.dlVoice as Voice);
-        return;
-      }
-
-      const hue = target.closest<HTMLElement>('[data-dl-hue]');
-      if (hue && mat) {
-        for (const stop of ['c', 'hi', 'lo', 'k'] as const) {
-          const value = hue.dataset[stop] ?? '';
-          mat.style.setProperty(`--card-${stop}`, value);
-          const label = root.querySelector(`[data-dl-stop="${stop}"]`);
-          if (label) label.textContent = value;
-        }
-        root.querySelectorAll('[data-dl-hue]').forEach((btn) => {
-          btn.setAttribute('aria-pressed', String(btn === hue));
-        });
-        playTactile(hue, 'card-flick');
         return;
       }
 
@@ -109,6 +97,85 @@ export function mountLanguage(): void {
     },
     { signal },
   );
+
+  // --- Trying a colour for a card ---
+  const tried = root.querySelector<HTMLElement>('[data-dl-tried]');
+  const tryBox = root.querySelector<HTMLElement>('[data-dl-try]');
+  const hexInput = root.querySelector<HTMLInputElement>('[data-dl-hex]');
+  const swatch = root.querySelector<HTMLInputElement>('[data-dl-swatch]');
+  const verdict = root.querySelector<HTMLElement>('[data-dl-verdict]');
+  const checkList = root.querySelector<HTMLElement>('[data-dl-checks]');
+  if (tried && tryBox && hexInput && swatch && verdict && checkList) {
+    let deck: { name: string; colour: string }[] = [];
+    try {
+      deck = JSON.parse(tryBox.dataset.deck ?? '[]');
+    } catch {
+      deck = [];
+    }
+
+    const say = (text: string) => {
+      if (verdict.textContent !== text) verdict.textContent = text;
+    };
+
+    const rule = (text: string, ok: boolean) => {
+      const li = document.createElement('li');
+      li.dataset.ok = String(ok);
+      const state = document.createElement('span');
+      state.className = 'vh';
+      state.textContent = ok ? ': kept' : ': broken';
+      li.append(text, state);
+      return li;
+    };
+
+    const tryColour = (raw: string) => {
+      const value = raw.trim().replace(/^#?/, '#').toLowerCase();
+      tried.classList.toggle('is-unreadable', !isHex(value));
+      if (!isHex(value)) {
+        say('Type six hex digits, like #3a7bd5.');
+        return;
+      }
+      if (swatch.value !== value) swatch.value = value;
+
+      const palette = paletteOf(value);
+      for (const stop of ['c', 'hi', 'lo', 'k'] as const) {
+        tried.style.setProperty(`--${stop}`, palette[stop]);
+        const label = root.querySelector(`[data-dl-stop="${stop}"]`);
+        if (label) label.textContent = palette[stop];
+      }
+
+      const checks = colourChecks(value).filter((check) => check.listed);
+      const own = deck.find((card) => card.colour.toLowerCase() === value);
+      const others = deck.filter((card) => card !== own);
+      const near = nearestCard(value, others);
+      const alike = near !== null && tooAlike(value, near.card.colour);
+      checkList.replaceChildren(
+        ...checks.map((check) => rule(check.rule, check.ok)),
+        rule(alike && near ? `Unlike every other card’s colour: too close to ${near.card.name}` : 'Unlike every other card’s colour', !alike),
+      );
+
+      const broken = checks.filter((check) => !check.ok).length;
+      if (broken) {
+        say(`Won’t do for a card: it breaks ${broken === 1 ? 'a rule' : `${broken} rules`}.`);
+        return;
+      }
+      if (mat) {
+        for (const stop of ['c', 'hi', 'lo', 'k'] as const) mat.style.setProperty(`--card-${stop}`, palette[stop]);
+      }
+      if (own) say(`The colour of ${own.name}.`);
+      else if (alike && near) say(`Readable, but too close to ${near.card.name} to tell the two cards apart.`);
+      else say('Fits. The page is wearing it.');
+    };
+
+    hexInput.addEventListener('input', () => tryColour(hexInput.value), { signal });
+    swatch.addEventListener(
+      'input',
+      () => {
+        hexInput.value = swatch.value;
+        tryColour(swatch.value);
+      },
+      { signal },
+    );
+  }
 
   // --- Foil on the sample cards ---
   const rmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
