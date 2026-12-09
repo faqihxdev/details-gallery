@@ -87,11 +87,17 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
     let top = 0;
     let right = 0;
     let under = 0;
-    if (rail && scrollable && style && host) {
+    // The track keeps clear of what stands over the content at either end: the bar above,
+    // and the row of pills or sections a phone keeps at its foot (mat.css).
+    if (rail && scrollable && isDocument) {
+      const page = getComputedStyle(el);
+      top = parseFloat(page.scrollPaddingTop) || 0;
+      under = top + (parseFloat(page.scrollPaddingBottom) || 0);
+    } else if (rail && scrollable && style && host) {
       const a = el.getBoundingClientRect();
       const b = host.getBoundingClientRect();
-      under = parseFloat(style.scrollPaddingTop) || 0;
-      top = a.top - b.top + under;
+      under = (parseFloat(style.scrollPaddingTop) || 0) + (parseFloat(style.scrollPaddingBottom) || 0);
+      top = a.top - b.top + (parseFloat(style.scrollPaddingTop) || 0);
       right = b.right - a.right;
     }
     seen = { pos, view, full, scrollable, top, right, under };

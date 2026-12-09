@@ -217,6 +217,12 @@ body {
     padding-block: 12px calc(var(--stitch-in) + 20px);
   }
 
+  /* The pills cover the foot of the screen: a focused card scrolls clear of them, and so
+     does the scroll rail (scroll.ts). */
+  html:has(.pm-bar-deck) {
+    scroll-padding-bottom: 76px;
+  }
+
   body:has(.pm-bar-deck) .pm-edge-bottom {
     height: 136px;
     background: linear-gradient(transparent, var(--mat-bg) 62%);
@@ -319,6 +325,10 @@ body {
 
   .pm-bar.pm-bar-page:has(.pm-sections) {
     z-index: 66;
+  }
+
+  html:has(.pm-sections) {
+    scroll-padding-bottom: 76px;
   }
 
   body:has(.pm-sections) .pm-edge-bottom {
