@@ -463,7 +463,7 @@
 }
 
 /* 6. Undo over confirm */
-.pm-mini.m6 { --dur: 6.6s; }
+.pm-mini.m6 { --dur: 6.6s; --still: 0.48; }
 .pm-mini.m6 .row {
   left: 1.9em;
   width: 14em;
@@ -1804,14 +1804,15 @@
   96%, 100% { transform: translate(6.4em, 7.6em); }
 }
 
-/* Under reduced motion each miniature holds one frame from the middle of its story. It keeps
-   its own length, which base.css would cut to nothing, so there is a middle to hold. */
+/* Under reduced motion each miniature holds one frame from the middle of its story: --still,
+   a fraction of the loop, where the default does not show the detail. It keeps its own
+   length, which base.css would cut to nothing, so there is a middle to hold. */
 @media (prefers-reduced-motion: reduce) {
   .pm-mini *,
   .pm-mini *::before,
   .pm-mini *::after {
     animation-duration: var(--dur) !important;
     animation-play-state: paused !important;
-    animation-delay: calc(var(--dur) * -0.62) !important;
+    animation-delay: calc(var(--dur) * var(--still, 0.62) * -1) !important;
   }
 }
