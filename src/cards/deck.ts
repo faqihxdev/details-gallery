@@ -23,6 +23,11 @@ import { meta as imeSafeEnter } from './ime-safe-enter/meta';
 import { meta as timeoutWarnings } from './timeout-warnings/meta';
 import { meta as hoverablePopovers } from './hoverable-popovers/meta';
 import { meta as steadyCaret } from './steady-caret/meta';
+import { meta as editableSuggestions } from './editable-suggestions/meta';
+import { meta as editInPlace } from './edit-in-place/meta';
+import { meta as softLimits } from './soft-limits/meta';
+import { meta as scrollSafeNumbers } from './scroll-safe-numbers/meta';
+import { meta as typeToSelect } from './type-to-select/meta';
 
 /**
  * Deck order: Cost plus Neglect, highest first, as ranked in docs/card-scores.md. Within a
@@ -37,6 +42,8 @@ export const DECK: readonly CardMeta[] = [
   timeoutWarnings,
   hoverablePopovers,
   steadyCaret,
+  editableSuggestions,
+  editInPlace,
   safeTriangle,
   undoOverConfirm,
   patientValidation,
@@ -44,6 +51,9 @@ export const DECK: readonly CardMeta[] = [
   oneTimeCodes,
   enabledSubmit,
   stillCarousels,
+  softLimits,
+  scrollSafeNumbers,
+  typeToSelect,
   busyButtons,
   interruptibleMotion,
   delayedSpinners,

@@ -111,6 +111,26 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
     cls: 'm23',
     html: '<div class="sur post"><i class="av"></i><i class="nm"></i><i class="tm"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i></div><i class="br"></i><div class="sur pop"><i class="pa"></i><b class="fb"></b><i class="pn"></i><i class="pm"></i><i class="pc"></i></div><i class="gr"><b></b></i><div class="cur"></div>',
   },
+  'editable-suggestions': {
+    cls: 'm25',
+    html: '<div class="sur fld"><i class="gl"></i><i class="tx"></i><i class="cp"></i><i class="wm"></i><i class="caret"></i></div><div class="sur lst"><i class="r r1"></i><i class="r r2"></i><i class="r r3"></i><i class="r r4"></i></div><i class="ok"></i><b class="sur key"></b>',
+  },
+  'edit-in-place': {
+    cls: 'm26',
+    html: '<div class="sur pg"><i class="hd"></i><i class="row r1"><b class="k"></b><b class="v"></b><b class="nv"></b><b class="c"></b></i><i class="ed"><b class="k"></b><b class="f"><u class="tx"></u><u class="caret"></u></b><b class="cn"></b><b class="sv"></b></i><i class="row r2"><b class="k"></b><b class="v"></b><b class="c"></b></i><i class="row r3"><b class="k"></b><b class="v"></b><b class="c"></b></i><i class="ring"></i></div><div class="cur"></div>',
+  },
+  'soft-limits': {
+    cls: 'm27',
+    html: '<i class="lab"></i><i class="lim"></i><div class="sur fld"><i class="mk"></i><i class="tx t1"></i><i class="tx t2"></i><i class="tx t3"></i><i class="tx t4"></i><i class="cov"></i><i class="cut"></i><i class="caret"></i></div><i class="dot"></i><i class="cnt"></i><i class="ok"></i><b class="btn"></b><div class="cur"></div>',
+  },
+  'scroll-safe-numbers': {
+    cls: 'm28',
+    html: '<div class="sur frm"><div class="ct"><i class="l l1"></i><i class="f f1"><b></b></i><i class="l l2"></i><i class="f f2"><b></b><u class="ok"></u></i><i class="l l3"></i><i class="f f3"><b></b></i><i class="sep"></i><i class="tl"></i><i class="tv"></i><b class="btn"></b></div></div><b class="whl"></b><div class="cur"></div>',
+  },
+  'type-to-select': {
+    cls: 'm29',
+    html: '<div class="sur fld"><i class="ph"></i><i class="chev"></i></div><div class="sur pop"><i class="hl"></i><div class="rows"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="p1"><b></b></i><i></i><i class="p2"><b></b></i><i class="on"><b></b></i><i></i><i></i></div></div><b class="sur k k1"></b><b class="sur k k2"></b><b class="sur k k3"></b>',
+  },
   'steady-caret': {
     cls: 'm24',
     html: '<i class="lab"></i><div class="sur fld"><div class="txt"><i class="g a"></i><i class="g b"></i><i class="cm"></i><i class="g five"></i><i class="g seven"></i><i class="g c"></i><i class="g d"></i><i class="caret"><b class="tag"></b></i></div></div><i class="sur k k1"><b></b></i><i class="sur k k7"><b></b></i><div class="cur"></div>',
