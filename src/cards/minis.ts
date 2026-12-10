@@ -69,7 +69,7 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
   },
   'scroll-memory': {
     cls: 'm13',
-    html: `<div class="sur pg"><div class="rows">${'<i></i>'.repeat(6)}<i class="on"></i>${'<i></i>'.repeat(3)}</div><u class="thumb"></u><div class="det"><b class="bk"></b><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div></div><div class="cur"></div>`,
+    html: `<div class="sur pg"><div class="rows">${'<i><b></b><b></b></i>'.repeat(6)}<i class="on"><b></b><b></b></i>${'<i><b></b><b></b></i>'.repeat(3)}</div><u class="thumb"></u><div class="det"><b class="bk"></b><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div></div><div class="cur"></div>`,
   },
   'latest-results': {
     cls: 'm14',
@@ -93,7 +93,7 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
   },
   'still-carousels': {
     cls: 'm19',
-    html: '<div class="sur vw"><div class="strip"><i class="s s1"><b></b></i><i class="s s2"><b></b></i><i class="s s3"><b></b></i></div></div><div class="dots"><i></i><i></i><i></i></div><b class="nx"></b><div class="cur"></div>',
+    html: '<div class="sur vw"><div class="strip"><i class="s s1"><b></b><u></u></i><i class="s s2"><b></b><u></u></i><i class="s s3"><b></b><u></u></i></div></div><div class="dots"><i></i><i></i><i></i></div><b class="nx"></b><div class="cur"></div>',
   },
   'kept-drafts': {
     cls: 'm20',

@@ -13,6 +13,6 @@ A detail gets a card only if it reads intent or gives feedback (`/docs#choosing`
 2. `src/cards/<slug>/Demo.svelte`: the Without and With pair, and the components it uses.
 3. `src/cards/deck.ts`: import the meta and place it in `DECK`.
 4. `src/pages/details/<slug>.astro`: `CardPage` around the Demo.
-5. The deck miniature: an entry in `src/cards/minis.ts` and a CSS loop in `src/styles/minis.css` with its `--dur`. Reduced motion shows the frame at 62% of the loop. If that frame does not show the detail, set `--still` to the fraction that does.
+5. The deck miniature: an entry in `src/cards/minis.ts` and a CSS loop in `src/styles/minis.css` with its `--dur`. Reduced motion shows the frame at 62% of the loop. If that frame does not show the detail, set `--still` to the fraction that does. Draw it from the parts in Miniatures on `/design-language#shape`: text lines, typed characters, carets and bars are elements with round ends, never a `linear-gradient` stripe, and an icon is one SVG path.
 
 `pnpm build` names anything missing, and any colour too close to another card's.

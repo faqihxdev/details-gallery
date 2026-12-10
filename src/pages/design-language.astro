@@ -579,6 +579,19 @@ const jsonLd = {
           <p>A dashed outline on the mat is a slot: where a card sits, or where one is missing. Dashed inside a window is an overlay drawn to explain the detail.</p>
         </div>
       </div>
+
+      <div class="pm-panel dl-panel">
+        <h3>Miniatures</h3>
+        <p>The loop in a deck card’s window is drawn from the same few parts on every card, so the deck reads as one set.</p>
+        <ul class="dl-rules">
+          <li>A surface is white with a 1 px line and a soft shadow, and 0.7 em corners. A part inside it has smaller corners, so the curves nest.</li>
+          <li>Text is a line with round ends: grey for body, dark for a heading, the card’s colour for the thing that changes.</li>
+          <li>Typed characters are short rounded blocks, and the caret is a thin bar in the card’s colour with round ends.</li>
+          <li>Tracks, fills and countdowns have round ends. Nothing in a miniature has a square corner.</li>
+          <li>An icon is one drawn path with round caps and joins, so its parts cannot drift apart.</li>
+          <li>Where a pointer appears it is the same arrow on every card. A loop runs about 5 to 7 seconds, and under reduced motion it holds the frame that shows the detail.</li>
+        </ul>
+      </div>
     </section>
 
     <section class="dl-section" id="finishes" aria-labelledby="h-finishes">
@@ -862,7 +875,7 @@ const jsonLd = {
           <h3>The bar</h3>
           <ul class="dl-rules">
             <li>The deck’s bar holds the wordmark, the filters and three icon controls: search, layout and sound. Each icon keeps its name for screen readers and as a tooltip.</li>
-            <li>The wordmark opens the menu of the site’s other pages. Elsewhere Pages, beside Back to deck, opens it with the open page’s sections listed under it. Resting the pointer on either opens it too.</li>
+            <li>The wordmark opens the menu of the site’s other pages. Elsewhere Pages, beside Back to deck, opens it with the open page’s sections listed under it. Resting the pointer on Pages opens it too. The wordmark waits for a click, since it sits where Back to deck was and the pointer often arrives on it.</li>
             <li>Search opens into a field. When typing pauses, the deck re-deals to the cards that match, and the best match sits raised, ready for Enter.</li>
             <li>On a card page the cards either side in the deck are linked beside the title, and the two links keep their place from card to card.</li>
             <li>Opening a control never moves the ones beside it.</li>
