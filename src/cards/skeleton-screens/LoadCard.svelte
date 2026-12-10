@@ -120,7 +120,7 @@
           class:is-error={shift !== null && shift > 0}
         >
           {#if shift === null}
-            <span class="vh">Measuring</span><span aria-hidden="true">—</span>
+            <span class="vh">Measuring</span><span aria-hidden="true">–</span>
           {:else}
             {shift} px
           {/if}

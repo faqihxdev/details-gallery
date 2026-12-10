@@ -24,32 +24,35 @@ import { meta as timeoutWarnings } from './timeout-warnings/meta';
 import { meta as hoverablePopovers } from './hoverable-popovers/meta';
 import { meta as steadyCaret } from './steady-caret/meta';
 
-/** Deck order: the details people are least likely to have met come first. */
+/**
+ * Deck order: Cost plus Neglect, highest first, as ranked in docs/card-scores.md. Within a
+ * total, the detail nearer Cost 4, Neglect 4 comes first, then the higher Cost.
+ */
 export const DECK: readonly CardMeta[] = [
-  safeTriangle,
-  tooltipWarmup,
-  imeSafeEnter,
-  dragDeadZone,
-  interruptibleMotion,
-  steadyCaret,
   generousHitTargets,
-  undoOverConfirm,
-  hoverablePopovers,
-  optimisticUpdates,
   forgivingInputs,
-  keptDrafts,
-  skeletonScreens,
-  anchoredMotion,
-  patientValidation,
-  busyButtons,
-  timeoutWarnings,
-  scrollMemory,
-  latestResults,
-  delayedSpinners,
   focusReturn,
+  keptDrafts,
+  imeSafeEnter,
+  timeoutWarnings,
+  hoverablePopovers,
+  steadyCaret,
+  safeTriangle,
+  undoOverConfirm,
+  patientValidation,
+  scrollMemory,
   oneTimeCodes,
   enabledSubmit,
   stillCarousels,
+  busyButtons,
+  interruptibleMotion,
+  delayedSpinners,
+  dragDeadZone,
+  skeletonScreens,
+  latestResults,
+  tooltipWarmup,
+  optimisticUpdates,
+  anchoredMotion,
 ];
 
 export function getCard(slug: string): CardMeta | undefined {

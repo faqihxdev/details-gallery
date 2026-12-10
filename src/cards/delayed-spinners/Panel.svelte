@@ -225,7 +225,7 @@
       {#if delayed && plan}
         <span class="vh">{'Load '}</span>{time(plan.load)}
       {:else}
-        <span class="vh">No load yet</span><span aria-hidden="true">—</span>
+        <span class="vh">No load yet</span><span aria-hidden="true">–</span>
       {/if}
     </span>
   </div>
