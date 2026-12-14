@@ -1,12 +1,20 @@
 # Card scores
 
-## The gate
+## The tests
 
-A detail gets a card only if it closes a gap between what a person means and what the app does, in one of two ways:
+A detail gets a card only if it passes all four tests, the same ones as `/docs#choosing`:
+1. **You can see it.** Without and With look or feel different on screen. A stand-in is fine: a drawn hand for reach, a shown keyboard, a sound. A difference only in the code or a screen reader fails.
+2. **It is not obvious.** Someone building the screen would not think of it unprompted. "Let people type the date" fails.
+3. **Good products miss it.** Neglect 1 fails.
+4. **It fits in a card.** One screen and one person, with no server and no long setup.
+
+Any kind passes: intent, feedback, layout, polish, words, speed, touch, sound, a missing feature. Contested details pass, with the disagreement in the notes. Intent and Feedback are the kinds in the deck so far:
 - **Intent**: the same input could mean two things, and the app acts on the one the person meant. Safe triangle is the model: a pointer crossing another item could mean "open that" or "I am passing through to the submenu".
 - **Feedback**: the app shows what it is doing, honestly and at the moment it helps.
 
-Details that make an app usable by everyone, or make it work at all, fail the gate. Every card's demo and accessibility notes should already get them right.
+The floor (`ACCESS` in `src/docs/site.ts`) is checked on every card, and a floor item can still get a card of its own when it passes.
+
+The owner's calls on borderline examples (2026-12-14) are marked in "Added by the four tests" and "Left out" below. Match new candidates against them.
 
 ## The axes
 
@@ -60,7 +68,7 @@ Losing work scores 4 when an ordinary action loses it (a reload, Back, a timeout
 
 ## Candidates
 
-Opus 5.5, Gemini 4 Neon and Astra 6.2 each proposed 30 details on their own. Merged, that came to 62, and 39 pass the gate; 10 of them are now in the deck. The scores are the final ones, set against the same anchors as the deck. After the family come the models that proposed the detail, with their scores as Cost·Neglect. Within a score, details more models proposed come first. "Fit" flags a detail that would make an awkward card.
+Opus 5.5, Gemini 4 Neon and Astra 6.2 each proposed 30 details on their own. Merged, that came to 62, and 39 passed the first test, intent or feedback. 10 of them are now in the deck, and Release to act fails the four tests. The scores are the final ones, set against the same anchors as the deck. After the family come the models that proposed the detail, with their scores as Cost·Neglect. Within a score, details more models proposed come first. "Fit" flags a detail that would make an awkward card.
 
 1. **Focus after delete** (Cost 4, Neglect 4; Intent; Opus 4·4): when a row is deleted, focus moves to the next row, or the previous one if it was last, instead of falling to the page. No library does it for you. [Adrian Roselli](https://adrianroselli.com/2023/08/where-to-put-focus-when-deleting-a-thing.html), [Lightning Design System](https://lightningdesignsystem.com/accessibility/guidelines/global-focus). Fit: Focus return already shows it, after Delete in its dialog.
 2. **Patient toasts** (Cost 3, Neglect 3; Feedback; Opus 3·3, Gemini 4·3, Astra 2·3): a toast's timer pauses while it is hovered or focused, and errors wait to be closed. [MUI Snackbar](https://mui.com/material-ui/react-snackbar/) does neither by default. Fit: Undo over confirm already shows the pause.
@@ -90,39 +98,46 @@ Opus 5.5, Gemini 4 Neon and Astra 6.2 each proposed 30 details on their own. Mer
 26. **No click-through** (Cost 2, Neglect 3; Intent; Opus 2·3): the click that closes a menu does not also press what is underneath. Fit: some teams prefer click-through, so it is contested.
 27. **Steady accordions** (Cost 2, Neglect 3; Intent; Opus 2·4): when a long section above closes, the header just clicked stays under the pointer. Judgement, not checked.
 28. **Enter key hints** (Cost 1, Neglect 4; Feedback; Opus 1·4): the phone keyboard's Enter says Search, Next or Send. [MDN enterkeyhint](https://developer.mozilla.org/docs/Web/HTML/Global_attributes/enterkeyhint)
-29. **Release to act** (Cost 3, Neglect 1; Intent; Astra 3·1): a button acts on release, so sliding off it cancels. Native buttons do it ([WCAG G212](https://www.w3.org/WAI/WCAG22/Techniques/general/G212))
+## Added by the four tests
 
-## Left out by the gate
+The intent-or-feedback test left these out. They pass the four tests, so they are candidates now. "Owner" marks the owner's own call; the rest were sorted by the tests.
 
-These matter, but none of them is about reading intent or giving feedback. Scores are kept for reference.
-
-**Access**: lets more people use the app at all.
-- **Keyboard reordering** (4·4): anything draggable can also be moved with the keyboard or a Move button.
+**Scored**, with the first round's Cost·Neglect. Kind and sources still to be filled in.
+- **Keyboard reordering** (4·4; owner): anything draggable can also be moved with the keyboard or a Move button.
+- **Focus rings** (4·3; owner): keyboard focus always shows a clear ring.
+- **Linked labels** (4·3; owner): clicking a checkbox's text ticks it.
 - **Unobscured focus** (4·3): a control focused behind a sticky header scrolls into view.
 - **Actions without hover** (4·3): hover-only row actions also appear on focus and on touch screens.
 - **Hidden means unfocusable** (4·3): a closed menu's links leave the Tab order.
-- **Focus rings** (4·3): keyboard focus always shows a clear ring.
-- **Reduced motion** (4·3): large motion becomes fades when the system asks for less.
-- **Skip link** (3·4): the first Tab offers "Skip to content".
-- **Password paste** (4·2): password fields never block paste.
-- **Roving focus** (2·3): a toolbar is one Tab stop, with the arrow keys inside it.
-
-**Right element**: using the element the platform already provides.
-- **Linked labels** (4·3): clicking a checkbox's text ticks it.
-- **Real links** (3·3): anything that goes to a page is a link.
-- **Real buttons** (4·2): anything clickable that is not a link is a button.
-
-**Capability**: a missing feature rather than a misread one.
-- **Manual entry** (4·3): people can type an answer a lookup cannot find.
-- **Type the date** (3·3): a date field takes a typed date.
+- **Skip link** (3·4; owner): the first Tab offers "Skip to content".
+- **Real links** (3·3; owner): anything that goes to a page is a link, so Cmd-click and Copy link work.
+- **Resumable uploads** (3·3; owner): a broken upload carries on from where it stopped.
+- **Keyboard-aware sheets** (3·3; owner): a bottom sheet rises with the phone keyboard.
 - **Slider precision** (3·3): a slider gives room where values cluster.
+- **Real buttons** (4·2): anything clickable that is not a link is a button, so Tab and Enter reach it.
+- **Edge-aware popovers** (3·2; owner): a menu near the screen's edge flips to stay visible.
 - **Combined filters** (3·2): two values in one filter can be on together.
-- **Shift-click ranges** (2·3): Shift-click selects every row since the last click.
-
-**Robustness**: layout and engineering that keep the app working.
-- **Resumable uploads** (3·3): a broken upload carries on from where it stopped.
-- **Keyboard-aware sheets** (3·3): a bottom sheet rises with the phone keyboard.
-- **Edge-aware popovers** (3·2): a menu near the screen's edge flips to stay visible.
-- **Steady scrollbar** (2·3): opening a dialog does not shift the page sideways.
+- **Shift-click ranges** (2·3; owner): Shift-click selects every row since the last click.
+- **Steady scrollbar** (2·3; owner): opening a dialog does not shift the page sideways.
+- **No focus zoom** (2·3; owner): iOS does not zoom the page when a field is focused.
+- **Roving focus** (2·3): a toolbar is one Tab stop, with the arrow keys inside it.
 - **Growing text areas** (2·3): a text area grows with its text.
-- **No focus zoom** (2·3): iOS does not zoom the page when a field is focused.
+
+**Not scored yet**, all the owner's.
+- **Thumb reach**: on a phone, the main actions sit low and to the right, where a thumb reaches; left-handed use is in the notes. The demo draws the hand.
+- **Steady digits**: changing numbers use equal-width digits, so a timer or a price does not jitter.
+- **Balanced headings**: a two-line heading splits evenly instead of leaving one word on its own.
+- **Concentric corners**: a rounded box inside a rounded box has a smaller radius, so the gap stays even.
+- **Optical alignment**: an icon or a play triangle is nudged to look centred, not just measure centred.
+- **Specific button words**: a button says "Delete 3 files", not "OK".
+- **Prefetch on intent**: a link starts loading while the pointer rests on it, so the page opens at once.
+- **Haptics and sound**: a small buzz or click confirms a toggle or a drop on a phone.
+
+## Left out
+
+These fail one of the four tests. Scores are kept for reference.
+- **Reduced motion** (4·3; owner): Without and With look the same unless the system setting is on.
+- **Manual entry** (4·3; owner): obvious, and little to see.
+- **Type the date** (3·3; owner): obvious, and little to see.
+- **Password paste** (4·2; owner): obvious, and browsers allow paste unless a site blocks it.
+- **Release to act** (3·1): nearly every product gets it right, since native buttons do it ([WCAG G212](https://www.w3.org/WAI/WCAG22/Techniques/general/G212)).

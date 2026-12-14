@@ -67,11 +67,16 @@
   text-wrap: pretty;
 }
 
-.tx-prose ul {
+.tx-prose ul,
+.tx-prose ol {
   display: grid;
   gap: 6px;
   padding-left: 1.25em;
   list-style: disc;
+}
+
+.tx-prose ol {
+  list-style: decimal;
 }
 
 .tx-prose li::marker {

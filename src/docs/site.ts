@@ -25,7 +25,7 @@ export const PAGES: readonly DocLink[] = [
 
 /** The sections of /docs, in reading order. */
 export const DOC_SECTIONS = [
-  { id: 'choosing', title: 'How details are chosen', summary: 'Intent and feedback: the test a detail passes to become a card.' },
+  { id: 'choosing', title: 'How details are chosen', summary: 'The four tests a detail passes to become a card.' },
   { id: 'agents', title: 'For agents', summary: 'Every detail, and the accessibility floor, as a skill for coding agents.' },
 ] as const;
 
@@ -47,8 +47,8 @@ export interface AccessItem {
 }
 
 /**
- * The floor: what makes an interface usable by everyone. These are not cards, since they
- * neither read intent nor give feedback, and every card assumes them. The skill lists them.
+ * The floor: what makes an interface usable by everyone. Every card assumes them, and the
+ * skill lists them. One can still get a card of its own when it passes the four tests.
  */
 export const ACCESS: readonly AccessItem[] = [
   {

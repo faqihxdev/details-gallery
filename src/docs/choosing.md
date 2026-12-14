@@ -1,4 +1,11 @@
-Not every good practice becomes a card. A detail becomes a card when it closes a gap between what a person means and what the app does, and it does that in one of two ways.
+Not every good practice becomes a card. A detail becomes a card when it passes four tests.
+
+1. **You can see it.** Side by side, Without and With look or feel different on screen. A stand-in is fine where the screen cannot show it alone: a drawn hand for reach on a phone, a shown keyboard, a sound. A difference that lives only in the code, or only in a screen reader, is not enough.
+2. **It is not obvious.** Someone building the screen would not think of it unprompted. "Let people type the date" is too obvious to need a card.
+3. **Good products miss it.** If nearly every app already gets it right, often for free from the browser, a card teaches nothing.
+4. **It fits in a card.** One screen and one person, with no server and no long setup.
+
+Any kind of detail can pass: how input is read, what the app shows, layout, polish, words, speed, touch or sound. A detail that teams disagree on can pass too, with the disagreement in its notes.
 
 ### Intent
 
@@ -14,9 +21,9 @@ The app shows what it is doing, honestly and at the moment it helps.
 
 [Delayed spinners](/details/delayed-spinners) is the model. A spinner that flashes for a tenth of a second says nothing except that something flickered, so it waits before it appears, and once it appears it stays long enough to read. [Skeleton screens](/details/skeleton-screens) and [Optimistic updates](/details/optimistic-updates) work the same side of the gap.
 
-### What is not a card
+### The floor
 
-Some practices matter just as much but neither read intent nor give feedback. They make an app usable by everyone: focus you can see, real buttons, links and labels, a way to move things without dragging, less motion when someone asks for it. They are the floor rather than details, and every card assumes them. The [skill for agents](#agents) lists them as a checklist.
+Some practices make an app usable by everyone: focus you can see, real buttons, links and labels, a way to move things without dragging, less motion when someone asks for it. Every card assumes them, and the [skill for agents](#agents) lists them as a checklist. One of them can still get a card of its own when it passes the four tests.
 
 ### Which details come first
 

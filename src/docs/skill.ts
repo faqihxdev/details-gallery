@@ -2,7 +2,7 @@ import { DECK } from '@/cards/deck';
 import type { CardFamily } from '@/cards/types';
 import { ACCESS, DOC_SECTIONS, FAMILIES, PAGES } from './site';
 
-const FAMILY_ORDER: CardFamily[] = ['Intent', 'Feedback'];
+const FAMILY_ORDER = Object.keys(FAMILIES) as CardFamily[];
 
 /** /SKILL.md: every card and the Access floor, as a skill a coding agent can install. */
 export function skillMarkdown(site: URL): string {
