@@ -1,10 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { cubicOut } from 'svelte/easing';
+  import { Tween } from 'svelte/motion';
   import { playTactile } from '../../lib/tactile-audio';
   import {
+    PAD,
     PHONE,
     PHONE_LEFT,
     PIVOT,
+    REACH,
     REST,
     SCREEN_RECT,
     STILL,
@@ -42,9 +46,8 @@
   let stageEl: HTMLDivElement | undefined = $state();
   let rigEl: HTMLDivElement | undefined = $state();
   let phoneEl: HTMLDivElement | undefined = $state();
-  let thumbEl: SVGGElement | undefined = $state();
 
-  let thumb: ThumbPose = { ...REST };
+  const thumb = new Tween<ThumbPose>(REST, { easing: cubicOut });
   let phone: PhonePose = { ...STILL };
   let run = 0;
   let nextId = 100;
@@ -57,7 +60,35 @@
     y: PIVOT.y - PHONE.top,
   });
 
-  const thumbCss = (p: ThumbPose) => `translate(${PIVOT.x}px, ${PIVOT.y}px) rotate(${p.angle}deg) translateX(${p.out}px)`;
+  const art = $derived(thumbArt(thumb.current));
+
+  function thumbArt({ angle, out }: ThumbPose) {
+    const reach = (angle * Math.PI) / 180;
+    const x = PIVOT.x + (PAD + out) * Math.cos(reach);
+    const y = PIVOT.y + (PAD + out) * Math.sin(reach);
+
+    // Flex about the pad so the nail can turn without moving the point of contact.
+    const extension = out / (REACH.stretch - PAD);
+    const turn = angle - 19 + 18 * extension;
+    const tilt = (turn * Math.PI) / 180;
+    const c = Math.cos(tilt);
+    const s = Math.sin(tilt);
+
+    // The thumb is drawn along +x. Hold the wrist still in the stage as the thumb rotates.
+    const wrist = (u: number, v: number) => `${(u - x) * c + (v - y) * s} ${(v - y) * c - (u - x) * s}`;
+    return {
+      transform: `translate(${x} ${y}) rotate(${turn})`,
+      outline: `M${wrist(203, 340)}
+        C${wrist(220, 301)} -62 -21 -34 -19 C-21 -18 -17 -21 -7 -21
+        C10 -22 21 -14 21 -1 C21 12 14 17 4 18
+        C-10 19 -19 19 -26 22 Q-32 25 -40 23
+        C-52 20 -62 23 -75 28 Q-84 32 -95 29
+        C-110 25 ${wrist(298, 259)} ${wrist(298, 282)}
+        C${wrist(298, 301)} ${wrist(289, 315)} ${wrist(292, 340)}Z`,
+      shade: `M20 -6 C10 -23 -6 -14 -22 -14
+        C-71 -13 ${wrist(243, 293)} ${wrist(267, 345)} L${wrist(114, 365)} L26 -145Z`,
+    };
+  }
 
   function phoneCss(p: PhonePose) {
     const flip = left ? -1 : 1;
@@ -86,10 +117,8 @@
     );
   }
 
-  function moveThumb(to: ThumbPose, ms: number, easing = 'cubic-bezier(.3,.7,.3,1)') {
-    const from = thumbCss(thumb);
-    thumb = to;
-    return animate(thumbEl, from, thumbCss(to), ms, easing);
+  function moveThumb(to: ThumbPose, ms: number) {
+    return thumb.set(to, { duration: stillMotion() ? 0 : ms });
   }
 
   function movePhone(to: PhonePose, ms: number, easing = 'cubic-bezier(.45,0,.25,1)') {
@@ -171,6 +200,7 @@
     return () => {
       fit.disconnect();
       run += 1;
+      void thumb.set(REST, { duration: 0 });
       for (const anim of live) anim.cancel();
     };
   });
@@ -178,18 +208,16 @@
 
 <div class="tr-stage" bind:this={stageEl}>
   <div class="tr-rig" bind:this={rigEl}>
+    <svg class="tr-art" class:is-left={left} viewBox="0 0 320 320" aria-hidden="true">
+      <path class="tr-skin tr-shade" d="M121 268C141 205 184 149 224 171C244 182 251 193 261 212C277 242 293 258 291 333H151C129 324 119 305 121 268Z" />
+      <path class="tr-crease" d="M226 196Q248 198 255 217M233 204Q243 206 248 212" />
+    </svg>
     <div
       class="tr-phone"
       bind:this={phoneEl}
       style:left="calc(var(--u) * {phoneLeft})"
       style:transform-origin="calc(var(--u) * {origin.x}) calc(var(--u) * {origin.y})"
     >
-      <svg class="tr-fingers" class:is-left={left} viewBox="-40 0 240 306" aria-hidden="true">
-        <path
-          class="tr-skin"
-          d="M-11 144H40V170H-11A13 13 0 0 1 -11 144ZM-15 176H40V202H-15A13 13 0 0 1 -15 176ZM-13 208H40V234H-13A13 13 0 0 1 -13 208ZM-7 240H40V264H-7A12 12 0 0 1 -7 240Z"
-        />
-      </svg>
       <div class="tr-body">
       <div class="tr-screen">
         <i class="tr-notch" aria-hidden="true"></i>
@@ -224,6 +252,37 @@
         {/if}
       </div>
       </div>
+      <svg class="tr-fingers" class:is-left={left} viewBox="-40 0 240 306" aria-hidden="true">
+        <g class="tr-skin">
+          <path class="tr-shade" d="M0 127Q-33 154 -26 195L-18 230C-18 245 -14 262 0 271Z" />
+          <path d="M0 148C-11 148 -22 147 -26 138C-29 131 -28 123 -23 117L-14 106C-6 97 3 99 5 108C8 118 5 128 0 131Z" />
+          <path d="M0 189C-18 190 -34 184 -37 172C-39 164 -37 157 -32 152Q-19 140 -7 139C4 138 10 144 10 156C10 165 7 174 0 175Z" />
+          <path d="M0 227C-17 226 -27 222 -31 214C-35 206 -34 195 -29 191Q-20 183 -9 182C2 181 7 186 7 198C7 207 4 214 0 215Z" />
+          <path d="M0 261C-9 258 -17 252 -20 244C-23 237 -25 226 -17 222C-9 218 1 224 3 230C6 238 4 248 0 251Z" />
+        </g>
+        <path
+          class="tr-shade"
+          d="M0 130V139Q-9 137 -20 143Q-25 141 -26 135Q-19 139 -14 136Q-6 135 0 130Z
+             M0 174V183Q-11 179 -22 185Q-31 182 -35 175Q-23 181 -18 176Q-9 178 0 174Z
+             M0 214V223Q-10 217 -18 221Q-25 220 -29 215Q-22 218 -15 215Q-7 218 0 214Z
+             M0 250V260Q-11 255 -16 249Q-9 253 0 250Z"
+        />
+        <path
+          class="tr-crease"
+          d="M-20 118Q-15 121 -15 129M-22 122L-20 125
+             M-22 152Q-19 158 -20 166M-25 156L-25 161
+             M-19 192Q-17 199 -19 206M-22 197L-22 201
+             M-13 228Q-12 233 -14 238"
+        />
+        <path
+          class="tr-nail"
+          d="M-2 104C2 103 5 113 3 120Q1 124 -6 124C-11 123 -13 117 -12 113Q-10 107 -2 104Z
+             M4 146C8 147 9 162 5 165Q0 169 -9 167C-14 165 -15 155 -11 151Q-6 146 4 146Z
+             M2 189C6 190 5 204 2 206Q-3 209 -9 206C-14 204 -13 194 -10 191Q-6 188 2 189Z
+             M0 229Q4 230 2 242C-1 245 -7 243 -8 239Q-10 228 0 229Z"
+        />
+        <path class="tr-light" d="M-3 105Q2 112 1 122L3 120Q5 112 0 105ZM2 146Q6 154 3 166L5 165Q9 154 4 146ZM0 189Q3 197 0 207L2 206Q6 197 2 189Z" />
+      </svg>
     </div>
 
     {#if showZone}
@@ -255,18 +314,22 @@
     {/if}
 
     <svg class="tr-art tr-hand" class:is-left={left} viewBox="0 0 320 320" aria-hidden="true">
-      <defs>
-        <clipPath id={palmId}>
-          <path d="M-200 -200H298V270C306 282 309 305 307 330V520H-200Z" />
-        </clipPath>
-      </defs>
-      <g clip-path="url(#{palmId})">
-        <g class="tr-thumb" bind:this={thumbEl} style:transform={thumbCss(REST)}>
-          <path class="tr-skin" d="M-150 -16H102A16 16 0 0 1 102 16H-150Z" />
-          <path class="tr-nail" d="M89 -10H98A10 10 0 0 1 98 10H89A10 10 0 0 1 89 -10Z" />
+      <g class="tr-thumb" transform={art.transform}>
+        <defs>
+          <clipPath id={palmId}>
+            <path d={art.outline} />
+          </clipPath>
+        </defs>
+        <g clip-path="url(#{palmId})">
+          <rect x="-320" y="-320" width="640" height="640" fill="var(--skin)" />
+          <path class="tr-shade" d={art.shade} />
+          <path class="tr-light" d="M-79 21Q-61 15 -45 17Q-38 17 -31 19Q-27 16 -16 15C-32 14 -35 11 -43 13Q-56 13 -79 21" />
+          <path class="tr-crease" d="M-31 -4Q-28 4 -32 12M-35 1Q-34 6 -36 9M-62 -8Q-74 -9 -80 -16M-72 -6L-76 -7" />
+          <path class="tr-nail" d="M11 -7C5 -10 -8 -11 -14 -7C-19 -3 -18 9 -13 12C-7 15 8 14 13 11C16 8 16 -4 11 -7Z" />
+          <path class="tr-light" d="M9 -7Q15 1 10 12L13 11Q17 4 13 -5Z" />
         </g>
+        <path class="tr-skin" d={art.outline} fill-opacity="0" />
       </g>
-      <path class="tr-skin" d="M196 330C206 312 220 300 232 290C240 282 244 268 258 262C274 255 290 258 298 270C306 282 309 305 307 330Z" />
     </svg>
   </div>
 </div>
@@ -293,8 +356,9 @@
   /* Before the script measures the stage, the width alone sets the scale. */
   .tr-rig {
     --u: calc(100cqw / 320 * 0.94);
-    --skin: #b9c1ca;
-    --skin-line: #8d97a2;
+    --skin: #efbf9f;
+    --skin-line: #935f49;
+    --skin-shade: #da9e7e;
     position: absolute;
     left: 50%;
     bottom: 0;
@@ -319,22 +383,35 @@
   .tr-skin {
     fill: var(--skin);
     stroke: var(--skin-line);
-    stroke-width: 1.5;
+    stroke-width: 1.25;
     stroke-linejoin: round;
   }
 
-  .tr-nail {
-    fill: #dde2e7;
+  .tr-shade {
+    fill: var(--skin-shade);
   }
 
-  .tr-thumb {
-    transform-box: view-box;
-    transform-origin: 0 0;
+  .tr-light {
+    fill: #ffdfc5;
+  }
+
+  .tr-nail {
+    fill: #f9d5c4;
+    stroke: #bb8066;
+    stroke-width: 1;
+  }
+
+  .tr-crease {
+    fill: none;
+    stroke: #b57b60;
+    stroke-width: 1.2;
+    stroke-linecap: round;
   }
 
   /* The hand sits above the phone's floating button, so the thumb lands on it, not under it. */
   .tr-hand {
     z-index: 2;
+    filter: drop-shadow(0 3px 3px rgb(43 25 18 / 16%));
   }
 
   .tr-zone-easy,
@@ -413,6 +490,7 @@
 
   .tr-fingers {
     position: absolute;
+    pointer-events: none;
     left: calc(var(--u) * -40);
     top: 0;
     width: calc(var(--u) * 240);
@@ -580,6 +658,11 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .tr-thumb,
+    .tr-thumb path {
+      transition-property: none;
+    }
+
     .tr-new {
       transition: none;
     }
