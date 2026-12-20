@@ -169,6 +169,10 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
     cls: 'm33',
     html: '<div class="sur lst"><i class="row r1"><b class="nm"></b><b class="sb"></b><u class="ac"><b class="pin"></b><b class="bin"></b></u></i><i class="row r2"><b class="nm"></b><b class="sb"></b><u class="ac"><b class="pin"></b><b class="bin"></b></u></i><i class="row r3"><b class="nm"></b><b class="sb"></b><u class="ac"><b class="pin"></b><b class="bin"></b></u></i><i class="row r4"><b class="nm"></b><b class="sb"></b><u class="ac"><b class="pin"></b><b class="bin"></b></u></i><i class="ring g1"></i><i class="ring g2"></i></div><b class="sur key"></b><i class="tip"></i><div class="cur"></div>',
   },
+  'one-name-field': {
+    cls: 'm34',
+    html: '<i class="la"></i><i class="lb"></i><div class="sur fb"></div><div class="sur fa"><i class="tx"></i><i class="caret"></i></div><b class="btn"></b><i class="rl"></i><i class="rv"></i><i class="ok"></i><div class="cur"></div>',
+  },
 };
 
 export const hasMini = (slug: string): boolean => slug in MINIS_BY_SLUG;
