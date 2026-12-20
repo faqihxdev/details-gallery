@@ -28,6 +28,7 @@ import { meta as editInPlace } from './edit-in-place/meta';
 import { meta as softLimits } from './soft-limits/meta';
 import { meta as scrollSafeNumbers } from './scroll-safe-numbers/meta';
 import { meta as typeToSelect } from './type-to-select/meta';
+import { meta as thumbReach } from './thumb-reach/meta';
 
 /**
  * Deck order: Cost plus Neglect, highest first, as ranked in docs/card-scores.md. Within a
@@ -54,6 +55,7 @@ export const DECK: readonly CardMeta[] = [
   softLimits,
   scrollSafeNumbers,
   typeToSelect,
+  thumbReach,
   busyButtons,
   interruptibleMotion,
   delayedSpinners,

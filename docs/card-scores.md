@@ -8,9 +8,10 @@ A detail gets a card only if it passes all four tests, the same ones as `/docs#c
 3. **Good products miss it.** Neglect 1 fails.
 4. **It fits in a card.** One screen and one person, with no server and no long setup.
 
-Any kind passes: intent, feedback, layout, polish, words, speed, touch, sound, a missing feature. Contested details pass, with the disagreement in the notes. Intent and Feedback are the kinds in the deck so far:
+Any kind passes: intent, feedback, layout, polish, words, speed, touch, sound, a missing feature. Contested details pass, with the disagreement in the notes. Intent, Feedback and Layout are the kinds in the deck so far:
 - **Intent**: the same input could mean two things, and the app acts on the one the person meant. Safe triangle is the model: a pointer crossing another item could mean "open that" or "I am passing through to the submenu".
 - **Feedback**: the app shows what it is doing, honestly and at the moment it helps.
+- **Layout**: controls sit where hands and eyes can reach them, and stay there. Thumb reach is the model: a main action the thumb holding the phone cannot reach costs a shift of grip on every press.
 
 The floor (`ACCESS` in `src/docs/site.ts`) is checked on every card, and a floor item can still get a card of its own when it passes.
 
@@ -56,15 +57,16 @@ Losing work scores 4 when an ordinary action loses it (a reload, Back, a timeout
 18. **Soft limits** (Cost 3, Neglect 3; Feedback): a field that cuts a paste at its limit loses the end without a word; many forms use a bare `maxlength`. [GOV.UK character count](https://design-system.service.gov.uk/components/character-count/)
 19. **Scroll-safe numbers** (Cost 3, Neglect 3; Intent): scrolling past a focused number field changes its value unnoticed; most `type="number"` fields still do it. [GOV.UK](https://technology.blog.gov.uk/2020/02/24/why-the-gov-uk-design-system-team-changed-the-input-type-for-numbers/), [Carbon #11982](https://github.com/carbon-design-system/carbon/issues/11982)
 20. **Type to select** (Cost 3, Neglect 3; Intent): a custom select that ignores typing makes people arrow through a long list; many hand-built listboxes leave typeahead out. [APG listbox](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/)
-21. **Busy buttons** (Cost 4, Neglect 2; Intent): a second press can pay twice or post twice; most good products already guard against it.
-22. **Interruptible motion** (Cost 2, Neglect 4; Intent): a panel that finishes its run before reversing feels sluggish; most web animation cannot be reversed from its current speed, even in good products.
-23. **Delayed spinners** (Cost 2, Neglect 4; Feedback): a spinner flashing for a moment makes a fast action feel slow; most spinners appear at once.
-24. **Drag dead zone** (Cost 3, Neglect 2; Intent): a click that turns into a small drag can move something by accident; most drag libraries have a threshold, though some need it switched on.
-25. **Skeleton screens** (Cost 3, Neglect 2; Feedback): content that jumps as it loads leads to misclicks; most good products now hold the layout.
-26. **Latest results** (Cost 2, Neglect 3; Intent): stale results show only on a slow connection, but then they mislead; many hand-built search boxes do not cancel old requests.
-27. **Tooltip warmup** (Cost 2, Neglect 3; Intent): waiting again for every neighbouring tooltip is small friction; many tooltip libraries leave grouping out or off.
-28. **Optimistic updates** (Cost 2, Neglect 2; Feedback): waiting on the server for a like or a tick feels slow; most good products already update at once.
-29. **Anchored motion** (Cost 1, Neglect 3; Feedback): a menu that appears from nowhere is barely noticed; many menus simply fade in.
+21. **Thumb reach** (Cost 3, Neglect 3; Layout): a main action at the top of a phone screen means shifting the grip for every press; many apps still put it in the top bar. In 1,333 observations of people using a phone, 49% held it in one hand, and a third of those used the left thumb ([Steven Hoober](https://www.uxmatters.com/mt/archives/2013/02/how-do-users-really-hold-mobile-devices.php))
+22. **Busy buttons** (Cost 4, Neglect 2; Intent): a second press can pay twice or post twice; most good products already guard against it.
+23. **Interruptible motion** (Cost 2, Neglect 4; Intent): a panel that finishes its run before reversing feels sluggish; most web animation cannot be reversed from its current speed, even in good products.
+24. **Delayed spinners** (Cost 2, Neglect 4; Feedback): a spinner flashing for a moment makes a fast action feel slow; most spinners appear at once.
+25. **Drag dead zone** (Cost 3, Neglect 2; Intent): a click that turns into a small drag can move something by accident; most drag libraries have a threshold, though some need it switched on.
+26. **Skeleton screens** (Cost 3, Neglect 2; Feedback): content that jumps as it loads leads to misclicks; most good products now hold the layout.
+27. **Latest results** (Cost 2, Neglect 3; Intent): stale results show only on a slow connection, but then they mislead; many hand-built search boxes do not cancel old requests.
+28. **Tooltip warmup** (Cost 2, Neglect 3; Intent): waiting again for every neighbouring tooltip is small friction; many tooltip libraries leave grouping out or off.
+29. **Optimistic updates** (Cost 2, Neglect 2; Feedback): waiting on the server for a like or a tick feels slow; most good products already update at once.
+30. **Anchored motion** (Cost 1, Neglect 3; Feedback): a menu that appears from nowhere is barely noticed; many menus simply fade in.
 
 ## Candidates
 
@@ -123,15 +125,14 @@ The intent-or-feedback test left these out. They pass the four tests, so they ar
 - **Roving focus** (2·3): a toolbar is one Tab stop, with the arrow keys inside it.
 - **Growing text areas** (2·3): a text area grows with its text.
 
-**Not scored yet**, all the owner's.
-- **Thumb reach**: on a phone, the main actions sit low and to the right, where a thumb reaches; left-handed use is in the notes. The demo draws the hand.
-- **Steady digits**: changing numbers use equal-width digits, so a timer or a price does not jitter.
-- **Balanced headings**: a two-line heading splits evenly instead of leaving one word on its own.
-- **Concentric corners**: a rounded box inside a rounded box has a smaller radius, so the gap stays even.
-- **Optical alignment**: an icon or a play triangle is nudged to look centred, not just measure centred.
-- **Specific button words**: a button says "Delete 3 files", not "OK".
-- **Prefetch on intent**: a link starts loading while the pointer rests on it, so the page opens at once.
-- **Haptics and sound**: a small buzz or click confirms a toggle or a drop on a phone.
+**Scored by Opus**, all the owner's. Kind and sources still to be filled in.
+- **Specific button words** (3·3): a button says "Delete 3 files", not "OK".
+- **Prefetch on intent** (2·3): a link starts loading while the pointer rests on it, so the page opens at once.
+- **Steady digits** (2·3): changing numbers use equal-width digits, so a timer or a price does not jitter.
+- **Balanced headings** (1·3): a two-line heading splits evenly instead of leaving one word on its own.
+- **Concentric corners** (1·3): a rounded box inside a rounded box has a smaller radius, so the gap stays even.
+- **Optical alignment** (1·3): an icon or a play triangle is nudged to look centred, not just measure centred.
+- **Haptics and sound** (1·3): a small buzz or click confirms a toggle or a drop on a phone.
 
 ## Left out
 

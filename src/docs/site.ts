@@ -38,6 +38,10 @@ export const FAMILIES: Record<CardFamily, { title: string; test: string }> = {
     title: 'Feedback',
     test: 'The app shows what it is doing, honestly and at the moment it helps.',
   },
+  Layout: {
+    title: 'Layout',
+    test: 'Controls sit where hands and eyes can reach them, and stay there.',
+  },
 };
 
 export interface AccessItem {

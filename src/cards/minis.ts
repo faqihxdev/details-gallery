@@ -131,6 +131,10 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
     cls: 'm29',
     html: '<div class="sur fld"><i class="ph"></i><i class="chev"></i></div><div class="sur pop"><i class="hl"></i><div class="rows"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="p1"><b></b></i><i></i><i class="p2"><b></b></i><i class="on"><b></b></i><i></i><i></i></div></div><b class="sur k k1"></b><b class="sur k k2"></b><b class="sur k k3"></b>',
   },
+  'thumb-reach': {
+    cls: 'm30',
+    html: '<i class="fg"><b></b><b></b><b></b><b></b></i><div class="sur ph"><i class="zn"></i><i class="nt"></i><i class="tt"></i><i class="top"></i><i class="lst"><i class="nw"></i><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="r4"></i><i class="r5"></i><i class="r6"></i></i><i class="fab"></i></div><i class="th"></i><i class="pa"></i>',
+  },
   'steady-caret': {
     cls: 'm24',
     html: '<i class="lab"></i><div class="sur fld"><div class="txt"><i class="g a"></i><i class="g b"></i><i class="cm"></i><i class="g five"></i><i class="g seven"></i><i class="g c"></i><i class="g d"></i><i class="caret"><b class="tag"></b></i></div></div><i class="sur k k1"><b></b></i><i class="sur k k7"><b></b></i><div class="cur"></div>',

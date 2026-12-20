@@ -7,11 +7,11 @@ export type CardCategory =
   | 'Motion';
 
 /**
- * How a detail closes the gap between what a person means and what the app does: by acting
- * on what they meant (Intent), or by showing what the app is doing when it helps (Feedback).
- * A detail that does neither is not a card; see /docs#choosing.
+ * The kind of detail: acting on what a person meant (Intent), showing what the app is doing
+ * when it helps (Feedback), or putting controls where hands and eyes can reach them (Layout).
+ * A new kind adds itself here and to FAMILIES in src/docs/site.ts; see /docs#choosing.
  */
-export type CardFamily = 'Intent' | 'Feedback';
+export type CardFamily = 'Intent' | 'Feedback' | 'Layout';
 
 /**
  * A card's colour, as a six-digit hex. One colour is enough: the highlight, the shade and

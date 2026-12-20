@@ -10,7 +10,7 @@ export function skillMarkdown(site: URL): string {
   const lines: string[] = [
     '---',
     'name: ui-details',
-    'description: Small interface details that make an app act on what people mean and show what it is doing, from details.gallery. Use when designing, building or reviewing interactive UI, such as menus, forms, buttons, dialogs, lists, loading states and motion.',
+    'description: Small interface details that make an app act on what people mean, show what it is doing and keep its controls within reach, from details.gallery. Use when designing, building or reviewing interactive UI, such as menus, forms, buttons, dialogs, lists, loading states, motion and phone layouts.',
     '---',
     '',
     '# UI details',
@@ -19,11 +19,11 @@ export function skillMarkdown(site: URL): string {
     '',
     '## The test',
     '',
-    'A good detail closes a gap between what a person means and what the app does, in one of two ways:',
+    'Each detail below is one of these kinds:',
     '',
     ...FAMILY_ORDER.map((family) => `- **${FAMILIES[family].title}**: ${FAMILIES[family].test}`),
     '',
-    'For each interaction you build, ask what else the input could mean, and whether the app picks the meaning the person had. For each wait or change, ask whether the app shows what it is doing, at the moment it helps.',
+    'For each interaction you build, ask what else the input could mean, and whether the app picks the meaning the person had. For each wait or change, ask whether the app shows what it is doing, at the moment it helps. For each screen on a phone, ask whether its main actions sit within reach of the thumb holding it.',
     '',
     '## The floor',
     '',
@@ -55,7 +55,8 @@ export function skillMarkdown(site: URL): string {
     '1. Check the floor.',
     '2. Go through each interaction and look for an input the app takes literally when the person meant something else.',
     '3. Go through each wait, save and change, and look for one the app hides, overstates or shows too late.',
-    '4. Fix what you find with the details above, and name the detail in your summary.',
+    '4. Go through each phone screen held in one hand, and look for a main action the thumb cannot reach without shifting the grip.',
+    '5. Fix what you find with the details above, and name the detail in your summary.',
     '',
   );
   return lines.join('\n');
