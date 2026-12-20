@@ -375,7 +375,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    min-height: 300px;
+    min-height: 280px;
     overflow: hidden;
   }
 
