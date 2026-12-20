@@ -2,9 +2,9 @@ Everything on this site is also written up for coding agents, as a skill: one Ma
 
 ### What it holds
 
-- The kinds of detail: intent, feedback and layout, so the agent looks for the gap between what a person means and what the app does, and for controls out of reach.
-- The accessibility floor every card assumes, as a checklist.
-- Every card's rule, with what to do and what not to do, and a link to try it.
+- The accessibility floor every screen meets, as a checklist.
+- Every card's rule in one line: what to do, the usual way it goes wrong, and a link to try it. The rules are grouped by what is being built (forms, buttons, dialogs and menus, pages and lists, loading, motion), so an agent reads only the groups its screen needs.
+- A short way to review an interface.
 
 The skill is built from the same files as the site, so it changes whenever a card does.
 

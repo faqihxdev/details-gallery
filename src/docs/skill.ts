@@ -1,50 +1,32 @@
 import { RANKED } from '@/cards/deck';
-import type { CardFamily } from '@/cards/types';
-import { ACCESS, DOC_SECTIONS, FAMILIES, PAGES } from './site';
-
-const FAMILY_ORDER = Object.keys(FAMILIES) as CardFamily[];
+import { ACCESS, DOC_SECTIONS, PAGES, SKILL_GROUPS } from './site';
 
 /** /SKILL.md: every card and the Access floor, as a skill a coding agent can install. */
 export function skillMarkdown(site: URL): string {
   const url = (path: string) => new URL(path, site).href;
+  const rank = (slug: string) => RANKED.findIndex((card) => card.slug === slug);
   const lines: string[] = [
     '---',
     'name: ui-details',
-    'description: Small interface details that make an app act on what people mean, show what it is doing and keep its controls within reach, from details.gallery. Use when designing, building or reviewing interactive UI, such as menus, forms, buttons, dialogs, lists, loading states, motion and phone layouts.',
+    'description: Rules that make interactive UI act on what people mean, show what it is doing and work from mouse, touch and keyboard alike, from details.gallery. Use when designing, building or reviewing forms, buttons, dialogs, menus, lists, loading states, motion or phone layouts.',
     '---',
     '',
     '# UI details',
     '',
-    `Use this when you build or review an interactive interface. It comes from ${url('/')}, where every detail below can be tried side by side: once built the common way, once with the detail.`,
-    '',
-    '## The test',
-    '',
-    'Each detail below is one of these kinds:',
-    '',
-    ...FAMILY_ORDER.map((family) => `- **${FAMILIES[family].title}**: ${FAMILIES[family].test}`),
-    '',
-    'For each interaction you build, ask what else the input could mean, and whether the app picks the meaning the person had. For each wait or change, ask whether the app shows what it is doing, at the moment it helps. For each screen on a phone, ask whether its main actions sit within reach of the thumb holding it.',
+    'Build it right the first time. Before you write a screen, meet the floor, then find the groups below that match what the screen has and follow every rule in them. Each rule says what to do, then the usual way it goes wrong. Its name links to a live demo of both.',
     '',
     '## The floor',
     '',
-    'Check these first. Every detail below assumes them.',
+    'Every screen meets these.',
     '',
-    ...ACCESS.map((item) => `- [ ] **${item.title}**: ${item.rule} ${item.why}`),
+    ...ACCESS.map((item) => `- [ ] **${item.title}**: ${item.rule}`),
   ];
 
-  for (const family of FAMILY_ORDER) {
-    lines.push('', `## ${FAMILIES[family].title}`, '', FAMILIES[family].test);
-    for (const card of RANKED.filter((item) => item.family === family)) {
-      lines.push(
-        '',
-        `### ${card.title}`,
-        '',
-        card.cardSummary,
-        '',
-        `- Do: ${card.doRule}`,
-        `- Don’t: ${card.dontRule}`,
-        `- Try it: ${url(`/details/${card.slug}`)}`,
-      );
+  for (const group of SKILL_GROUPS) {
+    lines.push('', `## ${group.title}`, '');
+    for (const slug of [...group.slugs].sort((a, b) => rank(a) - rank(b))) {
+      const card = RANKED[rank(slug)];
+      lines.push(`- **[${card.title}](${url(`/details/${card.slug}`)})**: ${card.doRule} _Don’t:_ ${card.dontRule}`);
     }
   }
 
@@ -53,10 +35,9 @@ export function skillMarkdown(site: URL): string {
     '## Reviewing an interface',
     '',
     '1. Check the floor.',
-    '2. Go through each interaction and look for an input the app takes literally when the person meant something else.',
-    '3. Go through each wait, save and change, and look for one the app hides, overstates or shows too late.',
-    '4. Go through each phone screen held in one hand, and look for a main action the thumb cannot reach without shifting the grip.',
-    '5. Fix what you find with the details above, and name the detail in your summary.',
+    '2. Match each screen to the groups above and check every rule in them.',
+    '3. Then look past the rules: an input the app takes literally when the person meant something else, a wait or change it hides or shows too late, a main action out of the thumb’s reach on a phone, an action that works from only one of mouse, touch and keyboard.',
+    '4. Name the rule behind each fix in your summary.',
     '',
   );
   return lines.join('\n');

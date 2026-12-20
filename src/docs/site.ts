@@ -71,6 +71,67 @@ export const FAMILIES: Record<CardFamily, { title: string; test: string }> = {
   },
 };
 
+/**
+ * The skill's groups, by what an agent is building, so it can read only the ones that match
+ * its screen. Every card is in exactly one (src/cards/check.ts); within a group cards keep
+ * their rank.
+ */
+export const SKILL_GROUPS: readonly { title: string; slugs: readonly string[] }[] = [
+  {
+    title: 'Forms and fields',
+    slugs: [
+      'kept-drafts',
+      'ime-safe-enter',
+      'one-name-field',
+      'forgiving-inputs',
+      'steady-caret',
+      'scroll-safe-numbers',
+      'literal-usernames',
+      'patient-validation',
+      'enabled-submit',
+      'edit-in-place',
+      'one-time-codes',
+      'soft-limits',
+    ],
+  },
+  {
+    title: 'Buttons and actions',
+    slugs: ['generous-hit-targets', 'actions-without-hover', 'undo-over-confirm', 'thumb-reach', 'busy-buttons'],
+  },
+  {
+    title: 'Dialogs, menus and popovers',
+    slugs: [
+      'focus-return',
+      'hoverable-popovers',
+      'safe-triangle',
+      'drag-safe-backdrops',
+      'dirty-dialog-guard',
+      'type-to-select',
+      'tooltip-warmup',
+    ],
+  },
+  {
+    title: 'Pages, lists and search',
+    slugs: [
+      'unobscured-focus',
+      'keyboard-reordering',
+      'editable-suggestions',
+      'skip-link',
+      'scroll-memory',
+      'drag-dead-zone',
+      'latest-results',
+    ],
+  },
+  {
+    title: 'Loading, saving and status',
+    slugs: ['timeout-warnings', 'not-colour-alone', 'skeleton-screens', 'delayed-spinners', 'optimistic-updates'],
+  },
+  {
+    title: 'Motion',
+    slugs: ['still-carousels', 'interruptible-motion', 'anchored-motion'],
+  },
+];
+
 export interface AccessItem {
   title: string;
   rule: string;

@@ -1,6 +1,7 @@
 import { colourProblems, paletteOf, tooAlike } from './card-theme';
 import { DECK } from './deck';
 import { getMini, hasMini } from './minis';
+import { SKILL_GROUPS } from '@/docs/site';
 
 const MINI_CSS = import.meta.glob<string>('./*/mini.css', { query: '?raw', import: 'default', eager: true });
 
@@ -28,6 +29,14 @@ export function checkDeck(): void {
       problems.push(`src/cards/${slug}/mini.css does not style .pm-mini.${getMini(slug).cls}, its class in src/cards/minis.ts.`);
     }
     if (!PAGES.includes(slug)) problems.push(`"${slug}" has no page at src/pages/details/${slug}.astro.`);
+  }
+  const grouped = SKILL_GROUPS.flatMap((group) => group.slugs);
+  for (const slug of slugs) {
+    const count = grouped.filter((item) => item === slug).length;
+    if (count !== 1) problems.push(`"${slug}" is in ${count} groups of SKILL_GROUPS in src/docs/site.ts; it needs exactly one.`);
+  }
+  for (const slug of grouped) {
+    if (!slugs.includes(slug)) problems.push(`SKILL_GROUPS in src/docs/site.ts names "${slug}", which is not in the deck.`);
   }
   for (const page of PAGES) {
     if (!slugs.includes(page)) problems.push(`src/pages/details/${page}.astro has no card in src/cards/deck.ts.`);
