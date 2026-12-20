@@ -161,6 +161,10 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
     cls: 'm31',
     html: `<div class="sur pg"><div class="rows">${'<i><b></b><b></b></i>'.repeat(9)}<u class="ring"></u></div><i class="hd"><b class="lg"></b><b class="ct"></b></i><i class="ck"><b class="tx"></b><b class="ok"></b></i></div><b class="sur k k1"><svg viewBox="0 0 24 24"><path d="M12 4.5 4.5 12.5H9V19.5H15V12.5H19.5Z"/></svg><i></i></b><b class="sur k k2"><i></i></b>`,
   },
+  'keyboard-reordering': {
+    cls: 'm32',
+    html: '<div class="sur lst"><i class="hd"></i><i class="row r1"></i><i class="row r2"></i><i class="row r3"></i><i class="row r4"><b class="fr"></b></i></div><b class="sur k sp"></b><b class="sur k up"></b><div class="sur say"><i class="spk"></i><i class="ln"></i></div>',
+  },
 };
 
 export const hasMini = (slug: string): boolean => slug in MINIS_BY_SLUG;
