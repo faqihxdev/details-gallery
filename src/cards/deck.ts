@@ -31,10 +31,10 @@ import { meta as typeToSelect } from './type-to-select/meta';
 import { meta as thumbReach } from './thumb-reach/meta';
 
 /**
- * Deck order: nearest Cost 4, Miss 4 first, as ranked in docs/card-scores.md. Ties go to the
- * higher Cost, then to the detail whose kind of screen more apps have.
+ * Ranked order: nearest Cost 4, Miss 4 first, as in docs/card-scores.md. Ties go to the higher
+ * Cost, then to the detail whose kind of screen more apps have. The skill for agents uses it.
  */
-export const DECK: readonly CardMeta[] = [
+export const RANKED: readonly CardMeta[] = [
   keptDrafts,
   imeSafeEnter,
   timeoutWarnings,
@@ -66,6 +66,12 @@ export const DECK: readonly CardMeta[] = [
   latestResults,
   anchoredMotion,
 ];
+
+/** The owner's picks open the deck, so a first look lands on details people recognise at a glance. */
+const FEATURED: readonly CardMeta[] = [safeTriangle, scrollMemory, thumbReach, skeletonScreens, tooltipWarmup];
+
+/** What people see: the gallery, card numbers and Previous and Next follow this order. */
+export const DECK: readonly CardMeta[] = [...FEATURED, ...RANKED.filter((card) => !FEATURED.includes(card))];
 
 export function getCard(slug: string): CardMeta | undefined {
   return DECK.find((card) => card.slug === slug);

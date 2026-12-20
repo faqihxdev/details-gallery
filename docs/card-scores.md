@@ -39,7 +39,7 @@ Losing work scores 4 when an ordinary action loses it (a reload, Back, a timeout
 
 ## In the deck
 
-Scores are the middle of the three models' scores (2026-12-20). The deck in `src/cards/deck.ts` follows this order.
+Scores are the middle of the three models' scores (2026-12-20). `RANKED` in `src/cards/deck.ts` and the skill for agents follow this order. The gallery opens with the owner's five picks (Safe triangle, Scroll memory, Thumb reach, Skeleton screens, Tooltip warmup), then this order.
 
 1. **Kept drafts** (Cost 4, Miss 4; Intent): text lost to a reload, Back or a switch of thread has to be written again; many message boxes keep nothing. [GitHub session-resume](https://github.com/github/session-resume)
 2. **IME-safe Enter** (Cost 4, Miss 4; Intent): for people writing Japanese, Chinese or Korean, the Enter that confirms a word sends half a message; many chat boxes ignore `isComposing`. Reports against [Kagi](https://kagifeedback.org/d/3406) and [Cursor](https://forum.cursor.com/t/japanese-ime-input-causes-unintended-chat-submission-when-pressing-enter-key-in-browser-version-agent/132905)

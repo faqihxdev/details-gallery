@@ -1,4 +1,4 @@
-import { DECK } from '@/cards/deck';
+import { RANKED } from '@/cards/deck';
 import type { CardFamily } from '@/cards/types';
 import { ACCESS, DOC_SECTIONS, FAMILIES, PAGES } from './site';
 
@@ -34,7 +34,7 @@ export function skillMarkdown(site: URL): string {
 
   for (const family of FAMILY_ORDER) {
     lines.push('', `## ${FAMILIES[family].title}`, '', FAMILIES[family].test);
-    for (const card of DECK.filter((item) => item.family === family)) {
+    for (const card of RANKED.filter((item) => item.family === family)) {
       lines.push(
         '',
         `### ${card.title}`,
@@ -79,7 +79,7 @@ export function llmsText(site: URL): string {
     '',
     '## Cards',
     '',
-    ...DECK.map((card) => `- [${card.title}](${url(`/details/${card.slug}`)}): ${card.cardSummary}`),
+    ...RANKED.map((card) => `- [${card.title}](${url(`/details/${card.slug}`)}): ${card.cardSummary}`),
     '',
   ].join('\n');
 }
