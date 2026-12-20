@@ -177,6 +177,10 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
     cls: 'm35',
     html: '<i class="sw"><b></b></i><i class="lab"></i><div class="sur a"><i class="r r1 ok"><b class="ln"></b><b class="dot"></b></i><i class="r r2 bad"><b class="ln"></b><b class="dot"></b></i><i class="r r3 ok"><b class="ln"></b><b class="dot"></b></i></div><div class="sur b"><i class="r r1 bad"><b class="ln"></b><svg viewBox="0 0 16 16"><path d="M8 1.7 14.3 8 8 14.3 1.7 8Z M6.1 6.1l3.8 3.8M9.9 6.1l-3.8 3.8"/></svg><b class="wd"></b></i><i class="r r2 ok"><b class="ln"></b><svg viewBox="0 0 16 16"><path d="M8 1.9a6.1 6.1 0 1 1 0 12.2a6.1 6.1 0 1 1 0-12.2Z M5.4 8.2l1.8 1.8 3.5-3.7"/></svg><b class="wd"></b></i><i class="r r3 ok"><b class="ln"></b><svg viewBox="0 0 16 16"><path d="M8 1.9a6.1 6.1 0 1 1 0 12.2a6.1 6.1 0 1 1 0-12.2Z M5.4 8.2l1.8 1.8 3.5-3.7"/></svg><b class="wd"></b></i></div><div class="cur"></div>',
   },
+  'drag-safe-backdrops': {
+    cls: 'm36',
+    html: '<div class="sur pg"><i class="hd"></i><i class="ln l1"></i><i class="ln l2"></i><i class="ln l3"></i><i class="ln l4"></i></div><i class="sh"></i><div class="sur dlg"><i class="t"></i><i class="n"></i><i class="well"><b class="sel"></b><b class="code"></b></i><b class="ok"></b></div><i class="dot"></i><div class="cur"></div>',
+  },
 };
 
 export const hasMini = (slug: string): boolean => slug in MINIS_BY_SLUG;

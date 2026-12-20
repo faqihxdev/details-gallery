@@ -1,0 +1,131 @@
+/* Drag-safe backdrops: a drag selects the code and lets go on the shade, and the dialog stays.
+   A click on the shade, pressed and released there, still closes it. */
+.pm-mini.m36 { --dur: 6.4s; --still: 0.5; }
+.pm-mini.m36 .pg { left: 1.2em; top: 1.4em; width: 15.4em; height: 17.4em; overflow: hidden; }
+.pm-mini.m36 .hd,
+.pm-mini.m36 .ln {
+  left: 1.2em;
+  border-radius: 999px;
+}
+.pm-mini.m36 .hd { top: 1.3em; width: 4.6em; height: 0.55em; background: var(--mini-ink); }
+.pm-mini.m36 .ln { height: 0.45em; background: var(--mini-muted); }
+.pm-mini.m36 .l1 { top: 3.9em; width: 8.4em; }
+.pm-mini.m36 .l2 { top: 5.9em; width: 6.2em; }
+.pm-mini.m36 .l3 { top: 7.9em; width: 9.2em; }
+.pm-mini.m36 .l4 { top: 9.9em; width: 5.4em; }
+.pm-mini.m36 .sh {
+  left: 1.2em;
+  top: 1.4em;
+  width: 15.4em;
+  height: 17.4em;
+  z-index: 2;
+  border-radius: 0.7em;
+  background: rgba(16, 24, 23, 0.42);
+  animation: pm-m36sh var(--dur) ease-in-out infinite;
+}
+.pm-mini.m36 .dlg {
+  left: 2.4em;
+  top: 5em;
+  width: 10.2em;
+  height: 8.6em;
+  z-index: 3;
+  box-shadow:
+    0 0 0 0.07em var(--mini-line),
+    0 0.8em 1.8em rgba(24, 39, 62, 0.28);
+  animation: pm-m36dlg var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.pm-mini.m36 .dlg .t { left: 1em; top: 1em; width: 4.6em; height: 0.55em; border-radius: 999px; background: var(--mini-ink); }
+.pm-mini.m36 .dlg .n { left: 1em; top: 2.2em; width: 7.2em; height: 0.42em; border-radius: 999px; background: var(--mini-muted); }
+.pm-mini.m36 .well {
+  left: 1em;
+  top: 3.3em;
+  width: 8.2em;
+  height: 2.1em;
+  border-radius: 0.45em;
+  background: #f3f5f8;
+  box-shadow: inset 0 0 0 0.07em #d5dce4;
+}
+.pm-mini.m36 .sel {
+  left: 0.35em;
+  top: 0.45em;
+  width: 7.5em;
+  height: 1.2em;
+  border-radius: 0.3em;
+  background: color-mix(in srgb, var(--card-c) 40%, transparent);
+  transform-origin: left center;
+  animation: pm-m36sel var(--dur) linear infinite;
+}
+/* Twelve characters in three groups of four. */
+.pm-mini.m36 .code {
+  left: 0.5em;
+  top: 0.75em;
+  width: 7.2em;
+  height: 0.6em;
+  background: var(--mini-ink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60' preserveAspectRatio='none'%3E%3Crect width='20' height='60' rx='8'/%3E%3Crect x='26' width='20' height='60' rx='8'/%3E%3Crect x='52' width='20' height='60' rx='8'/%3E%3Crect x='78' width='20' height='60' rx='8'/%3E%3C/svg%3E") 0 0 / 2.4em 100% repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60' preserveAspectRatio='none'%3E%3Crect width='20' height='60' rx='8'/%3E%3Crect x='26' width='20' height='60' rx='8'/%3E%3Crect x='52' width='20' height='60' rx='8'/%3E%3Crect x='78' width='20' height='60' rx='8'/%3E%3C/svg%3E") 0 0 / 2.4em 100% repeat-x;
+}
+.pm-mini.m36 .ok {
+  right: 1em;
+  bottom: 0.9em;
+  width: 3.2em;
+  height: 1.6em;
+  border-radius: 0.45em;
+  background: var(--card-c);
+}
+.pm-mini.m36 .ok::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1.6em;
+  height: 0.38em;
+  border-radius: 999px;
+  background: #fff;
+}
+/* Where the press began: inside the dialog, so letting go on the shade is not a click on it. */
+.pm-mini.m36 .dot {
+  left: 3.15em;
+  top: 9.05em;
+  width: 0.7em;
+  height: 0.7em;
+  z-index: 4;
+  border-radius: 50%;
+  background: var(--card-c);
+  box-shadow: 0 0 0 0.16em #fff;
+  animation: pm-m36dot var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+}
+.pm-mini.m36 .cur { animation: pm-m36cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+@keyframes pm-m36cur {
+  0%, 2% { transform: translate(14.4em, 17.6em); }
+  12% { transform: translate(3.62em, 9.2em); }
+  14% { transform: translate(3.62em, 9.2em) scale(0.86); animation-timing-function: linear; }
+  38% { transform: translate(14.4em, 10.1em) scale(0.86); }
+  40%, 58% { transform: translate(14.4em, 10.1em); }
+  64% { transform: translate(13.6em, 16.2em); }
+  66% { transform: translate(13.6em, 16.2em) scale(0.86); }
+  68%, 86% { transform: translate(13.6em, 16.2em); }
+  100% { transform: translate(14.4em, 17.6em); }
+}
+/* The selection follows the cursor to the end of the code, about two thirds of the drag. */
+@keyframes pm-m36sel {
+  0%, 14% { transform: scaleX(0); }
+  30.5%, 74% { transform: scaleX(1); }
+  75%, 100% { transform: scaleX(0); }
+}
+@keyframes pm-m36dot {
+  0%, 13% { transform: scale(0); opacity: 0; }
+  16%, 56% { transform: scale(1); opacity: 1; }
+  60%, 100% { transform: scale(0.6); opacity: 0; }
+}
+@keyframes pm-m36dlg {
+  0%, 67% { opacity: 1; transform: none; }
+  71%, 86% { opacity: 0; transform: translateY(0.3em) scale(0.98); }
+  88% { opacity: 0; transform: translateY(0.5em) scale(0.96); }
+  94%, 100% { opacity: 1; transform: none; }
+}
+@keyframes pm-m36sh {
+  0%, 67% { opacity: 1; }
+  71%, 87% { opacity: 0; }
+  92%, 100% { opacity: 1; }
+}

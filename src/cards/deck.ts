@@ -34,6 +34,7 @@ import { meta as keyboardReordering } from './keyboard-reordering/meta';
 import { meta as actionsWithoutHover } from './actions-without-hover/meta';
 import { meta as oneNameField } from './one-name-field/meta';
 import { meta as notColourAlone } from './not-colour-alone/meta';
+import { meta as dragSafeBackdrops } from './drag-safe-backdrops/meta';
 
 /**
  * Ranked order: nearest Cost 4, Miss 4 first, as in docs/card-scores.md. Ties go to the higher
@@ -56,6 +57,7 @@ export const RANKED: readonly CardMeta[] = [
   editableSuggestions,
   safeTriangle,
   scrollSafeNumbers,
+  dragSafeBackdrops,
   undoOverConfirm,
   patientValidation,
   scrollMemory,
