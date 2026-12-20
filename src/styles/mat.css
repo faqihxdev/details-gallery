@@ -505,7 +505,7 @@ body {
   top: calc(100% + 6px);
   left: -8px;
   z-index: 70;
-  width: min(330px, calc(100vw - 32px));
+  width: min(250px, calc(100vw - 32px));
   padding: 6px;
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
@@ -549,24 +549,6 @@ body {
   gap: 2px;
 }
 
-/* The open page carries the title's gem. */
-.pm-site-menu a[aria-current="page"] .pm-site-menu-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.pm-site-menu a[aria-current="page"] .pm-site-menu-title::before {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  transform: rotate(45deg);
-  background: linear-gradient(135deg, var(--card-hi), var(--card-c));
-  box-shadow: 0 0 10px color-mix(in srgb, var(--card-c) 72%, transparent);
-}
-
 .pm-site-menu .pm-site-menu-sections {
   gap: 1px;
   margin: 2px 0 8px 20px;
@@ -595,7 +577,10 @@ body {
 
 .pm-site-menu a {
   display: grid;
-  gap: 2px;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
   padding: 10px 12px;
   border-radius: var(--r-control);
   text-decoration: none;
@@ -618,12 +603,24 @@ body {
   color: var(--mat-ink);
 }
 
-.pm-site-menu-summary {
-  font-size: var(--fs-label);
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0;
-  color: var(--mat-ink-3);
+.pm-site-menu-icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--mat-ink-3);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke var(--t-quick);
+}
+
+.pm-site-menu a:hover .pm-site-menu-icon {
+  stroke: var(--mat-ink);
+}
+
+/* The open page's icon takes the colour of the title's gem. */
+.pm-site-menu a[aria-current="page"] .pm-site-menu-icon {
+  stroke: var(--card-hi);
 }
 
 /* The gem carries the card's colour into the bar. */

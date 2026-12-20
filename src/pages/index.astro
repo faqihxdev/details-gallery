@@ -104,8 +104,8 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
             PAGES.map((page) => (
               <li>
                 <a href={page.href}>
+                  <svg class="pm-site-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={page.icon}></path></svg>
                   <span class="pm-site-menu-title">{page.title}</span>
-                  <span class="pm-site-menu-summary">{page.summary}</span>
                 </a>
               </li>
             ))

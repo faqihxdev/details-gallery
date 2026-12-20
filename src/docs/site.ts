@@ -14,13 +14,30 @@ export interface DocLink {
   href: string;
   title: string;
   summary: string;
+  /** One SVG path on a 24-unit grid, drawn as a stroke. */
+  icon: string;
 }
 
-/** The pages besides the deck and the cards. The wordmark menu and llms.txt list them. */
+/** The pages besides the deck and the cards. The wordmark menu shows them by icon and title; llms.txt adds the summary. */
 export const PAGES: readonly DocLink[] = [
-  { href: '/about', title: 'About', summary: 'What details.gallery is, and how to read a card.' },
-  { href: '/docs', title: 'Docs', summary: 'How details are chosen, and a skill that teaches them to coding agents.' },
-  { href: '/design-language', title: 'Design language', summary: 'The rules the site itself is built by.' },
+  {
+    href: '/about',
+    title: 'About',
+    summary: 'What details.gallery is, and how to read a card.',
+    icon: 'M12 3.5a8.5 8.5 0 1 1 0 17a8.5 8.5 0 1 1 0-17Z M12 11v5.2 M12 7.8v.1',
+  },
+  {
+    href: '/docs',
+    title: 'Docs',
+    summary: 'How details are chosen, and a skill that teaches them to coding agents.',
+    icon: 'M12 7C10.2 5.6 7.6 5 4 5.2v12.6c3.6-.2 6.2.4 8 1.8 1.8-1.4 4.4-2 8-1.8V5.2C16.4 5 13.8 5.6 12 7Z M12 7v12.6',
+  },
+  {
+    href: '/design-language',
+    title: 'Design language',
+    summary: 'The rules the site itself is built by.',
+    icon: 'M4.5 4.5h6v6h-6Z M17 4a3.3 3.3 0 1 1 0 6.6a3.3 3.3 0 1 1 0-6.6Z M7.5 13.5l3.5 6h-7Z M14 14h6v6h-6Z',
+  },
 ];
 
 /** The sections of /docs, in reading order. */

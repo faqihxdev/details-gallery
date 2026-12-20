@@ -36,8 +36,8 @@ const { heading, path, sections = [], sound = false } = Astro.props;
           PAGES.map((page) => (
             <li>
               <a href={page.href} aria-current={page.href === path ? 'page' : undefined}>
+                <svg class="pm-site-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={page.icon}></path></svg>
                 <span class="pm-site-menu-title">{page.title}</span>
-                <span class="pm-site-menu-summary">{page.summary}</span>
               </a>
               {page.href === path && sections.length > 0 && (
                 <ul class="pm-site-menu-sections" aria-label={`Sections of ${page.title}`}>
