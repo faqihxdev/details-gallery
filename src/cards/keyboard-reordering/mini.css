@@ -1,0 +1,161 @@
+/* Keyboard reordering: Space lifts the last task, Up Arrow twice carries it, Space drops it, and each step is read out. */
+.pm-mini.m32 { --dur: 6s; --step: 2.7em; --still: 0.56; }
+.pm-mini.m32 .lst { left: 1.6em; top: 1.2em; width: 14.6em; height: 13.4em; }
+.pm-mini.m32 .hd { left: 1em; top: 0.95em; width: 4.6em; height: 0.56em; border-radius: 999px; background: var(--mini-ink); }
+.pm-mini.m32 .row {
+  left: 0.7em;
+  right: 0.7em;
+  height: 2.2em;
+  border-radius: 0.45em;
+  background: #fff;
+  box-shadow: 0 0 0 0.07em var(--mini-line);
+}
+.pm-mini.m32 .r1 { top: 2.4em; }
+.pm-mini.m32 .r2 { top: calc(2.4em + var(--step)); animation: pm-m32r2 var(--dur) ease-in-out infinite; }
+.pm-mini.m32 .r3 { top: calc(2.4em + var(--step) * 2); animation: pm-m32r3 var(--dur) ease-in-out infinite; }
+.pm-mini.m32 .r4 { top: calc(2.4em + var(--step) * 3); z-index: 2; animation: pm-m32r4 var(--dur) ease-in-out infinite; }
+/* The handle: six dots drawn as one path. */
+.pm-mini.m32 .row::before {
+  content: "";
+  position: absolute;
+  left: 0.42em;
+  top: 0.4em;
+  width: 1.4em;
+  height: 1.4em;
+  background: #a9b3be;
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M9 6h0M15 6h0M9 12h0M15 12h0M9 18h0M15 18h0'/%3E%3C/svg%3E");
+  -webkit-mask: var(--glyph) center / contain no-repeat;
+  mask: var(--glyph) center / contain no-repeat;
+}
+.pm-mini.m32 .row::after {
+  content: "";
+  position: absolute;
+  left: 2.25em;
+  top: 0.89em;
+  width: 6em;
+  height: 0.42em;
+  border-radius: 999px;
+  background: var(--mini-muted);
+}
+.pm-mini.m32 .r2::after { width: 7.4em; }
+.pm-mini.m32 .r3::after { width: 4.4em; }
+.pm-mini.m32 .r4::after { width: 6.6em; background: var(--card-c); }
+.pm-mini.m32 .r4::before { animation: pm-m32grip var(--dur) linear infinite; }
+.pm-mini.m32 .fr {
+  left: 0.3em;
+  top: 0.2em;
+  width: 1.64em;
+  height: 1.8em;
+  border-radius: 0.36em;
+  box-shadow: 0 0 0 0.12em var(--card-c);
+  animation: pm-m32fr var(--dur) linear infinite;
+}
+.pm-mini.m32 .k {
+  top: 15.6em;
+  height: 2.5em;
+  border-radius: 0.55em;
+  color: var(--mini-ink);
+  box-shadow:
+    0 0 0 0.07em var(--mini-line),
+    0 0.2em 0 #c9d1db,
+    0 0.36em 0.7em rgba(24, 39, 62, 0.12);
+}
+.pm-mini.m32 .k::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1.5em;
+  height: 1.5em;
+  background: currentColor;
+  -webkit-mask: var(--glyph) center / contain no-repeat;
+  mask: var(--glyph) center / contain no-repeat;
+}
+.pm-mini.m32 .sp {
+  left: 1.6em;
+  width: 5em;
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 10v4h14v-4'/%3E%3C/svg%3E");
+  animation: pm-m32sp var(--dur) linear infinite;
+}
+.pm-mini.m32 .up {
+  left: 7.3em;
+  width: 2.5em;
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M6.5 10.5 12 5l5.5 5.5'/%3E%3C/svg%3E");
+  animation: pm-m32up var(--dur) linear infinite;
+}
+/* What a screen reader hears: a speaker and a line in the card's colour, renewed at every step. */
+.pm-mini.m32 .say {
+  left: 10.6em;
+  top: 15.6em;
+  width: 5.6em;
+  height: 2.5em;
+  transform-origin: 0 50%;
+  animation: pm-m32say var(--dur) linear infinite;
+}
+.pm-mini.m32 .spk {
+  left: 0.5em;
+  top: 0.5em;
+  width: 1.5em;
+  height: 1.5em;
+  background: var(--card-c);
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4ZM15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E");
+  -webkit-mask: var(--glyph) center / contain no-repeat;
+  mask: var(--glyph) center / contain no-repeat;
+}
+.pm-mini.m32 .ln {
+  left: 2.3em;
+  top: 1.04em;
+  width: 2.7em;
+  height: 0.42em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card-c) 55%, white);
+  transform-origin: 0 50%;
+  animation: pm-m32ln var(--dur) linear infinite;
+}
+@keyframes pm-m32r4 {
+  0%, 13% { transform: none; box-shadow: 0 0 0 0.07em var(--mini-line); }
+  17%, 30% { transform: scale(1.04); box-shadow: 0 0 0 0.14em var(--card-c), 0 0.5em 1em rgba(24, 39, 62, 0.2); }
+  35%, 46% { transform: translateY(calc(var(--step) * -1)) scale(1.04); box-shadow: 0 0 0 0.14em var(--card-c), 0 0.5em 1em rgba(24, 39, 62, 0.2); }
+  51%, 62% { transform: translateY(calc(var(--step) * -2)) scale(1.04); box-shadow: 0 0 0 0.14em var(--card-c), 0 0.5em 1em rgba(24, 39, 62, 0.2); }
+  66%, 91% { transform: translateY(calc(var(--step) * -2)); box-shadow: 0 0 0 0.07em var(--mini-line); }
+  97%, 100% { transform: none; box-shadow: 0 0 0 0.07em var(--mini-line); }
+}
+@keyframes pm-m32r3 {
+  0%, 30% { transform: none; }
+  35%, 91% { transform: translateY(var(--step)); }
+  97%, 100% { transform: none; }
+}
+@keyframes pm-m32r2 {
+  0%, 46% { transform: none; }
+  51%, 91% { transform: translateY(var(--step)); }
+  97%, 100% { transform: none; }
+}
+@keyframes pm-m32grip {
+  0%, 6% { background: #a9b3be; }
+  8%, 91% { background: var(--card-c); }
+  95%, 100% { background: #a9b3be; }
+}
+@keyframes pm-m32fr {
+  0%, 6% { opacity: 0; }
+  8%, 91% { opacity: 1; }
+  95%, 100% { opacity: 0; }
+}
+@keyframes pm-m32sp {
+  0%, 13%, 19%, 61%, 67%, 100% { transform: none; background-color: #fff; color: var(--mini-ink); }
+  14%, 18%, 62%, 66% { transform: translateY(0.16em); background-color: var(--card-c); color: #fff; }
+}
+@keyframes pm-m32up {
+  0%, 29%, 35%, 45%, 51%, 100% { transform: none; background-color: #fff; color: var(--mini-ink); }
+  30%, 34%, 46%, 50% { transform: translateY(0.16em); background-color: var(--card-c); color: #fff; }
+}
+@keyframes pm-m32say {
+  0%, 14% { opacity: 0; transform: scale(0.9); }
+  17%, 91% { opacity: 1; transform: none; }
+  95%, 100% { opacity: 0; transform: none; }
+}
+@keyframes pm-m32ln {
+  0%, 31% { transform: scaleX(0.7); }
+  33%, 47% { transform: scaleX(0.92); }
+  49%, 63% { transform: scaleX(0.78); }
+  65%, 100% { transform: scaleX(1); }
+}

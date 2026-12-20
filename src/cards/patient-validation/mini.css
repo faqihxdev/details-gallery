@@ -1,0 +1,101 @@
+/* Patient validation */
+.pm-mini.m11 { --dur: 6.4s; }
+.pm-mini.m11 .lab { left: 2.2em; top: 5.3em; width: 5.4em; height: 0.5em; border-radius: 0.25em; background: #8a96a4; }
+.pm-mini.m11 .fld {
+  left: 1.9em;
+  top: 6.6em;
+  width: 14em;
+  height: 3.9em;
+  overflow: hidden;
+  animation: pm-m11fld var(--dur) linear infinite;
+}
+.pm-mini.m11 .txt {
+  left: 1.1em;
+  top: 1.65em;
+  width: 9.9em;
+  height: 0.6em;
+  background: var(--mini-ink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' preserveAspectRatio='none'%3E%3Crect width='56' height='60' rx='14'/%3E%3C/svg%3E") 0 0 / 0.9em 100% repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' preserveAspectRatio='none'%3E%3Crect width='56' height='60' rx='14'/%3E%3C/svg%3E") 0 0 / 0.9em 100% repeat-x;
+}
+.pm-mini.m11 .cover {
+  left: 1.1em;
+  top: 0.9em;
+  width: 12em;
+  height: 2.1em;
+  background: #fff;
+  animation: pm-m11type var(--dur) steps(11, jump-none) infinite;
+}
+.pm-mini.m11 .caret {
+  left: 1.16em;
+  top: 1em;
+  width: 0.14em;
+  height: 1.9em;
+  border-radius: 999px;
+  background: var(--card-c);
+  animation:
+    pm-m11type var(--dur) steps(11, jump-none) infinite,
+    pm-m11caret var(--dur) linear infinite;
+}
+.pm-mini.m11 .help {
+  left: 2.2em;
+  top: 11.35em;
+  width: 7.6em;
+  height: 0.45em;
+  border-radius: 0.23em;
+  background: var(--mini-muted);
+  animation: pm-m11help var(--dur) linear infinite;
+}
+.pm-mini.m11 .ok {
+  left: 2.1em;
+  top: 10.95em;
+  width: 1.25em;
+  height: 1.25em;
+  border-radius: 50%;
+  background: var(--card-c);
+  animation: pm-m11ok var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+}
+.pm-mini.m11 .ok::before {
+  content: "";
+  position: absolute;
+  left: 0.46em;
+  top: 0.24em;
+  width: 0.3em;
+  height: 0.58em;
+  border: solid #fff;
+  border-width: 0 0.15em 0.15em 0;
+  transform: rotate(45deg);
+}
+.pm-mini.m11 .ok::after {
+  content: "";
+  position: absolute;
+  left: 1.75em;
+  top: 0.4em;
+  width: 4.4em;
+  height: 0.45em;
+  border-radius: 0.23em;
+  background: var(--card-c);
+}
+@keyframes pm-m11type {
+  0%, 10% { transform: translateX(0); }
+  58%, 100% { transform: translateX(9.9em); }
+}
+@keyframes pm-m11caret {
+  0%, 62% { opacity: 1; }
+  64%, 100% { opacity: 0; }
+}
+@keyframes pm-m11fld {
+  0%, 6% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+  8%, 62% { box-shadow: 0 0 0 0.14em var(--card-c), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+  65%, 100% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+}
+@keyframes pm-m11help {
+  0%, 64% { opacity: 1; }
+  67%, 96% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes pm-m11ok {
+  0%, 66% { transform: scale(0.4); opacity: 0; }
+  72%, 94% { transform: scale(1); opacity: 1; }
+  98%, 100% { transform: scale(0.4); opacity: 0; }
+}

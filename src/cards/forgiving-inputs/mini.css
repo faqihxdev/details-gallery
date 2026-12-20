@@ -1,0 +1,48 @@
+/* Forgiving inputs */
+.pm-mini.m8 { --dur: 6s; }
+.pm-mini.m8 .lab { left: 1.6em; top: 6.1em; width: 4.6em; height: 0.46em; border-radius: 0.23em; background: #9aa5b2; }
+.pm-mini.m8 .fld { left: 1.4em; top: 7.5em; width: 15em; height: 4.1em; overflow: hidden; }
+.pm-mini.m8 .typed { position: absolute; inset: 0; animation: pm-m8typed var(--dur) linear infinite; }
+.pm-mini.m8 .d {
+  top: 1.3em;
+  left: 0;
+  width: 0.62em;
+  height: 1.5em;
+  border-radius: 0.17em;
+  background: var(--mini-ink);
+  transform: translateX(var(--a));
+  animation: pm-m8tidy var(--dur) cubic-bezier(0.3, 1.3, 0.4, 1) infinite;
+}
+.pm-mini.m8 .j { top: 1.3em; height: 1.5em; background: #9aa5b2; border-radius: 0.1em; animation: pm-m8junk var(--dur) linear infinite; }
+.pm-mini.m8 .j1 { left: 0.42em; width: 0.2em; }
+.pm-mini.m8 .j2 { left: 3.4em; width: 0.2em; }
+.pm-mini.m8 .j3 { left: 6.83em; top: 1.94em; width: 0.5em; height: 0.22em; }
+.pm-mini.m8 .cover {
+  left: 0.3em;
+  top: 0.5em;
+  width: 15em;
+  height: 3.1em;
+  background: #fff;
+  border-left: 0.13em solid var(--card-c);
+  animation: pm-m8cover var(--dur) steps(26, end) infinite;
+}
+.pm-mini.m8 .ringfx { inset: 0; border-radius: 0.7em; box-shadow: inset 0 0 0 0.15em var(--card-c); animation: pm-m8ring var(--dur) linear infinite; }
+.pm-mini.m8 .ok {
+  left: 12.7em;
+  top: 1.15em;
+  width: 1.8em;
+  height: 1.8em;
+  border-radius: 50%;
+  background: var(--card-c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 12.5l3.6 3.6 7.4-8'/%3E%3C/svg%3E") no-repeat 50% / 1.15em;
+  animation: pm-m8ok var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+}
+@keyframes pm-m8typed { 0%, 90% { opacity: 1; } 95%, 100% { opacity: 0; } }
+@keyframes pm-m8cover { 0%, 5% { transform: translateX(0); } 34%, 100% { transform: translateX(15.6em); } }
+@keyframes pm-m8tidy { 0%, 46% { transform: translateX(var(--a)); } 54%, 100% { transform: translateX(var(--b)); } }
+@keyframes pm-m8junk { 0%, 45% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes pm-m8ring { 0%, 50% { opacity: 0; } 55%, 90% { opacity: 1; } 95%, 100% { opacity: 0; } }
+@keyframes pm-m8ok {
+  0%, 54% { opacity: 0; transform: scale(0.3); }
+  60%, 90% { opacity: 1; transform: none; }
+  95%, 100% { opacity: 0; transform: none; }
+}

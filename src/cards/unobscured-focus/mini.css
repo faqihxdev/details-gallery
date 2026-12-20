@@ -1,0 +1,75 @@
+/* Unobscured focus: Shift+Tab walks the ring up a help page until the next link would sit
+   under the sticky header, and the page scrolls it clear. Rows are 2.4em, the header 2.6em. */
+.pm-mini.m31 { --dur: 6.4s; }
+.pm-mini.m31 .pg { left: 2em; top: 1.6em; width: 13.8em; height: 14.6em; overflow: hidden; }
+.pm-mini.m31 .rows {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2.6em;
+  animation: pm-m31scroll var(--dur) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.pm-mini.m31 .rows i {
+  position: relative;
+  height: 2.4em;
+  box-shadow: inset 0 -0.07em 0 var(--mini-line);
+}
+.pm-mini.m31 .rows b { left: 0.9em; border-radius: 999px; }
+.pm-mini.m31 .rows b:first-child { top: 0.68em; width: 5.4em; height: 0.42em; background: #5d6a79; }
+.pm-mini.m31 .rows b:last-child { top: 1.38em; width: 7.6em; height: 0.36em; background: var(--mini-muted); }
+.pm-mini.m31 .rows i:nth-child(odd) b:first-child { width: 4.4em; }
+.pm-mini.m31 .rows i:nth-child(3n) b:last-child { width: 6.2em; }
+.pm-mini.m31 .ring {
+  left: 0.3em;
+  right: 0.3em;
+  top: 0;
+  height: 2.4em;
+  border: 0.2em solid var(--card-c);
+  border-radius: 0.5em;
+  animation: pm-m31ring var(--dur) cubic-bezier(0.2, 0, 0, 1) infinite;
+}
+.pm-mini.m31 .hd,
+.pm-mini.m31 .ck { left: 0; right: 0; z-index: 2; height: 2.6em; }
+.pm-mini.m31 .hd { top: 0; background: #fff; box-shadow: inset 0 -0.07em 0 var(--mini-line); }
+.pm-mini.m31 .ck { bottom: 0; background: #eef2f6; box-shadow: inset 0 0.07em 0 var(--mini-line); }
+.pm-mini.m31 .hd b,
+.pm-mini.m31 .ck b { border-radius: 999px; }
+.pm-mini.m31 .lg { left: 0.9em; top: 1.06em; width: 3.2em; height: 0.48em; background: var(--mini-ink); }
+.pm-mini.m31 .ct { right: 0.9em; top: 1.09em; width: 2.6em; height: 0.42em; background: var(--card-c); }
+.pm-mini.m31 .tx { left: 0.9em; top: 1.11em; width: 6.4em; height: 0.38em; background: #9aa5b2; }
+.pm-mini.m31 .ok { right: 0.6em; top: 0.6em; width: 2.8em; height: 1.4em; background: #fff; box-shadow: 0 0 0 0.07em var(--mini-line); }
+.pm-mini.m31 .k { top: 17.1em; height: 1.9em; border-radius: 0.5em; animation: pm-m31key var(--dur) linear infinite; }
+.pm-mini.m31 .k1 { left: 4.4em; width: 4.6em; }
+.pm-mini.m31 .k2 { left: 9.6em; width: 3.8em; }
+.pm-mini.m31 .k i { left: 0.8em; top: 0.76em; height: 0.38em; border-radius: 999px; background: var(--mini-ink); }
+.pm-mini.m31 .k1 svg {
+  position: absolute;
+  left: 0.6em;
+  top: 0.36em;
+  width: 1.18em;
+  height: 1.18em;
+  fill: none;
+  stroke: var(--mini-ink);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.pm-mini.m31 .k1 i { left: 2em; width: 1.9em; }
+.pm-mini.m31 .k2 i { width: 1.8em; }
+@keyframes pm-m31scroll {
+  0%, 49% { transform: translateY(-7.2em); }
+  57%, 88% { transform: translateY(-4.4em); }
+  95%, 100% { transform: translateY(-7.2em); }
+}
+@keyframes pm-m31ring {
+  0%, 14% { transform: translateY(12em); opacity: 1; }
+  17%, 30% { transform: translateY(9.6em); }
+  33%, 46% { transform: translateY(7.2em); }
+  49%, 88% { transform: translateY(4.8em); opacity: 1; }
+  90%, 96% { transform: translateY(4.8em); opacity: 0; }
+  97% { transform: translateY(12em); opacity: 0; }
+  100% { transform: translateY(12em); opacity: 1; }
+}
+@keyframes pm-m31key {
+  0%, 13%, 16%, 29%, 32%, 45%, 48%, 100% { transform: none; box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+  14.5%, 30.5%, 46.5% { transform: translateY(0.14em); box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.1em 0.2em rgba(24, 39, 62, 0.1); }
+}

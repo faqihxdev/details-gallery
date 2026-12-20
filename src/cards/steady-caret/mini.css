@@ -1,0 +1,131 @@
+/* Steady caret */
+.pm-mini.m24 { --dur: 6s; }
+.pm-mini.m24 .lab { left: 2.2em; top: 4.7em; width: 5.4em; height: 0.5em; border-radius: 0.25em; background: #8a96a4; }
+.pm-mini.m24 .fld { left: 1.9em; top: 6em; width: 14em; height: 3.9em; }
+.pm-mini.m24 .txt { position: absolute; left: 1.3em; top: 1.35em; width: 6em; height: 1.2em; }
+.pm-mini.m24 .g {
+  left: 0;
+  top: 0;
+  width: 0.62em;
+  height: 1.2em;
+  border-radius: 0.2em;
+  background: var(--mini-ink);
+}
+.pm-mini.m24 .b { animation: pm-m24b var(--dur) cubic-bezier(0.3, 0.9, 0.3, 1) infinite; }
+.pm-mini.m24 .c { animation: pm-m24c var(--dur) cubic-bezier(0.3, 0.9, 0.3, 1) infinite; }
+.pm-mini.m24 .d { animation: pm-m24d var(--dur) cubic-bezier(0.3, 0.9, 0.3, 1) infinite; }
+.pm-mini.m24 .five { transform: translateX(2.14em); animation: pm-m24five var(--dur) ease-out infinite; }
+.pm-mini.m24 .seven {
+  background: var(--card-c);
+  transform: translateX(2.14em) scale(0);
+  animation: pm-m24seven var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+}
+.pm-mini.m24 .cm {
+  left: 0;
+  top: 0.92em;
+  width: 0.2em;
+  height: 0.48em;
+  border-radius: 0.1em;
+  background: var(--mini-ink);
+  rotate: 14deg;
+  animation: pm-m24cm var(--dur) cubic-bezier(0.3, 0.9, 0.3, 1) infinite;
+}
+.pm-mini.m24 .caret {
+  left: 0;
+  top: -0.15em;
+  width: 0.13em;
+  height: 1.5em;
+  border-radius: 0.07em;
+  background: var(--card-c);
+  animation: pm-m24caret var(--dur) cubic-bezier(0.3, 0.9, 0.3, 1) infinite;
+}
+.pm-mini.m24 .tag,
+.pm-mini.m24 .k b {
+  -webkit-mask: var(--glyph) 0 0 / 100% 100% no-repeat;
+  mask: var(--glyph) 0 0 / 100% 100% no-repeat;
+}
+.pm-mini.m24 .tag {
+  left: -0.3em;
+  top: 1.95em;
+  width: 0.73em;
+  height: 0.4em;
+  background: var(--card-c);
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 73 40'%3E%3Cpath d='M36.5 6 67 34H6Z' stroke='%23000' stroke-width='8' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.pm-mini.m24 .k { top: 12em; width: 3.4em; height: 3em; border-radius: 0.6em; }
+.pm-mini.m24 .k1 { left: 4.4em; animation: pm-m24k1 var(--dur) linear infinite; }
+.pm-mini.m24 .k7 { left: 10em; animation: pm-m24k7 var(--dur) linear infinite; }
+.pm-mini.m24 .k b { left: 1.05em; top: 0.95em; width: 1.3em; height: 1.1em; }
+.pm-mini.m24 .k1 b {
+  background: var(--mini-ink);
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cpath d='M1.8 11 9.4 1.8H24.2V20.2H9.4Z' stroke='%23000' stroke-width='3.2' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.pm-mini.m24 .k7 b {
+  left: 1.2em;
+  width: 1em;
+  background: var(--card-c);
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22' fill='none' stroke='%23000' stroke-width='4.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.4 2.4H17.6L8.4 19.6'/%3E%3C/svg%3E");
+}
+.pm-mini.m24 .cur { animation: pm-m24cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+
+/* 12,5|00, Backspace: 1,2|00, then 7: 12,7|00. The caret rides with the digit before it. */
+@keyframes pm-m24b {
+  0%, 28% { transform: translateX(0.86em); }
+  34%, 50% { transform: translateX(1.28em); }
+  56%, 100% { transform: translateX(0.86em); }
+}
+@keyframes pm-m24cm {
+  0%, 28% { transform: translateX(1.62em); }
+  34%, 50% { transform: translateX(0.76em); }
+  56%, 100% { transform: translateX(1.62em); }
+}
+@keyframes pm-m24c {
+  0%, 28% { transform: translateX(3em); }
+  34%, 50% { transform: translateX(2.14em); }
+  56%, 100% { transform: translateX(3em); }
+}
+@keyframes pm-m24d {
+  0%, 28% { transform: translateX(3.86em); }
+  34%, 50% { transform: translateX(3em); }
+  56%, 100% { transform: translateX(3.86em); }
+}
+@keyframes pm-m24five {
+  0%, 27% { opacity: 1; transform: translateX(2.14em) scale(1); }
+  31%, 92% { opacity: 0; transform: translateX(2.14em) scale(0.3); }
+  98%, 100% { opacity: 1; transform: translateX(2.14em) scale(1); }
+}
+@keyframes pm-m24seven {
+  0%, 50% { opacity: 0; transform: translateX(2.14em) scale(0); }
+  55%, 90% { opacity: 1; transform: translateX(2.14em) scale(1); }
+  95%, 100% { opacity: 0; transform: translateX(2.14em) scale(0.3); }
+}
+@keyframes pm-m24caret {
+  0%, 8% { opacity: 0; transform: translateX(2.81em); }
+  9%, 28% { opacity: 1; transform: translateX(2.81em); }
+  34%, 50% { opacity: 1; transform: translateX(1.95em); }
+  56%, 90% { opacity: 1; transform: translateX(2.81em); }
+  95%, 100% { opacity: 0; transform: translateX(2.81em); }
+}
+@keyframes pm-m24k1 {
+  0%, 26% { transform: none; background-color: #fff; }
+  28% { transform: scale(0.9); background-color: color-mix(in srgb, var(--card-c) 16%, #fff); }
+  32%, 100% { transform: none; background-color: #fff; }
+}
+@keyframes pm-m24k7 {
+  0%, 48% { transform: none; background-color: #fff; }
+  50% { transform: scale(0.9); background-color: color-mix(in srgb, var(--card-c) 16%, #fff); }
+  54%, 100% { transform: none; background-color: #fff; }
+}
+@keyframes pm-m24cur {
+  0%, 2% { transform: translate(12.4em, 16.6em); }
+  7% { transform: translate(5.95em, 7.75em); }
+  8% { transform: translate(5.95em, 7.75em) scale(0.86); }
+  9%, 12% { transform: translate(5.95em, 7.75em); }
+  25% { transform: translate(6.1em, 13.4em); }
+  28% { transform: translate(6.1em, 13.4em) scale(0.86); }
+  30%, 36% { transform: translate(6.1em, 13.4em); }
+  47% { transform: translate(11.7em, 13.4em); }
+  50% { transform: translate(11.7em, 13.4em) scale(0.86); }
+  52%, 58% { transform: translate(11.7em, 13.4em); }
+  70%, 100% { transform: translate(12.4em, 16.6em); }
+}

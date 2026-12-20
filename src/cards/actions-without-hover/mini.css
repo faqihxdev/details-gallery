@@ -1,0 +1,182 @@
+/* Actions without hover */
+.pm-mini.m33 { --dur: 6.6s; --still: 0.56; }
+.pm-mini.m33 .lst { left: 1.4em; top: 1.6em; width: 15em; height: 13.2em; overflow: hidden; }
+.pm-mini.m33 .row { left: 0; right: 0; height: 3.3em; }
+.pm-mini.m33 .r2 { top: 3.3em; box-shadow: inset 0 0.07em 0 var(--mini-line); }
+.pm-mini.m33 .r3 { top: 6.6em; box-shadow: inset 0 0.07em 0 var(--mini-line); }
+.pm-mini.m33 .r4 { top: 9.9em; box-shadow: inset 0 0.07em 0 var(--mini-line); }
+.pm-mini.m33 .nm { left: 1em; top: 0.95em; width: 4.6em; height: 0.5em; border-radius: 999px; background: var(--mini-ink); }
+.pm-mini.m33 .sb { left: 1em; top: 1.9em; width: 7.4em; height: 0.42em; border-radius: 999px; background: var(--mini-muted); }
+.pm-mini.m33 .r2 .nm { width: 3.6em; }
+.pm-mini.m33 .r2 .sb { width: 6.2em; }
+.pm-mini.m33 .r3 .nm { width: 4.1em; }
+.pm-mini.m33 .r3 .sb { width: 8em; }
+.pm-mini.m33 .r4 .nm { width: 3.2em; }
+.pm-mini.m33 .r4 .sb { width: 5.6em; }
+.pm-mini.m33 .ac {
+  right: 0.6em;
+  top: 0.6em;
+  width: 4.6em;
+  height: 2.1em;
+  opacity: 0;
+  animation: pm-m33touch var(--dur) linear infinite;
+}
+.pm-mini.m33 .r1 .ac { animation-name: pm-m33hover; }
+.pm-mini.m33 .r2 .ac { animation-name: pm-m33focus; }
+.pm-mini.m33 .ac b {
+  top: 0;
+  width: 2.1em;
+  height: 2.1em;
+  border-radius: 50%;
+  background: #fff;
+  color: #6b7785;
+  box-shadow: inset 0 0 0 0.07em var(--mini-line);
+}
+.pm-mini.m33 .ac b::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1.2em;
+  height: 1.2em;
+  background: currentColor;
+  -webkit-mask: var(--glyph) center / contain no-repeat;
+  mask: var(--glyph) center / contain no-repeat;
+}
+.pm-mini.m33 .pin {
+  left: 0;
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2.5h4M7 2.5v4L4.5 9.5h7L9 6.5v-4M8 9.5v4'/%3E%3C/svg%3E");
+}
+.pm-mini.m33 .bin {
+  left: 2.5em;
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.9 7v3.8M9.1 7v3.8'/%3E%3C/svg%3E");
+}
+.pm-mini.m33 .r1 { animation: pm-m33lit1 var(--dur) linear infinite; }
+.pm-mini.m33 .r2 { animation: pm-m33lit2 var(--dur) linear infinite; }
+.pm-mini.m33 .r3 .bin { animation: pm-m33tap var(--dur) linear infinite; }
+.pm-mini.m33 .ring {
+  border: 0.14em solid var(--card-c);
+  opacity: 0;
+}
+.pm-mini.m33 .g1 { left: 0.3em; top: 3.6em; width: 14.4em; height: 2.7em; border-radius: 0.5em; animation: pm-m33g1 var(--dur) linear infinite; }
+.pm-mini.m33 .g2 { left: 9.53em; top: 3.63em; width: 2.64em; height: 2.64em; border-radius: 50%; animation: pm-m33g2 var(--dur) linear infinite; }
+.pm-mini.m33 .key {
+  left: 6.65em;
+  top: 16.1em;
+  width: 4.5em;
+  height: 2.4em;
+  border-radius: 0.55em;
+  color: var(--mini-ink);
+  box-shadow:
+    0 0 0 0.07em var(--mini-line),
+    0 0.2em 0 #c9d1db,
+    0 0.36em 0.7em rgba(24, 39, 62, 0.12);
+  opacity: 0;
+  animation: pm-m33key var(--dur) linear infinite;
+}
+.pm-mini.m33 .key::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1.6em;
+  height: 1.6em;
+  background: currentColor;
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 12h14M13.5 7.5l4.5 4.5-4.5 4.5M20.5 6v12'/%3E%3C/svg%3E");
+  -webkit-mask: var(--glyph) center / contain no-repeat;
+  mask: var(--glyph) center / contain no-repeat;
+}
+/* A finger from below, in the flat skin and outline of the hand on Thumb reach. */
+.pm-mini.m33 .tip {
+  left: 13.45em;
+  top: 9.2em;
+  z-index: 4;
+  width: 2.4em;
+  height: 8em;
+  border-radius: 1.2em 1.2em 0.9em 0.9em;
+  background: #edcbb3;
+  box-shadow: inset 0 0 0 0.07em #a27d68, 0 0.3em 0.8em rgba(24, 39, 62, 0.14);
+  transform-origin: 50% 1.2em;
+  opacity: 0;
+  animation: pm-m33tip var(--dur) linear infinite;
+}
+.pm-mini.m33 .tip::before {
+  content: "";
+  position: absolute;
+  left: 0.42em;
+  top: 0.34em;
+  width: 1.56em;
+  height: 1.9em;
+  border-radius: 0.78em 0.78em 0.5em 0.5em;
+  background: rgb(255 255 255 / 42%);
+}
+.pm-mini.m33 .cur { animation: pm-m33cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+@keyframes pm-m33cur {
+  0%, 3% { transform: translate(15.4em, 17.6em); opacity: 1; }
+  12%, 27% { transform: translate(9.2em, 3.3em); opacity: 1; }
+  33% { transform: translate(15.8em, 0.6em); opacity: 1; }
+  35%, 100% { transform: translate(15.8em, 0.6em); opacity: 0; }
+}
+@keyframes pm-m33hover {
+  0%, 10% { opacity: 0; }
+  12%, 28% { opacity: 1; }
+  31%, 64% { opacity: 0; }
+  67%, 92% { opacity: 1; }
+  95%, 100% { opacity: 0; }
+}
+@keyframes pm-m33focus {
+  0%, 39% { opacity: 0; }
+  41%, 62% { opacity: 1; }
+  64% { opacity: 0.6; }
+  67%, 92% { opacity: 1; }
+  95%, 100% { opacity: 0; }
+}
+@keyframes pm-m33touch {
+  0%, 64% { opacity: 0; }
+  67%, 92% { opacity: 1; }
+  95%, 100% { opacity: 0; }
+}
+@keyframes pm-m33lit1 {
+  0%, 10% { background: #fff; }
+  12%, 28% { background: #f3f5f8; }
+  31%, 100% { background: #fff; }
+}
+@keyframes pm-m33lit2 {
+  0%, 39% { background: #fff; }
+  41%, 62% { background: color-mix(in srgb, var(--card-c) 7%, #fff); }
+  65%, 100% { background: #fff; }
+}
+@keyframes pm-m33g1 {
+  0%, 39% { opacity: 0; }
+  40%, 47% { opacity: 1; }
+  48%, 100% { opacity: 0; }
+}
+@keyframes pm-m33g2 {
+  0%, 47% { opacity: 0; }
+  48%, 62% { opacity: 1; }
+  64%, 100% { opacity: 0; }
+}
+@keyframes pm-m33key {
+  0%, 34% { opacity: 0; transform: none; }
+  37% { opacity: 1; transform: none; }
+  39% { transform: translateY(0.14em); }
+  41%, 46% { transform: none; }
+  48% { transform: translateY(0.14em); }
+  50%, 60% { opacity: 1; transform: none; }
+  64%, 100% { opacity: 0; transform: none; }
+}
+@keyframes pm-m33tip {
+  0%, 65% { opacity: 0; transform: rotate(-26deg) translateY(4em); }
+  67% { opacity: 1; }
+  71% { transform: rotate(-26deg); }
+  74% { transform: rotate(-26deg) scale(0.92); }
+  77%, 87% { opacity: 1; transform: rotate(-26deg); }
+  90% { opacity: 1; }
+  93%, 100% { opacity: 0; transform: rotate(-26deg) translateY(4em); }
+}
+@keyframes pm-m33tap {
+  0%, 73% { background: #fff; color: #6b7785; transform: none; }
+  74% { background: color-mix(in srgb, var(--card-c) 14%, #fff); color: var(--card-c); transform: scale(0.9); }
+  77%, 90% { background: color-mix(in srgb, var(--card-c) 14%, #fff); color: var(--card-c); transform: none; }
+  93%, 100% { background: #fff; color: #6b7785; transform: none; }
+}

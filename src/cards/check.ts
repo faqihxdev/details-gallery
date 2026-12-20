@@ -1,6 +1,8 @@
 import { colourProblems, paletteOf, tooAlike } from './card-theme';
 import { DECK } from './deck';
-import { hasMini } from './minis';
+import { getMini, hasMini } from './minis';
+
+const MINI_CSS = import.meta.glob<string>('./*/mini.css', { query: '?raw', import: 'default', eager: true });
 
 const PAGES = Object.keys(import.meta.glob('../pages/details/*.astro')).map((path) =>
   path.slice(path.lastIndexOf('/') + 1, -'.astro'.length),
@@ -20,6 +22,11 @@ export function checkDeck(): void {
 
   for (const slug of slugs) {
     if (!hasMini(slug)) problems.push(`"${slug}" has no miniature in src/cards/minis.ts.`);
+    const css = MINI_CSS[`./${slug}/mini.css`];
+    if (css === undefined) problems.push(`"${slug}" has no miniature loop at src/cards/${slug}/mini.css.`);
+    else if (hasMini(slug) && !css.includes(`.pm-mini.${getMini(slug).cls}`)) {
+      problems.push(`src/cards/${slug}/mini.css does not style .pm-mini.${getMini(slug).cls}, its class in src/cards/minis.ts.`);
+    }
     if (!PAGES.includes(slug)) problems.push(`"${slug}" has no page at src/pages/details/${slug}.astro.`);
   }
   for (const page of PAGES) {

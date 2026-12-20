@@ -1,0 +1,108 @@
+/* One-time codes */
+.pm-mini.m17 { --dur: 6s; }
+.pm-mini.m17 .msg { left: 1.8em; top: 2.2em; width: 14.2em; height: 4.6em; border-radius: 0.9em 0.9em 0.9em 0.25em; }
+.pm-mini.m17 .msg .a { left: 1em; top: 1.15em; width: 8.4em; height: 0.45em; border-radius: 0.23em; background: var(--mini-muted); }
+.pm-mini.m17 .msg .code {
+  left: 1em;
+  top: 2.5em;
+  width: 5.2em;
+  height: 0.62em;
+  border-radius: 999px;
+  background: var(--mini-ink);
+  box-shadow: 0 0 0 0.35em transparent;
+  animation: pm-m17copy var(--dur) steps(1, end) infinite;
+}
+.pm-mini.m17 .boxes { position: absolute; left: 1.8em; top: 9.2em; width: 14.2em; height: 3.1em; }
+.pm-mini.m17 .boxes::after {
+  content: "";
+  position: absolute;
+  inset: -0.32em;
+  border-radius: 0.8em;
+  box-shadow: 0 0 0 0.18em var(--card-c);
+  opacity: 0;
+  animation: pm-m17focus var(--dur) steps(1, end) infinite;
+}
+.pm-mini.m17 .boxes i {
+  top: 0;
+  width: 2.05em;
+  height: 3.1em;
+  border-radius: 0.5em;
+  background: #fff;
+  box-shadow: 0 0 0 0.08em #cfd6df;
+  animation: pm-m17box var(--dur) steps(1, end) infinite;
+}
+.pm-mini.m17 .boxes i:nth-child(1) { left: 0; }
+.pm-mini.m17 .boxes i:nth-child(2) { left: 2.43em; }
+.pm-mini.m17 .boxes i:nth-child(3) { left: 4.86em; }
+.pm-mini.m17 .boxes i:nth-child(4) { left: 7.29em; }
+.pm-mini.m17 .boxes i:nth-child(5) { left: 9.72em; }
+.pm-mini.m17 .boxes i:nth-child(6) { left: 12.15em; }
+.pm-mini.m17 .boxes i::before {
+  content: "";
+  position: absolute;
+  left: 0.68em;
+  top: 1em;
+  width: 0.7em;
+  height: 1.1em;
+  border-radius: 0.22em;
+  background: var(--mini-ink);
+  animation: pm-m17digit var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.pm-mini.m17 .ok {
+  left: 7.6em;
+  top: 14.2em;
+  width: 2.6em;
+  height: 2.6em;
+  border-radius: 50%;
+  background: var(--card-c);
+  animation: pm-m17ok var(--dur) cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+.pm-mini.m17 .ok::after {
+  content: "";
+  position: absolute;
+  left: 0.98em;
+  top: 0.58em;
+  width: 0.5em;
+  height: 1.05em;
+  border: solid #fff;
+  border-width: 0 0.22em 0.22em 0;
+  rotate: 45deg;
+}
+.pm-mini.m17 .cur { animation: pm-m17cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+@keyframes pm-m17copy {
+  0%, 14% { box-shadow: 0 0 0 0.35em transparent; }
+  15%, 30% { box-shadow: 0 0 0 0.35em color-mix(in srgb, var(--card-c) 26%, transparent); }
+  31%, 100% { box-shadow: 0 0 0 0.35em transparent; }
+}
+@keyframes pm-m17focus {
+  0%, 33% { opacity: 0; }
+  34%, 92% { opacity: 1; }
+  93%, 100% { opacity: 0; }
+}
+@keyframes pm-m17box {
+  0%, 40% { box-shadow: 0 0 0 0.08em #cfd6df; }
+  41%, 92% { box-shadow: 0 0 0 0.12em var(--card-c); }
+  93%, 100% { box-shadow: 0 0 0 0.08em #cfd6df; }
+}
+@keyframes pm-m17digit {
+  0%, 40% { opacity: 0; transform: translateY(0.4em); }
+  44%, 92% { opacity: 1; transform: none; }
+  95%, 100% { opacity: 0; transform: none; }
+}
+@keyframes pm-m17ok {
+  0%, 48% { opacity: 0; transform: scale(0.4); }
+  53%, 90% { opacity: 1; transform: none; }
+  94%, 100% { opacity: 0; transform: none; }
+}
+@keyframes pm-m17cur {
+  0%, 3% { transform: translate(12.2em, 17.8em); }
+  11%, 13% { transform: translate(4.6em, 5em); }
+  14% { transform: translate(4.6em, 5em) scale(0.86); }
+  16%, 20% { transform: translate(4.6em, 5em); }
+  30%, 32% { transform: translate(5em, 10.6em); }
+  33% { transform: translate(5em, 10.6em) scale(0.86); }
+  35%, 38% { transform: translate(5em, 10.6em); }
+  39% { transform: translate(5em, 10.6em) scale(0.86); }
+  41%, 46% { transform: translate(5em, 10.6em); }
+  58%, 100% { transform: translate(12.2em, 17.8em); }
+}

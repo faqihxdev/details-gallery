@@ -1,0 +1,35 @@
+/* Skeleton screens */
+.pm-mini.m9 { --dur: 5.6s; }
+.pm-mini.m9 .pg { left: 1.9em; top: 2.2em; width: 14em; height: 15.8em; overflow: hidden; }
+.pm-mini.m9 .sk,
+.pm-mini.m9 .ct { position: absolute; inset: 0; }
+.pm-mini.m9 .av { left: 1em; top: 1em; width: 2.4em; height: 2.4em; border-radius: 50%; }
+.pm-mini.m9 .a { left: 4.1em; top: 1.45em; width: 6.4em; height: 0.56em; border-radius: 0.28em; }
+.pm-mini.m9 .b { left: 4.1em; top: 2.55em; width: 4em; height: 0.46em; border-radius: 0.23em; }
+.pm-mini.m9 .im { left: 1em; top: 4.4em; width: 12em; height: 6.5em; border-radius: 0.5em; }
+.pm-mini.m9 .e { left: 1em; top: 11.9em; width: 12em; height: 0.5em; border-radius: 0.25em; }
+.pm-mini.m9 .f { left: 1em; top: 13.1em; width: 8em; height: 0.5em; border-radius: 0.25em; }
+.pm-mini.m9 .sk i { background: #e3e8ef; }
+.pm-mini.m9 .shim {
+  top: 0;
+  bottom: 0;
+  left: -6em;
+  width: 6em;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  animation: pm-m9shim 1.4s linear infinite;
+}
+.pm-mini.m9 .ct { background: #fff; animation: pm-m9ct var(--dur) linear infinite; }
+.pm-mini.m9 .ct .av { background: linear-gradient(140deg, var(--card-hi), var(--card-c)); }
+.pm-mini.m9 .ct .a { background: var(--mini-ink); }
+.pm-mini.m9 .ct .b { background: #9aa5b2; }
+.pm-mini.m9 .ct .im {
+  background:
+    radial-gradient(circle at 76% 28%, #fff 0 0.8em, transparent 0.86em),
+    radial-gradient(90% 80% at 20% 118%, var(--card-c) 0 60%, transparent 61%),
+    radial-gradient(80% 70% at 82% 125%, var(--card-lo) 0 60%, transparent 61%),
+    linear-gradient(170deg, color-mix(in srgb, var(--card-hi) 55%, #fff), color-mix(in srgb, var(--card-hi) 22%, #fff));
+}
+.pm-mini.m9 .ct .e,
+.pm-mini.m9 .ct .f { background: #7c8794; }
+@keyframes pm-m9shim { to { transform: translateX(21em); } }
+@keyframes pm-m9ct { 0%, 50% { opacity: 0; } 57%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }

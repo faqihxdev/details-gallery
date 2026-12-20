@@ -1,0 +1,130 @@
+/* Hoverable popovers */
+.pm-mini.m23 { --dur: 6.2s; }
+.pm-mini.m23 .post { left: 1.2em; top: 2.4em; width: 15.4em; height: 8em; }
+.pm-mini.m23 .av { left: 0.9em; top: 0.85em; width: 1.9em; height: 1.9em; border-radius: 50%; background: color-mix(in srgb, var(--card-c) 22%, #fff); }
+.pm-mini.m23 .nm {
+  left: 3.3em;
+  top: 1.5em;
+  width: 5.2em;
+  height: 0.62em;
+  border-radius: 0.31em;
+  background: var(--mini-ink);
+  animation: pm-m23nm var(--dur) linear infinite;
+}
+.pm-mini.m23 .tm { left: 9.1em; top: 1.58em; width: 1.6em; height: 0.46em; border-radius: 0.23em; background: var(--mini-muted); }
+.pm-mini.m23 .l1,
+.pm-mini.m23 .l2,
+.pm-mini.m23 .l3 { left: 0.9em; height: 0.46em; border-radius: 0.23em; background: var(--mini-muted); }
+.pm-mini.m23 .l1 { top: 3.75em; width: 12.8em; }
+.pm-mini.m23 .l2 { top: 5em; width: 11.4em; }
+.pm-mini.m23 .l3 { top: 6.25em; width: 7.6em; }
+.pm-mini.m23 .br {
+  left: 2.2em;
+  top: 5.05em;
+  width: 12.6em;
+  height: 0.85em;
+  border-radius: 0.3em;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--card-c) 45%, transparent) 0 0.22em, transparent 0.22em 0.44em), #fff;
+  animation: pm-m23pop var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.pm-mini.m23 .pop {
+  left: 2.2em;
+  top: 5.9em;
+  width: 12.6em;
+  height: 7.4em;
+  z-index: 2;
+  box-shadow:
+    0 0 0 0.07em var(--mini-line),
+    0 0.6em 1.3em rgba(24, 39, 62, 0.22);
+  animation: pm-m23pop var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.pm-mini.m23 .pa { left: 0.9em; top: 0.9em; width: 2.3em; height: 2.3em; border-radius: 50%; background: color-mix(in srgb, var(--card-c) 22%, #fff); }
+.pm-mini.m23 .fb {
+  left: 7.4em;
+  top: 1.15em;
+  width: 4.3em;
+  height: 1.8em;
+  border-radius: 0.5em;
+  background: var(--card-c);
+  animation: pm-m23fb var(--dur) linear infinite;
+}
+.pm-mini.m23 .fb::before {
+  content: "";
+  position: absolute;
+  left: 1.15em;
+  top: 0.68em;
+  width: 2em;
+  height: 0.44em;
+  border-radius: 0.22em;
+  background: #fff;
+  animation: pm-m23label var(--dur) linear infinite;
+}
+.pm-mini.m23 .fb::after {
+  content: "";
+  position: absolute;
+  left: 1.72em;
+  top: 0.38em;
+  width: 0.5em;
+  height: 0.85em;
+  border: solid var(--card-c);
+  border-width: 0 0.2em 0.2em 0;
+  rotate: 42deg;
+  opacity: 0;
+  animation: pm-m23tick var(--dur) linear infinite;
+}
+.pm-mini.m23 .pn { left: 0.9em; top: 3.95em; width: 5.4em; height: 0.6em; border-radius: 0.3em; background: var(--mini-ink); }
+.pm-mini.m23 .pm { left: 0.9em; top: 5.05em; width: 7.4em; height: 0.44em; border-radius: 0.22em; background: var(--mini-muted); }
+.pm-mini.m23 .pc { left: 0.9em; top: 6.05em; width: 9.2em; height: 0.44em; border-radius: 0.22em; background: var(--mini-muted); }
+.pm-mini.m23 .gr {
+  left: 3.6em;
+  top: 16.4em;
+  width: 10.6em;
+  height: 0.5em;
+  border-radius: 0.25em;
+  background: var(--mini-muted);
+  overflow: hidden;
+}
+.pm-mini.m23 .gr b {
+  inset: 0;
+  border-radius: inherit;
+  background: var(--card-c);
+  transform-origin: left center;
+  animation: pm-m23gr var(--dur) linear infinite;
+}
+.pm-mini.m23 .cur { animation: pm-m23cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+@keyframes pm-m23nm {
+  0%, 13% { background-color: var(--mini-ink); }
+  15%, 86% { background-color: var(--card-c); }
+  89%, 100% { background-color: var(--mini-ink); }
+}
+@keyframes pm-m23pop {
+  0%, 22% { opacity: 0; transform: translateY(-0.35em); }
+  25%, 85% { opacity: 1; transform: none; }
+  89%, 100% { opacity: 0; transform: translateY(-0.35em); }
+}
+@keyframes pm-m23fb {
+  0%, 44% { background-color: var(--card-c); scale: 1; }
+  46% { background-color: var(--card-c); scale: 0.9; }
+  48%, 100% { background-color: color-mix(in srgb, var(--card-c) 16%, #fff); scale: 1; }
+}
+@keyframes pm-m23label {
+  0%, 46% { opacity: 1; }
+  47%, 100% { opacity: 0; }
+}
+@keyframes pm-m23tick {
+  0%, 46% { opacity: 0; }
+  48%, 100% { opacity: 1; }
+}
+@keyframes pm-m23gr {
+  0%, 13% { clip-path: inset(0 100% 0 0 round 999px); }
+  23%, 76% { clip-path: inset(0 0 0 0 round 999px); }
+  85%, 100% { clip-path: inset(0 100% 0 0 round 999px); }
+}
+@keyframes pm-m23cur {
+  0%, 3% { transform: translate(14.6em, 17.4em); }
+  13%, 27% { transform: translate(6.4em, 3.85em); }
+  39%, 44% { transform: translate(10.1em, 7.45em); }
+  46% { transform: translate(10.1em, 7.45em) scale(0.86); }
+  48%, 68% { transform: translate(10.1em, 7.45em); }
+  78%, 100% { transform: translate(15.2em, 17.6em); }
+}

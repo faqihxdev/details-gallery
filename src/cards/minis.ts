@@ -183,6 +183,6 @@ export const hasMini = (slug: string): boolean => slug in MINIS_BY_SLUG;
 
 export function getMini(slug: string): MiniSpec {
   const mini = MINIS_BY_SLUG[slug];
-  if (!mini) throw new Error(`Card "${slug}" has no miniature. Add one to src/cards/minis.ts and style it in src/styles/minis.css.`);
+  if (!mini) throw new Error(`Card "${slug}" has no miniature. Add one to src/cards/minis.ts and style it in src/cards/${slug}/mini.css.`);
   return mini;
 }

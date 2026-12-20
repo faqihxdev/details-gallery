@@ -1,0 +1,74 @@
+/* Safe triangle */
+.pm-mini.m1 { --dur: 5s; }
+.pm-mini.m1 .menu { left: 1.2em; top: 3.3em; width: 6.6em; height: 10.9em; }
+.pm-mini.m1 .sub { left: 9.2em; top: 5.5em; width: 7.4em; height: 8.85em; }
+.pm-mini.m1 .menu i,
+.pm-mini.m1 .sub i {
+  left: 0.5em;
+  right: 0.5em;
+  height: 1.7em;
+  border-radius: 0.4em;
+}
+.pm-mini.m1 .menu i::before,
+.pm-mini.m1 .sub i::before {
+  content: "";
+  position: absolute;
+  left: 0.55em;
+  top: 50%;
+  z-index: 1;
+  width: 58%;
+  height: 0.42em;
+  margin-top: -0.21em;
+  border-radius: 999px;
+  background: var(--mini-muted);
+}
+.pm-mini.m1 i:nth-child(1) { top: 0.5em; }
+.pm-mini.m1 i:nth-child(2) { top: 2.55em; }
+.pm-mini.m1 i:nth-child(3) { top: 4.6em; }
+.pm-mini.m1 i:nth-child(4) { top: 6.65em; }
+.pm-mini.m1 i:nth-child(5) { top: 8.7em; }
+.pm-mini.m1 .menu i.on {
+  background-color: color-mix(in srgb, var(--card-c) 16%, #fff);
+}
+.pm-mini.m1 .menu i.on::before { background: var(--card-c); }
+.pm-mini.m1 .sub i.go::before { animation: pm-m1goline var(--dur) linear infinite; }
+.pm-mini.m1 .sub i.go::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--card-c);
+  opacity: 0;
+  animation: pm-m1go var(--dur) linear infinite;
+}
+.pm-mini.m1 .tri {
+  position: absolute;
+  left: 6.3em;
+  top: 5.5em;
+  width: 2.9em;
+  height: 8.85em;
+  clip-path: polygon(0 14%, 100% 0, 100% 100%);
+  background: color-mix(in srgb, var(--card-c) 38%, transparent);
+  animation: pm-m1tri var(--dur) linear infinite;
+}
+.pm-mini.m1 .cur { animation: pm-m1cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+@keyframes pm-m1cur {
+  0%, 14% { transform: translate(6.1em, 6.5em); }
+  52%, 84% { transform: translate(11.8em, 10.7em); }
+  97%, 100% { transform: translate(6.1em, 6.5em); }
+}
+@keyframes pm-m1tri {
+  0%, 9% { opacity: 0; }
+  15%, 50% { opacity: 1; }
+  58%, 100% { opacity: 0; }
+}
+@keyframes pm-m1go {
+  0%, 50% { opacity: 0; }
+  55%, 84% { opacity: 1; }
+  90%, 100% { opacity: 0; }
+}
+@keyframes pm-m1goline {
+  0%, 50% { background-color: var(--mini-muted); }
+  55%, 84% { background-color: #fff; }
+  90%, 100% { background-color: var(--mini-muted); }
+}
