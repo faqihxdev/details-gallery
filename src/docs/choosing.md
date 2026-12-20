@@ -27,6 +27,12 @@ Controls sit where hands and eyes can reach them, and stay there.
 
 [Thumb reach](/details/thumb-reach) is the model. Most people hold a phone in one hand at least some of the time, and the thumb of that hand reaches the bottom of the screen easily and the top only with a shift of grip. A main action at the bottom is one press; the same action at the top is a shuffle of the phone first, every time.
 
+### Input
+
+Every action works from a mouse, a touch screen and a keyboard alike.
+
+[Keyboard reordering](/details/keyboard-reordering) is the model. A list you can only reorder by dragging shuts out anyone who cannot hold a pointer down and steer it, and anyone on a keyboard. The same move is a Move button, or a key that lifts the item and arrow keys that carry it, with the new place read out.
+
 ### The floor
 
 Some practices make an app usable by everyone: focus you can see, real buttons, links and labels, a way to move things without dragging, less motion when someone asks for it. Every card assumes them, and the [skill for agents](#agents) lists them as a checklist. One of them can still get a card of its own when it passes the four tests.

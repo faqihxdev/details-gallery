@@ -42,6 +42,10 @@ export const FAMILIES: Record<CardFamily, { title: string; test: string }> = {
     title: 'Layout',
     test: 'Controls sit where hands and eyes can reach them, and stay there.',
   },
+  Input: {
+    title: 'Input',
+    test: 'Every action works from a mouse, a touch screen and a keyboard alike.',
+  },
 };
 
 export interface AccessItem {

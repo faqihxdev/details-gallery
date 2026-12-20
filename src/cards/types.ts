@@ -8,10 +8,11 @@ export type CardCategory =
 
 /**
  * The kind of detail: acting on what a person meant (Intent), showing what the app is doing
- * when it helps (Feedback), or putting controls where hands and eyes can reach them (Layout).
+ * when it helps (Feedback), putting controls where hands and eyes can reach them (Layout), or
+ * letting every action work from mouse, touch and keyboard alike (Input).
  * A new kind adds itself here and to FAMILIES in src/docs/site.ts; see /docs#choosing.
  */
-export type CardFamily = 'Intent' | 'Feedback' | 'Layout';
+export type CardFamily = 'Intent' | 'Feedback' | 'Layout' | 'Input';
 
 /**
  * A card's colour, as a six-digit hex. One colour is enough: the highlight, the shade and
