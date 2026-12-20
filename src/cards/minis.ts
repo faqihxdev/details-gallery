@@ -185,6 +185,10 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
     cls: 'm37',
     html: '<i class="sur pg"></i><i class="shade"></i><div class="sur dlg"><i class="t"></i><i class="f"><i class="tx"></i><i class="caret"></i></i><b class="no"></b><b class="ok"></b><div class="ask"><i class="qt"></i><b class="dis"></b><b class="keep"></b></div></div><b class="key"></b>',
   },
+  'literal-usernames': {
+    cls: 'm38',
+    html: '<i class="lab"></i><div class="sur fld"><i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i><i class="caret"></i><b class="badge no"><svg viewBox="0 0 16 16"><path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6"/></svg></b><b class="badge ok"><svg viewBox="0 0 16 16"><path d="M4.4 8.3l2.4 2.4 4.8-5"/></svg></b></div><div class="sur kb"><i class="row r1"></i><i class="row r2"></i><i class="row r3"></i><b class="key sh"><svg viewBox="0 0 16 16"><path d="M8 2.8 3.2 8h2.7v4.8h4.2V8h2.7Z"/></svg></b><b class="key bk"></b><b class="key nb"></b><b class="key sp"></b><b class="key go"></b><i class="hit"></i></div>',
+  },
 };
 
 export const hasMini = (slug: string): boolean => slug in MINIS_BY_SLUG;

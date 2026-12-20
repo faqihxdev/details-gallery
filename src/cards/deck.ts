@@ -36,6 +36,7 @@ import { meta as oneNameField } from './one-name-field/meta';
 import { meta as notColourAlone } from './not-colour-alone/meta';
 import { meta as dragSafeBackdrops } from './drag-safe-backdrops/meta';
 import { meta as dirtyDialogGuard } from './dirty-dialog-guard/meta';
+import { meta as literalUsernames } from './literal-usernames/meta';
 
 /**
  * Ranked order: nearest Cost 4, Miss 4 first, as in docs/card-scores.md. Ties go to the higher
@@ -60,6 +61,7 @@ export const RANKED: readonly CardMeta[] = [
   scrollSafeNumbers,
   dragSafeBackdrops,
   dirtyDialogGuard,
+  literalUsernames,
   undoOverConfirm,
   patientValidation,
   scrollMemory,
