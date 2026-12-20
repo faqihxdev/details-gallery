@@ -82,6 +82,10 @@ a {
   top: 12px;
 }
 
+main[tabindex='-1']:focus {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
