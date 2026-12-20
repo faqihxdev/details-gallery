@@ -85,8 +85,6 @@
         C-52 20 -62 23 -75 28 Q-84 32 -95 29
         C-110 25 ${wrist(298, 259)} ${wrist(298, 282)}
         C${wrist(298, 301)} ${wrist(289, 315)} ${wrist(292, 340)}Z`,
-      shade: `M20 -6 C10 -23 -6 -14 -22 -14
-        C-71 -13 ${wrist(243, 293)} ${wrist(267, 345)} L${wrist(114, 365)} L26 -145Z`,
     };
   }
 
@@ -210,7 +208,6 @@
   <div class="tr-rig" bind:this={rigEl}>
     <svg class="tr-art" class:is-left={left} viewBox="0 0 320 320" aria-hidden="true">
       <path class="tr-skin tr-shade" d="M121 268C141 205 184 149 224 171C244 182 251 193 261 212C277 242 293 258 291 333H151C129 324 119 305 121 268Z" />
-      <path class="tr-crease" d="M226 196Q248 198 255 217M233 204Q243 206 248 212" />
     </svg>
     <div
       class="tr-phone"
@@ -260,28 +257,6 @@
           <path d="M0 227C-17 226 -27 222 -31 214C-35 206 -34 195 -29 191Q-20 183 -9 182C2 181 7 186 7 198C7 207 4 214 0 215Z" />
           <path d="M0 261C-9 258 -17 252 -20 244C-23 237 -25 226 -17 222C-9 218 1 224 3 230C6 238 4 248 0 251Z" />
         </g>
-        <path
-          class="tr-shade"
-          d="M0 130V139Q-9 137 -20 143Q-25 141 -26 135Q-19 139 -14 136Q-6 135 0 130Z
-             M0 174V183Q-11 179 -22 185Q-31 182 -35 175Q-23 181 -18 176Q-9 178 0 174Z
-             M0 214V223Q-10 217 -18 221Q-25 220 -29 215Q-22 218 -15 215Q-7 218 0 214Z
-             M0 250V260Q-11 255 -16 249Q-9 253 0 250Z"
-        />
-        <path
-          class="tr-crease"
-          d="M-20 118Q-15 121 -15 129M-22 122L-20 125
-             M-22 152Q-19 158 -20 166M-25 156L-25 161
-             M-19 192Q-17 199 -19 206M-22 197L-22 201
-             M-13 228Q-12 233 -14 238"
-        />
-        <path
-          class="tr-nail"
-          d="M-2 104C2 103 5 113 3 120Q1 124 -6 124C-11 123 -13 117 -12 113Q-10 107 -2 104Z
-             M4 146C8 147 9 162 5 165Q0 169 -9 167C-14 165 -15 155 -11 151Q-6 146 4 146Z
-             M2 189C6 190 5 204 2 206Q-3 209 -9 206C-14 204 -13 194 -10 191Q-6 188 2 189Z
-             M0 229Q4 230 2 242C-1 245 -7 243 -8 239Q-10 228 0 229Z"
-        />
-        <path class="tr-light" d="M-3 105Q2 112 1 122L3 120Q5 112 0 105ZM2 146Q6 154 3 166L5 165Q9 154 4 146ZM0 189Q3 197 0 207L2 206Q6 197 2 189Z" />
       </svg>
     </div>
 
@@ -322,11 +297,7 @@
         </defs>
         <g clip-path="url(#{palmId})">
           <rect x="-320" y="-320" width="640" height="640" fill="var(--skin)" />
-          <path class="tr-shade" d={art.shade} />
-          <path class="tr-light" d="M-79 21Q-61 15 -45 17Q-38 17 -31 19Q-27 16 -16 15C-32 14 -35 11 -43 13Q-56 13 -79 21" />
-          <path class="tr-crease" d="M-31 -4Q-28 4 -32 12M-35 1Q-34 6 -36 9M-62 -8Q-74 -9 -80 -16M-72 -6L-76 -7" />
-          <path class="tr-nail" d="M11 -7C5 -10 -8 -11 -14 -7C-19 -3 -18 9 -13 12C-7 15 8 14 13 11C16 8 16 -4 11 -7Z" />
-          <path class="tr-light" d="M9 -7Q15 1 10 12L13 11Q17 4 13 -5Z" />
+          <rect class="tr-nail" x="-14" y="-9" width="27" height="21" rx="8" />
         </g>
         <path class="tr-skin" d={art.outline} fill-opacity="0" />
       </g>
@@ -356,9 +327,9 @@
   /* Before the script measures the stage, the width alone sets the scale. */
   .tr-rig {
     --u: calc(100cqw / 320 * 0.94);
-    --skin: #efbf9f;
-    --skin-line: #935f49;
-    --skin-shade: #da9e7e;
+    --skin: #edcbb3;
+    --skin-line: #a27d68;
+    --skin-shade: #dfb69c;
     position: absolute;
     left: 50%;
     bottom: 0;
@@ -383,35 +354,26 @@
   .tr-skin {
     fill: var(--skin);
     stroke: var(--skin-line);
-    stroke-width: 1.25;
+    stroke-width: 1;
     stroke-linejoin: round;
+  }
+
+  path.tr-skin,
+  .tr-fingers path {
+    vector-effect: non-scaling-stroke;
   }
 
   .tr-shade {
     fill: var(--skin-shade);
   }
 
-  .tr-light {
-    fill: #ffdfc5;
-  }
-
   .tr-nail {
-    fill: #f9d5c4;
-    stroke: #bb8066;
-    stroke-width: 1;
-  }
-
-  .tr-crease {
-    fill: none;
-    stroke: #b57b60;
-    stroke-width: 1.2;
-    stroke-linecap: round;
+    fill: rgb(255 255 255 / 42%);
   }
 
   /* The hand sits above the phone's floating button, so the thumb lands on it, not under it. */
   .tr-hand {
     z-index: 2;
-    filter: drop-shadow(0 3px 3px rgb(43 25 18 / 16%));
   }
 
   .tr-zone-easy,
