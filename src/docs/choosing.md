@@ -1,11 +1,11 @@
-Not every good practice becomes a card. A detail becomes a card when it passes four tests.
+The deck is written for the people and agents who build screens, so that they get these details right the first time, without being told. A detail becomes a card when it passes four tests.
 
-1. **You can see it.** Side by side, Without and With look or feel different on screen. A stand-in is fine where the screen cannot show it alone: a drawn hand for reach on a phone, a shown keyboard, a sound. A difference that lives only in the code, or only in a screen reader, is not enough.
-2. **It is not obvious.** Someone building the screen would not think of it unprompted. "Let people type the date" is too obvious to need a card.
-3. **Good products miss it.** If nearly every app already gets it right, often for free from the browser, a card teaches nothing.
-4. **It fits in a card.** One screen and one person, with no server and no long setup.
+1. **You can see it.** Side by side, Without and With look or feel different on screen. A stand-in is fine where the screen cannot show it alone: a drawn hand for reach on a phone, a shown keyboard, a sound. A difference that lives only in the code, only in a screen reader, or only after a setting changes is not enough.
+2. **Builders miss it unless told.** Ask for the screen in plain words, without naming the detail, and a capable developer or agent would usually leave it out or get it wrong. A detail fails when the browser gives it for free, such as a focus ring or a label that ticks its checkbox, or when anyone would build it anyway, such as a date field you can type in.
+3. **It makes a real difference.** People feel it: a slip avoided, work kept, less waiting, less hunting. A difference only developers would notice is not enough.
+4. **It fits in a card.** One screen and one person, with nothing to change behind the screen and no long setup.
 
-Any kind of detail can pass: how input is read, what the app shows, layout, polish, words, speed, touch or sound. A detail that teams disagree on can pass too, with the disagreement in its notes.
+Good products having a detail counts for it, not against it: that is part of what makes them good. Any kind of detail can pass: how input is read, what the app shows, layout, polish, words, speed, touch or sound. A detail that teams disagree on can pass too, with the disagreement in its notes.
 
 ### Intent
 
@@ -33,4 +33,4 @@ Some practices make an app usable by everyone: focus you can see, real buttons, 
 
 ### Which details come first
 
-Among the details that pass, two questions decide which become cards first. How much worse is the experience without it? And how often do good products ship without it? A detail that hurts a lot and is often missed comes first.
+Among the details that pass, two questions decide which become cards first. How much worse is the experience without it? And how often would a builder miss it unless told? A detail that hurts a lot and is usually missed comes first. Between two that tie, the one whose kind of screen more apps have comes first.

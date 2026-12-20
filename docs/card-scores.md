@@ -2,11 +2,13 @@
 
 ## The tests
 
-A detail gets a card only if it passes all four tests, the same ones as `/docs#choosing`:
-1. **You can see it.** Without and With look or feel different on screen. A stand-in is fine: a drawn hand for reach, a shown keyboard, a sound. A difference only in the code or a screen reader fails.
-2. **It is not obvious.** Someone building the screen would not think of it unprompted. "Let people type the date" fails.
-3. **Good products miss it.** Neglect 1 fails.
-4. **It fits in a card.** One screen and one person, with no server and no long setup.
+A detail gets a card only if it passes all four tests, the same ones as `/docs#choosing`. The deck is for the people and agents who build screens, so they get a detail right the first time without being told.
+1. **You can see it.** Without and With look or feel different on screen. A stand-in is fine: a drawn hand for reach, a shown keyboard, a sound. A difference only in the code, a screen reader, or after a setting changes fails.
+2. **Builders miss it unless told.** Asked for the screen in plain words, without the detail named, a capable developer or agent would usually leave it out or get it wrong. It fails when the browser gives it for free (a focus ring, a `<label>`) or when anyone would build it anyway (a date field you can type in).
+3. **It makes a real difference.** People feel it: a slip avoided, work kept, less waiting, less hunting. A difference only developers notice fails.
+4. **It fits in a card.** One screen and one person, with nothing to change behind the screen and no long setup.
+
+Good products having a detail counts for it, not against it. Sources back a score but are not required. A detail that only repeats a card or another candidate fails.
 
 Any kind passes: intent, feedback, layout, polish, words, speed, touch, sound, a missing feature. Contested details pass, with the disagreement in the notes. Intent, Feedback and Layout are the kinds in the deck so far:
 - **Intent**: the same input could mean two things, and the app acts on the one the person meant. Safe triangle is the model: a pointer crossing another item could mean "open that" or "I am passing through to the submenu".
@@ -15,11 +17,11 @@ Any kind passes: intent, feedback, layout, polish, words, speed, touch, sound, a
 
 The floor (`ACCESS` in `src/docs/site.ts`) is checked on every card, and a floor item can still get a card of its own when it passes.
 
-The owner's calls on borderline examples (2026-12-14) are marked in "Added by the four tests" and "Left out" below. Match new candidates against them.
+The owner's calls are marked "owner" in "Candidates" and "Left out" below. Match new candidates against them.
 
 ## The axes
 
-Every detail that passes is scored 1 to 4 on two axes. Lists run from the top-right corner (Cost 4, Neglect 4) outwards, by distance from it, with ties going to the higher Cost.
+Every detail that passes is scored 1 to 4 on two axes. Lists run from the top-right corner (Cost 4, Miss 4) outwards, by distance from it. Ties go to the higher Cost, then to the detail whose kind of screen more apps have.
 
 **Cost**: how much worse the experience is without the detail, meaning how often people hit the problem times how bad it is when they do.
 1. Barely noticed.
@@ -29,11 +31,11 @@ Every detail that passes is scored 1 to 4 on two axes. Lists run from the top-ri
 
 Losing work scores 4 when an ordinary action loses it (a reload, Back, a timeout) and 3 when it takes a slip (a stray click, a rare clash).
 
-**Neglect**: of good, well-known products, how many ship without it.
-1. Nearly all get it right, often for free from the platform.
-2. Most get it right.
-3. Many miss it.
-4. Most miss it, good teams included.
+**Miss**: asked for the screen without the detail named, how often a capable developer or agent leaves it out or gets it wrong.
+1. Rarely: the platform gives it, or everyone builds it.
+2. Sometimes.
+3. Often.
+4. Nearly always.
 
 ## In the deck
 
@@ -104,17 +106,12 @@ The intent-or-feedback test left these out. They pass the four tests, so they ar
 
 **Scored**, with the first round's Cost·Neglect. Kind and sources still to be filled in.
 - **Keyboard reordering** (4·4; owner): anything draggable can also be moved with the keyboard or a Move button.
-- **Focus rings** (4·3; owner): keyboard focus always shows a clear ring.
-- **Linked labels** (4·3; owner): clicking a checkbox's text ticks it.
 - **Unobscured focus** (4·3): a control focused behind a sticky header scrolls into view.
 - **Actions without hover** (4·3): hover-only row actions also appear on focus and on touch screens.
 - **Hidden means unfocusable** (4·3): a closed menu's links leave the Tab order.
 - **Skip link** (3·4; owner): the first Tab offers "Skip to content".
-- **Real links** (3·3; owner): anything that goes to a page is a link, so Cmd-click and Copy link work.
-- **Resumable uploads** (3·3; owner): a broken upload carries on from where it stopped.
 - **Keyboard-aware sheets** (3·3; owner): a bottom sheet rises with the phone keyboard.
 - **Slider precision** (3·3): a slider gives room where values cluster.
-- **Edge-aware popovers** (3·2; owner): a menu near the screen's edge flips to stay visible.
 - **Shift-click ranges** (2·3; owner): Shift-click selects every row since the last click.
 - **Steady scrollbar** (2·3; owner): opening a dialog does not shift the page sideways.
 - **No focus zoom** (2·3; owner): iOS does not zoom the page when a field is focused.
@@ -127,7 +124,6 @@ The intent-or-feedback test left these out. They pass the four tests, so they ar
 - **Balanced headings** (1·3): a two-line heading splits evenly instead of leaving one word on its own.
 - **Concentric corners** (1·3): a rounded box inside a rounded box has a smaller radius, so the gap stays even.
 - **Optical alignment** (1·3): an icon or a play triangle is nudged to look centred, not just measure centred.
-- **Haptics and sound** (1·3): a small buzz or click confirms a toggle or a drop on a phone.
 
 ## Found under the four tests
 
@@ -166,6 +162,12 @@ On 2026-12-20 Opus 5.5, Gemini 4 Neon and Astra 6.3 each proposed up to 20 detai
 ## Left out
 
 These did not pass, by the owner's call or because at least one of the three models failed them. Scores are kept for reference.
+- **Focus rings** (4·3; owner): the browser draws them for free.
+- **Linked labels** (4·3; owner): a `<label>` does it for free.
+- **Real links** (3·3; owner): the obvious element, and the difference is in the browser's own menus.
+- **Resumable uploads** (3·3; owner): the server has to change, which is beyond one screen and one prompt.
+- **Edge-aware popovers** (3·2; owner): menu libraries flip at the edge for free.
+- **Haptics and sound** (1·3; owner): niche, and a builder who needs it will ask.
 - **Reduced motion** (4·3; owner): Without and With look the same unless the system setting is on.
 - **Manual entry** (4·3; owner): obvious, and little to see.
 - **Type the date** (3·3; owner): obvious, and little to see.

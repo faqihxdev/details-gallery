@@ -8,7 +8,7 @@ Deploy with `pnpm build` then `pnpm dlx wrangler@4 deploy`: Cloudflare Workers s
 ## Adding a card
 
 2026-12-09
-A detail gets a card only if it passes the four tests in `/docs#choosing`: you can see it, it is not obvious, good products miss it, and it fits in a card. `docs/card-scores.md` has the owner's calls on borderline examples; match new candidates against them. Copy the closest existing card and change it. A card is:
+A detail gets a card only if it passes the four tests in `/docs#choosing`: you can see it, builders miss it unless told, it makes a real difference, and it fits in a card. `docs/card-scores.md` has the owner's calls on borderline examples; match new candidates against them. Copy the closest existing card and change it. A card is:
 1. `src/cards/<slug>/meta.ts`: title, category, `family` (Intent, Feedback, or a new kind added to `CardFamily` and `FAMILIES`), copy, accessibility notes and `colour`. Any colour that keeps the colour rules works. Try it in the "Try a colour" field on `/design-language`.
 2. `src/cards/<slug>/Demo.svelte`: the Without and With pair, and the components it uses.
 3. `src/cards/deck.ts`: import the meta and place it in `DECK`.
