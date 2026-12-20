@@ -35,6 +35,7 @@ import { meta as actionsWithoutHover } from './actions-without-hover/meta';
 import { meta as oneNameField } from './one-name-field/meta';
 import { meta as notColourAlone } from './not-colour-alone/meta';
 import { meta as dragSafeBackdrops } from './drag-safe-backdrops/meta';
+import { meta as dirtyDialogGuard } from './dirty-dialog-guard/meta';
 
 /**
  * Ranked order: nearest Cost 4, Miss 4 first, as in docs/card-scores.md. Ties go to the higher
@@ -58,6 +59,7 @@ export const RANKED: readonly CardMeta[] = [
   safeTriangle,
   scrollSafeNumbers,
   dragSafeBackdrops,
+  dirtyDialogGuard,
   undoOverConfirm,
   patientValidation,
   scrollMemory,

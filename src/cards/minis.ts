@@ -181,6 +181,10 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
     cls: 'm36',
     html: '<div class="sur pg"><i class="hd"></i><i class="ln l1"></i><i class="ln l2"></i><i class="ln l3"></i><i class="ln l4"></i></div><i class="sh"></i><div class="sur dlg"><i class="t"></i><i class="n"></i><i class="well"><b class="sel"></b><b class="code"></b></i><b class="ok"></b></div><i class="dot"></i><div class="cur"></div>',
   },
+  'dirty-dialog-guard': {
+    cls: 'm37',
+    html: '<i class="sur pg"></i><i class="shade"></i><div class="sur dlg"><i class="t"></i><i class="f"><i class="tx"></i><i class="caret"></i></i><b class="no"></b><b class="ok"></b><div class="ask"><i class="qt"></i><b class="dis"></b><b class="keep"></b></div></div><b class="key"></b>',
+  },
 };
 
 export const hasMini = (slug: string): boolean => slug in MINIS_BY_SLUG;
