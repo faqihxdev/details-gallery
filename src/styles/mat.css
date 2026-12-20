@@ -558,6 +558,7 @@ body {
 
 .pm-site-menu .pm-site-menu-sections a {
   display: block;
+  min-height: 0;
   padding: 6px 10px;
   font-size: var(--fs-label);
   font-weight: 600;
