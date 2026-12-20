@@ -8,7 +8,6 @@
 
 import { bookmarks, onBookmarksElsewhere, setBookmark } from './bookmarks';
 import { isLanding, takeOff, whenLanded } from './flight';
-import { freshCards } from './fresh';
 import { onTilt, tilt } from './tilt';
 import { panAt, playTactile } from './tactile-audio';
 
@@ -1927,15 +1926,6 @@ export function mountDeck(): void {
     tokens = normalise(reqQuery).split(' ').filter(Boolean);
   }
   readMarks();
-  // A card added since the visitor last saw the deck carries a tab until it is opened.
-  const fresh = freshCards(cards.filter((c) => c.mark).map((c) => c.slug));
-  for (const c of cards) {
-    if (!fresh.has(c.slug)) continue;
-    c.slot.classList.add('is-new');
-    for (const link of [c.hit, c.slot.querySelector<HTMLElement>('.pm-mobile-link')]) {
-      link?.setAttribute('aria-label', `${link.getAttribute('aria-label')}, new`);
-    }
-  }
   recompute();
   announce();
 

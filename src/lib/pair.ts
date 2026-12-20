@@ -8,7 +8,6 @@
 import { onActivity, touchActivity } from './activity';
 import { isBookmarked, onBookmarksElsewhere, setBookmark } from './bookmarks';
 import { isLanding, whenLanded } from './flight';
-import { openedCard } from './fresh';
 import { onTilt, tilt } from './tilt';
 import { playTactile } from './tactile-audio';
 
@@ -87,7 +86,6 @@ export function mountPair(): void {
     markChip.title = marked ? 'Remove bookmark' : 'Bookmark';
   };
   if (markChip && markSlug) {
-    openedCard(markSlug);
     showMark();
     on(markChip, 'click', () => {
       const marked = !isBookmarked(markSlug);
