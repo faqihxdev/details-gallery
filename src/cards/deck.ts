@@ -31,6 +31,7 @@ import { meta as typeToSelect } from './type-to-select/meta';
 import { meta as thumbReach } from './thumb-reach/meta';
 import { meta as unobscuredFocus } from './unobscured-focus/meta';
 import { meta as keyboardReordering } from './keyboard-reordering/meta';
+import { meta as actionsWithoutHover } from './actions-without-hover/meta';
 
 /**
  * Ranked order: nearest Cost 4, Miss 4 first, as in docs/card-scores.md. Ties go to the higher
@@ -69,6 +70,7 @@ export const RANKED: readonly CardMeta[] = [
   anchoredMotion,
   unobscuredFocus,
   keyboardReordering,
+  actionsWithoutHover,
 ];
 
 /** The owner's picks open the deck, so a first look lands on details people recognise at a glance. */

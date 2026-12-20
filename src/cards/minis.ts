@@ -165,6 +165,10 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
     cls: 'm32',
     html: '<div class="sur lst"><i class="hd"></i><i class="row r1"></i><i class="row r2"></i><i class="row r3"></i><i class="row r4"><b class="fr"></b></i></div><b class="sur k sp"></b><b class="sur k up"></b><div class="sur say"><i class="spk"></i><i class="ln"></i></div>',
   },
+  'actions-without-hover': {
+    cls: 'm33',
+    html: '<div class="sur lst"><i class="row r1"><b class="nm"></b><b class="sb"></b><u class="ac"><b class="pin"></b><b class="bin"></b></u></i><i class="row r2"><b class="nm"></b><b class="sb"></b><u class="ac"><b class="pin"></b><b class="bin"></b></u></i><i class="row r3"><b class="nm"></b><b class="sb"></b><u class="ac"><b class="pin"></b><b class="bin"></b></u></i><i class="row r4"><b class="nm"></b><b class="sb"></b><u class="ac"><b class="pin"></b><b class="bin"></b></u></i><i class="ring g1"></i><i class="ring g2"></i></div><b class="sur key"></b><i class="tip"></i><div class="cur"></div>',
+  },
 };
 
 export const hasMini = (slug: string): boolean => slug in MINIS_BY_SLUG;
