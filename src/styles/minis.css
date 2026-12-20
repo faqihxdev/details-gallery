@@ -4199,6 +4199,103 @@
   57% { transform: translate(3.8em, 12.7em) scale(0.86); }
   59%, 82% { transform: translate(3.8em, 12.7em); }
   96%, 100% { transform: translate(13.4em, 17.6em); }
+/* 35. Not colour alone: the switch shows both lists with deuteranopia. The dots go one olive; the shapes still read. */
+.pm-mini.m35 {
+  --dur: 6s;
+  --still: 0.45;
+  --ok: #1f9d55;
+  --bad: #e5484d;
+  /* The same two colours through the deuteranopia matrix the card uses. */
+  --ok-d: #8f855a;
+  --bad-d: #9b8c48;
+}
+.pm-mini.m35 .sw {
+  left: 1.3em;
+  top: 1.35em;
+  width: 2.5em;
+  height: 1.4em;
+  border-radius: 999px;
+  background: var(--mini-muted);
+  animation: pm-m35sw var(--dur) linear infinite;
+}
+.pm-mini.m35 .sw b {
+  left: 0.2em;
+  top: 0.2em;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.06em 0.16em rgba(24, 39, 62, 0.3);
+  animation: pm-m35knob var(--dur) cubic-bezier(0.3, 1.4, 0.5, 1) infinite;
+}
+.pm-mini.m35 .lab { left: 4.4em; top: 1.84em; width: 6.4em; height: 0.42em; border-radius: 999px; background: var(--mini-ink); opacity: 0.75; }
+.pm-mini.m35 .a { left: 1.2em; top: 4em; width: 15.4em; height: 7em; }
+.pm-mini.m35 .b { left: 1.2em; top: 12em; width: 15.4em; height: 7em; }
+.pm-mini.m35 .r { left: 0; right: 0; height: 2.1em; }
+.pm-mini.m35 .r1 { top: 0.35em; }
+.pm-mini.m35 .r2 { top: 2.45em; }
+.pm-mini.m35 .r3 { top: 4.55em; }
+.pm-mini.m35 .r + .r::before {
+  content: "";
+  position: absolute;
+  left: 0.9em;
+  right: 0.9em;
+  top: 0;
+  height: 0.07em;
+  background: var(--mini-line);
+}
+.pm-mini.m35 .ln { left: 0.9em; top: 0.84em; height: 0.42em; border-radius: 999px; background: var(--mini-muted); }
+.pm-mini.m35 .r1 .ln { width: 4.6em; }
+.pm-mini.m35 .r2 .ln { width: 5.8em; }
+.pm-mini.m35 .r3 .ln { width: 3.9em; }
+.pm-mini.m35 .ok { color: var(--ok); animation: pm-m35ok var(--dur) linear infinite; }
+.pm-mini.m35 .bad { color: var(--bad); animation: pm-m35bad var(--dur) linear infinite; }
+.pm-mini.m35 .dot { right: 1.1em; top: 0.6em; width: 0.9em; height: 0.9em; border-radius: 50%; background: currentColor; }
+.pm-mini.m35 .r svg {
+  position: absolute;
+  right: 3.75em;
+  top: 0.4em;
+  width: 1.3em;
+  height: 1.3em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pm-mini.m35 .wd { right: 1.5em; top: 0.84em; width: 2em; height: 0.42em; border-radius: 999px; background: currentColor; }
+.pm-mini.m35 .bad .wd { width: 2.5em; right: 1em; }
+.pm-mini.m35 .cur { animation: pm-m35cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+@keyframes pm-m35cur {
+  0%, 2% { transform: translate(11.5em, 10.4em); }
+  14% { transform: translate(2.6em, 1.95em); }
+  16% { transform: translate(2.6em, 1.95em) scale(0.88); }
+  18% { transform: translate(2.6em, 1.95em); }
+  26%, 58% { transform: translate(5.4em, 3.1em); }
+  64% { transform: translate(2.6em, 1.95em); }
+  66% { transform: translate(2.6em, 1.95em) scale(0.88); }
+  68% { transform: translate(2.6em, 1.95em); }
+  86%, 100% { transform: translate(11.5em, 10.4em); }
+}
+@keyframes pm-m35sw {
+  0%, 16% { background: var(--mini-muted); }
+  18%, 66% { background: var(--card-c); }
+  68%, 100% { background: var(--mini-muted); }
+}
+@keyframes pm-m35knob {
+  0%, 16% { transform: none; }
+  20%, 66% { transform: translateX(1.1em); }
+  70%, 100% { transform: none; }
+}
+@keyframes pm-m35ok {
+  0%, 17% { color: var(--ok); }
+  23%, 66% { color: var(--ok-d); }
+  72%, 100% { color: var(--ok); }
+}
+@keyframes pm-m35bad {
+  0%, 17% { color: var(--bad); }
+  23%, 66% { color: var(--bad-d); }
+  72%, 100% { color: var(--bad); }
 }
 
 /* Under reduced motion each miniature holds one frame from the middle of its story: --still,
