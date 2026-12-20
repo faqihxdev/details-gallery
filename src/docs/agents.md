@@ -17,4 +17,4 @@ mkdir -p .claude/skills/ui-details
 curl -o .claude/skills/ui-details/SKILL.md https://details.gallery/SKILL.md
 ```
 
-Other agents can read [/SKILL.md](/SKILL.md) directly. [/llms.txt](/llms.txt) lists every page and card in plain text, for agents that start there.
+Other agents can read [/SKILL.md](/SKILL.md) directly. To read it yourself, open [the skill as a page](/skill). [/llms.txt](/llms.txt) lists every page and card in plain text, for agents that start there.

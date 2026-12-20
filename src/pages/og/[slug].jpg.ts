@@ -6,7 +6,7 @@ import { renderCardOg, renderPageOg, type CardOptions } from '@/lib/og';
 export const prerender = true;
 
 /** The pages beside the deck share this route: each card's slug, plus one name per page. */
-const PAGES = ['about', 'docs', 'design-language'] as const;
+const PAGES = ['about', 'docs', 'skill', 'design-language'] as const;
 
 export const getStaticPaths: GetStaticPaths = () => [
   ...DECK.map((card) => ({ params: { slug: card.slug } })),
@@ -17,6 +17,15 @@ const coloursOf = (slug: string) => getCardTheme(getCard(slug)!);
 
 function pageImage(slug: (typeof PAGES)[number]): Promise<Uint8Array> {
   if (slug === 'design-language') return renderPageOg('The design language', 'rules');
+  if (slug === 'skill') {
+    const layout = coloursOf('thumb-reach');
+    const input = coloursOf('keyboard-reordering');
+    const cards: CardOptions[] = [
+      { kind: 'with', colours: input, label: 'Input', width: 250, left: 600, top: 160, rotate: -10 },
+      { kind: 'with', colours: layout, label: 'Layout', width: 282, left: 848, top: 112, rotate: 6 },
+    ];
+    return renderPageOg('A skill for coding agents', cards, layout);
+  }
   if (slug === 'docs') {
     const intent = coloursOf('safe-triangle');
     const feedback = coloursOf('delayed-spinners');

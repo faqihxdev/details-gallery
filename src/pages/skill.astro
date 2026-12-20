@@ -1,0 +1,70 @@
+---
+import TextPage from '@/components/TextPage.astro';
+import { skillPage } from '@/docs/skill-page';
+
+const site = Astro.site ?? new URL('https://details.gallery');
+const skill = skillPage(site);
+const install = `mkdir -p .claude/skills/${skill.name}\ncurl -o .claude/skills/${skill.name}/SKILL.md ${new URL('/SKILL.md', site).href}`;
+---
+
+<TextPage
+  heading="Skill"
+  description="Every detail on details.gallery and the accessibility floor, as the SKILL.md file a coding agent reads when it builds or reviews an interface."
+  path="/skill"
+  sections={skill.sections.map((section) => ({ id: section.id, label: section.title }))}
+>
+  <header class="sk-file" aria-labelledby="sk-name">
+    <p class="sk-path">SKILL.md</p>
+    <h2 class="sk-name" id="sk-name"><code>{skill.name}</code></h2>
+    <p class="sk-description">{skill.description}</p>
+    <pre class="sk-install" aria-label="Install it for Claude Code"><code>{install}</code></pre>
+    <div class="sk-actions">
+      <button class="pm-chip" type="button" data-skill-copy>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5h11v11h-11Z M15.5 8.5v-4h-11v11h4"></path></svg>
+        <span data-skill-copy-label>Copy the file</span>
+      </button>
+      <a class="pm-chip" href="/SKILL.md">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4v13H6Z M14 3.5v4h4 M9 12h6 M9 15.5h6"></path></svg>
+        Open the raw file
+      </a>
+      <span class="vh" role="status" data-skill-copy-status></span>
+    </div>
+  </header>
+
+  <div class="tx-prose" set:html={skill.intro} />
+
+  {
+    skill.sections.map((section) => (
+      <section class="tx-section" id={section.id} aria-labelledby={`h-${section.id}`}>
+        <h2 id={`h-${section.id}`}>{section.title}</h2>
+        <div class="tx-prose" set:html={section.html} />
+      </section>
+    ))
+  }
+</TextPage>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-skill-copy]');
+  const label = document.querySelector<HTMLElement>('[data-skill-copy-label]');
+  const status = document.querySelector<HTMLElement>('[data-skill-copy-status]');
+  let reset = 0;
+
+  button?.addEventListener('click', async () => {
+    let said: string;
+    try {
+      const response = await fetch('/SKILL.md');
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      await navigator.clipboard.writeText(await response.text());
+      said = 'Copied';
+    } catch {
+      said = 'Could not copy. Open the raw file instead.';
+    }
+    if (label) label.textContent = said === 'Copied' ? 'Copied' : 'Copy failed';
+    if (status) status.textContent = said;
+    clearTimeout(reset);
+    reset = window.setTimeout(() => {
+      if (label) label.textContent = 'Copy the file';
+      if (status) status.textContent = '';
+    }, 2000);
+  });
+</script>

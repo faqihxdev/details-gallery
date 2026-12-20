@@ -33,6 +33,12 @@ export const PAGES: readonly DocLink[] = [
     icon: 'M12 7C10.2 5.6 7.6 5 4 5.2v12.6c3.6-.2 6.2.4 8 1.8 1.8-1.4 4.4-2 8-1.8V5.2C16.4 5 13.8 5.6 12 7Z M12 7v12.6',
   },
   {
+    href: '/skill',
+    title: 'Skill',
+    summary: 'Every detail and the accessibility floor, as the SKILL.md file a coding agent reads.',
+    icon: 'M6 3.5h8l4 4v13H6Z M14 3.5v4h4 M9 12h6 M9 15.5h6',
+  },
+  {
     href: '/design-language',
     title: 'Design language',
     summary: 'The rules the site itself is built by.',

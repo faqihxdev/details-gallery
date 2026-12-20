@@ -1,4 +1,4 @@
-/* Reading pages on the mat: /about and /docs (TextPage.astro). */
+/* Reading pages on the mat: /about, /docs and /skill (TextPage.astro). */
 
 .tx-main {
   position: relative;
@@ -130,4 +130,72 @@
   background: none;
   font-size: var(--fs-small);
   line-height: 1.7;
+}
+
+/* A task list item: its box stands in for the bullet. */
+.tx-prose li:has(> .tx-check) {
+  list-style: none;
+}
+
+.tx-check {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin: 0 0.5em 0 -1.35em;
+  vertical-align: -0.1em;
+  border: 1.5px solid var(--mat-ink-3);
+  border-radius: 4px;
+}
+
+/* ---------- /skill: the file's head ---------- */
+.sk-file {
+  display: grid;
+  gap: var(--s-3);
+  max-width: 64ch;
+  padding: 20px;
+  border-radius: var(--r-control);
+  background: var(--mat-panel);
+  box-shadow: inset 0 0 0 1px var(--mat-panel-line);
+}
+
+.sk-path {
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  color: var(--mat-ink-3);
+}
+
+.sk-name code {
+  padding: 0;
+  background: none;
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+.sk-description {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--mat-ink-2);
+  text-wrap: pretty;
+}
+
+.sk-install {
+  padding: 12px 14px;
+  border-radius: var(--r-control);
+  background: var(--mat-glass);
+}
+
+.sk-install code {
+  display: block;
+  padding: 0;
+  background: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-small);
+  line-height: 1.7;
+}
+
+.sk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
 }
