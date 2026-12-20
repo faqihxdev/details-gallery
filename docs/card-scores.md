@@ -134,61 +134,41 @@ The intent-or-feedback test left these out. They pass the four tests, so they ar
 
 ## Found under the four tests
 
-On 2026-12-20 Opus 5.5, Gemini 4 Neon and Astra 6.3 each proposed up to 20 details on their own, mostly of the kinds the first search left out. Merged, that came to 51. The owner left out the two that only show at a larger text size. The first score is the merged one. After the kind come the models that proposed the detail, with their scores. Within a score, details more models proposed come first. "Check" marks a detail that may clash with one of the owner's calls. Neglect without a study behind it is judgement.
+On 2026-12-20 Opus 5.5, Gemini 4 Neon and Astra 6.3 each proposed up to 20 details on their own, mostly of the kinds the first search left out. Merged, that came to 51. The owner left out the two that only show at a larger text size. Then each model voted on all 49, and the 29 below passed with all three; the other 20 are in "Left out". The first score is the merged one. After the kind come the models that proposed the detail, with their scores. Within a score, details more models proposed come first. "Check" marks a detail that may clash with one of the owner's calls. Neglect without a study behind it is judgement.
 
 1. **One name field** (4·4; Words; Astra 4·4): one field takes a whole name, including a name of one word. 89% of checkouts split it ([Baymard](https://baymard.com/research-articles/checkout-flow-average-form-fields), [GOV.UK names](https://design-system.service.gov.uk/patterns/names/))
 2. **Not colour alone** (4·3; Polish; Gemini 4·3, Astra 4·3): status dots carry a shape, and chart lines carry their own names, so nothing depends on telling red from green. [WCAG 1.4.1](https://www.w3.org/WAI/WCAG21/Understanding/use-of-color.html), [ONS chart elements](https://service-manual.ons.gov.uk/data-visualisation/build-specifications/chart-elements)
-3. **Reachable dialog buttons** (4·3; Layout; Opus 4·3): a dialog taller than the screen scrolls, so Save can still be reached on a short phone. [Strapi #1328](https://www.github.com/strapi/design-system/issues/1328)
-4. **Specific errors** (3·4; Words; Opus 3·3, Astra 3·4): an error names the fault and the fix, such as "Enter a date in the past", not "Invalid input". 98% of sites lack them ([Baymard](https://baymard.com/research-articles/adaptive-validation-error-messages), [GOV.UK error message](https://design-system.service.gov.uk/components/error-message/))
-5. **Matching keyboards** (3·4; Touch; Gemini 3·3, Astra 3·4): a number field brings up the number keypad. 61% of mobile sites get at least one field wrong ([Baymard](https://baymard.com/blog/ux-statistics)). Forgiving inputs and One-time codes set it, but only in their notes.
-6. **Accent-free search** (3·4; Missing feature; Gemini 3·4): "cafe" finds "Café". [MDN Intl.Collator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Collator)
-7. **Scroll edge shadows** (3·4; Layout; Gemini 3·4): a clipped edge shows a shadow while more lies beyond it, where scrollbars are hidden. [NN/g](https://www.nngroup.com/articles/horizontal-scrolling/)
-8. **Natural sorting** (3·4; Missing feature; Gemini 3·4): "Lesson 2" sorts before "Lesson 10". [MDN Intl.Collator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Collator)
-9. **Equal cookie choices** (3·4; Words; Astra 3·4): rejecting optional cookies takes one press, like accepting. 30.66% of banners offered both in 2024 ([study](https://arxiv.org/abs/2606.31485))
-10. **Weighted ratings** (3·4; Missing feature; Astra 3·4): sorting by rating counts how many people rated. 64% ignore it ([Baymard](https://baymard.com/research-articles/sort-by-customer-ratings))
-11. **Unit prices** (3·4; Words; Astra 3·4): pack sizes show a price per 100 ml. 81% omit it ([Baymard](https://baymard.com/research-articles/current-state-ecommerce-product-page-ux))
-12. **Visible sizes** (3·4; Layout; Astra 3·4): every size and whether it is in stock shows without opening a dropdown. 57% hide them ([Baymard](https://baymard.com/research-articles/current-state-ecommerce-product-page-ux))
-13. **Helpful no results** (3·3; Words; Opus 3·3, Gemini 3·4): an empty search offers a spelling fix or the filter to remove. [Baymard](https://baymard.com/research-articles/no-results-page), [NN/g](https://www.nngroup.com/articles/search-no-results-serp/)
-14. **Steady viewport height** (3·3; Layout; Opus 3·3, Gemini 4·3): a full-height screen uses `svh` or `dvh`, so its bottom button is not under the phone browser's toolbar. [web.dev](https://web.dev/blog/viewport-units)
-15. **Lasting labels** (3·3; Words; Opus 3·3, Gemini 3·3): a field's label and format hint stay outside it, instead of a placeholder that goes at the first key. [NN/g](https://www.nngroup.com/articles/form-design-placeholders/)
-16. **Named time zones** (3·3; Words; Opus 3·2, Gemini 4·3): an event time shows in the viewer's zone, with the zone named. [W3C](https://www.w3.org/TR/timezone/)
-17. **Steady submit button** (3·3; Layout; Opus 3·3): an error shown on blur does not push the button from under a click. [Vaadin #5267](https://github.com/vaadin/flow-components/issues/5267)
-18. **Safe file drop** (3·3; Intent; Opus 3·3): a file dropped just outside the drop zone is caught, instead of the browser opening it over the form. [MDN](https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API/File_drag_and_drop)
-19. **Labelled icons** (3·3; Words; Opus 3·3): toolbar icons carry words. Contested. [NN/g](https://www.nngroup.com/articles/icon-usability/)
-20. **State in the address** (3·3; Missing feature; Gemini 3·3): filters, sort and tab live in the URL, so Reload and a shared link keep them. [MDN URLSearchParams](https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams)
-21. **Positive checkboxes** (3·3; Words; Gemini 3·3): a tick always means on, never "Do not email me". [NN/g](https://www.nngroup.com/articles/checkboxes-vs-radio-buttons/)
-22. **Scrim over photos** (3·3; Polish; Gemini 3·3): text over a photo sits on a soft shade, so it reads on snow as well as at dusk. [WCAG 1.4.3](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html)
-23. **Clean pasted text** (3·3; Missing feature; Gemini 3·3): text pasted from a web page keeps bold and links but drops its fonts and highlights. [ProseMirror](https://prosemirror.net/docs/ref/)
-24. **Frozen first column** (3·3; Layout; Gemini 3·3): row names stay put while a wide table scrolls sideways. [NN/g](https://www.nngroup.com/articles/data-tables/)
-25. **Wrap long strings** (3·3; Layout; Gemini 3·3): a long link breaks inside its bubble instead of pushing past it. [MDN overflow-wrap](https://developer.mozilla.org/en-US/docs/Web/CSS/overflow-wrap)
-26. **Instant cached views** (3·3; Speed; Gemini 3·3): going back to a list shows it at once and refreshes it quietly. [web.dev](https://web.dev/articles/stale-while-revalidate)
-27. **Remembered volume** (3·3; Sound; Gemini 3·3): the next clip plays at the volume you chose, not at full. [MDN volume](https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/volume)
-28. **Message direction** (3·3; Layout; Astra 3·3): each message follows its own writing direction, so Arabic punctuation stays in place. [W3C](https://www.w3.org/International/questions/qa-html-dir.en.html)
-29. **Searchable accordions** (3·3; Layout; Astra 3·3): finding text on the page opens the closed section that holds it. [Chrome hidden=until-found](https://developer.chrome.com/docs/css-ui/hidden-until-found)
-30. **Arrival dates** (3·3; Words; Astra 3·3): delivery options say the day the order arrives. 48% give only a speed ([Baymard](https://baymard.com/research/checkout-usability))
-31. **Sign-in return** (3·3; Intent; Astra 3·3): signing in returns you to the action that asked for it. 34% do not ([Baymard](https://baymard.com/research-articles/account-sign-in-flows))
-32. **Applied filters** (3·3; Layout; Astra 3·3): active filters stay above the results, each one removable. 28% show no overview ([Baymard](https://baymard.com/research-articles/how-to-design-applied-filters))
-33. **Keep early typing** (4·2; Speed; Astra 4·2): text typed before the page finishes loading survives it. [Vue #14403](https://github.com/vuejs/core/issues/14403), [Next.js #85782](https://github.com/vercel/next.js/issues/85782)
-34. **Headphone pause** (3·2; Sound; Astra 3·2): playback pauses when headphones disconnect. [Android](https://developer.android.com/media/platform/output)
-35. **No sticky hover** (2·3; Touch; Opus 2·3, Gemini 2·4): a tapped button does not stay lit on a phone. Tailwind changed its default in v4 ([Tailwind](https://tailwindcss.com/docs/upgrade-guide), [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/hover))
-36. **Early uploads** (2·3; Speed; Opus 2·3): a file starts uploading when it is picked. [Uppy](https://uppy.io/docs/uppy/) waits by default
-37. **Matched fallback fonts** (2·3; Speed; Opus 2·3): the stand-in font is sized like the web font, so text does not jump when it arrives. [Chrome](https://developer.chrome.com/blog/font-fallbacks)
-38. **Unambiguous dates** (2·3; Words; Opus 2·3): "2 March 2026", not "02/03/26". [GOV.UK style](https://www.gov.uk/guidance/style-guide/a-to-z-of-gov-uk-style)
-39. **Calm frequent actions** (2·3; Motion; Opus 2·3): a menu opened hundreds of times a day appears without animation. Contested. [Emil Kowalski](https://emilkowal.ski/ui/you-dont-need-animations)
-40. **Right-aligned numbers** (2·3; Polish; Opus 2·3): number columns line up by place value. [GOV.UK table](https://design-system.service.gov.uk/components/table/)
-41. **Paste to attach** (2·3; Missing feature; Opus 2·3): a pasted screenshot attaches to the message. [MDN paste](https://developer.mozilla.org/en-US/docs/Web/API/Element/paste_event)
-42. **Touch magnifier** (2·3; Touch; Astra 2·3): a small view above the finger shows the point under it. [CHI 2007](https://www.dgp.toronto.edu/papers/dvogel_CHI2007.pdf)
-43. **Whole characters** (2·3; Polish; Astra 2·3): a counter counts 👩‍💻 as one. [Unicode UAX 29](https://www.unicode.org/reports/tr29/)
-44. **Context replay** (2·3; Sound; Astra 2·3): speech resumes a few seconds back after a long pause. [Pocket Casts](https://support.pocketcasts.com/knowledge-base/general-settings/)
-45. **Safe-area insets** (2·2; Layout; Opus 2·2, Gemini 3·3): a bottom bar clears the iPhone home indicator. [WebKit](https://webkit.org/blog/7929/designing-websites-for-iphone-x/)
-46. **Main image first** (2·2; Speed; Astra 2·2): the main photo loads at once while the rest wait. 16–17% of pages lazy-load it ([Web Almanac 2025](https://almanac.httparchive.org/en/2025/performance))
-47. **Ellipsis means more** (1·3; Words; Opus 1·3): "Export…" opens a dialog, "Delete" acts at once. [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/menus)
-48. **Quiet double-clicks** (1·3; Polish; Opus 1·3): pressing + fast does not select the number beside it. [MDN user-select](https://developer.mozilla.org/en-US/docs/Web/CSS/user-select)
-49. **Curly quotes** (1·3; Polish; Opus 1·3): ’ “ ” and —, not ' " and --. [Practical Typography](https://practicaltypography.com/straight-and-curly-quotes.html)
+3. **Specific errors** (3·4; Words; Opus 3·3, Astra 3·4): an error names the fault and the fix, such as "Enter a date in the past", not "Invalid input". 98% of sites lack them ([Baymard](https://baymard.com/research-articles/adaptive-validation-error-messages), [GOV.UK error message](https://design-system.service.gov.uk/components/error-message/))
+4. **Matching keyboards** (3·4; Touch; Gemini 3·3, Astra 3·4): a number field brings up the number keypad. 61% of mobile sites get at least one field wrong ([Baymard](https://baymard.com/blog/ux-statistics)). Forgiving inputs and One-time codes set it, but only in their notes.
+5. **Accent-free search** (3·4; Missing feature; Gemini 3·4): "cafe" finds "Café". [MDN Intl.Collator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Collator)
+6. **Scroll edge shadows** (3·4; Layout; Gemini 3·4): a clipped edge shows a shadow while more lies beyond it, where scrollbars are hidden. [NN/g](https://www.nngroup.com/articles/horizontal-scrolling/)
+7. **Natural sorting** (3·4; Missing feature; Gemini 3·4): "Lesson 2" sorts before "Lesson 10". [MDN Intl.Collator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Collator)
+8. **Weighted ratings** (3·4; Missing feature; Astra 3·4): sorting by rating counts how many people rated. 64% ignore it ([Baymard](https://baymard.com/research-articles/sort-by-customer-ratings))
+9. **Helpful no results** (3·3; Words; Opus 3·3, Gemini 3·4): an empty search offers a spelling fix or the filter to remove. [Baymard](https://baymard.com/research-articles/no-results-page), [NN/g](https://www.nngroup.com/articles/search-no-results-serp/)
+10. **Steady viewport height** (3·3; Layout; Opus 3·3, Gemini 4·3): a full-height screen uses `svh` or `dvh`, so its bottom button is not under the phone browser's toolbar. [web.dev](https://web.dev/blog/viewport-units)
+11. **Lasting labels** (3·3; Words; Opus 3·3, Gemini 3·3): a field's label and format hint stay outside it, instead of a placeholder that goes at the first key. [NN/g](https://www.nngroup.com/articles/form-design-placeholders/)
+12. **Named time zones** (3·3; Words; Opus 3·2, Gemini 4·3): an event time shows in the viewer's zone, with the zone named. [W3C](https://www.w3.org/TR/timezone/)
+13. **Steady submit button** (3·3; Layout; Opus 3·3): an error shown on blur does not push the button from under a click. [Vaadin #5267](https://github.com/vaadin/flow-components/issues/5267)
+14. **Safe file drop** (3·3; Intent; Opus 3·3): a file dropped just outside the drop zone is caught, instead of the browser opening it over the form. [MDN](https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API/File_drag_and_drop)
+15. **State in the address** (3·3; Missing feature; Gemini 3·3): filters, sort and tab live in the URL, so Reload and a shared link keep them. [MDN URLSearchParams](https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams)
+16. **Clean pasted text** (3·3; Missing feature; Gemini 3·3): text pasted from a web page keeps bold and links but drops its fonts and highlights. [ProseMirror](https://prosemirror.net/docs/ref/)
+17. **Frozen first column** (3·3; Layout; Gemini 3·3): row names stay put while a wide table scrolls sideways. [NN/g](https://www.nngroup.com/articles/data-tables/)
+18. **Remembered volume** (3·3; Sound; Gemini 3·3): the next clip plays at the volume you chose, not at full. [MDN volume](https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/volume)
+19. **Message direction** (3·3; Layout; Astra 3·3): each message follows its own writing direction, so Arabic punctuation stays in place. [W3C](https://www.w3.org/International/questions/qa-html-dir.en.html)
+20. **Sign-in return** (3·3; Intent; Astra 3·3): signing in returns you to the action that asked for it. 34% do not ([Baymard](https://baymard.com/research-articles/account-sign-in-flows))
+21. **No sticky hover** (2·3; Touch; Opus 2·3, Gemini 2·4): a tapped button does not stay lit on a phone. Tailwind changed its default in v4 ([Tailwind](https://tailwindcss.com/docs/upgrade-guide), [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/hover))
+22. **Early uploads** (2·3; Speed; Opus 2·3): a file starts uploading when it is picked. [Uppy](https://uppy.io/docs/uppy/) waits by default
+23. **Matched fallback fonts** (2·3; Speed; Opus 2·3): the stand-in font is sized like the web font, so text does not jump when it arrives. [Chrome](https://developer.chrome.com/blog/font-fallbacks)
+24. **Unambiguous dates** (2·3; Words; Opus 2·3): "2 March 2026", not "02/03/26". [GOV.UK style](https://www.gov.uk/guidance/style-guide/a-to-z-of-gov-uk-style)
+25. **Calm frequent actions** (2·3; Motion; Opus 2·3): a menu opened hundreds of times a day appears without animation. Contested. [Emil Kowalski](https://emilkowal.ski/ui/you-dont-need-animations)
+26. **Right-aligned numbers** (2·3; Polish; Opus 2·3): number columns line up by place value. [GOV.UK table](https://design-system.service.gov.uk/components/table/)
+27. **Ellipsis means more** (1·3; Words; Opus 1·3): "Export…" opens a dialog, "Delete" acts at once. [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/menus)
+28. **Quiet double-clicks** (1·3; Polish; Opus 1·3): pressing + fast does not select the number beside it. [MDN user-select](https://developer.mozilla.org/en-US/docs/Web/CSS/user-select)
+29. **Curly quotes** (1·3; Polish; Opus 1·3): ’ “ ” and —, not ' " and --. [Practical Typography](https://practicaltypography.com/straight-and-curly-quotes.html)
 
 ## Left out
 
-These fail one of the four tests, by the owner's call or by at least one of the three models. Scores are kept for reference.
+These did not pass, by the owner's call or because at least one of the three models failed them. Scores are kept for reference.
 - **Reduced motion** (4·3; owner): Without and With look the same unless the system setting is on.
 - **Manual entry** (4·3; owner): obvious, and little to see.
 - **Type the date** (3·3; owner): obvious, and little to see.
@@ -198,5 +178,25 @@ These fail one of the four tests, by the owner's call or by at least one of the 
 - **Pointer capture** (3·1): Opus found that native sliders and the main slider libraries already capture the pointer.
 - **Zoom-safe layout** (4·3; owner): like Reduced motion, it looks the same until the text size changes.
 - **Short-screen headers** (4·3; owner): the same as Zoom-safe layout.
+- **Reachable dialog buttons** (4·3): Astra: obvious, and native dialogs already scroll.
+- **Equal cookie choices** (3·4): all three: a hidden Reject is a business choice, not a missed detail.
+- **Unit prices** (3·4): Opus and Gemini: only grocery and retail.
+- **Visible sizes** (3·4): Opus and Gemini: only clothing and shoe shops.
+- **Labelled icons** (3·3): Astra: words are the first fix anyone tries.
+- **Positive checkboxes** (3·3): Opus and Gemini: good products rarely ship it, and where they do it is on purpose.
+- **Scrim over photos** (3·3): Opus and Astra: designers shade a photo under text without being told.
+- **Wrap long strings** (3·3): Opus: good products already wrap long links.
+- **Instant cached views** (3·3): Opus: data libraries and routers cache by default.
+- **Searchable accordions** (3·3): Opus: it shows only with the browser's own Find bar, which a card cannot show.
+- **Arrival dates** (3·3): Opus and Gemini: only shops.
+- **Applied filters** (3·3): Opus and Gemini: 72% of shops already show them.
+- **Keep early typing** (4·2): Gemini: framework bugs, since fixed, and plain forms keep the text.
+- **Headphone pause** (3·2): Opus and Gemini: the platform and good players already pause.
+- **Paste to attach** (2·3): Astra and Gemini: obvious, and good message boxes already do it.
+- **Touch magnifier** (2·3): Gemini: phones give text a magnifier for free, and apps use bigger targets instead.
+- **Whole characters** (2·3): Opus: Soft limits already shows a character counter.
+- **Context replay** (2·3): Opus: only podcast and audiobook players.
+- **Safe-area insets** (2·2): Gemini: pages clear the home indicator unless they opt out.
+- **Main image first** (2·2): Opus and Gemini: 83–84% of pages already load it first, and only developers notice.
 - **Conflicting edits** (3·3): needs a second person, so it does not fit in a card. Astra would seed an earlier save of your own instead.
 - **Release to act** (3·1): nearly every product gets it right, since native buttons do it ([WCAG G212](https://www.w3.org/WAI/WCAG22/Techniques/general/G212)).
