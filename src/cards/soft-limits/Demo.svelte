@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import BioField from './BioField.svelte';
-  import { LIMIT, SAMPLE } from './bio';
+  import { LIMIT, SAMPLE, count } from './bio';
 
   let showLimit = $state(true);
   let run = $state(0);
@@ -36,9 +36,10 @@
     bringPairIntoView();
     cutField?.paste(SAMPLE);
     keepField?.paste(SAMPLE);
-    const over = SAMPLE.length - LIMIT;
+    const all = count(SAMPLE);
+    const over = all - LIMIT;
     note(
-      `Pasted a ${SAMPLE.length}-character bio into both. Without kept ${LIMIT} characters and cut ${over}. With kept all ${SAMPLE.length} and marked the ${over} over the limit.`,
+      `Pasted a ${all}-character bio into both. Without kept ${LIMIT} characters and cut ${over}. With kept all ${all} and marked the ${over} over the limit.`,
     );
   }
 

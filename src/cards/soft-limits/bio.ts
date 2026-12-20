@@ -9,6 +9,37 @@ export const SAMPLE =
 /** How long typing has to pause before the count is read out, as in the GOV.UK character count. */
 export const SAY_MS = 1000;
 
+/** Characters as people see them: 👩‍💻 or é is one, though a string holds it as several units. */
+const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
+export function count(text: string): number {
+  let n = 0;
+  for (const _ of graphemes.segment(text)) n += 1;
+  return n;
+}
+
+/** The first n characters, and the rest. */
+export function splitAt(text: string, n: number): [string, string] {
+  let units = 0;
+  let seen = 0;
+  for (const { segment } of graphemes.segment(text)) {
+    if (seen === n) break;
+    units += segment.length;
+    seen += 1;
+  }
+  return [text.slice(0, units), text.slice(units)];
+}
+
+/** What a field with maxlength keeps of a paste: whole characters, up to its limit in string units. */
+export function fitUnits(text: string, units: number): string {
+  let kept = 0;
+  for (const { segment } of graphemes.segment(text)) {
+    if (kept + segment.length > units) break;
+    kept += segment.length;
+  }
+  return text.slice(0, kept);
+}
+
 export const characters = (n: number): string => `${n} ${n === 1 ? 'character' : 'characters'}`;
 
 export const countText = (length: number): string =>

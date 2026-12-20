@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { playTactile } from '../../lib/tactile-audio';
-  import { LIMIT, SAY_MS, asTyped, characters, countText, ending, savedText, type Mode } from './bio';
+  import { LIMIT, SAY_MS, asTyped, characters, count, countText, ending, fitUnits, savedText, splitAt, type Mode } from './bio';
 
   interface Props {
     mode: Mode;
@@ -36,10 +36,11 @@
   let sayTimer = 0;
   let pendingPaste = '';
 
-  const length = $derived(value.length);
+  const length = $derived(count(value));
   const over = $derived(Math.max(0, length - LIMIT));
-  const within = $derived(value.slice(0, LIMIT));
-  const beyond = $derived(value.slice(LIMIT));
+  const parts = $derived(splitAt(value, LIMIT));
+  const within = $derived(parts[0]);
+  const beyond = $derived(parts[1]);
   const fill = $derived(Math.min(1, length / LIMIT));
 
   const hint = $derived.by((): { text: string; tone?: Tone } => {
@@ -119,19 +120,20 @@
   function onBeforeInput(e: InputEvent) {
     const el = fieldEl;
     if (!el) return;
-    lengthBefore = el.value.length;
+    lengthBefore = count(el.value);
     if (!e.inputType.startsWith('insert') || e.isComposing) return;
     const isPaste = e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop';
     const breaks = e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph';
     const text = asTyped(breaks ? '\n' : (e.data ?? e.dataTransfer?.getData('text/plain') ?? (isPaste ? pendingPaste : '')));
     pendingPaste = '';
-    if (isPaste) pasted += text.length;
+    if (isPaste) pasted += count(text);
     const start = el.selectionStart ?? 0;
     const end = el.selectionEnd ?? start;
-    const wanted = el.value.length - (end - start) + text.length;
+    const wanted = el.value.slice(0, start) + text + el.value.slice(end);
     // A hard limit drops what does not fit without an input event, so the cut is read afterwards.
+    // It counts string units, so it can keep half of 👩‍💻: a changed character counts as lost.
     window.setTimeout(() => {
-      const cut = wanted - el.value.length;
+      const cut = el.value.length >= wanted.length ? 0 : Math.max(1, count(wanted) - count(el.value));
       if (!keeps && cut > 0) recordCut(cut, isPaste ? 'paste' : 'type');
     }, 0);
   }
@@ -173,11 +175,13 @@
    */
   export function paste(raw: string) {
     const text = asTyped(raw);
-    const previous = value.length;
-    pasted += text.length;
-    value = keeps ? text : text.slice(0, LIMIT);
+    const previous = length;
+    const all = count(text);
+    pasted += all;
+    value = keeps ? text : fitUnits(text, LIMIT);
     changed(previous, true);
-    if (!keeps && text.length > LIMIT) recordCut(text.length - LIMIT, 'paste', true);
+    const cut = all - count(value);
+    if (!keeps && cut > 0) recordCut(cut, 'paste', true);
   }
 
   onMount(() => {
