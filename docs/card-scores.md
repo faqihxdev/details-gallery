@@ -114,14 +114,11 @@ The intent-or-feedback test left these out. They pass the four tests, so they ar
 - **Resumable uploads** (3·3; owner): a broken upload carries on from where it stopped.
 - **Keyboard-aware sheets** (3·3; owner): a bottom sheet rises with the phone keyboard.
 - **Slider precision** (3·3): a slider gives room where values cluster.
-- **Real buttons** (4·2): anything clickable that is not a link is a button, so Tab and Enter reach it.
 - **Edge-aware popovers** (3·2; owner): a menu near the screen's edge flips to stay visible.
-- **Combined filters** (3·2): two values in one filter can be on together.
 - **Shift-click ranges** (2·3; owner): Shift-click selects every row since the last click.
 - **Steady scrollbar** (2·3; owner): opening a dialog does not shift the page sideways.
 - **No focus zoom** (2·3; owner): iOS does not zoom the page when a field is focused.
 - **Roving focus** (2·3): a toolbar is one Tab stop, with the arrow keys inside it.
-- **Growing text areas** (2·3): a text area grows with its text.
 
 **Scored by Opus**, all the owner's. Kind and sources still to be filled in.
 - **Specific button words** (3·3): a button says "Delete 3 files", not "OK".
@@ -198,5 +195,8 @@ These did not pass, by the owner's call or because at least one of the three mod
 - **Context replay** (2·3): Opus: only podcast and audiobook players.
 - **Safe-area insets** (2·2): Gemini: pages clear the home indicator unless they opt out.
 - **Main image first** (2·2): Opus and Gemini: 83–84% of pages already load it first, and only developers notice.
+- **Real buttons** (4·2): all three: the obvious starting point, and the same lesson as Real links.
+- **Combined filters** (3·2): all three: 85–86% of shops already allow it (Baymard).
+- **Growing text areas** (2·3): Astra: the obvious answer to running out of room.
 - **Conflicting edits** (3·3): needs a second person, so it does not fit in a card. Astra would seed an earlier save of your own instead.
 - **Release to act** (3·1): nearly every product gets it right, since native buttons do it ([WCAG G212](https://www.w3.org/WAI/WCAG22/Techniques/general/G212)).
