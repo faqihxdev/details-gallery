@@ -31,39 +31,39 @@ import { meta as typeToSelect } from './type-to-select/meta';
 import { meta as thumbReach } from './thumb-reach/meta';
 
 /**
- * Deck order: Cost plus Neglect, highest first, as ranked in docs/card-scores.md. Within a
- * total, the detail nearer Cost 4, Neglect 4 comes first, then the higher Cost.
+ * Deck order: nearest Cost 4, Miss 4 first, as ranked in docs/card-scores.md. Ties go to the
+ * higher Cost, then to the detail whose kind of screen more apps have.
  */
 export const DECK: readonly CardMeta[] = [
-  generousHitTargets,
-  forgivingInputs,
-  focusReturn,
   keptDrafts,
   imeSafeEnter,
   timeoutWarnings,
+  generousHitTargets,
+  focusReturn,
+  forgivingInputs,
   hoverablePopovers,
   steadyCaret,
   editableSuggestions,
-  editInPlace,
   safeTriangle,
+  scrollSafeNumbers,
   undoOverConfirm,
   patientValidation,
   scrollMemory,
-  oneTimeCodes,
   enabledSubmit,
+  thumbReach,
+  skeletonScreens,
+  editInPlace,
+  oneTimeCodes,
   stillCarousels,
   softLimits,
-  scrollSafeNumbers,
   typeToSelect,
-  thumbReach,
   busyButtons,
-  interruptibleMotion,
   delayedSpinners,
-  dragDeadZone,
-  skeletonScreens,
-  latestResults,
+  interruptibleMotion,
   tooltipWarmup,
+  dragDeadZone,
   optimisticUpdates,
+  latestResults,
   anchoredMotion,
 ];
 
