@@ -100,6 +100,11 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
       top = a.top - b.top + (parseFloat(style.scrollPaddingTop) || 0);
       right = b.right - a.right;
     }
+    // A thumb that keeps inside the mat's stitching (mat.css) stops as far above its foot.
+    // The variable can be a calc(), which only the thumb's own right resolves to pixels.
+    if (rail && thumb && scrollable && getComputedStyle(rail).getPropertyValue('--thumb-in')) {
+      under += parseFloat(getComputedStyle(thumb).right) || 0;
+    }
     seen = { pos, view, full, scrollable, top, right, under };
   };
 
