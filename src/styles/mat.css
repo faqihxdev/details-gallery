@@ -14,23 +14,21 @@ body {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   overflow-x: clip;
-  padding: 10px;
+  padding: var(--mat-margin);
 }
 
 /* How far in from the mat's edge its stitching ends. Content keeps clear of this line, and
    whatever fades out at an edge is gone by the time it gets here. */
 :root {
   --stitch-in: 17px;
+  --mat-margin: 10px;
 }
 
 /* On a narrow screen the mat is the whole screen. */
 @media (max-width: 619px) {
   :root {
     --stitch-in: 9px;
-  }
-
-  body {
-    padding: 0;
+    --mat-margin: 0px;
   }
 }
 
@@ -1367,7 +1365,7 @@ html::-webkit-scrollbar,
 .pm-thumb {
   position: absolute;
   top: 0;
-  right: 4px;
+  right: var(--thumb-in, 4px);
   width: 3px;
   border-radius: var(--r-pill);
   background: var(--mat-ink-2);
@@ -1383,11 +1381,9 @@ html::-webkit-scrollbar,
   transition-duration: 120ms, var(--t-quick), var(--t-quick);
 }
 
-/* The thumb runs in the gutter between the mat's edge and its stitching, and stays there
-   when it widens. */
 .pm-rail:hover .pm-thumb,
 .pm-rail.is-drag .pm-thumb {
-  right: 2px;
+  right: var(--thumb-in, 2px);
   width: 5px;
   opacity: 0.82;
   transition-duration: 120ms, var(--t-quick), var(--t-quick);
@@ -1397,16 +1393,26 @@ html::-webkit-scrollbar,
   opacity: 1;
 }
 
-/* One row of stitches leaves no gutter, so there the thumb runs just inside it. */
+/* The mat's own thumb runs just inside its stitching, and widens inward. The page's thumb is
+   placed from the window's edge, so it also clears the margin around the mat. */
+.pm-mat > .pm-rail {
+  --thumb-in: var(--stitch-in);
+}
+
+.pm-rail-fixed {
+  --thumb-in: calc(var(--stitch-in) + var(--mat-margin));
+}
+
+.pm-mat > .pm-rail,
+.pm-rail-fixed {
+  width: calc(var(--thumb-in) + 12px);
+}
+
+/* One row of stitches sits close to the edge, so there every thumb runs just inside it. */
 @media (max-width: 619px) {
   .pm-rail {
+    --thumb-in: var(--stitch-in);
     width: 22px;
-  }
-
-  .pm-thumb,
-  .pm-rail:hover .pm-thumb,
-  .pm-rail.is-drag .pm-thumb {
-    right: var(--stitch-in);
   }
 }
 
