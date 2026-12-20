@@ -40,11 +40,16 @@ import { meta as notColourAlone } from './not-colour-alone/meta';
  * Cost, then to the detail whose kind of screen more apps have. The skill for agents uses it.
  */
 export const RANKED: readonly CardMeta[] = [
+  unobscuredFocus,
   keptDrafts,
   imeSafeEnter,
   timeoutWarnings,
+  keyboardReordering,
   generousHitTargets,
   focusReturn,
+  actionsWithoutHover,
+  oneNameField,
+  notColourAlone,
   forgivingInputs,
   hoverablePopovers,
   steadyCaret,
@@ -70,11 +75,6 @@ export const RANKED: readonly CardMeta[] = [
   optimisticUpdates,
   latestResults,
   anchoredMotion,
-  unobscuredFocus,
-  keyboardReordering,
-  actionsWithoutHover,
-  oneNameField,
-  notColourAlone,
 ];
 
 /** The owner's picks open the deck, so a first look lands on details people recognise at a glance. */
