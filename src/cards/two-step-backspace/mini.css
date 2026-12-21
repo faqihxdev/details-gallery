@@ -1,0 +1,132 @@
+/* Two-step Backspace: three letters typed after three recipients, deleted with Backspace. The
+   next press highlights the last recipient instead of removing it, and only the press after
+   that removes it. The recipient comes back for the next loop. */
+.pm-mini.m42 { --dur: 7s; --still: 0.6; }
+.pm-mini.m42 .mail { left: 1.2em; top: 1.4em; width: 15.4em; height: 11.2em; }
+.pm-mini.m42 .hd { left: 1em; top: 1.05em; width: 5.2em; height: 0.5em; border-radius: 999px; background: var(--mini-ink); }
+.pm-mini.m42 .dv { left: 0; width: 100%; height: 0.07em; background: var(--mini-line); }
+.pm-mini.m42 .dv1 { top: 2.3em; }
+.pm-mini.m42 .dv2 { top: 5.3em; }
+.pm-mini.m42 .lb { left: 1em; top: 3.6em; width: 0.9em; height: 0.42em; border-radius: 999px; background: #8a96a4; }
+.pm-mini.m42 .ch {
+  top: 3em;
+  width: 2.9em;
+  height: 1.6em;
+  border-radius: 999px;
+  background: #eef1f5;
+  box-shadow: inset 0 0 0 0.07em var(--mini-line);
+}
+.pm-mini.m42 .ch b {
+  left: 0.5em;
+  top: 0.6em;
+  width: 1.9em;
+  height: 0.4em;
+  border-radius: 999px;
+  background: #5d6a79;
+}
+.pm-mini.m42 .c1 { left: 2.3em; }
+.pm-mini.m42 .c2 { left: 5.5em; }
+.pm-mini.m42 .c3 { left: 8.7em; animation: pm-m42chip var(--dur) linear infinite; }
+.pm-mini.m42 .c3 b { animation: pm-m42name var(--dur) linear infinite; }
+.pm-mini.m42 .k {
+  top: 3.42em;
+  width: 0.44em;
+  height: 0.78em;
+  border-radius: 0.2em;
+  background: var(--mini-ink);
+  opacity: 0;
+}
+.pm-mini.m42 .k1 { left: 11.95em; animation: pm-m42k1 var(--dur) linear infinite; }
+.pm-mini.m42 .k2 { left: 12.57em; animation: pm-m42k2 var(--dur) linear infinite; }
+.pm-mini.m42 .k3 { left: 13.19em; animation: pm-m42k3 var(--dur) linear infinite; }
+.pm-mini.m42 .caret {
+  left: 11.8em;
+  top: 3.15em;
+  width: 0.14em;
+  height: 1.3em;
+  border-radius: 999px;
+  background: var(--card-c);
+  animation: pm-m42caret var(--dur) linear infinite;
+}
+.pm-mini.m42 .sj { left: 1em; top: 6.15em; width: 6.4em; height: 0.5em; border-radius: 999px; background: var(--mini-ink); opacity: 0.7; }
+.pm-mini.m42 .ln { left: 1em; height: 0.42em; border-radius: 999px; background: var(--mini-muted); }
+.pm-mini.m42 .l1 { top: 7.7em; width: 13.2em; }
+.pm-mini.m42 .l2 { top: 8.75em; width: 10.4em; }
+.pm-mini.m42 .l3 { top: 9.8em; width: 6.8em; }
+.pm-mini.m42 .key {
+  left: 5.2em;
+  top: 14.3em;
+  width: 7.4em;
+  height: 3em;
+  border-radius: 0.6em;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.07em var(--mini-line),
+    0 0.22em 0 #cfd6df;
+  animation: pm-m42key var(--dur) linear infinite;
+}
+.pm-mini.m42 .key svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.9em;
+  height: 1.9em;
+  margin: -0.95em 0 0 -0.95em;
+  fill: none;
+  stroke: #5d6a79;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Typed at 6, 12 and 18 %, deleted at 24, 29 and 34 %. */
+@keyframes pm-m42k1 {
+  0%, 5.9% { opacity: 0; }
+  6%, 33.9% { opacity: 1; }
+  34%, 100% { opacity: 0; }
+}
+@keyframes pm-m42k2 {
+  0%, 11.9% { opacity: 0; }
+  12%, 28.9% { opacity: 1; }
+  29%, 100% { opacity: 0; }
+}
+@keyframes pm-m42k3 {
+  0%, 17.9% { opacity: 0; }
+  18%, 23.9% { opacity: 1; }
+  24%, 100% { opacity: 0; }
+}
+/* The caret steps aside while the recipient is highlighted, then sits after the one before it. */
+@keyframes pm-m42caret {
+  0%, 5.9% { opacity: 1; transform: none; }
+  6%, 11.9% { opacity: 1; transform: translateX(0.65em); }
+  12%, 17.9% { opacity: 1; transform: translateX(1.27em); }
+  18%, 23.9% { opacity: 1; transform: translateX(1.89em); }
+  24%, 28.9% { opacity: 1; transform: translateX(1.27em); }
+  29%, 33.9% { opacity: 1; transform: translateX(0.65em); }
+  34%, 43.9% { opacity: 1; transform: none; }
+  44%, 74.9% { opacity: 0; transform: none; }
+  75%, 87.9% { opacity: 1; transform: translateX(-2.9em); }
+  88%, 100% { opacity: 1; transform: none; }
+}
+/* First press at 44 %: highlighted. Second press at 74 %: removed. Back at 88 % for the next loop. */
+@keyframes pm-m42chip {
+  0%, 43.5% { opacity: 1; transform: none; background: #eef1f5; box-shadow: inset 0 0 0 0.07em var(--mini-line); }
+  44.5%, 73.9% { opacity: 1; transform: none; background: color-mix(in srgb, var(--card-c) 20%, #fff); box-shadow: inset 0 0 0 0.16em var(--card-c); }
+  74% { opacity: 1; transform: none; background: color-mix(in srgb, var(--card-c) 20%, #fff); box-shadow: inset 0 0 0 0.16em var(--card-c); }
+  76.5%, 87.9% { opacity: 0; transform: scale(0.8); background: color-mix(in srgb, var(--card-c) 20%, #fff); box-shadow: inset 0 0 0 0.16em var(--card-c); }
+  88% { opacity: 0; transform: none; background: #eef1f5; box-shadow: inset 0 0 0 0.07em var(--mini-line); }
+  92%, 100% { opacity: 1; transform: none; background: #eef1f5; box-shadow: inset 0 0 0 0.07em var(--mini-line); }
+}
+@keyframes pm-m42name {
+  0%, 43.5%, 88%, 100% { background: #5d6a79; }
+  44.5%, 87.9% { background: var(--card-c); }
+}
+@keyframes pm-m42key {
+  0%, 22.5%, 25%, 27.5%, 30%, 32.5%, 35%, 42.5%, 45%, 72.5%, 75%, 100% {
+    transform: none;
+    box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.22em 0 #cfd6df;
+  }
+  23%, 24.5%, 28%, 29.5%, 33%, 34.5%, 43%, 44.5%, 73%, 74.5% {
+    transform: translateY(0.18em);
+    box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.04em 0 #cfd6df;
+  }
+}

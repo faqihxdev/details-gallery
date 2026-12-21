@@ -201,6 +201,10 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
     cls: 'm41',
     html: '<i class="ph"><i class="scr"><i class="url"><b></b><u></u></i><i class="hd"></i><i class="tl c1 r1"></i><i class="tl c2 r1 alt"></i><i class="tl c3 r1 go"></i><i class="tl c1 r2 alt"></i><i class="tl c2 r2"></i><i class="tl c3 r2 alt"></i><i class="tl c1 r3"></i><i class="tl c2 r3 alt"></i><i class="tl c3 r3"></i><i class="vw"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg><i class="pic"></i><i class="cap"></i></i><i class="nav"><b class="bk"><svg viewBox="0 0 16 16"><path d="M11 3.2v9.6L4 8Z"/></svg></b><b class="home"></b></i></i></i><i class="sur e e1"><b></b></i><i class="sur e e2"><b></b></i><i class="sur e e3"><b></b></i><div class="cur"></div>',
   },
+  'two-step-backspace': {
+    cls: 'm42',
+    html: '<div class="sur mail"><i class="hd"></i><i class="dv dv1"></i><i class="lb"></i><i class="ch c1"><b></b></i><i class="ch c2"><b></b></i><i class="ch c3"><b></b></i><i class="k k1"></i><i class="k k2"></i><i class="k k3"></i><i class="caret"></i><i class="dv dv2"></i><i class="sj"></i><i class="ln l1"></i><i class="ln l2"></i><i class="ln l3"></i></div><b class="sur key"><svg viewBox="0 0 24 24"><path d="M8.6 5.5h11.4v13H8.6L3.4 12Z M11.8 9.4l5.2 5.2M17 9.4l-5.2 5.2"/></svg></b>',
+  },
 };
 
 export const hasMini = (slug: string): boolean => slug in MINIS_BY_SLUG;
