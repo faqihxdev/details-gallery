@@ -1,0 +1,171 @@
+/* Slider precision: the thumb is dragged from $5,000 down to $100 along a track spaced by
+   price, and the four pairs over $100 fade as it passes their dots. */
+.pm-mini.m44 { --dur: 6.4s; }
+.pm-mini.m44 .pnl {
+  left: 1.6em;
+  top: 2.8em;
+  width: 14.6em;
+  height: 14.4em;
+}
+.pm-mini.m44 .lab {
+  left: 1.2em;
+  top: 1.55em;
+  width: 3.6em;
+  height: 0.5em;
+  border-radius: 999px;
+  background: var(--mini-ink);
+}
+.pm-mini.m44 .fld {
+  right: 1em;
+  top: 0.85em;
+  width: 4.2em;
+  height: 1.9em;
+  border-radius: 0.45em;
+  background: #fff;
+  box-shadow: inset 0 0 0 0.09em var(--mini-line);
+}
+.pm-mini.m44 .c {
+  top: 0.53em;
+  width: 0.52em;
+  height: 0.84em;
+  border-radius: 0.16em;
+  background: var(--mini-ink);
+}
+.pm-mini.m44 .c1 { left: 0.75em; }
+.pm-mini.m44 .c2 { left: 1.42em; }
+.pm-mini.m44 .c3 { left: 2.09em; }
+.pm-mini.m44 .c4 { left: 2.76em; animation: pm-m44c4 var(--dur) linear infinite; }
+.pm-mini.m44 .ok {
+  left: 5.3em;
+  top: 1.15em;
+  width: 1.3em;
+  height: 1.3em;
+  border-radius: 50%;
+  background: var(--card-c);
+  opacity: 0;
+  animation: pm-m44ok var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+}
+.pm-mini.m44 .ok::before {
+  content: "";
+  position: absolute;
+  inset: 0.26em;
+  background: #fff;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.pm-mini.m44 .trk {
+  left: 1.2em;
+  top: 3.95em;
+  width: 12.4em;
+  height: 0.42em;
+  border-radius: 999px;
+  background: var(--mini-line);
+}
+.pm-mini.m44 .fill {
+  left: 0;
+  top: 0;
+  width: 12.4em;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--card-c);
+  animation: pm-m44fill var(--dur) linear infinite;
+}
+.pm-mini.m44 .thumb {
+  left: 0.55em;
+  top: 3.51em;
+  width: 1.3em;
+  height: 1.3em;
+  z-index: 2;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 0.13em var(--card-c),
+    0 0.1em 0.3em rgba(24, 39, 62, 0.22);
+  animation: pm-m44thumb var(--dur) linear infinite;
+}
+.pm-mini.m44 .dot {
+  top: 5.1em;
+  width: 0.42em;
+  height: 0.42em;
+  border-radius: 50%;
+  background: var(--card-c);
+}
+.pm-mini.m44 .tile {
+  width: 2.9em;
+  height: 2em;
+  border-radius: 0.35em;
+  background: #f1f4f8;
+  box-shadow: inset 0 0 0 0.07em var(--mini-line);
+}
+.pm-mini.m44 .tile b {
+  left: 0.45em;
+  height: 0.36em;
+  border-radius: 999px;
+}
+.pm-mini.m44 .tile b:first-child {
+  top: 0.48em;
+  width: 1.7em;
+  background: #8a96a4;
+}
+.pm-mini.m44 .tile b:last-child {
+  top: 1.12em;
+  width: 1.2em;
+  background: var(--mini-ink);
+}
+.pm-mini.m44 .o1 { animation: pm-m44o1 var(--dur) linear infinite; }
+.pm-mini.m44 .o2 { animation: pm-m44o2 var(--dur) linear infinite; }
+.pm-mini.m44 .o3 { animation: pm-m44o3 var(--dur) linear infinite; }
+.pm-mini.m44 .o4 { animation: pm-m44o4 var(--dur) linear infinite; }
+.pm-mini.m44 .cur { animation: pm-m44cur var(--dur) linear infinite; }
+
+/* The drag runs from 14% to 52%; the thumb passes $4,800 at about 14%, $449 at 27%,
+   $179 at 39% and $129 at 47%. */
+@keyframes pm-m44cur {
+  0%, 2% { transform: translate(13.4em, 18.4em); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+  10% { transform: translate(14.98em, 6.95em); }
+  12% { transform: translate(14.98em, 6.95em) scale(0.88); }
+  14% { transform: translate(14.98em, 6.95em) scale(0.88); }
+  52% { transform: translate(6.42em, 6.95em) scale(0.88); }
+  55%, 86% { transform: translate(6.42em, 6.95em); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+  98%, 100% { transform: translate(13.4em, 18.4em); }
+}
+@keyframes pm-m44thumb {
+  0%, 14% { transform: translateX(12.4em); }
+  52%, 88% { transform: translateX(3.84em); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+  96%, 100% { transform: translateX(12.4em); }
+}
+@keyframes pm-m44fill {
+  0%, 14% { width: 12.4em; }
+  52%, 88% { width: 3.84em; animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+  96%, 100% { width: 12.4em; }
+}
+@keyframes pm-m44o1 {
+  0%, 14% { opacity: 1; }
+  17%, 88% { opacity: 0.28; }
+  94%, 100% { opacity: 1; }
+}
+@keyframes pm-m44o2 {
+  0%, 26% { opacity: 1; }
+  29%, 88% { opacity: 0.28; }
+  94%, 100% { opacity: 1; }
+}
+@keyframes pm-m44o3 {
+  0%, 38% { opacity: 1; }
+  41%, 88% { opacity: 0.28; }
+  94%, 100% { opacity: 1; }
+}
+@keyframes pm-m44o4 {
+  0%, 46% { opacity: 1; }
+  49%, 88% { opacity: 0.28; }
+  94%, 100% { opacity: 1; }
+}
+@keyframes pm-m44c4 {
+  0%, 50% { opacity: 1; }
+  52%, 88% { opacity: 0; }
+  94%, 100% { opacity: 1; }
+}
+@keyframes pm-m44ok {
+  0%, 54% { opacity: 0; transform: scale(0.4); }
+  58%, 86% { opacity: 1; transform: none; }
+  90%, 100% { opacity: 0; transform: scale(0.4); }
+}

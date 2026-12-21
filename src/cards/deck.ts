@@ -42,6 +42,7 @@ import { meta as steadySubmitButton } from './steady-submit-button/meta';
 import { meta as backClosesPreviews } from './back-closes-previews/meta';
 import { meta as twoStepBackspace } from './two-step-backspace/meta';
 import { meta as keyboardAwareSheets } from './keyboard-aware-sheets/meta';
+import { meta as sliderPrecision } from './slider-precision/meta';
 
 /**
  * Ranked order: nearest Cost 4, Miss 4 first, as in docs/card-scores.md. Ties go to the higher
@@ -72,6 +73,7 @@ export const RANKED: readonly CardMeta[] = [
   backClosesPreviews,
   twoStepBackspace,
   keyboardAwareSheets,
+  sliderPrecision,
   undoOverConfirm,
   patientValidation,
   scrollMemory,

@@ -13,6 +13,15 @@ const FORGIVING_DIGITS = M8_BEFORE.map(
   (a, i) => `<i class="d" style="--a:${a}em;--b:${M8_AFTER[i]}em"></i>`,
 ).join('');
 
+/** Where each pair's price sits along Slider precision's spaced track, from 0 to 1, as in its shop.ts. */
+const M44_AT = [0.046, 0.074, 0.108, 0.151, 0.182, 0.222, 0.262, 0.292, 0.397, 0.551, 0.769, 0.994];
+/** The pairs past $100 fade, highest price first, as the thumb passes their dots. */
+const m44Out = (i: number): string => (i >= 8 ? ` o${12 - i}` : '');
+const M44_DOTS = M44_AT.map((at, i) => `<i class="dot${m44Out(i)}" style="left:${(at * 12.4 + 1.2 - 0.21).toFixed(2)}em"></i>`).join('');
+const M44_TILES = M44_AT.map(
+  (_, i) => `<i class="tile${m44Out(i)}" style="left:${(1.1 + (i % 4) * 3.15).toFixed(2)}em;top:${(6.3 + Math.floor(i / 4) * 2.4).toFixed(2)}em"><b></b><b></b></i>`,
+).join('');
+
 export interface MiniSpec {
   cls: string;
   html: string;
@@ -208,6 +217,10 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
   'keyboard-aware-sheets': {
     cls: 'm43',
     html: '<div class="sur ph"><i class="vw"><i class="hd"></i><i class="pic"><i class="tram"></i></i><i class="cm c1"></i><i class="cm c2"></i><i class="shd"></i><i class="sh"><i class="hdl"></i><i class="tt"></i><i class="fl"><i class="ch ca"></i><i class="ch cb"></i><i class="ch cc"></i><i class="caret"></i></i><b class="po"></b></i></i><i class="kb"><i class="row r1"></i><i class="row r2"></i><i class="row r3"></i><i class="sp"></i></i><i class="nt"></i></div>',
+  },
+  'slider-precision': {
+    cls: 'm44',
+    html: `<div class="sur pnl"><i class="lab"></i><i class="ok"></i><i class="fld"><b class="c c1"></b><b class="c c2"></b><b class="c c3"></b><b class="c c4"></b></i><i class="trk"><b class="fill"></b></i>${M44_DOTS}<i class="thumb"></i>${M44_TILES}</div><div class="cur"></div>`,
   },
 };
 
