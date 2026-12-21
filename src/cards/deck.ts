@@ -39,6 +39,7 @@ import { meta as dirtyDialogGuard } from './dirty-dialog-guard/meta';
 import { meta as literalUsernames } from './literal-usernames/meta';
 import { meta as skipLink } from './skip-link/meta';
 import { meta as steadySubmitButton } from './steady-submit-button/meta';
+import { meta as backClosesPreviews } from './back-closes-previews/meta';
 
 /**
  * Ranked order: nearest Cost 4, Miss 4 first, as in docs/card-scores.md. Ties go to the higher
@@ -66,6 +67,7 @@ export const RANKED: readonly CardMeta[] = [
   literalUsernames,
   skipLink,
   steadySubmitButton,
+  backClosesPreviews,
   undoOverConfirm,
   patientValidation,
   scrollMemory,

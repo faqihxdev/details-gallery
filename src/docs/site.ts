@@ -109,6 +109,7 @@ export const SKILL_GROUPS: readonly { title: string; slugs: readonly string[] }[
       'dirty-dialog-guard',
       'type-to-select',
       'tooltip-warmup',
+      'back-closes-previews',
     ],
   },
   {

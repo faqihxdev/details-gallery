@@ -197,6 +197,10 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
     cls: 'm40',
     html: '<i class="lab"></i><div class="sur fld"><i class="tx"></i><i class="caret"></i></div><i class="room"></i><i class="r r1"><svg viewBox="0 0 16 16"><path d="M4.8 4.8l6.4 6.4M11.2 4.8l-6.4 6.4"/></svg><b></b></i><i class="r r2"><svg viewBox="0 0 16 16"><path d="M4.8 4.8l6.4 6.4M11.2 4.8l-6.4 6.4"/></svg><b></b></i><b class="btn"></b><i class="ring"></i><i class="dot"></i><div class="cur"></div>',
   },
+  'back-closes-previews': {
+    cls: 'm41',
+    html: '<i class="ph"><i class="scr"><i class="url"><b></b><u></u></i><i class="hd"></i><i class="tl c1 r1"></i><i class="tl c2 r1 alt"></i><i class="tl c3 r1 go"></i><i class="tl c1 r2 alt"></i><i class="tl c2 r2"></i><i class="tl c3 r2 alt"></i><i class="tl c1 r3"></i><i class="tl c2 r3 alt"></i><i class="tl c3 r3"></i><i class="vw"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg><i class="pic"></i><i class="cap"></i></i><i class="nav"><b class="bk"><svg viewBox="0 0 16 16"><path d="M11 3.2v9.6L4 8Z"/></svg></b><b class="home"></b></i></i></i><i class="sur e e1"><b></b></i><i class="sur e e2"><b></b></i><i class="sur e e3"><b></b></i><div class="cur"></div>',
+  },
 };
 
 export const hasMini = (slug: string): boolean => slug in MINIS_BY_SLUG;
