@@ -1,4 +1,4 @@
-/* Steady submit button: the message's room is kept under the field, so when the press on Save
+/* Room for errors: the message's room is kept under the field, so when the press on Save
    takes focus out of the field and the message fills that room, Save stays under the pointer. */
 .pm-mini.m40 { --dur: 6.4s; --still: 0.6; --bad: #e5484d; }
 .pm-mini.m40 .lab { left: 1.8em; top: 3.1em; width: 5.2em; height: 0.5em; border-radius: 999px; background: #8a96a4; }

@@ -1,8 +1,8 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'steady-submit-button',
-  title: 'Steady submit button',
+  slug: 'room-for-errors',
+  title: 'Room for errors',
   medium: 'Forms that check a field when you leave it',
   category: 'Forms',
   family: 'Layout',

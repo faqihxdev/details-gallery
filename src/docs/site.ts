@@ -92,7 +92,7 @@ export const SKILL_GROUPS: readonly { title: string; slugs: readonly string[] }[
       'edit-in-place',
       'one-time-codes',
       'soft-limits',
-      'steady-submit-button',
+      'room-for-errors',
       'two-step-backspace',
       'slider-precision',
     ],

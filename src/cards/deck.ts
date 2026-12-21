@@ -38,7 +38,7 @@ import { meta as dragSafeBackdrops } from './drag-safe-backdrops/meta';
 import { meta as dirtyDialogGuard } from './dirty-dialog-guard/meta';
 import { meta as literalUsernames } from './literal-usernames/meta';
 import { meta as skipLink } from './skip-link/meta';
-import { meta as steadySubmitButton } from './steady-submit-button/meta';
+import { meta as roomForErrors } from './room-for-errors/meta';
 import { meta as backClosesPreviews } from './back-closes-previews/meta';
 import { meta as twoStepBackspace } from './two-step-backspace/meta';
 import { meta as keyboardAwareSheets } from './keyboard-aware-sheets/meta';
@@ -69,7 +69,7 @@ export const RANKED: readonly CardMeta[] = [
   dirtyDialogGuard,
   literalUsernames,
   skipLink,
-  steadySubmitButton,
+  roomForErrors,
   backClosesPreviews,
   twoStepBackspace,
   keyboardAwareSheets,
