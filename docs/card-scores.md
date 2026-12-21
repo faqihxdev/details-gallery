@@ -66,94 +66,94 @@ Scores are the middle of the three models' scores (2026-12-20). `RANKED` in `src
 23. **Two-step Backspace** (Cost 3, Miss 4; Intent): one Backspace too many in a recipient field removes a recipient unseen; [React-Select](https://react-select.com/props) and MUI remove it at once by default.
 24. **Keyboard-aware sheets** (Cost 3, Miss 4; Layout; owner): the phone keyboard covers a bottom sheet's field and its button; most sheets stay pinned to the bottom of the layout.
 25. **Slider precision** (Cost 3, Miss 4; Intent): a linear price slider squeezes the prices most people want into a few pixels; 83% of top shops with a slider use a linear scale ([Baymard](https://baymard.com/blog/slider-interfaces))
-26. **Undo over confirm** (Cost 3, Miss 3; Intent): people click through confirmations without reading and still lose things; many products still put a dialog before every delete.
-27. **Patient validation** (Cost 3, Miss 3; Intent): errors shouting at people while they type are met in almost every form; many forms validate on every key press.
-28. **Scroll memory** (Cost 3, Miss 3; Intent): losing your place in a long list is a regular frustration; many single-page apps reset the scroll on Back.
-29. **Enabled submit** (Cost 3, Miss 3; Feedback): a greyed-out button that does not say why can leave people stuck; the pattern is common.
-30. **Thumb reach** (Cost 3, Miss 3; Layout): a main action at the top of a phone screen means shifting the grip for every press; many apps still put it in the top bar. In 1,333 observations of people using a phone, 49% held it in one hand, and a third of those used the left thumb ([Steven Hoober](https://www.uxmatters.com/mt/archives/2013/02/how-do-users-really-hold-mobile-devices.php))
-31. **Skeleton screens** (Cost 3, Miss 3; Layout): content that jumps as it loads leads to misclicks; most good products now hold the layout.
-32. **Edit in place** (Cost 3, Miss 3; Intent): fixing one answer on a review screen sends people back through every step; 68% of order reviews do ([Baymard](https://baymard.com/checkout-usability/benchmark/step-type/order-review))
-33. **One-time codes** (Cost 3, Miss 3; Intent): a code that will not paste or autofill means retyping it, sometimes after it expires; many six-box fields are six separate inputs.
-34. **Still carousels** (Cost 3, Miss 3; Intent): text that slides away before it is read is a regular annoyance and a barrier for slow readers; many hero carousels still run on a timer.
-35. **Soft limits** (Cost 3, Miss 3; Feedback): a field that cuts a paste at its limit loses the end without a word; many forms use a bare `maxlength`. [GOV.UK character count](https://design-system.service.gov.uk/components/character-count/)
-36. **Type to select** (Cost 3, Miss 3; Intent): a custom select that ignores typing makes people arrow through a long list; many hand-built listboxes leave typeahead out. [APG listbox](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/)
-37. **Busy buttons** (Cost 4, Miss 2; Intent): a second press can pay twice or post twice; most good products already guard against it.
-38. **Delayed spinners** (Cost 2, Miss 4; Feedback): a spinner flashing for a moment makes a fast action feel slow; most spinners appear at once.
-39. **Interruptible motion** (Cost 2, Miss 4; Intent): a panel that finishes its run before reversing feels sluggish; most web animation cannot be reversed from its current speed, even in good products.
-40. **Tooltip warmup** (Cost 2, Miss 4; Intent): waiting again for every neighbouring tooltip is small friction; many tooltip libraries leave grouping out or off.
-41. **Drag dead zone** (Cost 3, Miss 2; Intent): a click that turns into a small drag can move something by accident; most drag libraries have a threshold, though some need it switched on.
-42. **Optimistic updates** (Cost 2, Miss 3; Feedback): waiting on the server for a like or a tick feels slow; most good products already update at once.
-43. **Latest results** (Cost 2, Miss 3; Intent): stale results show only on a slow connection, but then they mislead; many hand-built search boxes do not cancel old requests.
-44. **Anchored motion** (Cost 1, Miss 3; Feedback): a menu that appears from nowhere is barely noticed; many menus simply fade in.
+26. **Accent-free search** (Cost 3, Miss 4; Intent): typing "cafe" finds nothing when the list says "Café", so people without the accent on their keyboard give up; most hand-built filters compare lower-cased text with `includes()`. [MDN Intl.Collator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Collator)
+27. **Scroll edge shadows** (Cost 3, Miss 4; Layout): a row with its scrollbar hidden, cut at an item's edge, looks complete, so what lies past it goes unseen; even strong cues are often missed ([NN/g](https://www.nngroup.com/articles/horizontal-scrolling/))
+28. **Natural sorting** (Cost 3, Miss 4; Intent): "Lesson 10" sorts between Lesson 1 and Lesson 2; a plain `sort()` or `localeCompare` reads digits as text. [MDN Intl.Collator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Collator)
+29. **Safe file drop** (Cost 3, Miss 4; Intent): a file dropped just outside the drop zone opens over the form and throws away what was typed; most drop zones cancel only drops on themselves. [MDN](https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API/File_drag_and_drop)
+30. **Message direction** (Cost 3, Miss 4; Layout): Arabic and Hebrew messages on a left-to-right page show their punctuation and numbers at the wrong end; most chat lists leave `dir` unset. [W3C](https://www.w3.org/International/questions/qa-html-dir.en.html)
+31. **Undo over confirm** (Cost 3, Miss 3; Intent): people click through confirmations without reading and still lose things; many products still put a dialog before every delete.
+32. **Patient validation** (Cost 3, Miss 3; Intent): errors shouting at people while they type are met in almost every form; many forms validate on every key press.
+33. **Scroll memory** (Cost 3, Miss 3; Intent): losing your place in a long list is a regular frustration; many single-page apps reset the scroll on Back.
+34. **Enabled submit** (Cost 3, Miss 3; Feedback): a greyed-out button that does not say why can leave people stuck; the pattern is common.
+35. **Thumb reach** (Cost 3, Miss 3; Layout): a main action at the top of a phone screen means shifting the grip for every press; many apps still put it in the top bar. In 1,333 observations of people using a phone, 49% held it in one hand, and a third of those used the left thumb ([Steven Hoober](https://www.uxmatters.com/mt/archives/2013/02/how-do-users-really-hold-mobile-devices.php))
+36. **Skeleton screens** (Cost 3, Miss 3; Layout): content that jumps as it loads leads to misclicks; most good products now hold the layout.
+37. **Edit in place** (Cost 3, Miss 3; Intent): fixing one answer on a review screen sends people back through every step; 68% of order reviews do ([Baymard](https://baymard.com/checkout-usability/benchmark/step-type/order-review))
+38. **One-time codes** (Cost 3, Miss 3; Intent): a code that will not paste or autofill means retyping it, sometimes after it expires; many six-box fields are six separate inputs.
+39. **Still carousels** (Cost 3, Miss 3; Intent): text that slides away before it is read is a regular annoyance and a barrier for slow readers; many hero carousels still run on a timer.
+40. **Soft limits** (Cost 3, Miss 3; Feedback): a field that cuts a paste at its limit loses the end without a word; many forms use a bare `maxlength`. [GOV.UK character count](https://design-system.service.gov.uk/components/character-count/)
+41. **Type to select** (Cost 3, Miss 3; Intent): a custom select that ignores typing makes people arrow through a long list; many hand-built listboxes leave typeahead out. [APG listbox](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/)
+42. **Busy buttons** (Cost 4, Miss 2; Intent): a second press can pay twice or post twice; most good products already guard against it.
+43. **Delayed spinners** (Cost 2, Miss 4; Feedback): a spinner flashing for a moment makes a fast action feel slow; most spinners appear at once.
+44. **Interruptible motion** (Cost 2, Miss 4; Intent): a panel that finishes its run before reversing feels sluggish; most web animation cannot be reversed from its current speed, even in good products.
+45. **Tooltip warmup** (Cost 2, Miss 4; Intent): waiting again for every neighbouring tooltip is small friction; many tooltip libraries leave grouping out or off.
+46. **Drag dead zone** (Cost 3, Miss 2; Intent): a click that turns into a small drag can move something by accident; most drag libraries have a threshold, though some need it switched on.
+47. **Optimistic updates** (Cost 2, Miss 3; Feedback): waiting on the server for a like or a tick feels slow; most good products already update at once.
+48. **Latest results** (Cost 2, Miss 3; Intent): stale results show only on a slow connection, but then they mislead; many hand-built search boxes do not cancel old requests.
+49. **Anchored motion** (Cost 1, Miss 3; Feedback): a menu that appears from nowhere is barely noticed; many menus simply fade in.
 
 ## Candidates
 
 One queue, in the order to build. Every entry passed all four tests with Opus 5.5, Gemini 4 Neon and Astra 6.3 (2026-12-20), each voting on its own and then answering the others' reasons where they split, or is the owner's call ("owner"). Scores are Cost·Miss, the middle of the three models' scores. Reach is how many apps have that kind of screen, from 1 (one kind of app) to 3 (most), and breaks ties.
 
-1. **Accent-free search** (3·4; Missing feature; reach 2): "cafe" finds "Café". [MDN Intl.Collator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Collator)
-2. **Scroll edge shadows** (3·4; Layout; reach 2): a clipped edge shows a shadow while more lies beyond it, where scrollbars are hidden. [NN/g](https://www.nngroup.com/articles/horizontal-scrolling/)
-3. **Natural sorting** (3·4; Missing feature; reach 2): "Lesson 2" sorts before "Lesson 10". [MDN Intl.Collator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Collator)
-4. **Safe file drop** (3·4; Intent; reach 2): a file dropped just outside the drop zone is caught, instead of the browser opening it over the form. [MDN](https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API/File_drag_and_drop)
-5. **Message direction** (3·4; Layout; reach 2): each message follows its own writing direction, so Arabic punctuation stays in place. [W3C](https://www.w3.org/International/questions/qa-html-dir.en.html)
-6. **Weighted ratings** (3·4; Missing feature; reach 1): sorting by rating counts how many people rated. 64% ignore it ([Baymard](https://baymard.com/research-articles/sort-by-customer-ratings))
-7. **Unit prices** (3·4; Words; reach 1): pack sizes show a price per 100 ml. 81% omit it ([Baymard](https://baymard.com/research-articles/current-state-ecommerce-product-page-ux))
-8. **Arrival dates** (3·4; Words; reach 1): delivery options say the day the order arrives. 48% give only a speed ([Baymard](https://baymard.com/research/checkout-usability))
-9. **Layered Escape** (3·3; Intent; reach 3): Escape closes only the top layer, such as a menu inside a dialog. Newer libraries handle it; reported in [Headless UI #2876](https://www.github.com/tailwindlabs/headlessui/issues/2876) and others
-10. **Specific errors** (3·3; Words; reach 3): an error names the fault and the fix, such as "Enter a date in the past", not "Invalid input". 98% of sites lack them ([Baymard](https://baymard.com/research-articles/adaptive-validation-error-messages), [GOV.UK error message](https://design-system.service.gov.uk/components/error-message/))
-11. **Matching keyboards** (3·3; Touch; reach 3): a number field brings up the number keypad. 61% of mobile sites get at least one field wrong ([Baymard](https://baymard.com/blog/ux-statistics)). Forgiving inputs and One-time codes set it, but only in their notes.
-12. **State in the address** (3·3; Missing feature; reach 3): filters, sort and tab live in the URL, so Reload and a shared link keep them. [MDN URLSearchParams](https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams)
-13. **Sign-in return** (3·3; Intent; reach 3): signing in returns you to the action that asked for it. 34% do not ([Baymard](https://baymard.com/research-articles/account-sign-in-flows))
-14. **Reveal password** (3·3; Missing feature; reach 3): a Show button reveals the typed password for a correction. 41 of 66 sampled login forms had none ([study](https://faculty.cc.gatech.edu/~frankli/papers/PasswordMasking_CCS24.pdf))
-15. **Labelled icons** (3·3; Words; reach 3): toolbar icons carry words. Contested. [NN/g](https://www.nngroup.com/articles/icon-usability/)
-16. **Wrap long strings** (3·3; Layout; reach 3): a long link breaks inside its bubble instead of pushing past it. [MDN overflow-wrap](https://developer.mozilla.org/en-US/docs/Web/CSS/overflow-wrap)
-17. **Instant cached views** (3·3; Speed; reach 3): going back to a list shows it at once and refreshes it quietly. [web.dev](https://web.dev/articles/stale-while-revalidate)
-18. **Follow new messages** (3·3; Intent; reach 2): a chat or log follows new lines only while you are at the bottom, and offers "Jump to latest" otherwise. [use-stick-to-bottom](https://github.com/stackblitz-labs/use-stick-to-bottom)
-19. **Axis locking** (3·3; Intent; reach 2): once a drag is clearly vertical, a swipeable row stops moving sideways. [@use-gesture](https://use-gesture.netlify.app/docs/options/) needs it switched on
-20. **Passive map scroll** (3·3; Intent; reach 2): scrolling the page passes over an embedded map unless you hold Ctrl or click into it. [Leaflet](https://leafletjs.com/reference.html) and Mapbox capture the wheel by default
-21. **Edge scrolling** (3·3; Intent; reach 2): a list scrolls when a dragged item nears its edge. Atlassian ships it as an optional package
-22. **Helpful no results** (3·3; Words; reach 2): an empty search offers a spelling fix or the filter to remove. [Baymard](https://baymard.com/research-articles/no-results-page), [NN/g](https://www.nngroup.com/articles/search-no-results-serp/)
-23. **Steady viewport height** (3·3; Layout; reach 2): a full-height screen uses `svh` or `dvh`, so its bottom button is not under the phone browser's toolbar. [web.dev](https://web.dev/blog/viewport-units)
-24. **Named time zones** (3·3; Words; reach 2): an event time shows in the viewer's zone, with the zone named. [W3C](https://www.w3.org/TR/timezone/)
-25. **Clean pasted text** (3·3; Missing feature; reach 2): text pasted from a web page keeps bold and links but drops its fonts and highlights. [ProseMirror](https://prosemirror.net/docs/ref/)
-26. **Frozen first column** (3·3; Layout; reach 2): row names stay put while a wide table scrolls sideways. [NN/g](https://www.nngroup.com/articles/data-tables/)
-27. **Applied filters** (3·3; Layout; reach 2): active filters stay above the results, each one removable. 28% show no overview ([Baymard](https://baymard.com/research-articles/how-to-design-applied-filters))
-28. **Paste to attach** (3·3; Missing feature; reach 2): a pasted screenshot attaches to the message. [MDN paste](https://developer.mozilla.org/en-US/docs/Web/API/Element/paste_event)
-29. **Remembered volume** (3·3; Sound; reach 1): the next clip plays at the volume you chose, not at full. [MDN volume](https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/volume)
-30. **Visible sizes** (3·3; Layout; reach 1): every size and whether it is in stock shows without opening a dropdown. 57% hide them ([Baymard](https://baymard.com/research-articles/current-state-ecommerce-product-page-ux))
-31. **Selectable cards** (2·4; Intent; reach 3): dragging across a clickable card's text selects it instead of opening the card. [Inclusive Components](https://inclusive-components.design/cards/)
-32. **Matched fallback fonts** (2·4; Speed; reach 3): the stand-in font is sized like the web font, so text does not jump when it arrives. [Chrome](https://developer.chrome.com/blog/font-fallbacks)
-33. **Delayed list removal** (2·4; Feedback; reach 2): a ticked item stays in a filtered list for a moment, showing the change took, instead of vanishing and pulling the next row under the pointer. Judgement.
-34. **Middle truncation** (2·4; Polish; reach 2): long file names are cut in the middle, so `…-v1.pdf` and `…-v2.pdf` stay apart. CSS has no way to do it ([CSSWG #3937](https://github.com/w3c/csswg-drafts/issues/3937))
-35. **Resting pointer** (2·4; Intent; reach 2): a menu that opens under a still pointer highlights nothing until the pointer moves. [Wikimedia Codex T330665](https://phabricator.wikimedia.org/T330665). The deck uses this itself.
-36. **Flick to dismiss** (2·4; Intent; reach 2): a quick flick closes a sheet even over a short distance. [Vaul](https://emilkowal.ski/ui/building-a-drawer-component)
-37. **Steady accordions** (2·4; Layout; reach 2): when a long section above closes, the header just clicked stays under the pointer. Judgement, not checked.
-38. **Shift-click ranges** (2·4; Missing feature; reach 2; owner): Shift-click selects every row since the last click.
-39. **Roving focus** (2·4; Missing feature; reach 2): a toolbar is one Tab stop, with the arrow keys inside it.
-40. **Whole characters** (2·4; Polish; reach 2): a counter counts 👩‍💻 as one. [Unicode UAX 29](https://www.unicode.org/reports/tr29/)
-41. **Keep the extension** (2·4; Intent; reach 1): renaming a file selects the name but not `.png`. [GNOME Files](https://help.gnome.org/gnome-help/files-rename.html)
-42. **Context replay** (2·4; Sound; reach 1): speech resumes a few seconds back after a long pause. [Pocket Casts](https://support.pocketcasts.com/knowledge-base/general-settings/)
-43. **Specific button words** (3·2; Words; reach 3; owner): a button says "Delete 3 files", not "OK".
-44. **Lasting labels** (3·2; Words; reach 3): a field's label and format hint stay outside it, instead of a placeholder that goes at the first key. [NN/g](https://www.nngroup.com/articles/form-design-placeholders/)
-45. **Typing-safe shortcuts** (3·2; Intent; reach 2): single-key shortcuts never fire while typing in a field. [WCAG 2.1.4](https://www.w3.org/WAI/WCAG21/Understanding/character-key-shortcuts)
-46. **Contained scroll** (2·3; Intent; reach 3): scrolling past the end of a menu or drawer does not scroll the page behind it. [Chrome](https://developer.chrome.com/blog/overscroll-behavior)
-47. **No click-through** (2·3; Intent; reach 3): the click that closes a menu does not also press what is underneath. Fit: some teams prefer click-through, so it is contested.
-48. **Steady scrollbar** (2·3; Layout; reach 3; owner): opening a dialog does not shift the page sideways.
-49. **No focus zoom** (2·3; Touch; reach 3; owner): iOS does not zoom the page when a field is focused.
-50. **Prefetch on intent** (2·3; Speed; reach 3; owner): a link starts loading while the pointer rests on it, so the page opens at once.
-51. **Steady digits** (2·3; Polish; reach 3; owner): changing numbers use equal-width digits, so a timer or a price does not jitter.
-52. **No sticky hover** (2·3; Touch; reach 3): a tapped button does not stay lit on a phone. Tailwind changed its default in v4 ([Tailwind](https://tailwindcss.com/docs/upgrade-guide), [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/hover))
-53. **Unambiguous dates** (2·3; Words; reach 3): "2 March 2026", not "02/03/26". [GOV.UK style](https://www.gov.uk/guidance/style-guide/a-to-z-of-gov-uk-style)
-54. **Growing text areas** (2·3; Layout; reach 3): a text area grows with its text.
-55. **Early uploads** (2·3; Speed; reach 2): a file starts uploading when it is picked. [Uppy](https://uppy.io/docs/uppy/) waits by default
-56. **Calm frequent actions** (2·3; Motion; reach 2): a menu opened hundreds of times a day appears without animation. Contested. [Emil Kowalski](https://emilkowal.ski/ui/you-dont-need-animations)
-57. **Right-aligned numbers** (2·3; Polish; reach 2): number columns line up by place value. [GOV.UK table](https://design-system.service.gov.uk/components/table/)
-58. **Quiet double-clicks** (2·3; Polish; reach 2): pressing + fast does not select the number beside it. [MDN user-select](https://developer.mozilla.org/en-US/docs/Web/CSS/user-select)
-59. **Enter key hints** (1·4; Touch; reach 3): the phone keyboard's Enter says Search, Next or Send. [MDN enterkeyhint](https://developer.mozilla.org/docs/Web/HTML/Global_attributes/enterkeyhint)
-60. **Concentric corners** (1·4; Polish; reach 3; owner): a rounded box inside a rounded box has a smaller radius, so the gap stays even.
-61. **Optical alignment** (1·4; Polish; reach 3; owner): an icon or a play triangle is nudged to look centred, not just measure centred.
-62. **Curly quotes** (1·4; Polish; reach 3): ’ “ ” and —, not ' " and --. [Practical Typography](https://practicaltypography.com/straight-and-curly-quotes.html)
-63. **Ellipsis means more** (1·4; Words; reach 2): "Export…" opens a dialog, "Delete" acts at once. [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/menus)
-64. **Balanced headings** (1·3; Polish; reach 3; owner): a two-line heading splits evenly instead of leaving one word on its own.
+1. **Weighted ratings** (3·4; Missing feature; reach 1): sorting by rating counts how many people rated. 64% ignore it ([Baymard](https://baymard.com/research-articles/sort-by-customer-ratings))
+2. **Unit prices** (3·4; Words; reach 1): pack sizes show a price per 100 ml. 81% omit it ([Baymard](https://baymard.com/research-articles/current-state-ecommerce-product-page-ux))
+3. **Arrival dates** (3·4; Words; reach 1): delivery options say the day the order arrives. 48% give only a speed ([Baymard](https://baymard.com/research/checkout-usability))
+4. **Layered Escape** (3·3; Intent; reach 3): Escape closes only the top layer, such as a menu inside a dialog. Newer libraries handle it; reported in [Headless UI #2876](https://www.github.com/tailwindlabs/headlessui/issues/2876) and others
+5. **Specific errors** (3·3; Words; reach 3): an error names the fault and the fix, such as "Enter a date in the past", not "Invalid input". 98% of sites lack them ([Baymard](https://baymard.com/research-articles/adaptive-validation-error-messages), [GOV.UK error message](https://design-system.service.gov.uk/components/error-message/))
+6. **Matching keyboards** (3·3; Touch; reach 3): a number field brings up the number keypad. 61% of mobile sites get at least one field wrong ([Baymard](https://baymard.com/blog/ux-statistics)). Forgiving inputs and One-time codes set it, but only in their notes.
+7. **State in the address** (3·3; Missing feature; reach 3): filters, sort and tab live in the URL, so Reload and a shared link keep them. [MDN URLSearchParams](https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams)
+8. **Sign-in return** (3·3; Intent; reach 3): signing in returns you to the action that asked for it. 34% do not ([Baymard](https://baymard.com/research-articles/account-sign-in-flows))
+9. **Reveal password** (3·3; Missing feature; reach 3): a Show button reveals the typed password for a correction. 41 of 66 sampled login forms had none ([study](https://faculty.cc.gatech.edu/~frankli/papers/PasswordMasking_CCS24.pdf))
+10. **Labelled icons** (3·3; Words; reach 3): toolbar icons carry words. Contested. [NN/g](https://www.nngroup.com/articles/icon-usability/)
+11. **Wrap long strings** (3·3; Layout; reach 3): a long link breaks inside its bubble instead of pushing past it. [MDN overflow-wrap](https://developer.mozilla.org/en-US/docs/Web/CSS/overflow-wrap)
+12. **Instant cached views** (3·3; Speed; reach 3): going back to a list shows it at once and refreshes it quietly. [web.dev](https://web.dev/articles/stale-while-revalidate)
+13. **Follow new messages** (3·3; Intent; reach 2): a chat or log follows new lines only while you are at the bottom, and offers "Jump to latest" otherwise. [use-stick-to-bottom](https://github.com/stackblitz-labs/use-stick-to-bottom)
+14. **Axis locking** (3·3; Intent; reach 2): once a drag is clearly vertical, a swipeable row stops moving sideways. [@use-gesture](https://use-gesture.netlify.app/docs/options/) needs it switched on
+15. **Passive map scroll** (3·3; Intent; reach 2): scrolling the page passes over an embedded map unless you hold Ctrl or click into it. [Leaflet](https://leafletjs.com/reference.html) and Mapbox capture the wheel by default
+16. **Edge scrolling** (3·3; Intent; reach 2): a list scrolls when a dragged item nears its edge. Atlassian ships it as an optional package
+17. **Helpful no results** (3·3; Words; reach 2): an empty search offers a spelling fix or the filter to remove. [Baymard](https://baymard.com/research-articles/no-results-page), [NN/g](https://www.nngroup.com/articles/search-no-results-serp/)
+18. **Steady viewport height** (3·3; Layout; reach 2): a full-height screen uses `svh` or `dvh`, so its bottom button is not under the phone browser's toolbar. [web.dev](https://web.dev/blog/viewport-units)
+19. **Named time zones** (3·3; Words; reach 2): an event time shows in the viewer's zone, with the zone named. [W3C](https://www.w3.org/TR/timezone/)
+20. **Clean pasted text** (3·3; Missing feature; reach 2): text pasted from a web page keeps bold and links but drops its fonts and highlights. [ProseMirror](https://prosemirror.net/docs/ref/)
+21. **Frozen first column** (3·3; Layout; reach 2): row names stay put while a wide table scrolls sideways. [NN/g](https://www.nngroup.com/articles/data-tables/)
+22. **Applied filters** (3·3; Layout; reach 2): active filters stay above the results, each one removable. 28% show no overview ([Baymard](https://baymard.com/research-articles/how-to-design-applied-filters))
+23. **Paste to attach** (3·3; Missing feature; reach 2): a pasted screenshot attaches to the message. [MDN paste](https://developer.mozilla.org/en-US/docs/Web/API/Element/paste_event)
+24. **Remembered volume** (3·3; Sound; reach 1): the next clip plays at the volume you chose, not at full. [MDN volume](https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/volume)
+25. **Visible sizes** (3·3; Layout; reach 1): every size and whether it is in stock shows without opening a dropdown. 57% hide them ([Baymard](https://baymard.com/research-articles/current-state-ecommerce-product-page-ux))
+26. **Selectable cards** (2·4; Intent; reach 3): dragging across a clickable card's text selects it instead of opening the card. [Inclusive Components](https://inclusive-components.design/cards/)
+27. **Matched fallback fonts** (2·4; Speed; reach 3): the stand-in font is sized like the web font, so text does not jump when it arrives. [Chrome](https://developer.chrome.com/blog/font-fallbacks)
+28. **Delayed list removal** (2·4; Feedback; reach 2): a ticked item stays in a filtered list for a moment, showing the change took, instead of vanishing and pulling the next row under the pointer. Judgement.
+29. **Middle truncation** (2·4; Polish; reach 2): long file names are cut in the middle, so `…-v1.pdf` and `…-v2.pdf` stay apart. CSS has no way to do it ([CSSWG #3937](https://github.com/w3c/csswg-drafts/issues/3937))
+30. **Resting pointer** (2·4; Intent; reach 2): a menu that opens under a still pointer highlights nothing until the pointer moves. [Wikimedia Codex T330665](https://phabricator.wikimedia.org/T330665). The deck uses this itself.
+31. **Flick to dismiss** (2·4; Intent; reach 2): a quick flick closes a sheet even over a short distance. [Vaul](https://emilkowal.ski/ui/building-a-drawer-component)
+32. **Steady accordions** (2·4; Layout; reach 2): when a long section above closes, the header just clicked stays under the pointer. Judgement, not checked.
+33. **Shift-click ranges** (2·4; Missing feature; reach 2; owner): Shift-click selects every row since the last click.
+34. **Roving focus** (2·4; Missing feature; reach 2): a toolbar is one Tab stop, with the arrow keys inside it.
+35. **Whole characters** (2·4; Polish; reach 2): a counter counts 👩‍💻 as one. [Unicode UAX 29](https://www.unicode.org/reports/tr29/)
+36. **Keep the extension** (2·4; Intent; reach 1): renaming a file selects the name but not `.png`. [GNOME Files](https://help.gnome.org/gnome-help/files-rename.html)
+37. **Context replay** (2·4; Sound; reach 1): speech resumes a few seconds back after a long pause. [Pocket Casts](https://support.pocketcasts.com/knowledge-base/general-settings/)
+38. **Specific button words** (3·2; Words; reach 3; owner): a button says "Delete 3 files", not "OK".
+39. **Lasting labels** (3·2; Words; reach 3): a field's label and format hint stay outside it, instead of a placeholder that goes at the first key. [NN/g](https://www.nngroup.com/articles/form-design-placeholders/)
+40. **Typing-safe shortcuts** (3·2; Intent; reach 2): single-key shortcuts never fire while typing in a field. [WCAG 2.1.4](https://www.w3.org/WAI/WCAG21/Understanding/character-key-shortcuts)
+41. **Contained scroll** (2·3; Intent; reach 3): scrolling past the end of a menu or drawer does not scroll the page behind it. [Chrome](https://developer.chrome.com/blog/overscroll-behavior)
+42. **No click-through** (2·3; Intent; reach 3): the click that closes a menu does not also press what is underneath. Fit: some teams prefer click-through, so it is contested.
+43. **Steady scrollbar** (2·3; Layout; reach 3; owner): opening a dialog does not shift the page sideways.
+44. **No focus zoom** (2·3; Touch; reach 3; owner): iOS does not zoom the page when a field is focused.
+45. **Prefetch on intent** (2·3; Speed; reach 3; owner): a link starts loading while the pointer rests on it, so the page opens at once.
+46. **Steady digits** (2·3; Polish; reach 3; owner): changing numbers use equal-width digits, so a timer or a price does not jitter.
+47. **No sticky hover** (2·3; Touch; reach 3): a tapped button does not stay lit on a phone. Tailwind changed its default in v4 ([Tailwind](https://tailwindcss.com/docs/upgrade-guide), [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/hover))
+48. **Unambiguous dates** (2·3; Words; reach 3): "2 March 2026", not "02/03/26". [GOV.UK style](https://www.gov.uk/guidance/style-guide/a-to-z-of-gov-uk-style)
+49. **Growing text areas** (2·3; Layout; reach 3): a text area grows with its text.
+50. **Early uploads** (2·3; Speed; reach 2): a file starts uploading when it is picked. [Uppy](https://uppy.io/docs/uppy/) waits by default
+51. **Calm frequent actions** (2·3; Motion; reach 2): a menu opened hundreds of times a day appears without animation. Contested. [Emil Kowalski](https://emilkowal.ski/ui/you-dont-need-animations)
+52. **Right-aligned numbers** (2·3; Polish; reach 2): number columns line up by place value. [GOV.UK table](https://design-system.service.gov.uk/components/table/)
+53. **Quiet double-clicks** (2·3; Polish; reach 2): pressing + fast does not select the number beside it. [MDN user-select](https://developer.mozilla.org/en-US/docs/Web/CSS/user-select)
+54. **Enter key hints** (1·4; Touch; reach 3): the phone keyboard's Enter says Search, Next or Send. [MDN enterkeyhint](https://developer.mozilla.org/docs/Web/HTML/Global_attributes/enterkeyhint)
+55. **Concentric corners** (1·4; Polish; reach 3; owner): a rounded box inside a rounded box has a smaller radius, so the gap stays even.
+56. **Optical alignment** (1·4; Polish; reach 3; owner): an icon or a play triangle is nudged to look centred, not just measure centred.
+57. **Curly quotes** (1·4; Polish; reach 3): ’ “ ” and —, not ' " and --. [Practical Typography](https://practicaltypography.com/straight-and-curly-quotes.html)
+58. **Ellipsis means more** (1·4; Words; reach 2): "Export…" opens a dialog, "Delete" acts at once. [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/menus)
+59. **Balanced headings** (1·3; Polish; reach 3; owner): a two-line heading splits evenly instead of leaving one word on its own.
 
 ## Left out
 
