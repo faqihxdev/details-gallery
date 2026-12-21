@@ -1,0 +1,190 @@
+/* Natural sorting: a lesson list sorted digit by digit has Lessons 10 and 11 flagged between
+   1 and 2. Sort A to Z is pressed, and they slide down below Lesson 4, where a number reads. */
+.pm-mini.m47 { --dur: 6.4s; --bad: #d9363e; }
+.pm-mini.m47 .pnl {
+  left: 1.6em;
+  top: 1.9em;
+  width: 14.6em;
+  height: 16.2em;
+}
+.pm-mini.m47 .hd {
+  left: 1em;
+  top: 1.5em;
+  width: 5.2em;
+  height: 0.55em;
+  border-radius: 999px;
+  background: var(--mini-ink);
+}
+.pm-mini.m47 .ok {
+  left: 6.75em;
+  top: 1.13em;
+  width: 1.3em;
+  height: 1.3em;
+  border-radius: 50%;
+  background: var(--card-c);
+  opacity: 0;
+  animation: pm-m47ok var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+}
+.pm-mini.m47 .ok::before {
+  content: "";
+  position: absolute;
+  inset: 0.26em;
+  background: #fff;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Sort A to Z: an icon and a short dark label, pressed in the card's colour. */
+.pm-mini.m47 .bt {
+  left: 9.9em;
+  top: 0.95em;
+  width: 3.8em;
+  height: 1.75em;
+  border-radius: 0.45em;
+  background: #fff;
+  box-shadow: inset 0 0 0 0.08em var(--mini-line), 0 0.08em 0.2em rgba(24, 39, 62, 0.12);
+  animation: pm-m47bt var(--dur) linear infinite;
+}
+.pm-mini.m47 .bt svg {
+  position: absolute;
+  left: 0.38em;
+  top: 0.33em;
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: var(--mini-ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pm-mini.m47 .bt i {
+  left: 1.75em;
+  top: 0.66em;
+  width: 1.55em;
+  height: 0.42em;
+  border-radius: 999px;
+  background: var(--mini-ink);
+}
+
+/* Each row: the word Lesson, its number as one or two digits in the card's colour, a title. */
+.pm-mini.m47 .row {
+  left: 0.9em;
+  top: 3.4em;
+  width: 12.8em;
+  height: 1.7em;
+  border-radius: 0.4em;
+  background: #f1f4f8;
+  box-shadow: inset 0 0 0 0.07em var(--mini-line);
+}
+.pm-mini.m47 .tx {
+  left: 0.6em;
+  top: 0.65em;
+  width: 3em;
+  height: 0.4em;
+  border-radius: 999px;
+  background: #8a96a4;
+}
+.pm-mini.m47 .d {
+  top: 0.48em;
+  width: 0.42em;
+  height: 0.74em;
+  border-radius: 0.14em;
+  background: var(--card-c);
+}
+.pm-mini.m47 .d:nth-of-type(2) { left: 3.95em; }
+.pm-mini.m47 .d:nth-of-type(3) { left: 4.5em; }
+.pm-mini.m47 .ti {
+  left: 4.75em;
+  top: 0.65em;
+  height: 0.4em;
+  border-radius: 999px;
+  background: var(--mini-muted);
+}
+.pm-mini.m47 .n10 .ti,
+.pm-mini.m47 .n11 .ti { left: 5.3em; }
+
+/* Out of order: the row tinted and a red tag at its end, until the sort puts it in place. */
+.pm-mini.m47 .flag {
+  inset: 0;
+  border-radius: 0.4em;
+  background: rgba(217, 54, 62, 0.1);
+  box-shadow: inset 0 0 0 0.08em rgba(217, 54, 62, 0.45);
+  animation: pm-m47flag var(--dur) linear infinite;
+}
+.pm-mini.m47 .flag b {
+  right: 0.5em;
+  top: 0.42em;
+  width: 2.3em;
+  height: 0.86em;
+  border-radius: 999px;
+  background: var(--bad);
+}
+.pm-mini.m47 .flag b::before {
+  content: "";
+  position: absolute;
+  left: 0.4em;
+  top: 0.27em;
+  width: 1.5em;
+  height: 0.32em;
+  border-radius: 999px;
+  background: #fff;
+}
+
+/* Rows go down in steps of 2.05em. Sorted digit by digit: 1, 10, 11, 2, 3, 4. Sorted as
+   numbers: 1, 2, 3, 4, 10, 11. */
+.pm-mini.m47 .n2 { animation: pm-m47n2 var(--dur) linear infinite; }
+.pm-mini.m47 .n3 { animation: pm-m47n3 var(--dur) linear infinite; }
+.pm-mini.m47 .n4 { animation: pm-m47n4 var(--dur) linear infinite; }
+.pm-mini.m47 .n10 { z-index: 1; animation: pm-m47n10 var(--dur) linear infinite; }
+.pm-mini.m47 .n11 { z-index: 1; animation: pm-m47n11 var(--dur) linear infinite; }
+.pm-mini.m47 .cur { animation: pm-m47cur var(--dur) linear infinite; }
+
+/* The press lands at 15%; the rows move from 20% to 33% and move back from 88% to 96%. */
+@keyframes pm-m47cur {
+  0%, 2% { transform: translate(13.4em, 18.4em); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+  12% { transform: translate(13.9em, 3.85em); }
+  15% { transform: translate(13.9em, 3.85em) scale(0.88); }
+  18% { transform: translate(13.9em, 3.85em); }
+  30%, 84% { transform: translate(14.6em, 5.2em); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+  98%, 100% { transform: translate(13.4em, 18.4em); }
+}
+@keyframes pm-m47bt {
+  0%, 14% { background: #fff; }
+  15%, 18% { background: color-mix(in srgb, var(--card-c) 22%, #fff); }
+  22%, 100% { background: #fff; }
+}
+@keyframes pm-m47flag {
+  0%, 19% { opacity: 1; }
+  23%, 88% { opacity: 0; }
+  94%, 100% { opacity: 1; }
+}
+@keyframes pm-m47n2 {
+  0%, 20% { transform: translateY(6.15em); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  33%, 88% { transform: translateY(2.05em); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+  96%, 100% { transform: translateY(6.15em); }
+}
+@keyframes pm-m47n3 {
+  0%, 20% { transform: translateY(8.2em); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  33%, 88% { transform: translateY(4.1em); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+  96%, 100% { transform: translateY(8.2em); }
+}
+@keyframes pm-m47n4 {
+  0%, 20% { transform: translateY(10.25em); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  33%, 88% { transform: translateY(6.15em); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+  96%, 100% { transform: translateY(10.25em); }
+}
+@keyframes pm-m47n10 {
+  0%, 20% { transform: translateY(2.05em); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  33%, 88% { transform: translateY(8.2em); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+  96%, 100% { transform: translateY(2.05em); }
+}
+@keyframes pm-m47n11 {
+  0%, 20% { transform: translateY(4.1em); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  33%, 88% { transform: translateY(10.25em); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+  96%, 100% { transform: translateY(4.1em); }
+}
+@keyframes pm-m47ok {
+  0%, 34% { opacity: 0; transform: scale(0.4); }
+  38%, 86% { opacity: 1; transform: none; }
+  90%, 100% { opacity: 0; transform: scale(0.4); }
+}

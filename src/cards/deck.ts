@@ -45,6 +45,7 @@ import { meta as keyboardAwareSheets } from './keyboard-aware-sheets/meta';
 import { meta as sliderPrecision } from './slider-precision/meta';
 import { meta as accentFreeSearch } from './accent-free-search/meta';
 import { meta as scrollEdgeShadows } from './scroll-edge-shadows/meta';
+import { meta as naturalSorting } from './natural-sorting/meta';
 
 /**
  * Ranked order: nearest Cost 4, Miss 4 first, as in docs/card-scores.md. Ties go to the higher
@@ -78,6 +79,7 @@ export const RANKED: readonly CardMeta[] = [
   sliderPrecision,
   accentFreeSearch,
   scrollEdgeShadows,
+  naturalSorting,
   undoOverConfirm,
   patientValidation,
   scrollMemory,

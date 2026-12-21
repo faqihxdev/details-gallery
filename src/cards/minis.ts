@@ -22,6 +22,20 @@ const M44_TILES = M44_AT.map(
   (_, i) => `<i class="tile${m44Out(i)}" style="left:${(1.1 + (i % 4) * 3.15).toFixed(2)}em;top:${(6.3 + Math.floor(i / 4) * 2.4).toFixed(2)}em"><b></b><b></b></i>`,
 ).join('');
 
+/** Natural sorting's rows: a lesson's word, its number as one or two digits, and its title. */
+const M47_ROWS = [
+  ['n1', 1, 4],
+  ['n2', 1, 3.2],
+  ['n3', 1, 3.6],
+  ['n4', 1, 2.8],
+  ['n10', 2, 3],
+  ['n11', 2, 3.4],
+] as const;
+const M47_HTML = M47_ROWS.map(
+  ([cls, digits, title]) =>
+    `<i class="row ${cls}"><b class="tx"></b>${'<b class="d"></b>'.repeat(digits)}<b class="ti" style="width:${title}em"></b>${digits === 2 ? '<i class="flag"><b></b></i>' : ''}</i>`,
+).join('');
+
 export interface MiniSpec {
   cls: string;
   html: string;
@@ -229,6 +243,10 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
   'scroll-edge-shadows': {
     cls: 'm46',
     html: `<div class="sur pg"><b class="h"></b><b class="n"></b><i class="rw"><i class="tr">${'<b></b>'.repeat(7)}<b class="s"></b></i><i class="sh sl"></i><i class="sh sr"></i></i>${'<i class="it"><b></b><b></b></i>'.repeat(3)}</div><div class="cur"></div>`,
+  },
+  'natural-sorting': {
+    cls: 'm47',
+    html: `<div class="sur pnl"><i class="hd"></i><i class="ok"></i><b class="bt"><svg viewBox="0 0 16 16"><path d="M4.5 2.5v11M2 11l2.5 2.5L7 11M9.5 4h4.5M9.5 8h3.5M9.5 12h2"/></svg><i></i></b>${M47_HTML}</div><div class="cur"></div>`,
   },
 };
 
