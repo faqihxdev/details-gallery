@@ -44,6 +44,7 @@ import { meta as twoStepBackspace } from './two-step-backspace/meta';
 import { meta as keyboardAwareSheets } from './keyboard-aware-sheets/meta';
 import { meta as sliderPrecision } from './slider-precision/meta';
 import { meta as accentFreeSearch } from './accent-free-search/meta';
+import { meta as scrollEdgeShadows } from './scroll-edge-shadows/meta';
 
 /**
  * Ranked order: nearest Cost 4, Miss 4 first, as in docs/card-scores.md. Ties go to the higher
@@ -76,6 +77,7 @@ export const RANKED: readonly CardMeta[] = [
   keyboardAwareSheets,
   sliderPrecision,
   accentFreeSearch,
+  scrollEdgeShadows,
   undoOverConfirm,
   patientValidation,
   scrollMemory,

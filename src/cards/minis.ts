@@ -226,6 +226,10 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
     cls: 'm45',
     html: '<div class="sur fld"><svg class="gl" viewBox="0 0 16 16"><path d="M10.2 10.2l3.3 3.3M11.25 7a4.25 4.25 0 1 1-8.5 0 4.25 4.25 0 0 1 8.5 0Z"/></svg><i class="k k1"></i><i class="k k2"></i><i class="k k3"></i><i class="caret"></i></div><div class="sur lst"><i class="r r1"><b class="nm"></b><b class="ct"></b></i><i class="r r2"><b class="nm"><u class="hl"></u></b><svg class="tk" viewBox="0 0 12 6"><path d="M1.5 4.2C3 1.6 4.6 1.6 6 3s3 1.4 4.5-1.2"/></svg><b class="ct"></b></i><i class="r r3"><b class="nm"></b><b class="ct"></b></i><i class="r r4"><b class="nm"><u class="hl"></u></b><svg class="tk" viewBox="0 0 12 6"><path d="M1.5 4.2C3 1.6 4.6 1.6 6 3s3 1.4 4.5-1.2"/></svg><b class="ct"></b></i><i class="r r5"><b class="nm"></b><b class="ct"></b></i></div>',
   },
+  'scroll-edge-shadows': {
+    cls: 'm46',
+    html: `<div class="sur pg"><b class="h"></b><b class="n"></b><i class="rw"><i class="tr">${'<b></b>'.repeat(7)}<b class="s"></b></i><i class="sh sl"></i><i class="sh sr"></i></i>${'<i class="it"><b></b><b></b></i>'.repeat(3)}</div><div class="cur"></div>`,
+  },
 };
 
 export const hasMini = (slug: string): boolean => slug in MINIS_BY_SLUG;
