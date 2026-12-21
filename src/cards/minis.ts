@@ -205,6 +205,10 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
     cls: 'm42',
     html: '<div class="sur mail"><i class="hd"></i><i class="dv dv1"></i><i class="lb"></i><i class="ch c1"><b></b></i><i class="ch c2"><b></b></i><i class="ch c3"><b></b></i><i class="k k1"></i><i class="k k2"></i><i class="k k3"></i><i class="caret"></i><i class="dv dv2"></i><i class="sj"></i><i class="ln l1"></i><i class="ln l2"></i><i class="ln l3"></i></div><b class="sur key"><svg viewBox="0 0 24 24"><path d="M8.6 5.5h11.4v13H8.6L3.4 12Z M11.8 9.4l5.2 5.2M17 9.4l-5.2 5.2"/></svg></b>',
   },
+  'keyboard-aware-sheets': {
+    cls: 'm43',
+    html: '<div class="sur ph"><i class="vw"><i class="hd"></i><i class="pic"><i class="tram"></i></i><i class="cm c1"></i><i class="cm c2"></i><i class="shd"></i><i class="sh"><i class="hdl"></i><i class="tt"></i><i class="fl"><i class="ch ca"></i><i class="ch cb"></i><i class="ch cc"></i><i class="caret"></i></i><b class="po"></b></i></i><i class="kb"><i class="row r1"></i><i class="row r2"></i><i class="row r3"></i><i class="sp"></i></i><i class="nt"></i></div>',
+  },
 };
 
 export const hasMini = (slug: string): boolean => slug in MINIS_BY_SLUG;
