@@ -193,6 +193,10 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
     cls: 'm39',
     html: `<div class="sur pg"><i class="hd"><b class="lg"></b><b class="t t1"></b><b class="t t2"></b><b class="t t3"></b></i><i class="sd">${'<b></b>'.repeat(7)}</i><b class="h"></b><b class="p1"></b><b class="p2"></b><u class="bt"></u><b class="nt"></b><u class="sk"></u><u class="rg"></u></div><b class="sur k k1"><svg viewBox="0 0 24 24"><path d="M3.5 12h12M11 7l5 5-5 5M20.5 6v12"/></svg><i></i></b><b class="sur k k2"><svg viewBox="0 0 24 24"><path d="M19.5 5v7.5H5M9.5 8l-4.5 4.5 4.5 4.5"/></svg><i></i></b>`,
   },
+  'steady-submit-button': {
+    cls: 'm40',
+    html: '<i class="lab"></i><div class="sur fld"><i class="tx"></i><i class="caret"></i></div><i class="room"></i><i class="r r1"><svg viewBox="0 0 16 16"><path d="M4.8 4.8l6.4 6.4M11.2 4.8l-6.4 6.4"/></svg><b></b></i><i class="r r2"><svg viewBox="0 0 16 16"><path d="M4.8 4.8l6.4 6.4M11.2 4.8l-6.4 6.4"/></svg><b></b></i><b class="btn"></b><i class="ring"></i><i class="dot"></i><div class="cur"></div>',
+  },
 };
 
 export const hasMini = (slug: string): boolean => slug in MINIS_BY_SLUG;
