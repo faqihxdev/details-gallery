@@ -129,6 +129,7 @@ export const SKILL_GROUPS: readonly { title: string; slugs: readonly string[] }[
       'accent-free-search',
       'scroll-edge-shadows',
       'natural-sorting',
+      'message-direction',
     ],
   },
   {

@@ -47,6 +47,7 @@ import { meta as accentFreeSearch } from './accent-free-search/meta';
 import { meta as scrollEdgeShadows } from './scroll-edge-shadows/meta';
 import { meta as naturalSorting } from './natural-sorting/meta';
 import { meta as safeFileDrop } from './safe-file-drop/meta';
+import { meta as messageDirection } from './message-direction/meta';
 
 /**
  * Ranked order: nearest Cost 4, Miss 4 first, as in docs/card-scores.md. Ties go to the higher
@@ -82,6 +83,7 @@ export const RANKED: readonly CardMeta[] = [
   scrollEdgeShadows,
   naturalSorting,
   safeFileDrop,
+  messageDirection,
   undoOverConfirm,
   patientValidation,
   scrollMemory,

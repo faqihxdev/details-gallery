@@ -252,6 +252,10 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
     cls: 'm48',
     html: '<div class="sur pg"><i class="hd"></i><i class="lb l1"></i><i class="lb l2"></i><i class="f f1"><b></b></i><i class="f f2"><b></b></i><i class="lb l4"></i><i class="zn"><svg viewBox="0 0 16 16"><path d="M8 10.5V2.75M5 5.5l3-3 3 3M2.75 10v3.25h10.5V10"/></svg><b class="zt"></b><b class="zb"></b><i class="ch"><svg viewBox="0 0 16 16"><path d="M4 1.75h5.5L12.5 4.75v9.5H4ZM9.5 1.75v3h3M6.25 8.25h4M6.25 10.75h2.75"/></svg><b></b></i></i><b class="bt"></b><i class="cv"><b></b></i></div><div class="dr"><div class="cur"></div><i class="sur doc"><svg viewBox="0 0 16 16"><path d="M4 1.75h5.5L12.5 4.75v9.5H4ZM9.5 1.75v3h3M6.25 8.25h4M6.25 10.75h2.75"/></svg></i></div>',
   },
+  'message-direction': {
+    cls: 'm49',
+    html: '<div class="sur chat"><i class="hd"></i><i class="nt"></i><i class="dv dv1"></i><i class="bb b1"><b class="ln"></b></i><i class="bb b2"><b class="ln"></b><b class="ex"><svg viewBox="0 0 8 16"><path d="M4 2.6v7.2M4 13.4v.1"/></svg></b></i><i class="bb b3"><b class="nm"></b><b class="ln"></b><b class="ex"><svg viewBox="0 0 8 16"><path d="M4 2.6v7.2M4 13.4v.1"/></svg></b></i><i class="dv dv2"></i><i class="fld"><b class="k k1"></b><b class="k k2"></b><b class="k k3"></b><b class="caret"></b></i><i class="snd"></i></div>',
+  },
 };
 
 export const hasMini = (slug: string): boolean => slug in MINIS_BY_SLUG;
