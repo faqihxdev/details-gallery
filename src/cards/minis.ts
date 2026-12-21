@@ -248,6 +248,10 @@ const MINIS_BY_SLUG: Record<string, MiniSpec> = {
     cls: 'm47',
     html: `<div class="sur pnl"><i class="hd"></i><i class="ok"></i><b class="bt"><svg viewBox="0 0 16 16"><path d="M4.5 2.5v11M2 11l2.5 2.5L7 11M9.5 4h4.5M9.5 8h3.5M9.5 12h2"/></svg><i></i></b>${M47_HTML}</div><div class="cur"></div>`,
   },
+  'safe-file-drop': {
+    cls: 'm48',
+    html: '<div class="sur pg"><i class="hd"></i><i class="lb l1"></i><i class="lb l2"></i><i class="f f1"><b></b></i><i class="f f2"><b></b></i><i class="lb l4"></i><i class="zn"><svg viewBox="0 0 16 16"><path d="M8 10.5V2.75M5 5.5l3-3 3 3M2.75 10v3.25h10.5V10"/></svg><b class="zt"></b><b class="zb"></b><i class="ch"><svg viewBox="0 0 16 16"><path d="M4 1.75h5.5L12.5 4.75v9.5H4ZM9.5 1.75v3h3M6.25 8.25h4M6.25 10.75h2.75"/></svg><b></b></i></i><b class="bt"></b><i class="cv"><b></b></i></div><div class="dr"><div class="cur"></div><i class="sur doc"><svg viewBox="0 0 16 16"><path d="M4 1.75h5.5L12.5 4.75v9.5H4ZM9.5 1.75v3h3M6.25 8.25h4M6.25 10.75h2.75"/></svg></i></div>',
+  },
 };
 
 export const hasMini = (slug: string): boolean => slug in MINIS_BY_SLUG;
