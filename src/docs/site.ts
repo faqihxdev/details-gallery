@@ -125,6 +125,7 @@ export const SKILL_GROUPS: readonly { title: string; slugs: readonly string[] }[
       'scroll-memory',
       'drag-dead-zone',
       'latest-results',
+      'accent-free-search',
     ],
   },
   {
