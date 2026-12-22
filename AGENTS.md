@@ -8,30 +8,30 @@ A gallery of small interface details, each shown without and with, for people an
 
 ## Check
 
-`pnpm check` and `pnpm build` must pass. The build takes about 4 minutes and stops on a broken deck (`src/cards/check.ts`).
+`pnpm check` runs everything: types, lint, dead code, the build and the page check. It takes about half a minute, or a minute and a half when the share images need drawing. `pnpm check:code` is the quick part, without the build. The build stops on a broken deck (`src/cards/check.ts`).
 
 ## Prove
 
-No scripted proof path yet. Drive the changed pages in headless Chrome at 1440 and 390 wide: the Without and With pair does what the card says, with no console errors and no sideways overflow. For a new card, also look at its miniature and its place on the home page.
+`pnpm prove [slug or page ...]` opens the built pages in headless Chrome at 1440 and 390 wide, and fails on errors, sideways overflow, a demo that never starts, a dead link, or a card missing from the home page, `/SKILL.md` or `/llms.txt`. `--shots <folder>` saves a screenshot of each. It does not work the demos: for a new or changed card, also use its Without and With pair as a visitor would, and look at its miniature.
 
 ## Ship
 
-- **Delivery:** no remote. A builder commits on its own branch in a worktree and gets its review there, and the orchestrator merges it into `master`.
+- **Delivery:** `origin` is a private GitHub repository, for backup. A builder commits on its own branch in a worktree and gets its review there, and the orchestrator merges it into `master` and pushes. There is no CI.
 - **Release:** not released.
-- **Deploy:** without asking, once a batch is merged and proven, then report: `pnpm build` then `pnpm dlx wrangler@4 deploy`, never with `--force`. Cloudflare Workers static assets serve `dist` (`wrangler.jsonc`), with `public/_headers` applied.
+- **Deploy:** without asking, once a batch is merged and proven, then report: `pnpm ship`, which runs the check and then `wrangler deploy`, never with `--force`. Cloudflare Workers static assets serve `dist` (`wrangler.jsonc`), with `public/_headers` applied.
 - **Live check:** changed pages return 200, and `/SKILL.md` and the home page list every card in the deck.
 - **Rollback:** `pnpm dlx wrangler@4 rollback <version-id>`.
 - **Watch:** nothing collects errors or usage.
 
 ## Exceptions
 
-None.
+- B9, changes go to `master` without a pull request although the repo has a remote: one owner, and each branch is reviewed before it merges. Revisit when someone else contributes. (2026-12-22)
 
 ## Where things are
 
 The rules for words, colour, type, shape, motion and sound are at `/design-language` (`src/pages/design-language.astro`). New work follows them.
 `/about` and `/docs` are written in Markdown in `src/docs/`. `/SKILL.md` and `/llms.txt` are generated from the cards and the Access floor in `src/docs/site.ts` (`src/docs/skill.ts`). `/skill` shows the same Markdown as a page (`src/docs/skill-page.ts`).
-The queue of cards to build is Candidates in `docs/card-scores.md`. Other backlog items go in `docs/roadmap.md`.
+The queue of cards to build is Candidates in `docs/card-scores.md`. Other backlog items are issues on `origin`.
 
 ## Adding a card
 

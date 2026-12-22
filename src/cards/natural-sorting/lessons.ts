@@ -43,7 +43,7 @@ export function outOfOrder(names: readonly string[]): Set<string> {
   const rank = names.map((name) => ranked.indexOf(name));
   // Longest increasing run, kept as the index of each run's last row, with a link back.
   const tails: number[] = [];
-  const back: number[] = new Array(rank.length).fill(-1);
+  const back: number[] = rank.map(() => -1);
   rank.forEach((r, i) => {
     let lo = 0;
     let hi = tails.length;

@@ -1,0 +1,153 @@
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { createServer } from 'node:net';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { preview } from 'astro';
+import { chromium } from 'playwright-core';
+
+const HELP = `Opens every built page in headless Chrome, wide and narrow, and fails on what a visitor would see broken.
+
+  pnpm prove                      every page in dist
+  pnpm prove skip-link docs       only these: a card's slug, or a page
+  pnpm prove --shots <folder>     also save a screenshot of each page at each width
+
+Run pnpm build first. Set CHROME_PATH to use a browser other than the installed Chrome.`;
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { shots: { type: 'string' }, help: { type: 'boolean', short: 'h' } },
+});
+if (values.help) {
+  console.log(HELP);
+  process.exit(0);
+}
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const dist = join(root, 'dist');
+if (!existsSync(join(dist, 'index.html'))) {
+  console.error('dist has no pages. Run pnpm build first.');
+  process.exit(1);
+}
+
+const VIEWS = [
+  { name: '1440', width: 1440, height: 900 },
+  { name: '390', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
+];
+const AT_ONCE = 6;
+
+const built = readdirSync(dist, { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile() && entry.name.endsWith('.html'))
+  .map((entry) => '/' + relative(dist, join(entry.parentPath, entry.name)).replaceAll('\\', '/'))
+  .map((path) => path.replace(/\/?(index)?\.html$/, '') || '/')
+  .sort();
+
+const pages = positionals.length
+  ? positionals.map((name) => [name, `/${name}`].find((path) => built.includes(path)) ?? `/details/${name}`)
+  : built;
+const unknown = pages.filter((path) => !built.includes(path));
+if (unknown.length) {
+  console.error(`Not in dist: ${unknown.join(', ')}`);
+  process.exit(1);
+}
+
+const problems = [];
+const report = (where, what) => problems.push(`${where}: ${what}`);
+
+const cards = built.filter((path) => path.startsWith('/details/')).map((path) => path.slice('/details/'.length));
+const listedOn = (file, pattern) => new Set([...readFileSync(join(dist, file), 'utf8').matchAll(pattern)].map((match) => match[1]));
+const LISTS = {
+  'index.html': listedOn('index.html', /href="\/details\/([\w-]+)"/g),
+  'SKILL.md': listedOn('SKILL.md', /^- \*\*\[[^\]]+\]\([^)]*\/details\/([\w-]+)\)/gm),
+  'llms.txt': listedOn('llms.txt', /\/details\/([\w-]+)\)/g),
+};
+for (const [file, listed] of Object.entries(LISTS)) {
+  const missing = cards.filter((slug) => !listed.has(slug));
+  if (missing.length) report(file, `does not list ${missing.join(', ')}`);
+}
+
+const freePort = () =>
+  new Promise((done, fail) => {
+    const probe = createServer().on('error', fail);
+    probe.listen(0, '127.0.0.1', () => {
+      const { port } = probe.address();
+      probe.close(() => done(port));
+    });
+  });
+
+const port = await freePort();
+const server = await preview({ root, logLevel: 'error', server: { host: '127.0.0.1', port } });
+const origin = `http://127.0.0.1:${port}`;
+const browser = await chromium.launch(
+  process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' },
+);
+
+/** Runs in the page once it has settled. */
+function inspect() {
+  const found = [];
+  const doc = document.documentElement;
+  if (doc.scrollWidth > doc.clientWidth) found.push(`scrolls sideways by ${doc.scrollWidth - doc.clientWidth}px`);
+  const targets = [...document.querySelectorAll('a[href^="/"]')].map((link) => link.getAttribute('href'));
+  if (location.pathname.startsWith('/details/')) {
+    const cards = ['.pm-without', '.pm-with'].map((name) => document.querySelector(`.pm-pair > ${name}`)?.getBoundingClientRect());
+    if (cards.some((card) => !card || card.width < 200 || card.height < 200)) found.push('is missing its Without or With card');
+    else {
+      const tray = document.querySelector('.pm-tray')?.getBoundingClientRect();
+      if (tray && tray.top < Math.max(...cards.map((card) => card.bottom))) found.push('has its tray over the cards');
+    }
+  }
+  return { found, targets };
+}
+
+async function visit(context, path, view) {
+  const where = `${path} at ${view.name}`;
+  const page = await context.newPage();
+  page.on('pageerror', (error) => report(where, `threw ${error.message}`));
+  page.on('console', (message) => {
+    if (message.type() === 'error') report(where, `logged ${message.text()}`);
+  });
+  try {
+    const response = await page.goto(origin + path, { waitUntil: 'load' });
+    if (!response.ok()) report(where, `answered ${response.status()}`);
+    await page
+      .waitForFunction(() => !document.querySelector('astro-island[ssr]'), null, { timeout: 15_000 })
+      .catch(() => report(where, 'has a demo that never started'));
+    await page.waitForTimeout(400);
+    const { found, targets } = await page.evaluate(inspect);
+    for (const what of found) report(where, what);
+    for (const target of new Set(targets)) {
+      const [to] = target.split(/[?#]/);
+      if (!built.includes(to) && !existsSync(join(dist, to))) report(where, `links to ${target}, which is not in dist`);
+    }
+    if (values.shots) {
+      const name = path === '/' ? 'home' : path.slice(1).replaceAll('/', '-');
+      await page.screenshot({ path: join(values.shots, `${name}-${view.name}.png`) });
+    }
+  } catch (error) {
+    report(where, error.message.split('\n')[0]);
+  } finally {
+    await page.close();
+  }
+}
+
+try {
+  for (const { name, width, height, ...rest } of VIEWS) {
+    const context = await browser.newContext({ viewport: { width, height }, ...rest });
+    const queue = [...pages];
+    await Promise.all(
+      Array.from({ length: AT_ONCE }, async () => {
+        for (let path = queue.shift(); path; path = queue.shift()) await visit(context, path, { name });
+      }),
+    );
+    await context.close();
+  }
+} finally {
+  await browser.close();
+  await server.stop();
+}
+
+if (problems.length) {
+  console.error(`${problems.length} problem${problems.length === 1 ? '' : 's'}:\n- ${problems.join('\n- ')}`);
+  process.exit(1);
+}
+console.log(`${pages.length} pages work at ${VIEWS.map((view) => view.name).join(' and ')} wide.`);

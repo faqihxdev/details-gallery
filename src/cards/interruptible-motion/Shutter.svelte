@@ -30,7 +30,7 @@
   let statusState = $state<'hit' | 'miss' | null>(null);
 
   const body: Body = { x: 0, v: 0 };
-  const trace: number[] = new Array(PLOT.points).fill(0);
+  const trace: number[] = Array.from({ length: PLOT.points }, () => 0);
   let target = 0;
   let tweenFrom = 0;
   let tweenTime = 1;
