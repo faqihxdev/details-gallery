@@ -1,6 +1,7 @@
 import { colourProblems, paletteOf, tooAlike } from './card-theme';
 import { DECK, FOLDERS, RANKED } from './deck';
 import { hasMini, miniClass } from './minis';
+import { SKILL_GROUPS } from './types';
 
 const MINI_CSS = import.meta.glob<string>('./*/mini.css', { query: '?raw', import: 'default', eager: true });
 
@@ -35,6 +36,10 @@ export function checkDeck(): void {
   }
   for (const page of PAGES) {
     if (!slugs.includes(page)) problems.push(`src/pages/details/${page}.astro has no card in src/cards/deck.ts.`);
+  }
+
+  for (const card of DECK) {
+    if (!SKILL_GROUPS.includes(card.group)) problems.push(`"${card.slug}" has the group "${card.group}", which is not in SKILL_GROUPS in src/cards/types.ts.`);
   }
 
   // A card chooses its own colour. It has to be one a card can wear, and its own.

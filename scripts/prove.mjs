@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -82,13 +82,21 @@ const browser = await chromium.launch(
   process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' },
 );
 
-/** Runs in the page once it has settled. */
+/** Runs in the page: whether every animation that ends has ended. The cards are dealt in, and miniatures loop for good. */
+const atRest = () =>
+  document.getAnimations().every((animation) => animation.playState !== 'running' || animation.effect?.getComputedTiming().endTime === Infinity);
+
+/** Runs in the page once it is at rest. */
 function inspect() {
   const found = [];
-  const doc = document.documentElement;
-  if (doc.scrollWidth > doc.clientWidth) found.push(`scrolls sideways by ${doc.scrollWidth - doc.clientWidth}px`);
+  // The mat clips what leaves it, so the page alone would not show content that is too wide.
+  for (const part of [document.documentElement, ...document.querySelectorAll('main, .pm-bar')]) {
+    const over = part.scrollWidth - part.clientWidth;
+    if (over > 0) found.push(`has content ${over}px too wide for ${part.localName}`);
+  }
   const targets = [...document.querySelectorAll('a[href^="/"]')].map((link) => link.getAttribute('href'));
   if (location.pathname.startsWith('/details/')) {
+    if (!document.querySelector('astro-island .pm-pair')) found.push('has no running demo; its page needs client:load');
     const cards = ['.pm-without', '.pm-with'].map((name) => document.querySelector(`.pm-pair > ${name}`)?.getBoundingClientRect());
     if (cards.some((card) => !card || card.width < 200 || card.height < 200)) found.push('is missing its Without or With card');
     else {
@@ -104,7 +112,7 @@ async function visit(context, path, view) {
   const page = await context.newPage();
   page.on('pageerror', (error) => report(where, `threw ${error.message}`));
   page.on('console', (message) => {
-    if (message.type() === 'error') report(where, `logged ${message.text()}`);
+    if (message.type() === 'error') report(where, `logged ${message.text()} (${message.location().url})`);
   });
   try {
     const response = await page.goto(origin + path, { waitUntil: 'load' });
@@ -112,12 +120,12 @@ async function visit(context, path, view) {
     await page
       .waitForFunction(() => !document.querySelector('astro-island[ssr]'), null, { timeout: 15_000 })
       .catch(() => report(where, 'has a demo that never started'));
-    await page.waitForTimeout(400);
+    await page.waitForFunction(atRest, null, { timeout: 15_000 }).catch(() => report(where, 'never comes to rest'));
     const { found, targets } = await page.evaluate(inspect);
     for (const what of found) report(where, what);
     for (const target of new Set(targets)) {
       const [to] = target.split(/[?#]/);
-      if (!built.includes(to) && !existsSync(join(dist, to))) report(where, `links to ${target}, which is not in dist`);
+      if (!built.includes(to) && !statSync(join(dist, to), { throwIfNoEntry: false })?.isFile()) report(where, `links to ${target}, which is not in dist`);
     }
     if (values.shots) {
       const name = path === '/' ? 'home' : path.slice(1).replaceAll('/', '-');

@@ -3,7 +3,7 @@
  * headline, and nothing small enough to need reading. Rendered at build time with Satori.
  */
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import satori from 'satori';
@@ -25,6 +25,7 @@ const H = 630;
 // As a PNG the mat's gradients come to 300-470 KB, and WhatsApp is known to drop previews
 // over about 300 KB. Full-colour JPEG keeps the coloured text edges clean at a third of that.
 const JPEG = { quality: 86, mozjpeg: true, chromaSubsampling: '4:4:4' } as const;
+const RASTER = { fitTo: { mode: 'width', value: W } } as const;
 const INK = '#f2f8f5';
 const MAT = 'radial-gradient(circle at 50% 38%, #213430 0%, #142320 52%, #0b1412 100%)';
 const GREEN: Colours = { hi: '#4fdc9c', c: '#0fae6b', lo: '#067a48' };
@@ -58,16 +59,22 @@ let lockfile: Promise<string> | undefined;
 /** Everything a drawing depends on names its file: what is drawn, how it is saved, and the installed libraries and fonts. */
 async function cached(drawing: Node, draw: () => Promise<Uint8Array>): Promise<Uint8Array> {
   lockfile ??= readFile(resolve(process.cwd(), 'pnpm-lock.yaml'), 'utf8');
-  const key = createHash('sha256').update(JSON.stringify([drawing, W, H, JPEG, await lockfile])).digest('hex');
-  const file = join(CACHE, `${key}.jpg`);
+  const hash = createHash('sha256').update(JSON.stringify([drawing, W, H, RASTER, JPEG, await lockfile]));
+  for (const font of await loadFonts()) hash.update(`${font.name} ${font.weight} ${font.style}`).update(new Uint8Array(font.data));
+  const file = join(CACHE, `${hash.digest('hex')}.jpg`);
   const found = await readFile(file).catch(() => null);
-  if (found) return found;
+  if (found?.length) return found;
   const image = await draw();
-  await mkdir(CACHE, { recursive: true });
-  // Renamed into place, so a build running beside this one never reads half a file.
+  // Renamed into place, so a build running beside this one never reads half a file. Windows
+  // refuses the rename while that build has the file open; it holds the same image, so ours can go.
   const part = join(CACHE, `${randomUUID()}.part`);
-  await writeFile(part, image);
-  await rename(part, file);
+  try {
+    await mkdir(CACHE, { recursive: true });
+    await writeFile(part, image);
+    await rename(part, file);
+  } catch {
+    await rm(part, { force: true });
+  }
   return image;
 }
 
@@ -81,7 +88,7 @@ async function render(children: Node[]): Promise<Uint8Array> {
   );
   return cached(root, async () => {
     const svg = await satori(root as Parameters<typeof satori>[0], { width: W, height: H, fonts: await loadFonts() });
-    const png = new Resvg(svg, { fitTo: { mode: 'width', value: W } }).render().asPng();
+    const png = new Resvg(svg, RASTER).render().asPng();
     return sharp(png).jpeg(JPEG).toBuffer();
   });
 }
