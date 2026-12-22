@@ -2,8 +2,10 @@
  * Share images (1200 by 630), drawn like the site: cards on the stitched felt mat, one
  * headline, and nothing small enough to need reading. Rendered at build time with Satori.
  */
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import sharp from 'sharp';
@@ -20,6 +22,9 @@ export interface Colours {
 
 const W = 1200;
 const H = 630;
+// As a PNG the mat's gradients come to 300-470 KB, and WhatsApp is known to drop previews
+// over about 300 KB. Full-colour JPEG keeps the coloured text edges clean at a third of that.
+const JPEG = { quality: 86, mozjpeg: true, chromaSubsampling: '4:4:4' } as const;
 const INK = '#f2f8f5';
 const MAT = 'radial-gradient(circle at 50% 38%, #213430 0%, #142320 52%, #0b1412 100%)';
 const GREEN: Colours = { hi: '#4fdc9c', c: '#0fae6b', lo: '#067a48' };
@@ -46,6 +51,26 @@ const box = (style: Style, ...children: Node[]): Node => ({
   props: { style: { display: 'flex', ...style }, children: children.filter(Boolean) },
 });
 
+/** Drawn images, shared by every worktree on the machine. Drawing one takes over a second. */
+const CACHE = join(tmpdir(), 'details-gallery-og');
+let lockfile: Promise<string> | undefined;
+
+/** Everything a drawing depends on names its file: what is drawn, how it is saved, and the installed libraries and fonts. */
+async function cached(drawing: Node, draw: () => Promise<Uint8Array>): Promise<Uint8Array> {
+  lockfile ??= readFile(resolve(process.cwd(), 'pnpm-lock.yaml'), 'utf8');
+  const key = createHash('sha256').update(JSON.stringify([drawing, W, H, JPEG, await lockfile])).digest('hex');
+  const file = join(CACHE, `${key}.jpg`);
+  const found = await readFile(file).catch(() => null);
+  if (found) return found;
+  const image = await draw();
+  await mkdir(CACHE, { recursive: true });
+  // Renamed into place, so a build running beside this one never reads half a file.
+  const part = join(CACHE, `${randomUUID()}.part`);
+  await writeFile(part, image);
+  await rename(part, file);
+  return image;
+}
+
 async function render(children: Node[]): Promise<Uint8Array> {
   const root = box(
     { position: 'relative', width: W, height: H, overflow: 'hidden', backgroundImage: MAT, fontFamily: 'Instrument Sans' },
@@ -54,11 +79,11 @@ async function render(children: Node[]): Promise<Uint8Array> {
     box({ position: 'absolute', top: 23, left: 23, right: 23, bottom: 23, borderRadius: 20, border: '2px dashed rgba(200, 228, 214, 0.14)' }),
     ...children,
   );
-  const svg = await satori(root as Parameters<typeof satori>[0], { width: W, height: H, fonts: await loadFonts() });
-  const png = new Resvg(svg, { fitTo: { mode: 'width', value: W } }).render().asPng();
-  // As a PNG the mat's gradients come to 300-470 KB, and WhatsApp is known to drop previews
-  // over about 300 KB. Full-colour JPEG keeps the coloured text edges clean at a third of that.
-  return sharp(png).jpeg({ quality: 86, mozjpeg: true, chromaSubsampling: '4:4:4' }).toBuffer();
+  return cached(root, async () => {
+    const svg = await satori(root as Parameters<typeof satori>[0], { width: W, height: H, fonts: await loadFonts() });
+    const png = new Resvg(svg, { fitTo: { mode: 'width', value: W } }).render().asPng();
+    return sharp(png).jpeg(JPEG).toBuffer();
+  });
 }
 
 /** The site's mark: a gem and the name. */
