@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'back-closes-previews',
   title: 'Back closes previews',
-  medium: 'Full-screen photos and overlays',
   category: 'Navigation',
-  family: 'Intent',
   colour: '#8529c2',
   cardSummary: 'Back closes a full-screen photo, instead of leaving the album underneath it.',
   description:

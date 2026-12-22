@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'safe-file-drop',
   title: 'Safe file drop',
-  medium: 'Forms that take a file by drag and drop',
   category: 'Forms',
-  family: 'Intent',
   colour: '#e4115b',
   cardSummary: 'A file dropped just outside the drop zone is caught, instead of the browser opening it over the form you filled in.',
   description:

@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'message-direction',
   title: 'Message direction',
-  medium: 'Chat threads, comments and reply boxes',
   category: 'Forms',
-  family: 'Layout',
   colour: '#4805ff',
   cardSummary:
     'Each message follows its own writing direction, so an Arabic or Hebrew reply keeps its punctuation and numbers in place on a left-to-right page.',

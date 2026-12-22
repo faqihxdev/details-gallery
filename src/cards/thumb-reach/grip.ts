@@ -10,7 +10,7 @@ export interface Point {
   y: number;
 }
 
-export const STAGE = 320;
+const STAGE = 320;
 
 export const PHONE = { width: 160, height: 306, top: 6, bezel: 6 } as const;
 
@@ -30,7 +30,7 @@ export const REST = { angle: -128, out: 0 } as const;
 
 /** The action's centre on the screen, in screen coordinates (screen is 148 by 294). */
 const SCREEN_W = PHONE.width - PHONE.bezel * 2;
-export const ACTION = {
+const ACTION = {
   top: { right: 10, top: 24, width: 46, height: 28 },
   bottom: { side: 10, bottom: 12, width: 72, height: 36 },
 } as const;
@@ -70,7 +70,7 @@ export const STILL: PhonePose = { x: 0, y: 0, turn: 0 };
 const deg = (rad: number) => (rad * 180) / Math.PI;
 const rad = (d: number) => (d * Math.PI) / 180;
 
-export const distance = (p: Point) => Math.hypot(p.x - PIVOT.x, p.y - PIVOT.y);
+const distance = (p: Point) => Math.hypot(p.x - PIVOT.x, p.y - PIVOT.y);
 
 export function poseFor(p: Point): ThumbPose {
   return { angle: deg(Math.atan2(p.y - PIVOT.y, p.x - PIVOT.x)), out: distance(p) - PAD };

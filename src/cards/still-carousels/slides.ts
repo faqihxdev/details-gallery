@@ -1,4 +1,4 @@
-export type Shape = 'plate' | 'parcel' | 'lamp' | 'letter';
+type Shape = 'plate' | 'parcel' | 'lamp' | 'letter';
 
 export interface Slide {
   id: string;

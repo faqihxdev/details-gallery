@@ -36,7 +36,7 @@ const PHRASES = [
 export const ROWS = 3;
 
 /** Leading spaces are ignored; a trailing one is kept, so "running " suggests whole words. */
-export const queryOf = (text: string): string => text.trimStart().toLowerCase();
+const queryOf = (text: string): string => text.trimStart().toLowerCase();
 
 export function suggest(text: string): string[] {
   const q = queryOf(text);

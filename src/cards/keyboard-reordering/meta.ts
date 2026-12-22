@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'keyboard-reordering',
   title: 'Keyboard reordering',
-  medium: 'Lists you reorder, by pointer, touch and keyboard',
   category: 'Controls',
-  family: 'Input',
   colour: '#0b7a3e',
   cardSummary: 'Anything you can drag into order also moves with a Move menu or the keyboard, and its new place is read out.',
   description:

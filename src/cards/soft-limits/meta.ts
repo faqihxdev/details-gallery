@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'soft-limits',
   title: 'Soft limits',
-  medium: 'Fields with a character limit',
   category: 'Forms',
-  family: 'Feedback',
   colour: '#6a8a1f',
   cardSummary: 'A field over its limit keeps the whole paste, marks what is over and counts down, instead of cutting it silently.',
   description:

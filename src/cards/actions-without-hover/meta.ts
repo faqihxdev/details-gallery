@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'actions-without-hover',
   title: 'Actions without hover',
-  medium: 'Row buttons in lists and tables',
   category: 'Actions',
-  family: 'Input',
   colour: '#d94f5c',
   cardSummary:
     'Buttons that appear when the mouse is over a row also appear when the row has keyboard focus, and stay in view on touch screens.',

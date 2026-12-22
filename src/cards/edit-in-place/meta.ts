@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'edit-in-place',
   title: 'Edit in place',
-  medium: 'Review screens at the end of a flow',
   category: 'Navigation',
-  family: 'Intent',
   colour: '#a2453d',
   cardSummary: 'A review screen lets you fix one answer where it is, instead of sending you back through the steps.',
   description:

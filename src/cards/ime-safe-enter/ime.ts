@@ -89,7 +89,7 @@ export function toKana(romaji: string): { kana: string; rest: string } {
 /** Letters still waiting when a word is finished: a lone n is ん, anything else stays as typed. */
 export const settle = (rest: string): string => (rest === 'n' ? 'ん' : rest);
 
-export const katakana = (hiragana: string): string =>
+const katakana = (hiragana: string): string =>
   hiragana.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
 
 /** The few words this IME can turn into kanji. Anything else is offered in katakana. */

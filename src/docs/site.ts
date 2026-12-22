@@ -1,5 +1,3 @@
-import type { CardFamily } from '@/cards/types';
-
 /** Who makes the site, for structured data and share cards. */
 export const AUTHOR = {
   '@type': 'Person',
@@ -51,25 +49,6 @@ export const DOC_SECTIONS = [
   { id: 'choosing', title: 'How details are chosen', summary: 'The four tests a detail passes to become a card.' },
   { id: 'agents', title: 'For agents', summary: 'Every detail, and the accessibility floor, as a skill for coding agents.' },
 ] as const;
-
-export const FAMILIES: Record<CardFamily, { title: string; test: string }> = {
-  Intent: {
-    title: 'Intent',
-    test: 'The same input could mean two things, and the app acts on the one the person meant.',
-  },
-  Feedback: {
-    title: 'Feedback',
-    test: 'The app shows what it is doing, honestly and at the moment it helps.',
-  },
-  Layout: {
-    title: 'Layout',
-    test: 'Controls sit where hands and eyes can reach them, and stay there.',
-  },
-  Input: {
-    title: 'Input',
-    test: 'Every action works from a mouse, a touch screen and a keyboard alike.',
-  },
-};
 
 /**
  * The skill's groups, by what an agent is building, so it can read only the ones that match

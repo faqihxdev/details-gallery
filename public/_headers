@@ -27,6 +27,9 @@
 /docs
   Cache-Control: public, max-age=60
 
+/skill
+  Cache-Control: public, max-age=60
+
 # Read by agents and by people, so they open as text in a browser instead of downloading.
 /SKILL.md
   Content-Type: text/plain; charset=utf-8

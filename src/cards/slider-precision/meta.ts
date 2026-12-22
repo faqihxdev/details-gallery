@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'slider-precision',
   title: 'Slider precision',
-  medium: 'Price and range sliders in filters',
   category: 'Controls',
-  family: 'Intent',
   colour: '#e43bae',
   cardSummary: 'A price slider gives most of its track to the prices most products have, and takes a typed price too.',
   description:

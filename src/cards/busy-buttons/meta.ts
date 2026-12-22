@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'busy-buttons',
   title: 'Busy buttons',
-  medium: 'Buttons that start slow work',
   category: 'Actions',
-  family: 'Intent',
   colour: '#ff7a1a',
   cardSummary: 'A button that is already working says so, and ignores the second press.',
   description:

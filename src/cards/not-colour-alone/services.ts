@@ -22,7 +22,7 @@ export function freshOutage(last: readonly Service[]): Service[] {
 }
 
 /** “Payments”, “Payments and Email”, “Sign-in, Payments and Email”. */
-export function listOf(names: readonly string[]): string {
+function listOf(names: readonly string[]): string {
   if (names.length < 2) return names.join('');
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }

@@ -27,7 +27,7 @@ let landed: Promise<unknown> = Promise.resolve();
 let started = false;
 let routes: CSSStyleSheet | null = null;
 
-export const canFly = (): boolean => typeof document !== 'undefined' && 'startViewTransition' in document;
+const canFly = (): boolean => typeof document !== 'undefined' && 'startViewTransition' in document;
 
 /** Call on the element that should take off, just before the navigation starts. */
 export function takeOff(card: HTMLElement): void {

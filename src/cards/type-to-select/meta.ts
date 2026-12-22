@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'type-to-select',
   title: 'Type to select',
-  medium: 'Custom selects and listboxes',
   category: 'Controls',
-  family: 'Intent',
   colour: '#c92a8a',
   cardSummary: 'Typing a few letters in an open custom select jumps to the option that starts with them, as a native select does.',
   description:

@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'editable-suggestions',
   title: 'Editable suggestions',
-  medium: 'Search boxes with suggestions',
   category: 'Navigation',
-  family: 'Intent',
   colour: '#9b5de5',
   cardSummary: 'Arrowing to a search suggestion puts it in the field, so you can keep typing from it.',
   description:

@@ -3,7 +3,7 @@ export type Mode = 'leave' | 'close';
 /** Which drawing a photo shows; see Scene.svelte. */
 export type SceneKind = 'gate' | 'bamboo' | 'river' | 'house' | 'hill' | 'lanterns';
 
-export interface Photo {
+interface Photo {
   name: string;
   scene: SceneKind;
 }

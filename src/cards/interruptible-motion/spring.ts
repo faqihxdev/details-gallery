@@ -3,8 +3,8 @@
  * Slightly under critical damping, so it settles in about 0.4 s at full speed
  * with no visible overshoot.
  */
-export const STIFFNESS = 120;
-export const DAMPING = 20;
+const STIFFNESS = 120;
+const DAMPING = 20;
 
 /** Length of the fixed-duration tween the Without panel plays, at full speed. */
 export const TWEEN_MS = 480;

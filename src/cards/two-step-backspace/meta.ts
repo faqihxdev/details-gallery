@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'two-step-backspace',
   title: 'Two-step Backspace',
-  medium: 'Recipient and tag fields',
   category: 'Forms',
-  family: 'Intent',
   colour: '#b319a6',
   cardSummary:
     'In a recipient field, the Backspace after the typed text is gone highlights the last name, and only the next one removes it.',

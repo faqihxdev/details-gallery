@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'skeleton-screens',
   title: 'Skeleton screens',
-  medium: 'Loading states and layout stability',
   category: 'Feedback',
-  family: 'Layout',
   colour: { c: '#5a4ae3', hi: '#9b90ff', lo: '#3526a8', k: '#5a4ae3' },
   cardSummary: 'Hold the layout still while content loads, so nothing jumps when it arrives.',
   description:

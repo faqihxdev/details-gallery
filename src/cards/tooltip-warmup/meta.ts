@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'tooltip-warmup',
   title: 'Tooltip warmup',
-  medium: 'Toolbars, mouse and trackpad',
   category: 'Feedback',
-  family: 'Intent',
   colour: { c: '#18a4f2', hi: '#84d6ff', lo: '#0b6fc0', k: '#0b78cf' },
   cardSummary: 'Delay the first tooltip, then show the neighbours’ at once while the group is warm.',
   description:

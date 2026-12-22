@@ -103,13 +103,13 @@ const JITTER_MS = 60;
 
 export const normalise = (query: string): string => query.trim().toLowerCase();
 
-export function match(query: string): City[] {
+function match(query: string): City[] {
   const q = normalise(query);
   return q ? CITIES.filter((city) => city.name.toLowerCase().startsWith(q)) : [];
 }
 
 /** The same search always takes the same time, so both boxes race on equal terms. */
-export function latencyFor(query: string): number {
+function latencyFor(query: string): number {
   const q = normalise(query);
   let hash = 0;
   for (const char of q) hash = (hash * 31 + char.charCodeAt(0)) % 997;

@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'latest-results',
   title: 'Latest results',
-  medium: 'Search that updates as you type',
   category: 'Controls',
-  family: 'Intent',
   colour: '#a8a000',
   cardSummary: 'A search box shows the answer for what you typed last, not whichever answer came back last.',
   description:

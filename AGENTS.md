@@ -37,7 +37,7 @@ The queue of cards to build is Candidates in `docs/card-scores.md`. Other backlo
 
 2026-12-09
 A detail gets a card only if it passes the four tests in `/docs#choosing`: you can see it, builders miss it unless told, it makes a real difference, and it fits in a card. `docs/card-scores.md` has the owner's calls on borderline examples; match new candidates against them. Copy the closest existing card and change it. A card is:
-1. `src/cards/<slug>/meta.ts`: title, category, `family` (Intent, Feedback, Layout, Input, or a new kind added to `CardFamily` and `FAMILIES`), copy, accessibility notes and `colour`. Any colour that keeps the colour rules works. Try it in the "Try a colour" field on `/design-language`.
+1. `src/cards/<slug>/meta.ts`: title, category, copy, accessibility notes and `colour`. Any colour that keeps the colour rules works. Try it in the "Try a colour" field on `/design-language`.
 2. `src/cards/<slug>/Demo.svelte`: the Without and With pair, and the components it uses.
 3. `src/cards/deck.ts`: import the meta and place it in `RANKED` by its scores in `docs/card-scores.md`. Add the slug to one group in `SKILL_GROUPS` (`src/docs/site.ts`), by what is being built when the detail matters. The skill shows the card's `doRule` and `dontRule` on one line, so write them for an agent building the screen.
 4. `src/pages/details/<slug>.astro`: `CardPage` around the Demo.

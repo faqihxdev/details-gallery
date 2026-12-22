@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'kept-drafts',
   title: 'Kept drafts',
-  medium: 'Message boxes and long fields',
   category: 'Forms',
-  family: 'Intent',
   colour: '#099268',
   cardSummary: 'A half-written reply survives a reload, Back or a switch to another thread, and goes once it is sent.',
   description:

@@ -7,7 +7,7 @@ export const SCREEN = { width: 176, height: 364 } as const;
 export const KEYBOARD = 150;
 
 /** The sheet, and where its field ends, from the sheet's top. */
-export const SHEET = { height: 150, fieldBottom: 90 } as const;
+const SHEET = { height: 150, fieldBottom: 90 } as const;
 
 /**
  * Without, the browser slides the whole page up just far enough to show the focused field

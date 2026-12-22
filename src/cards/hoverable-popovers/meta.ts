@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'hoverable-popovers',
   title: 'Hoverable popovers',
-  medium: 'Hover cards and tooltips',
   category: 'Controls',
-  family: 'Intent',
   colour: '#b03fd0',
   cardSummary: 'A popup opened by hover stays open while the pointer moves onto it, and Escape closes it.',
   description:

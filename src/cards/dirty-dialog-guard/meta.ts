@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'dirty-dialog-guard',
   title: 'Dirty dialog guard',
-  medium: 'Dialogs that hold a form',
   category: 'Forms',
-  family: 'Intent',
   colour: '#db7006',
   cardSummary: 'An untouched dialog closes on Escape or a click outside. One you have typed in asks first.',
   description:

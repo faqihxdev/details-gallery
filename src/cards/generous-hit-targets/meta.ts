@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'generous-hit-targets',
   title: 'Generous hit targets',
-  medium: 'Small icons, touch and mouse',
   category: 'Controls',
-  family: 'Intent',
   colour: { c: '#8a4bff', hi: '#bf9bff', lo: '#5a22c9', k: '#7a3df0' },
   cardSummary: 'Keep icons small and crisp, and give each one an invisible 44 px hit area.',
   description:

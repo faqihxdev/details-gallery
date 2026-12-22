@@ -1,11 +1,11 @@
 /** The most digits the field holds: 999,999,999. */
-export const MAX_DIGITS = 9;
+const MAX_DIGITS = 9;
 
 export const START = '12,500';
 
 export const digitsOf = (text: string): string => text.replace(/\D/g, '');
 
-export function format(digits: string): string {
+function format(digits: string): string {
   const kept = digits.replace(/^0+(?=\d)/, '').slice(0, MAX_DIGITS);
   return kept.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
@@ -19,7 +19,7 @@ export function digitsBefore(raw: string, at: number): number {
 }
 
 /** Where the caret goes to sit just after the nth digit of a formatted value. */
-export function caretAfter(value: string, n: number): number {
+function caretAfter(value: string, n: number): number {
   if (n <= 0) return 0;
   let seen = 0;
   for (let i = 0; i < value.length; i++) {

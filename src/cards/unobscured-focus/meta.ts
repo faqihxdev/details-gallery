@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'unobscured-focus',
   title: 'Unobscured focus',
-  medium: 'Pages with a sticky header or bar',
   category: 'Navigation',
-  family: 'Layout',
   colour: '#3b44c2',
   cardSummary: 'A link that takes focus behind a sticky header or cookie bar scrolls into view, instead of staying hidden under it.',
   description:

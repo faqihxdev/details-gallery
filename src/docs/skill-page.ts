@@ -1,7 +1,7 @@
 import { Marked } from 'marked';
 import { skillMarkdown } from './skill';
 
-export interface SkillSection {
+interface SkillSection {
   id: string;
   title: string;
   html: string;

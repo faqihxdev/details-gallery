@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'safe-triangle',
   title: 'Safe triangle',
-  medium: 'Nested menus, mouse and trackpad',
   category: 'Navigation',
-  family: 'Intent',
   colour: { c: '#2d5bff', hi: '#7fa4ff', lo: '#1738b8', k: '#224ce6' },
   cardSummary:
     'Keep nested submenus open while the pointer travels diagonally toward them.',

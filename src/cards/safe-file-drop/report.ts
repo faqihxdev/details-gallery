@@ -9,7 +9,7 @@ export interface Receipt {
   url?: string;
 }
 
-export type Side = 'above' | 'below' | 'left of' | 'right of';
+type Side = 'above' | 'below' | 'left of' | 'right of';
 
 /** How far outside the drop zone a file landed, and on which side. */
 export interface Miss {
@@ -68,10 +68,10 @@ export function missOf(x: number, y: number, box: DOMRect): Miss | null {
   return { px: Math.max(1, Math.round(Math.hypot(dx, dy))), side };
 }
 
-export const missWords = (m: Miss): string => `${m.px} px ${m.side} the box`;
+const missWords = (m: Miss): string => `${m.px} px ${m.side} the box`;
 
 /** A long file name keeps its start and its extension, so the hint stays within two lines. */
-export function shortName(name: string): string {
+function shortName(name: string): string {
   if (name.length <= 24) return name;
   const dot = name.lastIndexOf('.');
   const ext = dot > 0 && name.length - dot <= 6 ? name.slice(dot) : '';

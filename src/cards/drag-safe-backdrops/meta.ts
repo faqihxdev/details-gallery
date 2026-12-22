@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'drag-safe-backdrops',
   title: 'Drag-safe backdrops',
-  medium: 'Dialogs that close on a click outside',
   category: 'Navigation',
-  family: 'Intent',
   colour: '#9582fd',
   cardSummary: 'Selecting text in a dialog and letting go outside it does not close the dialog.',
   description:

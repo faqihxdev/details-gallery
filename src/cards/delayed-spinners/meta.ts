@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'delayed-spinners',
   title: 'Delayed spinners',
-  medium: 'Loading indicators for short waits',
   category: 'Feedback',
-  family: 'Feedback',
   colour: '#9c2f7a',
   cardSummary: 'A spinner waits a moment before it appears, and once it appears it stays long enough to be seen.',
   description:

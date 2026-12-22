@@ -50,7 +50,7 @@ export const FINISH_NOTE: Record<Finish, string> = {
  * What makes a colour fit to be a card's. A card picks any colour it likes; these are the
  * limits it has to stay inside. Grey is out because grey is the Without card.
  */
-export const COLOUR_RULES = {
+const COLOUR_RULES = {
   /** Least chroma: below this a colour reads as grey. */
   vivid: 0.1,
   /** Lightness of the base colour. Darker and the foil has nothing to light; lighter and

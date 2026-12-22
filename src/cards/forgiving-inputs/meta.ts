@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'forgiving-inputs',
   title: 'Forgiving inputs',
-  medium: 'Forms and text entry',
   category: 'Forms',
-  family: 'Intent',
   colour: { c: '#0bb3a4', hi: '#66e5d8', lo: '#067a72', k: '#067d73' },
   cardSummary:
     'Accept spaces, dashes, and country codes, tidy them up, and wait until blur before showing errors.',

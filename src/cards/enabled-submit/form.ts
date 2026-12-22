@@ -12,7 +12,7 @@ export const LABEL: Record<FieldId, string> = { email: 'Email address', terms: '
 
 export const SAMPLE_EMAIL = 'ada@example.com';
 
-export const isEmail = (value: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
+const isEmail = (value: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
 
 /** What is wrong with a field, worded the same in the summary and beside the field. */
 export function problemWith(id: FieldId, values: Values): string {

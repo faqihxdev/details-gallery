@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'thumb-reach',
   title: 'Thumb reach',
-  medium: 'Phone screens held in one hand',
   category: 'Actions',
-  family: 'Layout',
   colour: '#00699e',
   cardSummary: 'On a phone, the main action sits low on the screen, where the thumb of the hand holding it already reaches.',
   description:

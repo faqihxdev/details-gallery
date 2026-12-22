@@ -3,9 +3,7 @@ import type { CardMeta } from '../types';
 export const meta: CardMeta = {
   slug: 'scroll-safe-numbers',
   title: 'Scroll-safe numbers',
-  medium: 'Number fields in long forms',
   category: 'Controls',
-  family: 'Intent',
   colour: '#b8860b',
   cardSummary: 'Scrolling the page over a number field never changes its value.',
   description:
