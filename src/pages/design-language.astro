@@ -10,6 +10,7 @@ import {
   getCardTheme,
   paletteOf,
 } from '@/cards/card-theme';
+import PairCard from '@/components/PairCard.svelte';
 import { getMini } from '@/cards/minis';
 import { BOOKMARK_PATH } from '@/lib/bookmarks';
 import tokensCss from '@/styles/tokens.css?raw';
@@ -244,8 +245,8 @@ const ICON = {
 };
 
 const SIDES = [
-  { key: 'without', name: 'Without', hint: 'Swapped to Dairy before reaching Passionfruit.', state: 'is-miss' },
-  { key: 'with', name: 'With', hint: 'Picked Passionfruit.', state: 'is-hit' },
+  { key: 'without', hint: 'Swapped to Dairy before reaching Passionfruit.', state: 'is-miss' },
+  { key: 'with', hint: 'Picked Passionfruit.', state: 'is-hit' },
 ] as const;
 
 const jsonLd = {
@@ -656,93 +657,68 @@ const jsonLd = {
         <div class="pm-pair">
           {
             SIDES.map((side) => (
-              <figure
-                class={`pm-pair-card pm-${side.key}`}
+              <PairCard
+                side={side.key}
+                toggle={side.key === 'with' ? 'Show overlay' : undefined}
                 data-finish={side.key === 'with' ? 'diamond' : undefined}
                 data-dl-foil={side.key === 'with' ? '' : undefined}
               >
-                {side.key === 'without' && <i class="pm-card-grain" aria-hidden="true" />}
-                {
-                  side.key === 'with' && (
-                    <>
-                      <i class="pm-card-line" aria-hidden="true" />
-                      <i class="pm-foil-base" aria-hidden="true" />
-                      <i class="pm-foil-tex" aria-hidden="true" />
-                      <i class="pm-foil-glare" aria-hidden="true" />
-                    </>
-                  )
-                }
-                <figcaption class="pm-pair-name">
-                  <span class="pm-pip" aria-hidden="true" />
-                  {side.name}
-                  {
-                    side.key === 'with' && (
-                      <label class="pm-switch">
-                        <input type="checkbox" role="switch" checked />
-                        <span class="pm-switch-track" aria-hidden="true" />
-                        Show overlay
-                      </label>
-                    )
-                  }
-                </figcaption>
-                <div class="pm-window">
-                  <div class="dl-kit-row">
-                    <button type="button" class="ui-btn ui-btn-primary">Save number</button>
-                    <button type="button" class="ui-btn">Cancel</button>
-                    <button type="button" class="ui-btn ui-btn-danger">Delete</button>
-                  </div>
-
-                  <div class="ui-well dl-kit-well">
-                    <button type="button" class="ui-btn ui-btn-sm">
-                      <svg viewBox="0 0 16 16" aria-hidden="true"><path d={ICON.refresh} /></svg>
-                      Refresh
-                    </button>
-                    <button
-                      type="button"
-                      class="ui-btn ui-btn-sm"
-                      aria-pressed="true"
-                      data-dl-toggle="aria-pressed"
-                    >
-                      <svg viewBox="0 0 16 16" aria-hidden="true"><path d={ICON.save} /></svg>
-                      Save
-                    </button>
-                    <button type="button" class="ui-btn ui-btn-icon" aria-label="Delete note">
-                      <svg viewBox="0 0 16 16" aria-hidden="true"><path d={ICON.bin} /></svg>
-                    </button>
-                  </div>
-
-                  <div class="dl-kit-field">
-                    <label class="ui-label" for={`dl-phone-${side.key}`}>Phone number</label>
-                    <input
-                      class="ui-field"
-                      id={`dl-phone-${side.key}`}
-                      type="tel"
-                      inputmode="tel"
-                      autocomplete="off"
-                      value="9123 4567"
-                    />
-                    <p class="ui-help">Spaces, dashes and +65 are fine.</p>
-                  </div>
-
-                  <div class="ui-meter">
-                    <span class="ui-meter-dot is-lit" />
-                    <span class="ui-meter-label">Warm</span>
-                    <span class="ui-meter-track">
-                      <span class="ui-meter-fill" style="transform:scaleX(0.62);" />
-                    </span>
-                    <span class="ui-meter-note">Delay</span>
-                    <span class="ui-meter-value">0 ms</span>
-                  </div>
-
-                  <p class="ui-stats">
-                    <span class="ui-stat">Hits <span class="ui-count">3</span></span>
-                    <span class="ui-stat">Shift <span class="ui-count is-ok">0 px</span></span>
-                    <span class="ui-stat">Misses <span class="ui-count is-error">2</span></span>
-                  </p>
-
-                  <p class={`ui-hint ${side.state}`}>{side.hint}</p>
+                <div class="dl-kit-row">
+                  <button type="button" class="ui-btn ui-btn-primary">Save number</button>
+                  <button type="button" class="ui-btn">Cancel</button>
+                  <button type="button" class="ui-btn ui-btn-danger">Delete</button>
                 </div>
-              </figure>
+
+                <div class="ui-well dl-kit-well">
+                  <button type="button" class="ui-btn ui-btn-sm">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d={ICON.refresh} /></svg>
+                    Refresh
+                  </button>
+                  <button
+                    type="button"
+                    class="ui-btn ui-btn-sm"
+                    aria-pressed="true"
+                    data-dl-toggle="aria-pressed"
+                  >
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d={ICON.save} /></svg>
+                    Save
+                  </button>
+                  <button type="button" class="ui-btn ui-btn-icon" aria-label="Delete note">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d={ICON.bin} /></svg>
+                  </button>
+                </div>
+
+                <div class="dl-kit-field">
+                  <label class="ui-label" for={`dl-phone-${side.key}`}>Phone number</label>
+                  <input
+                    class="ui-field"
+                    id={`dl-phone-${side.key}`}
+                    type="tel"
+                    inputmode="tel"
+                    autocomplete="off"
+                    value="9123 4567"
+                  />
+                  <p class="ui-help">Spaces, dashes and +65 are fine.</p>
+                </div>
+
+                <div class="ui-meter">
+                  <span class="ui-meter-dot is-lit" />
+                  <span class="ui-meter-label">Warm</span>
+                  <span class="ui-meter-track">
+                    <span class="ui-meter-fill" style="transform:scaleX(0.62);" />
+                  </span>
+                  <span class="ui-meter-note">Delay</span>
+                  <span class="ui-meter-value">0 ms</span>
+                </div>
+
+                <p class="ui-stats">
+                  <span class="ui-stat">Hits <span class="ui-count">3</span></span>
+                  <span class="ui-stat">Shift <span class="ui-count is-ok">0 px</span></span>
+                  <span class="ui-stat">Misses <span class="ui-count is-error">2</span></span>
+                </p>
+
+                <p class={`ui-hint ${side.state}`}>{side.hint}</p>
+              </PairCard>
             ))
           }
         </div>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import PairCard from '../../components/PairCard.svelte';
   import BookingForm from './BookingForm.svelte';
   import { PACE, RUN, fieldOf } from './booking';
 
@@ -92,35 +93,12 @@
 
 <div class="pm-set">
   <div class="pm-pair" bind:this={pairEl}>
-    <figure class="pm-pair-card pm-without">
-      <i class="pm-card-grain" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        Without
-      </figcaption>
-      <div class="pm-window">
-        <BookingForm mode="grab" ontakeover={handOver} bind:this={grabForm} />
-      </div>
-    </figure>
-
-    <figure class="pm-pair-card pm-with">
-      <i class="pm-card-line" aria-hidden="true"></i>
-      <i class="pm-foil-base" aria-hidden="true"></i>
-      <i class="pm-foil-tex" aria-hidden="true"></i>
-      <i class="pm-foil-glare" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        With
-        <label class="pm-switch">
-          <input type="checkbox" role="switch" bind:checked={showWheel} />
-          <span class="pm-switch-track" aria-hidden="true"></span>
-          Show the wheel
-        </label>
-      </figcaption>
-      <div class="pm-window">
-        <BookingForm mode="scroll" showState={showWheel} ontakeover={handOver} bind:this={scrollForm} />
-      </div>
-    </figure>
+    <PairCard side="without">
+      <BookingForm mode="grab" ontakeover={handOver} bind:this={grabForm} />
+    </PairCard>
+    <PairCard side="with" toggle="Show the wheel" bind:on={showWheel}>
+      <BookingForm mode="scroll" showState={showWheel} ontakeover={handOver} bind:this={scrollForm} />
+    </PairCard>
   </div>
 
   <div class="pm-tray pm-panel" role="group" aria-label="Both forms">

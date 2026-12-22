@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { playTactile } from '../../lib/tactile-audio';
+  import PairCard from '../../components/PairCard.svelte';
   import Inbox from './Inbox.svelte';
   import type { Pointer } from './mail';
 
@@ -37,34 +38,16 @@
 
 <div class="pm-set">
   <div class="pm-pair">
-    <figure class="pm-pair-card pm-without">
-      <i class="pm-card-grain" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        Without
-      </figcaption>
-      <div class="pm-window">
-        {#key run}
-          <Inbox reachable={false} {pointer} />
-        {/key}
-      </div>
-    </figure>
-
-    <figure class="pm-pair-card pm-with">
-      <i class="pm-card-line" aria-hidden="true"></i>
-      <i class="pm-foil-base" aria-hidden="true"></i>
-      <i class="pm-foil-tex" aria-hidden="true"></i>
-      <i class="pm-foil-glare" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        With
-      </figcaption>
-      <div class="pm-window">
-        {#key run}
-          <Inbox reachable={true} {pointer} />
-        {/key}
-      </div>
-    </figure>
+    <PairCard side="without">
+      {#key run}
+        <Inbox reachable={false} {pointer} />
+      {/key}
+    </PairCard>
+    <PairCard side="with">
+      {#key run}
+        <Inbox reachable={true} {pointer} />
+      {/key}
+    </PairCard>
   </div>
 
   <div class="pm-tray pm-panel">

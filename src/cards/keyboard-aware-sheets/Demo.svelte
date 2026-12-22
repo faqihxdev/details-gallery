@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import PairCard from '../../components/PairCard.svelte';
   import SheetPhone from './SheetPhone.svelte';
   import { PACE, SAMPLE } from './sheet';
 
@@ -79,35 +80,12 @@
 
 <div class="pm-set">
   <div class="pm-pair" bind:this={pairEl}>
-    <figure class="pm-pair-card pm-without">
-      <i class="pm-card-grain" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        Without
-      </figcaption>
-      <div class="pm-window">
-        <SheetPhone mode="pinned" ontakeover={handOver} bind:this={pinned} />
-      </div>
-    </figure>
-
-    <figure class="pm-pair-card pm-with">
-      <i class="pm-card-line" aria-hidden="true"></i>
-      <i class="pm-foil-base" aria-hidden="true"></i>
-      <i class="pm-foil-tex" aria-hidden="true"></i>
-      <i class="pm-foil-glare" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        With
-        <label class="pm-switch">
-          <input type="checkbox" role="switch" bind:checked={showViewport} />
-          <span class="pm-switch-track" aria-hidden="true"></span>
-          Show viewport
-        </label>
-      </figcaption>
-      <div class="pm-window">
-        <SheetPhone mode="riding" {showViewport} ontakeover={handOver} bind:this={riding} />
-      </div>
-    </figure>
+    <PairCard side="without">
+      <SheetPhone mode="pinned" ontakeover={handOver} bind:this={pinned} />
+    </PairCard>
+    <PairCard side="with" toggle="Show viewport" bind:on={showViewport}>
+      <SheetPhone mode="riding" {showViewport} ontakeover={handOver} bind:this={riding} />
+    </PairCard>
   </div>
 
   <div class="pm-tray pm-panel" role="group" aria-label="Both cards">

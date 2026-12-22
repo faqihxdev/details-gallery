@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import PairCard from '../../components/PairCard.svelte';
   import Chat from './Chat.svelte';
   import { PACE, SAMPLES } from './thread';
 
@@ -94,35 +95,12 @@
 
 <div class="pm-set">
   <div class="pm-pair" bind:this={pairEl}>
-    <figure class="pm-pair-card pm-without">
-      <i class="pm-card-grain" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        Without
-      </figcaption>
-      <div class="pm-window">
-        <Chat mode="page" ontakeover={handOver} bind:this={plain} />
-      </div>
-    </figure>
-
-    <figure class="pm-pair-card pm-with">
-      <i class="pm-card-line" aria-hidden="true"></i>
-      <i class="pm-foil-base" aria-hidden="true"></i>
-      <i class="pm-foil-tex" aria-hidden="true"></i>
-      <i class="pm-foil-glare" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        With
-        <label class="pm-switch">
-          <input type="checkbox" role="switch" bind:checked={showState} />
-          <span class="pm-switch-track" aria-hidden="true"></span>
-          Show marks
-        </label>
-      </figcaption>
-      <div class="pm-window">
-        <Chat mode="own" {showState} ontakeover={handOver} bind:this={auto} />
-      </div>
-    </figure>
+    <PairCard side="without">
+      <Chat mode="page" ontakeover={handOver} bind:this={plain} />
+    </PairCard>
+    <PairCard side="with" toggle="Show marks" bind:on={showState}>
+      <Chat mode="own" {showState} ontakeover={handOver} bind:this={auto} />
+    </PairCard>
   </div>
 
   <div class="pm-tray pm-panel" role="group" aria-label="Both cards">

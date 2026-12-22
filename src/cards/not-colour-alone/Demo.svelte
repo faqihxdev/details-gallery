@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import PairCard from '../../components/PairCard.svelte';
   import StatusBoard from './StatusBoard.svelte';
   import { FIRST_DOWN, freshOutage, type Mode, type Service } from './services';
 
@@ -53,34 +54,16 @@
 
 <div class="pm-set">
   <div class="pm-pair" class:is-cvd={simulate} style:--nca-filter={`url(#${filterId})`}>
-    <figure class="pm-pair-card pm-without">
-      <i class="pm-card-grain" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        Without
-      </figcaption>
-      <div class="pm-window">
-        {#key run}
-          <StatusBoard mode="colour" down={outages.colour} />
-        {/key}
-      </div>
-    </figure>
-
-    <figure class="pm-pair-card pm-with">
-      <i class="pm-card-line" aria-hidden="true"></i>
-      <i class="pm-foil-base" aria-hidden="true"></i>
-      <i class="pm-foil-tex" aria-hidden="true"></i>
-      <i class="pm-foil-glare" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        With
-      </figcaption>
-      <div class="pm-window">
-        {#key run}
-          <StatusBoard mode="shape" down={outages.shape} />
-        {/key}
-      </div>
-    </figure>
+    <PairCard side="without">
+      {#key run}
+        <StatusBoard mode="colour" down={outages.colour} />
+      {/key}
+    </PairCard>
+    <PairCard side="with">
+      {#key run}
+        <StatusBoard mode="shape" down={outages.shape} />
+      {/key}
+    </PairCard>
   </div>
 
   <div class="pm-tray pm-panel" role="group" aria-label="Both windows">

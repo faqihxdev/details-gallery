@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import PairCard from '../../components/PairCard.svelte';
   import AmountField from './AmountField.svelte';
   import { PACE, RUNS, type RunId } from './amount';
 
@@ -81,35 +82,12 @@
 
 <div class="pm-set">
   <div class="pm-pair" bind:this={pairEl}>
-    <figure class="pm-pair-card pm-without">
-      <i class="pm-card-grain" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        Without
-      </figcaption>
-      <div class="pm-window">
-        <AmountField mode="jump" ontakeover={handOver} bind:this={jumpField} />
-      </div>
-    </figure>
-
-    <figure class="pm-pair-card pm-with">
-      <i class="pm-card-line" aria-hidden="true"></i>
-      <i class="pm-foil-base" aria-hidden="true"></i>
-      <i class="pm-foil-tex" aria-hidden="true"></i>
-      <i class="pm-foil-glare" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        With
-        <label class="pm-switch">
-          <input type="checkbox" role="switch" bind:checked={showCaret} />
-          <span class="pm-switch-track" aria-hidden="true"></span>
-          Show caret
-        </label>
-      </figcaption>
-      <div class="pm-window">
-        <AmountField mode="steady" showState={showCaret} ontakeover={handOver} bind:this={steadyField} />
-      </div>
-    </figure>
+    <PairCard side="without">
+      <AmountField mode="jump" ontakeover={handOver} bind:this={jumpField} />
+    </PairCard>
+    <PairCard side="with" toggle="Show caret" bind:on={showCaret}>
+      <AmountField mode="steady" showState={showCaret} ontakeover={handOver} bind:this={steadyField} />
+    </PairCard>
   </div>
 
   <div class="pm-tray pm-panel">

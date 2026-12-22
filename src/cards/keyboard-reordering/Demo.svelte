@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
+  import PairCard from '../../components/PairCard.svelte';
   import TaskList from './TaskList.svelte';
 
   let showHeard = $state(true);
@@ -16,39 +17,16 @@
 
 <div class="pm-set">
   <div class="pm-pair">
-    <figure class="pm-pair-card pm-without">
-      <i class="pm-card-grain" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        Without
-      </figcaption>
-      <div class="pm-window">
-        {#key run}
-          <TaskList mode="drag" idPrefix="kr-drag" />
-        {/key}
-      </div>
-    </figure>
-
-    <figure class="pm-pair-card pm-with">
-      <i class="pm-card-line" aria-hidden="true"></i>
-      <i class="pm-foil-base" aria-hidden="true"></i>
-      <i class="pm-foil-tex" aria-hidden="true"></i>
-      <i class="pm-foil-glare" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        With
-        <label class="pm-switch">
-          <input type="checkbox" role="switch" bind:checked={showHeard} />
-          <span class="pm-switch-track" aria-hidden="true"></span>
-          Show what is heard
-        </label>
-      </figcaption>
-      <div class="pm-window">
-        {#key run}
-          <TaskList mode="every" idPrefix="kr-every" {showHeard} />
-        {/key}
-      </div>
-    </figure>
+    <PairCard side="without">
+      {#key run}
+        <TaskList mode="drag" idPrefix="kr-drag" />
+      {/key}
+    </PairCard>
+    <PairCard side="with" toggle="Show what is heard" bind:on={showHeard}>
+      {#key run}
+        <TaskList mode="every" idPrefix="kr-every" {showHeard} />
+      {/key}
+    </PairCard>
   </div>
 
   <div class="pm-tray pm-panel" role="group" aria-label="Both lists">

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import PairCard from '../../components/PairCard.svelte';
   import Session from './Session.svelte';
 
   let showClock = $state(true);
@@ -37,39 +38,16 @@
 
 <div class="pm-set">
   <div class="pm-pair">
-    <figure class="pm-pair-card pm-without">
-      <i class="pm-card-grain" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        Without
-      </figcaption>
-      <div class="pm-window">
-        {#key run}
-          <Session mode="silent" bind:this={silentCard} />
-        {/key}
-      </div>
-    </figure>
-
-    <figure class="pm-pair-card pm-with">
-      <i class="pm-card-line" aria-hidden="true"></i>
-      <i class="pm-foil-base" aria-hidden="true"></i>
-      <i class="pm-foil-tex" aria-hidden="true"></i>
-      <i class="pm-foil-glare" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        With
-        <label class="pm-switch">
-          <input type="checkbox" role="switch" bind:checked={showClock} />
-          <span class="pm-switch-track" aria-hidden="true"></span>
-          Show clock
-        </label>
-      </figcaption>
-      <div class="pm-window">
-        {#key run}
-          <Session mode="warn" showState={showClock} bind:this={warnCard} />
-        {/key}
-      </div>
-    </figure>
+    <PairCard side="without">
+      {#key run}
+        <Session mode="silent" bind:this={silentCard} />
+      {/key}
+    </PairCard>
+    <PairCard side="with" toggle="Show clock" bind:on={showClock}>
+      {#key run}
+        <Session mode="warn" showState={showClock} bind:this={warnCard} />
+      {/key}
+    </PairCard>
   </div>
 
   <div class="pm-tray pm-panel" role="group" aria-label="Both cards">

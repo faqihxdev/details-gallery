@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import PairCard from '../../components/PairCard.svelte';
   import Checkout from './Checkout.svelte';
 
   let showRequest = $state(true);
@@ -19,39 +20,16 @@
 
 <div class="pm-set">
   <div class="pm-pair">
-    <figure class="pm-pair-card pm-without">
-      <i class="pm-card-grain" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        Without
-      </figcaption>
-      <div class="pm-window">
-        {#key run}
-          <Checkout mode="unguarded" />
-        {/key}
-      </div>
-    </figure>
-
-    <figure class="pm-pair-card pm-with">
-      <i class="pm-card-line" aria-hidden="true"></i>
-      <i class="pm-foil-base" aria-hidden="true"></i>
-      <i class="pm-foil-tex" aria-hidden="true"></i>
-      <i class="pm-foil-glare" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        With
-        <label class="pm-switch">
-          <input type="checkbox" role="switch" bind:checked={showRequest} />
-          <span class="pm-switch-track" aria-hidden="true"></span>
-          Show request
-        </label>
-      </figcaption>
-      <div class="pm-window">
-        {#key run}
-          <Checkout mode="guarded" showState={showRequest} />
-        {/key}
-      </div>
-    </figure>
+    <PairCard side="without">
+      {#key run}
+        <Checkout mode="unguarded" />
+      {/key}
+    </PairCard>
+    <PairCard side="with" toggle="Show request" bind:on={showRequest}>
+      {#key run}
+        <Checkout mode="guarded" showState={showRequest} />
+      {/key}
+    </PairCard>
   </div>
 
   <div class="pm-tray pm-panel" role="group" aria-label="Tallies">

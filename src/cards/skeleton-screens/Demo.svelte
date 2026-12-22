@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PairCard from '../../components/PairCard.svelte';
   import LoadCard from './LoadCard.svelte';
   import { LOAD_TIME } from './post';
 
@@ -11,30 +12,12 @@
 
 <div class="pm-set">
   <div class="pm-pair">
-    <figure class="pm-pair-card pm-without">
-      <i class="pm-card-grain" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        Without
-      </figcaption>
-      <div class="pm-window">
-        <LoadCard mode="spinner" {delay} {run} />
-      </div>
-    </figure>
-
-    <figure class="pm-pair-card pm-with">
-      <i class="pm-card-line" aria-hidden="true"></i>
-      <i class="pm-foil-base" aria-hidden="true"></i>
-      <i class="pm-foil-tex" aria-hidden="true"></i>
-      <i class="pm-foil-glare" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        With
-      </figcaption>
-      <div class="pm-window">
-        <LoadCard mode="skeleton" {delay} {run} />
-      </div>
-    </figure>
+    <PairCard side="without">
+      <LoadCard mode="spinner" {delay} {run} />
+    </PairCard>
+    <PairCard side="with">
+      <LoadCard mode="skeleton" {delay} {run} />
+    </PairCard>
   </div>
 
   <div class="pm-tray pm-panel" role="group" aria-label="Simulated loading">

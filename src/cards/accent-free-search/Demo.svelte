@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import PairCard from '../../components/PairCard.svelte';
   import CitySearch from './CitySearch.svelte';
   import { PACE, WORDS } from './cities';
 
@@ -86,35 +87,12 @@
 
 <div class="pm-set">
   <div class="pm-pair" bind:this={pairEl}>
-    <figure class="pm-pair-card pm-without">
-      <i class="pm-card-grain" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        Without
-      </figcaption>
-      <div class="pm-window">
-        <CitySearch mode="plain" ontakeover={handOver} bind:this={plainBox} />
-      </div>
-    </figure>
-
-    <figure class="pm-pair-card pm-with">
-      <i class="pm-card-line" aria-hidden="true"></i>
-      <i class="pm-foil-base" aria-hidden="true"></i>
-      <i class="pm-foil-tex" aria-hidden="true"></i>
-      <i class="pm-foil-glare" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        With
-        <label class="pm-switch">
-          <input type="checkbox" role="switch" bind:checked={showFolded} />
-          <span class="pm-switch-track" aria-hidden="true"></span>
-          Show folded
-        </label>
-      </figcaption>
-      <div class="pm-window">
-        <CitySearch mode="folded" {showFolded} ontakeover={handOver} bind:this={foldedBox} />
-      </div>
-    </figure>
+    <PairCard side="without">
+      <CitySearch mode="plain" ontakeover={handOver} bind:this={plainBox} />
+    </PairCard>
+    <PairCard side="with" toggle="Show folded" bind:on={showFolded}>
+      <CitySearch mode="folded" {showFolded} ontakeover={handOver} bind:this={foldedBox} />
+    </PairCard>
   </div>
 
   <div class="pm-tray pm-panel" role="group" aria-label="Both boxes">

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PairCard from '../../components/PairCard.svelte';
   import { PHONE_SAMPLES, readPhone } from './phone';
 
   const STRICT_MAX_LENGTH = 8;
@@ -96,89 +97,71 @@
 
 <div class="pm-set">
   <div class="pm-pair">
-    <figure class="pm-pair-card pm-without">
-      <i class="pm-card-grain" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        Without
-      </figcaption>
-      <div class="pm-window">
-        <form class="phone-form" novalidate onsubmit={onStrictSubmit}>
-          <label class="ui-label" for="phone-strict">Phone number</label>
-          <input
-            class="ui-field field"
-            id="phone-strict"
-            name="phone"
-            maxlength={STRICT_MAX_LENGTH}
-            inputmode="numeric"
-            autocomplete="off"
-            aria-describedby="phone-strict-error"
-            aria-invalid={strictError ? 'true' : undefined}
-            bind:value={strictValue}
-            oninput={() => checkStrict(strictValue)}
-          />
-          <div class="field-feedback">
-            <p class="field-error" id="phone-strict-error" aria-live="polite">{strictError}</p>
-          </div>
-          <button type="submit" class="ui-btn ui-btn-primary save">Save number</button>
-          <p
-            class="ui-hint form-result"
-            class:is-hit={strictResultState === 'hit'}
-            class:is-miss={strictResultState === 'miss'}
-            aria-hidden={strictResult ? 'true' : undefined}
-          >
-            {strictResult || 'Try a sample below, then press Save number.'}
+    <PairCard side="without">
+      <form class="phone-form" novalidate onsubmit={onStrictSubmit}>
+        <label class="ui-label" for="phone-strict">Phone number</label>
+        <input
+          class="ui-field field"
+          id="phone-strict"
+          name="phone"
+          maxlength={STRICT_MAX_LENGTH}
+          inputmode="numeric"
+          autocomplete="off"
+          aria-describedby="phone-strict-error"
+          aria-invalid={strictError ? 'true' : undefined}
+          bind:value={strictValue}
+          oninput={() => checkStrict(strictValue)}
+        />
+        <div class="field-feedback">
+          <p class="field-error" id="phone-strict-error" aria-live="polite">{strictError}</p>
+        </div>
+        <button type="submit" class="ui-btn ui-btn-primary save">Save number</button>
+        <p
+          class="ui-hint form-result"
+          class:is-hit={strictResultState === 'hit'}
+          class:is-miss={strictResultState === 'miss'}
+          aria-hidden={strictResult ? 'true' : undefined}
+        >
+          {strictResult || 'Try a sample below, then press Save number.'}
+        </p>
+        <p class="vh" role="status">{strictResult}</p>
+      </form>
+    </PairCard>
+    <PairCard side="with">
+      <form class="phone-form" novalidate onsubmit={onGoodSubmit}>
+        <label class="ui-label" for="phone-good">Phone number</label>
+        <input
+          class="ui-field field"
+          id="phone-good"
+          name="phone"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel-national"
+          aria-describedby="phone-good-hint phone-good-error"
+          aria-invalid={goodError ? 'true' : undefined}
+          bind:this={goodInputEl}
+          bind:value={goodValue}
+          onblur={settleGood}
+          oninput={onGoodInput}
+        />
+        <div class="field-feedback">
+          <p class="ui-help" id="phone-good-hint">
+            Singapore number. Spaces, dashes and +65 are fine.
           </p>
-          <p class="vh" role="status">{strictResult}</p>
-        </form>
-      </div>
-    </figure>
-
-    <figure class="pm-pair-card pm-with">
-      <i class="pm-card-line" aria-hidden="true"></i>
-      <i class="pm-foil-base" aria-hidden="true"></i>
-      <i class="pm-foil-tex" aria-hidden="true"></i>
-      <i class="pm-foil-glare" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        With
-      </figcaption>
-      <div class="pm-window">
-        <form class="phone-form" novalidate onsubmit={onGoodSubmit}>
-          <label class="ui-label" for="phone-good">Phone number</label>
-          <input
-            class="ui-field field"
-            id="phone-good"
-            name="phone"
-            type="tel"
-            inputmode="tel"
-            autocomplete="tel-national"
-            aria-describedby="phone-good-hint phone-good-error"
-            aria-invalid={goodError ? 'true' : undefined}
-            bind:this={goodInputEl}
-            bind:value={goodValue}
-            onblur={settleGood}
-            oninput={onGoodInput}
-          />
-          <div class="field-feedback">
-            <p class="ui-help" id="phone-good-hint">
-              Singapore number. Spaces, dashes and +65 are fine.
-            </p>
-            <p class="field-error" id="phone-good-error" aria-live="polite">{goodError}</p>
-          </div>
-          <button type="submit" class="ui-btn ui-btn-primary save">Save number</button>
-          <p
-            class="ui-hint form-result"
-            class:is-hit={goodResultState === 'hit'}
-            class:is-miss={goodResultState === 'miss'}
-            aria-hidden={goodResult ? 'true' : undefined}
-          >
-            {goodResult || 'Try a sample below, then press Save number.'}
-          </p>
-          <p class="vh" role="status">{goodResult}</p>
-        </form>
-      </div>
-    </figure>
+          <p class="field-error" id="phone-good-error" aria-live="polite">{goodError}</p>
+        </div>
+        <button type="submit" class="ui-btn ui-btn-primary save">Save number</button>
+        <p
+          class="ui-hint form-result"
+          class:is-hit={goodResultState === 'hit'}
+          class:is-miss={goodResultState === 'miss'}
+          aria-hidden={goodResult ? 'true' : undefined}
+        >
+          {goodResult || 'Try a sample below, then press Save number.'}
+        </p>
+        <p class="vh" role="status">{goodResult}</p>
+      </form>
+    </PairCard>
   </div>
 
   <div class="pm-tray pm-panel">

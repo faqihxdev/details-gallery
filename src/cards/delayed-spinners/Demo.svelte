@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PairCard from '../../components/PairCard.svelte';
   import Panel from './Panel.svelte';
   import { LOAD_CHOICES, loadMs, type LoadChoice } from './team';
 
@@ -22,41 +23,18 @@
 
 <div class="pm-set">
   <div class="pm-pair">
-    <figure class="pm-pair-card pm-without">
-      <i class="pm-card-grain" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        Without
-      </figcaption>
-      <div class="pm-window">
-        <Panel mode="instant" {nextLoad} bind:busy={instantBusy} bind:this={instantPanel} />
-      </div>
-    </figure>
-
-    <figure class="pm-pair-card pm-with">
-      <i class="pm-card-line" aria-hidden="true"></i>
-      <i class="pm-foil-base" aria-hidden="true"></i>
-      <i class="pm-foil-tex" aria-hidden="true"></i>
-      <i class="pm-foil-glare" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        With
-        <label class="pm-switch">
-          <input type="checkbox" role="switch" bind:checked={showTiming} />
-          <span class="pm-switch-track" aria-hidden="true"></span>
-          Show timing
-        </label>
-      </figcaption>
-      <div class="pm-window">
-        <Panel
-          mode="delayed"
-          showState={showTiming}
-          {nextLoad}
-          bind:busy={delayedBusy}
-          bind:this={delayedPanel}
-        />
-      </div>
-    </figure>
+    <PairCard side="without">
+      <Panel mode="instant" {nextLoad} bind:busy={instantBusy} bind:this={instantPanel} />
+    </PairCard>
+    <PairCard side="with" toggle="Show timing" bind:on={showTiming}>
+      <Panel
+        mode="delayed"
+        showState={showTiming}
+        {nextLoad}
+        bind:busy={delayedBusy}
+        bind:this={delayedPanel}
+      />
+    </PairCard>
   </div>
 
   <div class="pm-tray pm-panel" role="group" aria-label="Simulated loading">

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
+  import PairCard from '../../components/PairCard.svelte';
   import HelpPage from './HelpPage.svelte';
 
   let showPadding = $state(true);
@@ -16,39 +17,16 @@
 
 <div class="pm-set">
   <div class="pm-pair">
-    <figure class="pm-pair-card pm-without">
-      <i class="pm-card-grain" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        Without
-      </figcaption>
-      <div class="pm-window">
-        {#key run}
-          <HelpPage mode="plain" />
-        {/key}
-      </div>
-    </figure>
-
-    <figure class="pm-pair-card pm-with">
-      <i class="pm-card-line" aria-hidden="true"></i>
-      <i class="pm-foil-base" aria-hidden="true"></i>
-      <i class="pm-foil-tex" aria-hidden="true"></i>
-      <i class="pm-foil-glare" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        With
-        <label class="pm-switch">
-          <input type="checkbox" role="switch" bind:checked={showPadding} />
-          <span class="pm-switch-track" aria-hidden="true"></span>
-          Show scroll padding
-        </label>
-      </figcaption>
-      <div class="pm-window">
-        {#key run}
-          <HelpPage mode="padded" {showPadding} />
-        {/key}
-      </div>
-    </figure>
+    <PairCard side="without">
+      {#key run}
+        <HelpPage mode="plain" />
+      {/key}
+    </PairCard>
+    <PairCard side="with" toggle="Show scroll padding" bind:on={showPadding}>
+      {#key run}
+        <HelpPage mode="padded" {showPadding} />
+      {/key}
+    </PairCard>
   </div>
 
   <div class="pm-tray pm-panel" role="group" aria-label="Both pages">

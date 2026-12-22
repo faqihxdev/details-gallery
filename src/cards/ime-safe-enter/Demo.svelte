@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import PairCard from '../../components/PairCard.svelte';
   import MessageBox from './MessageBox.svelte';
   import { PACE, PHRASE, PHRASE_ROMAJI, RUN } from './ime';
 
@@ -78,35 +79,12 @@
 
 <div class="pm-set">
   <div class="pm-pair" bind:this={pairEl}>
-    <figure class="pm-pair-card pm-without">
-      <i class="pm-card-grain" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        Without
-      </figcaption>
-      <div class="pm-window">
-        <MessageBox mode="eager" {simulated} ontakeover={handOver} bind:this={eagerBox} />
-      </div>
-    </figure>
-
-    <figure class="pm-pair-card pm-with">
-      <i class="pm-card-line" aria-hidden="true"></i>
-      <i class="pm-foil-base" aria-hidden="true"></i>
-      <i class="pm-foil-tex" aria-hidden="true"></i>
-      <i class="pm-foil-glare" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        With
-        <label class="pm-switch">
-          <input type="checkbox" role="switch" bind:checked={showComposition} />
-          <span class="pm-switch-track" aria-hidden="true"></span>
-          Show composition
-        </label>
-      </figcaption>
-      <div class="pm-window">
-        <MessageBox mode="guarded" {simulated} showState={showComposition} ontakeover={handOver} bind:this={guardedBox} />
-      </div>
-    </figure>
+    <PairCard side="without">
+      <MessageBox mode="eager" {simulated} ontakeover={handOver} bind:this={eagerBox} />
+    </PairCard>
+    <PairCard side="with" toggle="Show composition" bind:on={showComposition}>
+      <MessageBox mode="guarded" {simulated} showState={showComposition} ontakeover={handOver} bind:this={guardedBox} />
+    </PairCard>
   </div>
 
   <div class="pm-tray pm-panel" role="group" aria-label="Both cards">

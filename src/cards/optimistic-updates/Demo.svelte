@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PairCard from '../../components/PairCard.svelte';
   import LikeCard from './LikeCard.svelte';
 
   let delay = $state(1200);
@@ -9,30 +10,12 @@
 
 <div class="pm-set">
   <div class="pm-pair">
-    <figure class="pm-pair-card pm-without">
-      <i class="pm-card-grain" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        Without
-      </figcaption>
-      <div class="pm-window">
-        <LikeCard mode="wait" {delay} {fail} />
-      </div>
-    </figure>
-
-    <figure class="pm-pair-card pm-with">
-      <i class="pm-card-line" aria-hidden="true"></i>
-      <i class="pm-foil-base" aria-hidden="true"></i>
-      <i class="pm-foil-tex" aria-hidden="true"></i>
-      <i class="pm-foil-glare" aria-hidden="true"></i>
-      <figcaption class="pm-pair-name">
-        <span class="pm-pip" aria-hidden="true"></span>
-        With
-      </figcaption>
-      <div class="pm-window">
-        <LikeCard mode="optimistic" {delay} {fail} />
-      </div>
-    </figure>
+    <PairCard side="without">
+      <LikeCard mode="wait" {delay} {fail} />
+    </PairCard>
+    <PairCard side="with">
+      <LikeCard mode="optimistic" {delay} {fail} />
+    </PairCard>
   </div>
 
   <div class="pm-tray pm-panel" role="group" aria-label="Simulated network">
