@@ -1,11 +1,13 @@
-The deck is written for the people and agents who build screens, so that they get these details right the first time, without being told. A detail becomes a card when it passes four tests.
+The deck is written for the people and agents who build screens, so that they get these details right the first time, without being told. A detail becomes a card when it passes six tests.
 
 1. **You can see it.** Side by side, Without and With look or feel different on screen. A stand-in is fine where the screen cannot show it alone: a drawn hand for reach on a phone, a shown keyboard, a sound. A difference that lives only in the code, only in a screen reader, or only after a setting changes is not enough.
 2. **Builders miss it unless told.** Ask for the screen in plain words, without naming the detail, and a capable developer or agent would usually leave it out or get it wrong. A detail fails when the browser gives it for free, such as a focus ring or a label that ticks its checkbox, or when anyone would build it anyway, such as a date field you can type in.
 3. **It makes a real difference.** People feel it: a slip avoided, work kept, less waiting, less hunting. A difference only developers would notice is not enough.
 4. **It fits in a card.** One screen and one person, with nothing to change behind the screen and no long setup.
+5. **It is in the interface, not the content.** Both cards hold the same information. What differs is how the screen reads input, responds, moves or is laid out. Which facts a product shows and how it words them are decisions about the product, such as a price per 100 ml or the text of an error. A feature counts only when it makes something people already try work, such as pasting a screenshot into a message, and not when it adds a control of its own.
+6. **More than one kind of app needs it.** Menus, forms, lists and dialogs turn up everywhere. A detail that only a shop or only a media player needs is not enough.
 
-Good products having a detail counts for it, not against it: that is part of what makes them good. Any kind of detail can pass: how input is read, what the app shows, layout, polish, words, speed, touch or sound. A detail that teams disagree on can pass too, with the disagreement in its notes.
+Good products having a detail counts for it, not against it: that is part of what makes them good. Any kind of detail can pass: how input is read, feedback, layout, polish, motion, speed, touch or sound. A detail that teams disagree on can pass too, with the disagreement in its notes.
 
 ### Intent
 
@@ -35,7 +37,7 @@ Every action works from a mouse, a touch screen and a keyboard alike.
 
 ### The floor
 
-Some practices make an app usable by everyone: focus you can see, real buttons, links and labels, a way to move things without dragging, less motion when someone asks for it. Every card assumes them, and the [skill for agents](#agents) lists them as a checklist. One of them can still get a card of its own when it passes the four tests.
+Some practices make an app usable by everyone: focus you can see, real buttons, links and labels, a way to move things without dragging, less motion when someone asks for it. Every card assumes them, and the [skill for agents](#agents) lists them as a checklist. One of them can still get a card of its own when it passes the six tests.
 
 ### Which details come first
 

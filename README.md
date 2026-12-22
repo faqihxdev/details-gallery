@@ -62,9 +62,9 @@ Set `CHROME_PATH` to use another Chromium browser for the page check.
 </details>
 
 <details>
-<summary><strong>Adding a card</strong>: the four tests and the files</summary>
+<summary><strong>Adding a card</strong>: the six tests and the files</summary>
 
-A detail becomes a card when you can see it side by side, builders usually miss it, it makes a real difference and it fits in one card. The [docs](https://details.gallery/docs#choosing) explain each test, and [card-scores.md](docs/card-scores.md) holds the scores and the queue.
+A detail becomes a card when you can see it side by side, builders usually miss it, it makes a real difference, it fits in one card, it is about the interface and not the content, and more than one kind of app needs it. The [docs](https://details.gallery/docs#choosing) explain each test, and [card-scores.md](docs/card-scores.md) holds the scores and the queue.
 
 | File | Holds |
 | --- | --- |
