@@ -61,6 +61,7 @@
 
 .tx-prose p,
 .tx-prose li {
+  overflow-wrap: anywhere;
   font-size: 1rem;
   line-height: 1.6;
   color: var(--mat-ink-2);
