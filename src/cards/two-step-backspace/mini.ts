@@ -1,0 +1,2 @@
+export const mini =
+  '<div class="sur mail"><i class="hd"></i><i class="dv dv1"></i><i class="lb"></i><i class="ch c1"><b></b></i><i class="ch c2"><b></b></i><i class="ch c3"><b></b></i><i class="k k1"></i><i class="k k2"></i><i class="k k3"></i><i class="caret"></i><i class="dv dv2"></i><i class="sj"></i><i class="ln l1"></i><i class="ln l2"></i><i class="ln l3"></i></div><b class="sur key"><svg viewBox="0 0 24 24"><path d="M8.6 5.5h11.4v13H8.6L3.4 12Z M11.8 9.4l5.2 5.2M17 9.4l-5.2 5.2"/></svg></b>';

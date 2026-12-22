@@ -1,6 +1,6 @@
 /* Interruptible motion */
-.pm-mini.m4 { --dur: 6s; }
-.pm-mini.m4 .trk {
+.pm-mini.mini-interruptible-motion { --dur: 6s; }
+.pm-mini.mini-interruptible-motion .trk {
   position: absolute;
   left: 1.4em;
   top: 2.5em;
@@ -11,11 +11,11 @@
   background: #e8edf3;
   box-shadow: inset 0 0 0 0.07em #d7dee7;
 }
-.pm-mini.m4 .trk i { top: 0.7em; bottom: 0.7em; width: 3.9em; border-radius: 0.4em; background: #fff; opacity: 0.8; }
-.pm-mini.m4 .trk i:nth-child(1) { left: 0.7em; }
-.pm-mini.m4 .trk i:nth-child(2) { left: 5.55em; }
-.pm-mini.m4 .trk i:nth-child(3) { left: 10.4em; }
-.pm-mini.m4 .sh {
+.pm-mini.mini-interruptible-motion .trk i { top: 0.7em; bottom: 0.7em; width: 3.9em; border-radius: 0.4em; background: #fff; opacity: 0.8; }
+.pm-mini.mini-interruptible-motion .trk i:nth-child(1) { left: 0.7em; }
+.pm-mini.mini-interruptible-motion .trk i:nth-child(2) { left: 5.55em; }
+.pm-mini.mini-interruptible-motion .trk i:nth-child(3) { left: 10.4em; }
+.pm-mini.mini-interruptible-motion .sh {
   position: absolute;
   left: 0;
   top: 0;
@@ -24,9 +24,9 @@
   border-radius: 0.7em;
   background: linear-gradient(150deg, var(--card-hi), var(--card-c) 60%);
   box-shadow: 0.2em 0 0.7em rgba(16, 30, 48, 0.25), inset 0 0 0 0.07em rgba(255, 255, 255, 0.35);
-  animation: pm-m4sh var(--dur) infinite;
+  animation: pm-interruptible-motion-sh var(--dur) infinite;
 }
-.pm-mini.m4 .sh::after {
+.pm-mini.mini-interruptible-motion .sh::after {
   content: "";
   position: absolute;
   right: 0.6em;
@@ -37,11 +37,11 @@
   border-radius: 0.15em;
   background: rgba(255, 255, 255, 0.75);
 }
-.pm-mini.m4 .vp { position: absolute; left: 1.4em; top: 10.9em; width: 15em; height: 3.4em; overflow: visible; }
-.pm-mini.m4 .vp path { fill: none; vector-effect: non-scaling-stroke; }
-.pm-mini.m4 .vp .base { stroke: #d3dae3; stroke-width: 1; }
-.pm-mini.m4 .vp .curve { stroke: var(--card-c); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.pm-mini.m4 .ph {
+.pm-mini.mini-interruptible-motion .vp { position: absolute; left: 1.4em; top: 10.9em; width: 15em; height: 3.4em; overflow: visible; }
+.pm-mini.mini-interruptible-motion .vp path { fill: none; vector-effect: non-scaling-stroke; }
+.pm-mini.mini-interruptible-motion .vp .base { stroke: #d3dae3; stroke-width: 1; }
+.pm-mini.mini-interruptible-motion .vp .curve { stroke: var(--card-c); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pm-mini.mini-interruptible-motion .ph {
   left: 1.4em;
   top: 10.6em;
   width: 0.14em;
@@ -49,9 +49,9 @@
   border-radius: 0.07em;
   background: var(--mini-ink);
   opacity: 0.55;
-  animation: pm-m4ph var(--dur) linear infinite;
+  animation: pm-interruptible-motion-ph var(--dur) linear infinite;
 }
-.pm-mini.m4 .btn {
+.pm-mini.mini-interruptible-motion .btn {
   left: 5.4em;
   top: 15.7em;
   width: 7em;
@@ -59,9 +59,9 @@
   border-radius: 0.7em;
   background: var(--card-c);
   box-shadow: 0 0.22em 0 var(--card-lo);
-  animation: pm-m4key var(--dur) linear infinite;
+  animation: pm-interruptible-motion-key var(--dur) linear infinite;
 }
-.pm-mini.m4 .btn::after {
+.pm-mini.mini-interruptible-motion .btn::after {
   content: "";
   position: absolute;
   left: 2.2em;
@@ -71,19 +71,19 @@
   border-radius: 0.2em;
   background: #fff;
 }
-.pm-mini.m4 .cur { transform: translate(9.7em, 17.2em); }
-@keyframes pm-m4sh {
+.pm-mini.mini-interruptible-motion .cur { transform: translate(9.7em, 17.2em); }
+@keyframes pm-interruptible-motion-sh {
   0%, 6% { transform: translateX(0); animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
   24% { transform: translateX(5.6em); animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
   40% { transform: translateX(1.6em); animation-timing-function: cubic-bezier(0.4, 0, 0.25, 1); }
   66%, 78% { transform: translateX(8.1em); animation-timing-function: cubic-bezier(0.4, 0, 0.25, 1); }
   96%, 100% { transform: translateX(0); }
 }
-@keyframes pm-m4ph {
+@keyframes pm-interruptible-motion-ph {
   0% { transform: translateX(0); }
   100% { transform: translateX(15em); }
 }
-@keyframes pm-m4key {
+@keyframes pm-interruptible-motion-key {
   0%, 4.5%, 9%, 22.5%, 27%, 38.5%, 43%, 76.5%, 81%, 100% { transform: none; }
   6%, 24%, 40%, 78% { transform: translateY(0.18em) scale(0.95); }
 }

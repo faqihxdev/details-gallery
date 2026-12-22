@@ -1,26 +1,26 @@
 /* One name field */
-.pm-mini.m34 { --dur: 6.4s; --still: 0.76; }
-.pm-mini.m34 .la,
-.pm-mini.m34 .lb {
+.pm-mini.mini-one-name-field { --dur: 6.4s; --still: 0.76; }
+.pm-mini.mini-one-name-field .la,
+.pm-mini.mini-one-name-field .lb {
   top: 6.1em;
   height: 0.5em;
   border-radius: 999px;
   background: #8a96a4;
 }
-.pm-mini.m34 .la { left: 2.2em; width: 3.4em; animation: pm-m34la var(--dur) ease-in-out infinite; }
-.pm-mini.m34 .lb { left: 9.6em; width: 3.2em; animation: pm-m34lb var(--dur) ease-in-out infinite; }
-.pm-mini.m34 .fa,
-.pm-mini.m34 .fb { top: 7.2em; height: 2.9em; border-radius: 0.55em; }
-.pm-mini.m34 .fa {
+.pm-mini.mini-one-name-field .la { left: 2.2em; width: 3.4em; animation: pm-one-name-field-la var(--dur) ease-in-out infinite; }
+.pm-mini.mini-one-name-field .lb { left: 9.6em; width: 3.2em; animation: pm-one-name-field-lb var(--dur) ease-in-out infinite; }
+.pm-mini.mini-one-name-field .fa,
+.pm-mini.mini-one-name-field .fb { top: 7.2em; height: 2.9em; border-radius: 0.55em; }
+.pm-mini.mini-one-name-field .fa {
   left: 1.9em;
   width: 6.7em;
   z-index: 1;
   animation:
-    pm-m34fa var(--dur) ease-in-out infinite,
-    pm-m34ring var(--dur) linear infinite;
+    pm-one-name-field-fa var(--dur) ease-in-out infinite,
+    pm-one-name-field-ring var(--dur) linear infinite;
 }
-.pm-mini.m34 .fb { left: 9.2em; width: 6.7em; animation: pm-m34fb var(--dur) ease-in-out infinite; }
-.pm-mini.m34 .tx {
+.pm-mini.mini-one-name-field .fb { left: 9.2em; width: 6.7em; animation: pm-one-name-field-fb var(--dur) ease-in-out infinite; }
+.pm-mini.mini-one-name-field .tx {
   left: 1.1em;
   top: 1.15em;
   width: 6.3em;
@@ -28,27 +28,27 @@
   background: var(--mini-ink);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' preserveAspectRatio='none'%3E%3Crect width='56' height='60' rx='14'/%3E%3C/svg%3E") 0 0 / 0.9em 100% repeat-x;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' preserveAspectRatio='none'%3E%3Crect width='56' height='60' rx='14'/%3E%3C/svg%3E") 0 0 / 0.9em 100% repeat-x;
-  animation: pm-m34tx var(--dur) linear infinite;
+  animation: pm-one-name-field-tx var(--dur) linear infinite;
 }
-.pm-mini.m34 .caret {
+.pm-mini.mini-one-name-field .caret {
   left: 0.92em;
   top: 0.83em;
   width: 0.14em;
   height: 1.24em;
   border-radius: 999px;
   background: var(--card-c);
-  animation: pm-m34caret var(--dur) linear infinite;
+  animation: pm-one-name-field-caret var(--dur) linear infinite;
 }
-.pm-mini.m34 .btn {
+.pm-mini.mini-one-name-field .btn {
   left: 1.9em;
   top: 12.1em;
   width: 4.6em;
   height: 1.9em;
   border-radius: 0.5em;
   background: var(--card-c);
-  animation: pm-m34btn var(--dur) linear infinite;
+  animation: pm-one-name-field-btn var(--dur) linear infinite;
 }
-.pm-mini.m34 .btn::before {
+.pm-mini.mini-one-name-field .btn::before {
   content: "";
   position: absolute;
   left: 1em;
@@ -58,7 +58,7 @@
   border-radius: 999px;
   background: #fff;
 }
-.pm-mini.m34 .rl {
+.pm-mini.mini-one-name-field .rl {
   left: 7.3em;
   top: 12.83em;
   width: 2.4em;
@@ -66,25 +66,25 @@
   border-radius: 999px;
   background: var(--mini-muted);
 }
-.pm-mini.m34 .rv {
+.pm-mini.mini-one-name-field .rv {
   left: 10.1em;
   top: 12.8em;
   width: 3.9em;
   height: 0.5em;
   border-radius: 999px;
   background: var(--card-c);
-  animation: pm-m34rv var(--dur) linear infinite;
+  animation: pm-one-name-field-rv var(--dur) linear infinite;
 }
-.pm-mini.m34 .ok {
+.pm-mini.mini-one-name-field .ok {
   left: 14.5em;
   top: 12.45em;
   width: 1.2em;
   height: 1.2em;
   border-radius: 50%;
   background: var(--card-c);
-  animation: pm-m34ok var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+  animation: pm-one-name-field-ok var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
 }
-.pm-mini.m34 .ok::before {
+.pm-mini.mini-one-name-field .ok::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -92,61 +92,61 @@
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.2 3.2L17 8.8'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.2 3.2L17 8.8'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.pm-mini.m34 .cur { animation: pm-m34cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+.pm-mini.mini-one-name-field .cur { animation: pm-one-name-field-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
 /* The two fields join into one: the left one widens over the right one as it fades. */
-@keyframes pm-m34fa {
+@keyframes pm-one-name-field-fa {
   0%, 8% { width: 6.7em; }
   20%, 90% { width: 14em; }
   98%, 100% { width: 6.7em; }
 }
-@keyframes pm-m34fb {
+@keyframes pm-one-name-field-fb {
   0%, 8% { opacity: 1; transform: none; }
   20%, 90% { opacity: 0; transform: translateX(-1.5em); }
   98%, 100% { opacity: 1; transform: none; }
 }
-@keyframes pm-m34la {
+@keyframes pm-one-name-field-la {
   0%, 8% { width: 3.4em; }
   20%, 90% { width: 4.6em; }
   98%, 100% { width: 3.4em; }
 }
-@keyframes pm-m34lb {
+@keyframes pm-one-name-field-lb {
   0%, 8% { opacity: 1; }
   16%, 90% { opacity: 0; }
   98%, 100% { opacity: 1; }
 }
-@keyframes pm-m34ring {
+@keyframes pm-one-name-field-ring {
   0%, 24% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
   26%, 56% { box-shadow: 0 0 0 0.14em var(--card-c), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
   58%, 100% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
 }
 /* Seven characters, one 0.9 em block at a time. */
-@keyframes pm-m34tx {
+@keyframes pm-one-name-field-tx {
   0%, 27% { clip-path: inset(0 6.3em 0 0); animation-timing-function: steps(7, end); }
   48%, 87.9% { clip-path: inset(0 0 0 0); }
   88%, 100% { clip-path: inset(0 6.3em 0 0); }
 }
-@keyframes pm-m34caret {
+@keyframes pm-one-name-field-caret {
   0%, 25.9% { opacity: 0; transform: none; }
   26%, 27% { opacity: 1; transform: none; animation-timing-function: steps(7, end); }
   48%, 55.9% { opacity: 1; transform: translateX(6.3em); }
   56%, 100% { opacity: 0; transform: translateX(6.3em); }
 }
-@keyframes pm-m34btn {
+@keyframes pm-one-name-field-btn {
   0%, 55% { transform: none; }
   57% { transform: scale(0.92); }
   59%, 100% { transform: none; }
 }
-@keyframes pm-m34rv {
+@keyframes pm-one-name-field-rv {
   0%, 58.9% { opacity: 0; }
   59%, 87.9% { opacity: 1; }
   88%, 100% { opacity: 0; }
 }
-@keyframes pm-m34ok {
+@keyframes pm-one-name-field-ok {
   0%, 59% { transform: scale(0.4); opacity: 0; }
   64%, 85% { transform: scale(1); opacity: 1; }
   88%, 100% { transform: scale(0.4); opacity: 0; }
 }
-@keyframes pm-m34cur {
+@keyframes pm-one-name-field-cur {
   0%, 4% { transform: translate(13.4em, 17.6em); }
   20% { transform: translate(9.6em, 8.4em); }
   24% { transform: translate(9.6em, 8.4em) scale(0.86); }

@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'message-direction',
   title: 'Message direction',
   category: 'Forms',
+  group: 'Pages, lists and search',
   colour: '#4805ff',
   cardSummary:
     'Each message follows its own writing direction, so an Arabic or Hebrew reply keeps its punctuation and numbers in place on a left-to-right page.',

@@ -1,7 +1,6 @@
 import { colourProblems, paletteOf, tooAlike } from './card-theme';
-import { DECK } from './deck';
-import { getMini, hasMini } from './minis';
-import { SKILL_GROUPS } from '@/docs/site';
+import { DECK, FOLDERS, RANKED } from './deck';
+import { hasMini, miniClass } from './minis';
 
 const MINI_CSS = import.meta.glob<string>('./*/mini.css', { query: '?raw', import: 'default', eager: true });
 
@@ -16,27 +15,23 @@ const PAGES = Object.keys(import.meta.glob('../pages/details/*.astro')).map((pat
 export function checkDeck(): void {
   const problems: string[] = [];
   const slugs = DECK.map((card) => card.slug);
+  const ranked = RANKED.map((card) => card.slug);
 
-  for (const slug of new Set(slugs.filter((slug, i) => slugs.indexOf(slug) !== i))) {
-    problems.push(`Two cards share the slug "${slug}".`);
+  for (const slug of new Set(ranked.filter((slug, i) => ranked.indexOf(slug) !== i))) {
+    problems.push(`RANKING in src/cards/deck.ts names "${slug}" twice.`);
+  }
+  for (const slug of FOLDERS) {
+    if (!ranked.includes(slug)) problems.push(`"${slug}" is not in RANKING in src/cards/deck.ts. Place it by its scores in docs/card-scores.md.`);
   }
 
   for (const slug of slugs) {
-    if (!hasMini(slug)) problems.push(`"${slug}" has no miniature in src/cards/minis.ts.`);
+    if (!hasMini(slug)) problems.push(`"${slug}" has no miniature. Export its markup as mini from src/cards/${slug}/mini.ts.`);
     const css = MINI_CSS[`./${slug}/mini.css`];
     if (css === undefined) problems.push(`"${slug}" has no miniature loop at src/cards/${slug}/mini.css.`);
-    else if (hasMini(slug) && !css.includes(`.pm-mini.${getMini(slug).cls}`)) {
-      problems.push(`src/cards/${slug}/mini.css does not style .pm-mini.${getMini(slug).cls}, its class in src/cards/minis.ts.`);
+    else if (!css.includes(`.pm-mini.${miniClass(slug)}`)) {
+      problems.push(`src/cards/${slug}/mini.css does not style .pm-mini.${miniClass(slug)}, the class of its miniature.`);
     }
     if (!PAGES.includes(slug)) problems.push(`"${slug}" has no page at src/pages/details/${slug}.astro.`);
-  }
-  const grouped = SKILL_GROUPS.flatMap((group) => group.slugs);
-  for (const slug of slugs) {
-    const count = grouped.filter((item) => item === slug).length;
-    if (count !== 1) problems.push(`"${slug}" is in ${count} groups of SKILL_GROUPS in src/docs/site.ts; it needs exactly one.`);
-  }
-  for (const slug of grouped) {
-    if (!slugs.includes(slug)) problems.push(`SKILL_GROUPS in src/docs/site.ts names "${slug}", which is not in the deck.`);
   }
   for (const page of PAGES) {
     if (!slugs.includes(page)) problems.push(`src/pages/details/${page}.astro has no card in src/cards/deck.ts.`);

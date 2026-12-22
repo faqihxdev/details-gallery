@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'busy-buttons',
   title: 'Busy buttons',
   category: 'Actions',
+  group: 'Buttons and actions',
   colour: '#ff7a1a',
   cardSummary: 'A button that is already working says so, and ignores the second press.',
   description:

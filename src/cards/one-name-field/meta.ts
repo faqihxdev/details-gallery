@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'one-name-field',
   title: 'One name field',
   category: 'Forms',
+  group: 'Forms and fields',
   colour: '#5a6fb0',
   cardSummary:
     'One Full name field takes a name as its owner writes it, a name of one word included, instead of a required first and last name.',

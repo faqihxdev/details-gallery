@@ -1,9 +1,9 @@
 /* Accent-free search: three plain letters are typed into a city search. The list keeps the two
    names written with an accent, which rise to the top with their first letters marked in the
    card's colour, and the other names fade out. The box empties for the next loop. */
-.pm-mini.m45 { --dur: 6s; }
-.pm-mini.m45 .fld { left: 1.4em; top: 1.6em; width: 15em; height: 2.9em; }
-.pm-mini.m45 .gl {
+.pm-mini.mini-accent-free-search { --dur: 6s; }
+.pm-mini.mini-accent-free-search .fld { left: 1.4em; top: 1.6em; width: 15em; height: 2.9em; }
+.pm-mini.mini-accent-free-search .gl {
   position: absolute;
   left: 0.85em;
   top: 0.85em;
@@ -15,7 +15,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.pm-mini.m45 .k {
+.pm-mini.mini-accent-free-search .k {
   top: 0.98em;
   width: 0.5em;
   height: 0.92em;
@@ -23,38 +23,38 @@
   background: var(--mini-ink);
   opacity: 0;
 }
-.pm-mini.m45 .k1 { left: 2.65em; animation: pm-m45k1 var(--dur) linear infinite; }
-.pm-mini.m45 .k2 { left: 3.31em; animation: pm-m45k2 var(--dur) linear infinite; }
-.pm-mini.m45 .k3 { left: 3.97em; animation: pm-m45k3 var(--dur) linear infinite; }
-.pm-mini.m45 .caret {
+.pm-mini.mini-accent-free-search .k1 { left: 2.65em; animation: pm-accent-free-search-k1 var(--dur) linear infinite; }
+.pm-mini.mini-accent-free-search .k2 { left: 3.31em; animation: pm-accent-free-search-k2 var(--dur) linear infinite; }
+.pm-mini.mini-accent-free-search .k3 { left: 3.97em; animation: pm-accent-free-search-k3 var(--dur) linear infinite; }
+.pm-mini.mini-accent-free-search .caret {
   left: 2.5em;
   top: 0.78em;
   width: 0.14em;
   height: 1.34em;
   border-radius: 999px;
   background: var(--card-c);
-  animation: pm-m45caret var(--dur) linear infinite;
+  animation: pm-accent-free-search-caret var(--dur) linear infinite;
 }
-.pm-mini.m45 .lst { left: 1.4em; top: 5.5em; width: 15em; height: 13em; }
-.pm-mini.m45 .r { left: 0; width: 100%; height: 2.4em; }
-.pm-mini.m45 .r1 { top: 0.4em; animation: pm-m45out var(--dur) linear infinite; }
-.pm-mini.m45 .r2 { top: 2.8em; animation: pm-m45up1 var(--dur) ease-in-out infinite; }
-.pm-mini.m45 .r3 { top: 5.2em; animation: pm-m45out var(--dur) linear infinite; }
-.pm-mini.m45 .r4 { top: 7.6em; animation: pm-m45up2 var(--dur) ease-in-out infinite; }
-.pm-mini.m45 .r5 { top: 10em; animation: pm-m45out var(--dur) linear infinite; }
-.pm-mini.m45 .nm {
+.pm-mini.mini-accent-free-search .lst { left: 1.4em; top: 5.5em; width: 15em; height: 13em; }
+.pm-mini.mini-accent-free-search .r { left: 0; width: 100%; height: 2.4em; }
+.pm-mini.mini-accent-free-search .r1 { top: 0.4em; animation: pm-accent-free-search-out var(--dur) linear infinite; }
+.pm-mini.mini-accent-free-search .r2 { top: 2.8em; animation: pm-accent-free-search-up1 var(--dur) ease-in-out infinite; }
+.pm-mini.mini-accent-free-search .r3 { top: 5.2em; animation: pm-accent-free-search-out var(--dur) linear infinite; }
+.pm-mini.mini-accent-free-search .r4 { top: 7.6em; animation: pm-accent-free-search-up2 var(--dur) ease-in-out infinite; }
+.pm-mini.mini-accent-free-search .r5 { top: 10em; animation: pm-accent-free-search-out var(--dur) linear infinite; }
+.pm-mini.mini-accent-free-search .nm {
   left: 1em;
   top: 1em;
   height: 0.5em;
   border-radius: 999px;
   background: #8a96a4;
 }
-.pm-mini.m45 .r1 .nm { width: 5.4em; }
-.pm-mini.m45 .r2 .nm { width: 6.2em; }
-.pm-mini.m45 .r3 .nm { width: 4.4em; }
-.pm-mini.m45 .r4 .nm { width: 5em; }
-.pm-mini.m45 .r5 .nm { width: 5.8em; }
-.pm-mini.m45 .ct {
+.pm-mini.mini-accent-free-search .r1 .nm { width: 5.4em; }
+.pm-mini.mini-accent-free-search .r2 .nm { width: 6.2em; }
+.pm-mini.mini-accent-free-search .r3 .nm { width: 4.4em; }
+.pm-mini.mini-accent-free-search .r4 .nm { width: 5em; }
+.pm-mini.mini-accent-free-search .r5 .nm { width: 5.8em; }
+.pm-mini.mini-accent-free-search .ct {
   right: 1em;
   top: 1.04em;
   width: 2.6em;
@@ -63,7 +63,7 @@
   background: var(--mini-muted);
 }
 /* The accent over a name's first letters, drawn as a tilde. */
-.pm-mini.m45 .tk {
+.pm-mini.mini-accent-free-search .tk {
   position: absolute;
   left: 1.55em;
   top: 0.38em;
@@ -76,7 +76,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.pm-mini.m45 .hl {
+.pm-mini.mini-accent-free-search .hl {
   left: 0;
   top: 0;
   width: 2.2em;
@@ -84,46 +84,46 @@
   border-radius: 999px;
   background: var(--card-c);
   opacity: 0;
-  animation: pm-m45hit var(--dur) linear infinite;
+  animation: pm-accent-free-search-hit var(--dur) linear infinite;
 }
-@keyframes pm-m45k1 {
+@keyframes pm-accent-free-search-k1 {
   0%, 8% { opacity: 0; }
   9%, 92% { opacity: 1; }
   94%, 100% { opacity: 0; }
 }
-@keyframes pm-m45k2 {
+@keyframes pm-accent-free-search-k2 {
   0%, 15% { opacity: 0; }
   16%, 92% { opacity: 1; }
   94%, 100% { opacity: 0; }
 }
-@keyframes pm-m45k3 {
+@keyframes pm-accent-free-search-k3 {
   0%, 22% { opacity: 0; }
   23%, 92% { opacity: 1; }
   94%, 100% { opacity: 0; }
 }
-@keyframes pm-m45caret {
+@keyframes pm-accent-free-search-caret {
   0%, 8% { transform: translateX(0); }
   9%, 15% { transform: translateX(0.66em); }
   16%, 22% { transform: translateX(1.32em); }
   23%, 92% { transform: translateX(1.98em); }
   94%, 100% { transform: translateX(0); }
 }
-@keyframes pm-m45out {
+@keyframes pm-accent-free-search-out {
   0%, 26% { opacity: 1; }
   32%, 90% { opacity: 0; }
   96%, 100% { opacity: 1; }
 }
-@keyframes pm-m45up1 {
+@keyframes pm-accent-free-search-up1 {
   0%, 30% { transform: translateY(0); }
   38%, 90% { transform: translateY(-2.4em); }
   96%, 100% { transform: translateY(0); }
 }
-@keyframes pm-m45up2 {
+@keyframes pm-accent-free-search-up2 {
   0%, 30% { transform: translateY(0); }
   38%, 90% { transform: translateY(-4.8em); }
   96%, 100% { transform: translateY(0); }
 }
-@keyframes pm-m45hit {
+@keyframes pm-accent-free-search-hit {
   0%, 38% { opacity: 0; }
   42%, 90% { opacity: 1; }
   94%, 100% { opacity: 0; }

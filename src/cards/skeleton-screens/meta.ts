@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'skeleton-screens',
   title: 'Skeleton screens',
   category: 'Feedback',
+  group: 'Loading, saving and status',
   colour: { c: '#5a4ae3', hi: '#9b90ff', lo: '#3526a8', k: '#5a4ae3' },
   cardSummary: 'Hold the layout still while content loads, so nothing jumps when it arrives.',
   description:

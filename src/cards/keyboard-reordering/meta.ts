@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'keyboard-reordering',
   title: 'Keyboard reordering',
   category: 'Controls',
+  group: 'Pages, lists and search',
   colour: '#0b7a3e',
   cardSummary: 'Anything you can drag into order also moves with a Move menu or the keyboard, and its new place is read out.',
   description:

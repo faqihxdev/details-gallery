@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'accent-free-search',
   title: 'Accent-free search',
   category: 'Controls',
+  group: 'Pages, lists and search',
   colour: '#44d011',
   cardSummary: 'Typing “sao” finds São Paulo and “zurich” finds Zürich, because the search compares letters without their accents.',
   description:

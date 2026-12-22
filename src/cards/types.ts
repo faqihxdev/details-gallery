@@ -7,6 +7,19 @@ export type CardCategory =
   | 'Motion';
 
 /**
+ * The skill's groups, in its order: what an agent is building when the detail matters, so it can
+ * read only the ones that match its screen.
+ */
+export const SKILL_GROUPS = [
+  'Forms and fields',
+  'Buttons and actions',
+  'Dialogs, menus and popovers',
+  'Pages, lists and search',
+  'Loading, saving and status',
+  'Motion',
+] as const;
+
+/**
  * A card's colour, as a six-digit hex. One colour is enough: the highlight, the shade and
  * the stop for text on white are worked out from it. A card may give any of them itself.
  * What a colour has to satisfy is in card-theme.ts.
@@ -21,9 +34,9 @@ interface CardA11yNotes {
 }
 
 export interface CardMeta {
-  slug: string;
   title: string;
   category: CardCategory;
+  group: (typeof SKILL_GROUPS)[number];
   /** The card's own colour: any that is vivid, mid in lightness and unlike every other card's. */
   colour: CardColour;
   /** One-sentence hook for share images and search results */
@@ -38,4 +51,9 @@ export interface CardMeta {
   a11y: CardA11yNotes;
   publishedAt: string;
   updatedAt: string;
+}
+
+/** A card in the deck. Its slug is the name of its folder in src/cards. */
+export interface Card extends CardMeta {
+  slug: string;
 }

@@ -1,17 +1,17 @@
 /* Room for errors: the message's room is kept under the field, so when the press on Save
    takes focus out of the field and the message fills that room, Save stays under the pointer. */
-.pm-mini.m40 { --dur: 6.4s; --still: 0.6; --bad: #e5484d; }
-.pm-mini.m40 .lab { left: 1.8em; top: 3.1em; width: 5.2em; height: 0.5em; border-radius: 999px; background: #8a96a4; }
-.pm-mini.m40 .fld {
+.pm-mini.mini-room-for-errors { --dur: 6.4s; --still: 0.6; --bad: #e5484d; }
+.pm-mini.mini-room-for-errors .lab { left: 1.8em; top: 3.1em; width: 5.2em; height: 0.5em; border-radius: 999px; background: #8a96a4; }
+.pm-mini.mini-room-for-errors .fld {
   left: 1.8em;
   top: 4.2em;
   width: 14.2em;
   height: 2.8em;
   border-radius: 0.55em;
-  animation: pm-m40fld var(--dur) linear infinite;
+  animation: pm-room-for-errors-fld var(--dur) linear infinite;
 }
 /* Nine password dots, one 0.85 em cell at a time. */
-.pm-mini.m40 .tx {
+.pm-mini.mini-room-for-errors .tx {
   left: 1em;
   top: 1.1em;
   width: 7.65em;
@@ -19,19 +19,19 @@
   background: var(--mini-ink);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 85 60'%3E%3Ccircle cx='42.5' cy='30' r='28'/%3E%3C/svg%3E") 0 0 / 0.85em 100% repeat-x;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 85 60'%3E%3Ccircle cx='42.5' cy='30' r='28'/%3E%3C/svg%3E") 0 0 / 0.85em 100% repeat-x;
-  animation: pm-m40tx var(--dur) linear infinite;
+  animation: pm-room-for-errors-tx var(--dur) linear infinite;
 }
-.pm-mini.m40 .caret {
+.pm-mini.mini-room-for-errors .caret {
   left: 0.85em;
   top: 0.78em;
   width: 0.14em;
   height: 1.24em;
   border-radius: 999px;
   background: var(--card-c);
-  animation: pm-m40caret var(--dur) linear infinite;
+  animation: pm-room-for-errors-caret var(--dur) linear infinite;
 }
 /* The room kept for the message, drawn as a dashed outline with round dashes. */
-.pm-mini.m40 .room {
+.pm-mini.mini-room-for-errors .room {
   left: 1.8em;
   top: 7.6em;
   width: 14.2em;
@@ -39,18 +39,18 @@
   background: var(--card-c);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 142 36' preserveAspectRatio='none'%3E%3Crect x='1.2' y='1.2' width='139.6' height='33.6' rx='6' fill='none' stroke='%23000' stroke-width='1.6' stroke-dasharray='0.1 4.4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 142 36' preserveAspectRatio='none'%3E%3Crect x='1.2' y='1.2' width='139.6' height='33.6' rx='6' fill='none' stroke='%23000' stroke-width='1.6' stroke-dasharray='0.1 4.4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-  animation: pm-m40room var(--dur) linear infinite;
+  animation: pm-room-for-errors-room var(--dur) linear infinite;
 }
-.pm-mini.m40 .r {
+.pm-mini.mini-room-for-errors .r {
   left: 2.4em;
   width: 13em;
   height: 1.2em;
   color: var(--bad);
-  animation: pm-m40msg var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: pm-room-for-errors-msg var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
-.pm-mini.m40 .r1 { top: 8.1em; }
-.pm-mini.m40 .r2 { top: 9.7em; }
-.pm-mini.m40 .r svg {
+.pm-mini.mini-room-for-errors .r1 { top: 8.1em; }
+.pm-mini.mini-room-for-errors .r2 { top: 9.7em; }
+.pm-mini.mini-room-for-errors .r svg {
   position: absolute;
   left: 0;
   top: 0;
@@ -62,19 +62,19 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.pm-mini.m40 .r b { left: 1.7em; top: 0.38em; height: 0.45em; border-radius: 999px; background: currentColor; }
-.pm-mini.m40 .r1 b { width: 6.6em; }
-.pm-mini.m40 .r2 b { width: 5.2em; }
-.pm-mini.m40 .btn {
+.pm-mini.mini-room-for-errors .r b { left: 1.7em; top: 0.38em; height: 0.45em; border-radius: 999px; background: currentColor; }
+.pm-mini.mini-room-for-errors .r1 b { width: 6.6em; }
+.pm-mini.mini-room-for-errors .r2 b { width: 5.2em; }
+.pm-mini.mini-room-for-errors .btn {
   left: 1.8em;
   top: 12.2em;
   width: 6.4em;
   height: 2.4em;
   border-radius: 0.55em;
   background: var(--card-c);
-  animation: pm-m40btn var(--dur) linear infinite;
+  animation: pm-room-for-errors-btn var(--dur) linear infinite;
 }
-.pm-mini.m40 .btn::before {
+.pm-mini.mini-room-for-errors .btn::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -85,7 +85,7 @@
   background: #fff;
 }
 /* Where the press began, still on Save when it is let go. */
-.pm-mini.m40 .dot {
+.pm-mini.mini-room-for-errors .dot {
   left: 4.65em;
   top: 13.05em;
   width: 0.7em;
@@ -94,10 +94,10 @@
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 0 0 0.16em var(--mini-ink);
-  animation: pm-m40dot var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+  animation: pm-room-for-errors-dot var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
 }
 /* The click lands: a ring spreads from the press. */
-.pm-mini.m40 .ring {
+.pm-mini.mini-room-for-errors .ring {
   left: 3.6em;
   top: 12em;
   width: 2.8em;
@@ -105,54 +105,54 @@
   z-index: 3;
   border-radius: 50%;
   box-shadow: 0 0 0 0.22em var(--card-c);
-  animation: pm-m40ring var(--dur) ease-out infinite;
+  animation: pm-room-for-errors-ring var(--dur) ease-out infinite;
 }
-.pm-mini.m40 .cur { animation: pm-m40cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
-@keyframes pm-m40fld {
+.pm-mini.mini-room-for-errors .cur { animation: pm-room-for-errors-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+@keyframes pm-room-for-errors-fld {
   0%, 6% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
   8%, 49% { box-shadow: 0 0 0 0.14em var(--card-c), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
   50%, 89% { box-shadow: 0 0 0 0.14em var(--bad), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
   91%, 100% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
 }
-@keyframes pm-m40tx {
+@keyframes pm-room-for-errors-tx {
   0%, 10% { clip-path: inset(0 7.65em 0 0); animation-timing-function: steps(9, end); }
   36%, 89.9% { clip-path: inset(0 0 0 0); }
   90%, 100% { clip-path: inset(0 7.65em 0 0); }
 }
-@keyframes pm-m40caret {
+@keyframes pm-room-for-errors-caret {
   0%, 7.9% { opacity: 0; transform: none; }
   8%, 10% { opacity: 1; transform: none; animation-timing-function: steps(9, end); }
   36%, 49.9% { opacity: 1; transform: translateX(7.65em); }
   50%, 100% { opacity: 0; transform: translateX(7.65em); }
 }
-@keyframes pm-m40room {
+@keyframes pm-room-for-errors-room {
   0%, 49% { opacity: 1; }
   52%, 88% { opacity: 0.3; }
   92%, 100% { opacity: 1; }
 }
-@keyframes pm-m40msg {
+@keyframes pm-room-for-errors-msg {
   0%, 49.9% { opacity: 0; transform: translateY(-0.3em); }
   50% { opacity: 0; transform: translateY(-0.3em); }
   54%, 88% { opacity: 1; transform: none; }
   91%, 100% { opacity: 0; transform: none; }
 }
-@keyframes pm-m40btn {
+@keyframes pm-room-for-errors-btn {
   0%, 48% { transform: none; }
   50%, 54% { transform: scale(0.94); }
   56%, 100% { transform: none; }
 }
-@keyframes pm-m40dot {
+@keyframes pm-room-for-errors-dot {
   0%, 49% { transform: scale(0); opacity: 0; }
   52%, 86% { transform: scale(1); opacity: 1; }
   90%, 100% { transform: scale(0.6); opacity: 0; }
 }
-@keyframes pm-m40ring {
+@keyframes pm-room-for-errors-ring {
   0%, 53% { transform: scale(0.3); opacity: 0; }
   54% { transform: scale(0.3); opacity: 1; }
   60% { opacity: 0.8; }
   70%, 100% { transform: scale(1.6); opacity: 0; }
 }
-@keyframes pm-m40cur {
+@keyframes pm-room-for-errors-cur {
   0%, 36% { transform: translate(14.4em, 17.6em); }
   47% { transform: translate(4.75em, 13.15em); }
   50% { transform: translate(4.75em, 13.15em) scale(0.86); }

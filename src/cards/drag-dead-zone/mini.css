@@ -1,11 +1,11 @@
 /* Drag dead zone */
-.pm-mini.m3 { --dur: 5.6s; }
-.pm-mini.m3 .row {
+.pm-mini.mini-drag-dead-zone { --dur: 5.6s; }
+.pm-mini.mini-drag-dead-zone .row {
   left: 2.2em;
   width: 13.4em;
   height: 3em;
 }
-.pm-mini.m3 .row::after {
+.pm-mini.mini-drag-dead-zone .row::after {
   content: "";
   position: absolute;
   left: 2.3em;
@@ -16,8 +16,8 @@
   border-radius: 999px;
   background: var(--mini-muted);
 }
-.pm-mini.m3 .r2::after { background: var(--card-c); }
-.pm-mini.m3 .row::before {
+.pm-mini.mini-drag-dead-zone .r2::after { background: var(--card-c); }
+.pm-mini.mini-drag-dead-zone .row::before {
   content: "";
   position: absolute;
   left: 0.8em;
@@ -28,10 +28,10 @@
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 134'%3E%3Cg fill='%23000'%3E%3Ccircle cx='12' cy='12' r='12'/%3E%3Ccircle cx='62' cy='12' r='12'/%3E%3Ccircle cx='12' cy='67' r='12'/%3E%3Ccircle cx='62' cy='67' r='12'/%3E%3Ccircle cx='12' cy='122' r='12'/%3E%3Ccircle cx='62' cy='122' r='12'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 134'%3E%3Cg fill='%23000'%3E%3Ccircle cx='12' cy='12' r='12'/%3E%3Ccircle cx='62' cy='12' r='12'/%3E%3Ccircle cx='12' cy='67' r='12'/%3E%3Ccircle cx='62' cy='67' r='12'/%3E%3Ccircle cx='12' cy='122' r='12'/%3E%3Ccircle cx='62' cy='122' r='12'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
-.pm-mini.m3 .r1 { top: 3.2em; }
-.pm-mini.m3 .r2 { top: 7em; animation: pm-m3row var(--dur) cubic-bezier(0.3, 0.2, 0.2, 1) infinite; }
-.pm-mini.m3 .r3 { top: 10.8em; }
-.pm-mini.m3 .gap {
+.pm-mini.mini-drag-dead-zone .r1 { top: 3.2em; }
+.pm-mini.mini-drag-dead-zone .r2 { top: 7em; animation: pm-drag-dead-zone-row var(--dur) cubic-bezier(0.3, 0.2, 0.2, 1) infinite; }
+.pm-mini.mini-drag-dead-zone .r3 { top: 10.8em; }
+.pm-mini.mini-drag-dead-zone .gap {
   position: absolute;
   left: 2.2em;
   top: 7em;
@@ -40,7 +40,7 @@
   border-radius: 0.7em;
   border: 0.09em dashed #c3ccd6;
 }
-.pm-mini.m3 .dz {
+.pm-mini.mini-drag-dead-zone .dz {
   position: absolute;
   left: 2.9em;
   top: 6.4em;
@@ -50,10 +50,10 @@
   z-index: 3;
   border: 0.1em dashed var(--card-c);
   background: color-mix(in srgb, var(--card-c) 14%, transparent);
-  animation: pm-m3zone var(--dur) linear infinite;
+  animation: pm-drag-dead-zone-zone var(--dur) linear infinite;
 }
-.pm-mini.m3 .cur { animation: pm-m3cur var(--dur) linear infinite; }
-@keyframes pm-m3cur {
+.pm-mini.mini-drag-dead-zone .cur { animation: pm-drag-dead-zone-cur var(--dur) linear infinite; }
+@keyframes pm-drag-dead-zone-cur {
   0% { transform: translate(9.5em, 15.6em); }
   12%, 15% { transform: translate(5em, 8.5em); }
   21% { transform: translate(5.9em, 8em); }
@@ -64,12 +64,12 @@
   88% { transform: translate(5em, 8.5em); }
   100% { transform: translate(9.5em, 15.6em); }
 }
-@keyframes pm-m3row {
+@keyframes pm-drag-dead-zone-row {
   0%, 41% { transform: none; }
   60%, 76% { transform: translate(2.3em, 3.8em) rotate(2.2deg) scale(1.03); }
   88%, 100% { transform: none; }
 }
-@keyframes pm-m3zone {
+@keyframes pm-drag-dead-zone-zone {
   0%, 11% { opacity: 0; transform: scale(0.6); }
   14%, 40% { opacity: 1; transform: none; }
   46%, 100% { opacity: 0; transform: scale(1.3); }

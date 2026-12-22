@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'one-time-codes',
   title: 'One-time codes',
   category: 'Forms',
+  group: 'Forms and fields',
   colour: '#0f9bb3',
   cardSummary: 'A code field drawn as six boxes is one real input, so a paste or the phone’s autofill fills it at once.',
   description:

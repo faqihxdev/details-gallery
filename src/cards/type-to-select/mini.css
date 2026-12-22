@@ -1,8 +1,8 @@
 /* Type to select */
-.pm-mini.m29 { --dur: 6s; --still: 0.37; }
-.pm-mini.m29 .fld { left: 1.9em; top: 2.6em; width: 14em; height: 2.9em; }
-.pm-mini.m29 .ph { left: 1em; top: 1.24em; width: 6.4em; height: 0.42em; border-radius: 999px; background: var(--mini-muted); }
-.pm-mini.m29 .chev {
+.pm-mini.mini-type-to-select { --dur: 6s; --still: 0.37; }
+.pm-mini.mini-type-to-select .fld { left: 1.9em; top: 2.6em; width: 14em; height: 2.9em; }
+.pm-mini.mini-type-to-select .ph { left: 1em; top: 1.24em; width: 6.4em; height: 0.42em; border-radius: 999px; background: var(--mini-muted); }
+.pm-mini.mini-type-to-select .chev {
   right: 0.9em;
   top: 0.85em;
   width: 1.2em;
@@ -11,15 +11,15 @@
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 15l6-6 6 6'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 15l6-6 6 6'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.pm-mini.m29 .pop {
+.pm-mini.mini-type-to-select .pop {
   left: 1.9em;
   top: 6.1em;
   width: 14em;
   height: 9.9em;
   overflow: hidden;
-  animation: pm-m29pop var(--dur) linear infinite;
+  animation: pm-type-to-select-pop var(--dur) linear infinite;
 }
-.pm-mini.m29 .hl {
+.pm-mini.mini-type-to-select .hl {
   left: 0.3em;
   right: 0.3em;
   top: 0.35em;
@@ -27,17 +27,17 @@
   border-radius: 0.45em;
   background: color-mix(in srgb, var(--card-c) 15%, #fff);
   box-shadow: inset 0 0 0 0.07em color-mix(in srgb, var(--card-c) 45%, #fff);
-  animation: pm-m29hl var(--dur) linear infinite;
+  animation: pm-type-to-select-hl var(--dur) linear infinite;
 }
-.pm-mini.m29 .rows {
+.pm-mini.mini-type-to-select .rows {
   position: absolute;
   left: 0;
   right: 0;
   top: 0.25em;
-  animation: pm-m29rows var(--dur) linear infinite;
+  animation: pm-type-to-select-rows var(--dur) linear infinite;
 }
-.pm-mini.m29 .rows i { position: relative; height: 1.9em; }
-.pm-mini.m29 .rows i::before {
+.pm-mini.mini-type-to-select .rows i { position: relative; height: 1.9em; }
+.pm-mini.mini-type-to-select .rows i::before {
   content: "";
   position: absolute;
   left: 1em;
@@ -47,12 +47,12 @@
   border-radius: 999px;
   background: var(--mini-muted);
 }
-.pm-mini.m29 .rows i:nth-child(3n + 1) { --w: 6.2em; }
-.pm-mini.m29 .rows i:nth-child(3n + 2) { --w: 4.6em; }
-.pm-mini.m29 .rows i:nth-child(4n) { --w: 7.4em; }
-.pm-mini.m29 .rows i.on { --w: 5.4em; }
-.pm-mini.m29 .rows i.on::before { animation: pm-m29line var(--dur) linear infinite; }
-.pm-mini.m29 .rows i b {
+.pm-mini.mini-type-to-select .rows i:nth-child(3n + 1) { --w: 6.2em; }
+.pm-mini.mini-type-to-select .rows i:nth-child(3n + 2) { --w: 4.6em; }
+.pm-mini.mini-type-to-select .rows i:nth-child(4n) { --w: 7.4em; }
+.pm-mini.mini-type-to-select .rows i.on { --w: 5.4em; }
+.pm-mini.mini-type-to-select .rows i.on::before { animation: pm-type-to-select-line var(--dur) linear infinite; }
+.pm-mini.mini-type-to-select .rows i b {
   left: 1em;
   top: 0.74em;
   width: 2.2em;
@@ -61,10 +61,10 @@
   background: var(--card-c);
   opacity: 0;
 }
-.pm-mini.m29 .rows i.p1 b { width: 0.9em; animation: pm-m29p1 var(--dur) linear infinite; }
-.pm-mini.m29 .rows i.p2 b { width: 1.55em; animation: pm-m29p2 var(--dur) linear infinite; }
-.pm-mini.m29 .rows i.on b { animation: pm-m29pre var(--dur) linear infinite; }
-.pm-mini.m29 .k {
+.pm-mini.mini-type-to-select .rows i.p1 b { width: 0.9em; animation: pm-type-to-select-p1 var(--dur) linear infinite; }
+.pm-mini.mini-type-to-select .rows i.p2 b { width: 1.55em; animation: pm-type-to-select-p2 var(--dur) linear infinite; }
+.pm-mini.mini-type-to-select .rows i.on b { animation: pm-type-to-select-pre var(--dur) linear infinite; }
+.pm-mini.mini-type-to-select .k {
   top: 16.8em;
   width: 2.5em;
   height: 2.5em;
@@ -75,7 +75,7 @@
     0 0.2em 0 #c9d1db,
     0 0.36em 0.7em rgba(24, 39, 62, 0.12);
 }
-.pm-mini.m29 .k::before {
+.pm-mini.mini-type-to-select .k::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -86,67 +86,67 @@
   -webkit-mask: var(--glyph) center / contain no-repeat;
   mask: var(--glyph) center / contain no-repeat;
 }
-.pm-mini.m29 .k1 {
+.pm-mini.mini-type-to-select .k1 {
   left: 4.35em;
   --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 8v13M8 12.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0'/%3E%3C/svg%3E");
-  animation: pm-m29k1 var(--dur) linear infinite;
+  animation: pm-type-to-select-k1 var(--dur) linear infinite;
 }
-.pm-mini.m29 .k2 {
+.pm-mini.mini-type-to-select .k2 {
   left: 7.65em;
   --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.5 12.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0'/%3E%3C/svg%3E");
-  animation: pm-m29k2 var(--dur) linear infinite;
+  animation: pm-type-to-select-k2 var(--dur) linear infinite;
 }
-.pm-mini.m29 .k3 {
+.pm-mini.mini-type-to-select .k3 {
   left: 10.95em;
   --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 8v9M9.5 12.5a4.5 4.5 0 0 1 6-4.2'/%3E%3C/svg%3E");
-  animation: pm-m29k3 var(--dur) linear infinite;
+  animation: pm-type-to-select-k3 var(--dur) linear infinite;
 }
-@keyframes pm-m29pop {
+@keyframes pm-type-to-select-pop {
   0%, 88% { opacity: 1; }
   92%, 96% { opacity: 0; }
   100% { opacity: 1; }
 }
-@keyframes pm-m29hl {
+@keyframes pm-type-to-select-hl {
   0%, 14.9% { transform: none; }
   15%, 93.9% { transform: translateY(3.8em); }
   94%, 100% { transform: none; }
 }
-@keyframes pm-m29rows {
+@keyframes pm-type-to-select-rows {
   0%, 14.9% { transform: none; }
   15%, 24.9% { transform: translateY(-11.4em); }
   25%, 34.9% { transform: translateY(-15.2em); }
   35%, 93.9% { transform: translateY(-17.1em); }
   94%, 100% { transform: none; }
 }
-@keyframes pm-m29line {
+@keyframes pm-type-to-select-line {
   0%, 34.9% { background-color: var(--mini-muted); }
   35%, 93.9% { background-color: var(--mini-ink); }
   94%, 100% { background-color: var(--mini-muted); }
 }
-@keyframes pm-m29p1 {
+@keyframes pm-type-to-select-p1 {
   0%, 14.9% { opacity: 0; }
   15%, 24.9% { opacity: 1; }
   25%, 100% { opacity: 0; }
 }
-@keyframes pm-m29p2 {
+@keyframes pm-type-to-select-p2 {
   0%, 24.9% { opacity: 0; }
   25%, 34.9% { opacity: 1; }
   35%, 100% { opacity: 0; }
 }
-@keyframes pm-m29pre {
+@keyframes pm-type-to-select-pre {
   0%, 34.9% { opacity: 0; }
   35%, 93.9% { opacity: 1; }
   94%, 100% { opacity: 0; }
 }
-@keyframes pm-m29k1 {
+@keyframes pm-type-to-select-k1 {
   0%, 13%, 19%, 100% { transform: none; background-color: #fff; color: var(--mini-ink); }
   14%, 18% { transform: translateY(0.16em); background-color: var(--card-c); color: #fff; }
 }
-@keyframes pm-m29k2 {
+@keyframes pm-type-to-select-k2 {
   0%, 23%, 29%, 100% { transform: none; background-color: #fff; color: var(--mini-ink); }
   24%, 28% { transform: translateY(0.16em); background-color: var(--card-c); color: #fff; }
 }
-@keyframes pm-m29k3 {
+@keyframes pm-type-to-select-k3 {
   0%, 33%, 39%, 100% { transform: none; background-color: #fff; color: var(--mini-ink); }
   34%, 38% { transform: translateY(0.16em); background-color: var(--card-c); color: #fff; }
 }

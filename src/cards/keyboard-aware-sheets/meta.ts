@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'keyboard-aware-sheets',
   title: 'Keyboard-aware sheets',
   category: 'Forms',
+  group: 'Dialogs, menus and popovers',
   colour: '#b2bf22',
   cardSummary:
     'A bottom sheet with a text field rises with the phone keyboard, so the field and its button stay in view.',

@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'patient-validation',
   title: 'Patient validation',
   category: 'Forms',
+  group: 'Forms and fields',
   colour: '#b5673a',
   cardSummary: 'A field waits until you have finished before it says you are wrong.',
   description:

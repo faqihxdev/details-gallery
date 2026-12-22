@@ -1,10 +1,10 @@
 /* Anchored motion */
-.pm-mini.m10 { --dur: 5.4s; }
-.pm-mini.m10 .scr { left: 1.5em; top: 2.2em; width: 14.8em; height: 15.8em; }
-.pm-mini.m10 .scr i { left: 1.1em; height: 0.45em; border-radius: 0.23em; background: var(--mini-muted); }
-.pm-mini.m10 .scr .l1 { top: 1.5em; width: 5.2em; }
-.pm-mini.m10 .scr .l2 { top: 2.7em; width: 8.4em; background: var(--mini-line); }
-.pm-mini.m10 .btn {
+.pm-mini.mini-anchored-motion { --dur: 5.4s; }
+.pm-mini.mini-anchored-motion .scr { left: 1.5em; top: 2.2em; width: 14.8em; height: 15.8em; }
+.pm-mini.mini-anchored-motion .scr i { left: 1.1em; height: 0.45em; border-radius: 0.23em; background: var(--mini-muted); }
+.pm-mini.mini-anchored-motion .scr .l1 { top: 1.5em; width: 5.2em; }
+.pm-mini.mini-anchored-motion .scr .l2 { top: 2.7em; width: 8.4em; background: var(--mini-line); }
+.pm-mini.mini-anchored-motion .btn {
   position: absolute;
   left: 11em;
   top: 14.1em;
@@ -12,9 +12,9 @@
   height: 2.6em;
   border-radius: 0.6em;
   background: var(--card-c);
-  animation: pm-m10btn var(--dur) linear infinite;
+  animation: pm-anchored-motion-btn var(--dur) linear infinite;
 }
-.pm-mini.m10 .btn::before {
+.pm-mini.mini-anchored-motion .btn::before {
   content: "";
   position: absolute;
   left: 1.1em;
@@ -24,20 +24,20 @@
   border-radius: 0.22em;
   background: #fff;
 }
-.pm-mini.m10 .pop {
+.pm-mini.mini-anchored-motion .pop {
   left: 6.6em;
   top: 5.6em;
   width: 8.6em;
   height: 7.9em;
   z-index: 2;
   transform-origin: 100% 100%;
-  animation: pm-m10pop var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: pm-anchored-motion-pop var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
-.pm-mini.m10 .pop i { left: 0.9em; height: 0.45em; border-radius: 0.23em; background: #5d6a79; }
-.pm-mini.m10 .pop i:nth-child(1) { top: 1.5em; width: 5.2em; }
-.pm-mini.m10 .pop i:nth-child(2) { top: 3.7em; width: 4em; }
-.pm-mini.m10 .pop i:nth-child(3) { top: 5.9em; width: 5.8em; }
-.pm-mini.m10 .dot {
+.pm-mini.mini-anchored-motion .pop i { left: 0.9em; height: 0.45em; border-radius: 0.23em; background: #5d6a79; }
+.pm-mini.mini-anchored-motion .pop i:nth-child(1) { top: 1.5em; width: 5.2em; }
+.pm-mini.mini-anchored-motion .pop i:nth-child(2) { top: 3.7em; width: 4em; }
+.pm-mini.mini-anchored-motion .pop i:nth-child(3) { top: 5.9em; width: 5.8em; }
+.pm-mini.mini-anchored-motion .dot {
   left: 14.75em;
   top: 13.05em;
   width: 0.9em;
@@ -46,27 +46,27 @@
   border-radius: 50%;
   background: var(--card-c);
   box-shadow: 0 0 0 0.2em #fff, 0 0 0 0.3em var(--card-c);
-  animation: pm-m10dot var(--dur) linear infinite;
+  animation: pm-anchored-motion-dot var(--dur) linear infinite;
 }
-.pm-mini.m10 .cur { animation: pm-m10cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
-@keyframes pm-m10pop {
+.pm-mini.mini-anchored-motion .cur { animation: pm-anchored-motion-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+@keyframes pm-anchored-motion-pop {
   0%, 20% { transform: scale(0.2); opacity: 0; }
   30%, 68% { transform: scale(1); opacity: 1; }
   76%, 100% { transform: scale(0.2); opacity: 0; }
 }
-@keyframes pm-m10dot {
+@keyframes pm-anchored-motion-dot {
   0%, 18% { transform: scale(0.4); opacity: 0; }
   22%, 72% { transform: scale(1); opacity: 1; }
   78%, 100% { transform: scale(0.4); opacity: 0; }
 }
-@keyframes pm-m10btn {
+@keyframes pm-anchored-motion-btn {
   0%, 17% { transform: none; }
   19% { transform: scale(0.93); }
   22%, 65% { transform: none; }
   67% { transform: scale(0.93); }
   70%, 100% { transform: none; }
 }
-@keyframes pm-m10cur {
+@keyframes pm-anchored-motion-cur {
   0%, 6% { transform: translate(5em, 17.2em); }
   16%, 86% { transform: translate(12.6em, 15.1em); }
   97%, 100% { transform: translate(5em, 17.2em); }

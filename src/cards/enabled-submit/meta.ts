@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'enabled-submit',
   title: 'Enabled submit',
   category: 'Actions',
+  group: 'Forms and fields',
   colour: '#c92a2a',
   cardSummary: 'A submit button that always works, and says what is missing when something is.',
   description:

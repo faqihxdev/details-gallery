@@ -1,0 +1,2 @@
+export const mini =
+  '<div class="sur ph"><i class="vw"><i class="hd"></i><i class="pic"><i class="tram"></i></i><i class="cm c1"></i><i class="cm c2"></i><i class="shd"></i><i class="sh"><i class="hdl"></i><i class="tt"></i><i class="fl"><i class="ch ca"></i><i class="ch cb"></i><i class="ch cc"></i><i class="caret"></i></i><b class="po"></b></i></i><i class="kb"><i class="row r1"></i><i class="row r2"></i><i class="row r3"></i><i class="sp"></i></i><i class="nt"></i></div>';

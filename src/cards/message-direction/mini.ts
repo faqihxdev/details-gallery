@@ -1,0 +1,2 @@
+export const mini =
+  '<div class="sur chat"><i class="hd"></i><i class="nt"></i><i class="dv dv1"></i><i class="bb b1"><b class="ln"></b></i><i class="bb b2"><b class="ln"></b><b class="ex"><svg viewBox="0 0 8 16"><path d="M4 2.6v7.2M4 13.4v.1"/></svg></b></i><i class="bb b3"><b class="nm"></b><b class="ln"></b><b class="ex"><svg viewBox="0 0 8 16"><path d="M4 2.6v7.2M4 13.4v.1"/></svg></b></i><i class="dv dv2"></i><i class="fld"><b class="k k1"></b><b class="k k2"></b><b class="k k3"></b><b class="caret"></b></i><i class="snd"></i></div>';

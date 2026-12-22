@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'soft-limits',
   title: 'Soft limits',
   category: 'Forms',
+  group: 'Forms and fields',
   colour: '#6a8a1f',
   cardSummary: 'A field over its limit keeps the whole paste, marks what is over and counts down, instead of cutting it silently.',
   description:

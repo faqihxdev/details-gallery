@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'room-for-errors',
   title: 'Room for errors',
   category: 'Forms',
+  group: 'Forms and fields',
   colour: '#12b00c',
   cardSummary: 'An error that appears as you leave a field does not push the button from under your click.',
   description:

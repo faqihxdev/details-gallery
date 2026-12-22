@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'back-closes-previews',
   title: 'Back closes previews',
   category: 'Navigation',
+  group: 'Dialogs, menus and popovers',
   colour: '#8529c2',
   cardSummary: 'Back closes a full-screen photo, instead of leaving the album underneath it.',
   description:

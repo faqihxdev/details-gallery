@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'hoverable-popovers',
   title: 'Hoverable popovers',
   category: 'Controls',
+  group: 'Dialogs, menus and popovers',
   colour: '#b03fd0',
   cardSummary: 'A popup opened by hover stays open while the pointer moves onto it, and Escape closes it.',
   description:

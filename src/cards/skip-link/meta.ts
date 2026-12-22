@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'skip-link',
   title: 'Skip link',
   category: 'Navigation',
+  group: 'Pages, lists and search',
   colour: '#22d3c5',
   cardSummary: 'The first Tab on a page offers Skip to content, so keyboard users do not walk the whole header and menu on every page.',
   description:

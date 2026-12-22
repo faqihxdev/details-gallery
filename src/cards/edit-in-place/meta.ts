@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'edit-in-place',
   title: 'Edit in place',
   category: 'Navigation',
+  group: 'Forms and fields',
   colour: '#a2453d',
   cardSummary: 'A review screen lets you fix one answer where it is, instead of sending you back through the steps.',
   description:

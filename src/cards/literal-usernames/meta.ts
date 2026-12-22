@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'literal-usernames',
   title: 'Literal usernames',
   category: 'Forms',
+  group: 'Forms and fields',
   colour: '#2b9a3e',
   cardSummary:
     'A username field tells the phone keyboard not to capitalise or correct it, so jdoe is sent as jdoe and not as Joe.',

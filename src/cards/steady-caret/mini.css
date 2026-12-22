@@ -1,9 +1,9 @@
 /* Steady caret */
-.pm-mini.m24 { --dur: 6s; }
-.pm-mini.m24 .lab { left: 2.2em; top: 4.7em; width: 5.4em; height: 0.5em; border-radius: 0.25em; background: #8a96a4; }
-.pm-mini.m24 .fld { left: 1.9em; top: 6em; width: 14em; height: 3.9em; }
-.pm-mini.m24 .txt { position: absolute; left: 1.3em; top: 1.35em; width: 6em; height: 1.2em; }
-.pm-mini.m24 .g {
+.pm-mini.mini-steady-caret { --dur: 6s; }
+.pm-mini.mini-steady-caret .lab { left: 2.2em; top: 4.7em; width: 5.4em; height: 0.5em; border-radius: 0.25em; background: #8a96a4; }
+.pm-mini.mini-steady-caret .fld { left: 1.9em; top: 6em; width: 14em; height: 3.9em; }
+.pm-mini.mini-steady-caret .txt { position: absolute; left: 1.3em; top: 1.35em; width: 6em; height: 1.2em; }
+.pm-mini.mini-steady-caret .g {
   left: 0;
   top: 0;
   width: 0.62em;
@@ -11,16 +11,16 @@
   border-radius: 0.2em;
   background: var(--mini-ink);
 }
-.pm-mini.m24 .b { animation: pm-m24b var(--dur) cubic-bezier(0.3, 0.9, 0.3, 1) infinite; }
-.pm-mini.m24 .c { animation: pm-m24c var(--dur) cubic-bezier(0.3, 0.9, 0.3, 1) infinite; }
-.pm-mini.m24 .d { animation: pm-m24d var(--dur) cubic-bezier(0.3, 0.9, 0.3, 1) infinite; }
-.pm-mini.m24 .five { transform: translateX(2.14em); animation: pm-m24five var(--dur) ease-out infinite; }
-.pm-mini.m24 .seven {
+.pm-mini.mini-steady-caret .b { animation: pm-steady-caret-b var(--dur) cubic-bezier(0.3, 0.9, 0.3, 1) infinite; }
+.pm-mini.mini-steady-caret .c { animation: pm-steady-caret-c var(--dur) cubic-bezier(0.3, 0.9, 0.3, 1) infinite; }
+.pm-mini.mini-steady-caret .d { animation: pm-steady-caret-d var(--dur) cubic-bezier(0.3, 0.9, 0.3, 1) infinite; }
+.pm-mini.mini-steady-caret .five { transform: translateX(2.14em); animation: pm-steady-caret-five var(--dur) ease-out infinite; }
+.pm-mini.mini-steady-caret .seven {
   background: var(--card-c);
   transform: translateX(2.14em) scale(0);
-  animation: pm-m24seven var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+  animation: pm-steady-caret-seven var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
 }
-.pm-mini.m24 .cm {
+.pm-mini.mini-steady-caret .cm {
   left: 0;
   top: 0.92em;
   width: 0.2em;
@@ -28,23 +28,23 @@
   border-radius: 0.1em;
   background: var(--mini-ink);
   rotate: 14deg;
-  animation: pm-m24cm var(--dur) cubic-bezier(0.3, 0.9, 0.3, 1) infinite;
+  animation: pm-steady-caret-cm var(--dur) cubic-bezier(0.3, 0.9, 0.3, 1) infinite;
 }
-.pm-mini.m24 .caret {
+.pm-mini.mini-steady-caret .caret {
   left: 0;
   top: -0.15em;
   width: 0.13em;
   height: 1.5em;
   border-radius: 0.07em;
   background: var(--card-c);
-  animation: pm-m24caret var(--dur) cubic-bezier(0.3, 0.9, 0.3, 1) infinite;
+  animation: pm-steady-caret-caret var(--dur) cubic-bezier(0.3, 0.9, 0.3, 1) infinite;
 }
-.pm-mini.m24 .tag,
-.pm-mini.m24 .k b {
+.pm-mini.mini-steady-caret .tag,
+.pm-mini.mini-steady-caret .k b {
   -webkit-mask: var(--glyph) 0 0 / 100% 100% no-repeat;
   mask: var(--glyph) 0 0 / 100% 100% no-repeat;
 }
-.pm-mini.m24 .tag {
+.pm-mini.mini-steady-caret .tag {
   left: -0.3em;
   top: 1.95em;
   width: 0.73em;
@@ -52,71 +52,71 @@
   background: var(--card-c);
   --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 73 40'%3E%3Cpath d='M36.5 6 67 34H6Z' stroke='%23000' stroke-width='8' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
-.pm-mini.m24 .k { top: 12em; width: 3.4em; height: 3em; border-radius: 0.6em; }
-.pm-mini.m24 .k1 { left: 4.4em; animation: pm-m24k1 var(--dur) linear infinite; }
-.pm-mini.m24 .k7 { left: 10em; animation: pm-m24k7 var(--dur) linear infinite; }
-.pm-mini.m24 .k b { left: 1.05em; top: 0.95em; width: 1.3em; height: 1.1em; }
-.pm-mini.m24 .k1 b {
+.pm-mini.mini-steady-caret .k { top: 12em; width: 3.4em; height: 3em; border-radius: 0.6em; }
+.pm-mini.mini-steady-caret .k1 { left: 4.4em; animation: pm-steady-caret-k1 var(--dur) linear infinite; }
+.pm-mini.mini-steady-caret .k7 { left: 10em; animation: pm-steady-caret-k7 var(--dur) linear infinite; }
+.pm-mini.mini-steady-caret .k b { left: 1.05em; top: 0.95em; width: 1.3em; height: 1.1em; }
+.pm-mini.mini-steady-caret .k1 b {
   background: var(--mini-ink);
   --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cpath d='M1.8 11 9.4 1.8H24.2V20.2H9.4Z' stroke='%23000' stroke-width='3.2' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
-.pm-mini.m24 .k7 b {
+.pm-mini.mini-steady-caret .k7 b {
   left: 1.2em;
   width: 1em;
   background: var(--card-c);
   --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22' fill='none' stroke='%23000' stroke-width='4.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.4 2.4H17.6L8.4 19.6'/%3E%3C/svg%3E");
 }
-.pm-mini.m24 .cur { animation: pm-m24cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+.pm-mini.mini-steady-caret .cur { animation: pm-steady-caret-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
 
 /* 12,5|00, Backspace: 1,2|00, then 7: 12,7|00. The caret rides with the digit before it. */
-@keyframes pm-m24b {
+@keyframes pm-steady-caret-b {
   0%, 28% { transform: translateX(0.86em); }
   34%, 50% { transform: translateX(1.28em); }
   56%, 100% { transform: translateX(0.86em); }
 }
-@keyframes pm-m24cm {
+@keyframes pm-steady-caret-cm {
   0%, 28% { transform: translateX(1.62em); }
   34%, 50% { transform: translateX(0.76em); }
   56%, 100% { transform: translateX(1.62em); }
 }
-@keyframes pm-m24c {
+@keyframes pm-steady-caret-c {
   0%, 28% { transform: translateX(3em); }
   34%, 50% { transform: translateX(2.14em); }
   56%, 100% { transform: translateX(3em); }
 }
-@keyframes pm-m24d {
+@keyframes pm-steady-caret-d {
   0%, 28% { transform: translateX(3.86em); }
   34%, 50% { transform: translateX(3em); }
   56%, 100% { transform: translateX(3.86em); }
 }
-@keyframes pm-m24five {
+@keyframes pm-steady-caret-five {
   0%, 27% { opacity: 1; transform: translateX(2.14em) scale(1); }
   31%, 92% { opacity: 0; transform: translateX(2.14em) scale(0.3); }
   98%, 100% { opacity: 1; transform: translateX(2.14em) scale(1); }
 }
-@keyframes pm-m24seven {
+@keyframes pm-steady-caret-seven {
   0%, 50% { opacity: 0; transform: translateX(2.14em) scale(0); }
   55%, 90% { opacity: 1; transform: translateX(2.14em) scale(1); }
   95%, 100% { opacity: 0; transform: translateX(2.14em) scale(0.3); }
 }
-@keyframes pm-m24caret {
+@keyframes pm-steady-caret-caret {
   0%, 8% { opacity: 0; transform: translateX(2.81em); }
   9%, 28% { opacity: 1; transform: translateX(2.81em); }
   34%, 50% { opacity: 1; transform: translateX(1.95em); }
   56%, 90% { opacity: 1; transform: translateX(2.81em); }
   95%, 100% { opacity: 0; transform: translateX(2.81em); }
 }
-@keyframes pm-m24k1 {
+@keyframes pm-steady-caret-k1 {
   0%, 26% { transform: none; background-color: #fff; }
   28% { transform: scale(0.9); background-color: color-mix(in srgb, var(--card-c) 16%, #fff); }
   32%, 100% { transform: none; background-color: #fff; }
 }
-@keyframes pm-m24k7 {
+@keyframes pm-steady-caret-k7 {
   0%, 48% { transform: none; background-color: #fff; }
   50% { transform: scale(0.9); background-color: color-mix(in srgb, var(--card-c) 16%, #fff); }
   54%, 100% { transform: none; background-color: #fff; }
 }
-@keyframes pm-m24cur {
+@keyframes pm-steady-caret-cur {
   0%, 2% { transform: translate(12.4em, 16.6em); }
   7% { transform: translate(5.95em, 7.75em); }
   8% { transform: translate(5.95em, 7.75em) scale(0.86); }

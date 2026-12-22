@@ -16,7 +16,7 @@ interface Props {
 const { slug } = Astro.props;
 const card = getCard(slug);
 if (!card) {
-  throw new Error(`Unknown card slug: ${slug}`);
+  throw new Error(`"${slug}" is not in the deck. Place it in RANKING in src/cards/deck.ts.`);
 }
 
 const cardTheme = getCardTheme(card);

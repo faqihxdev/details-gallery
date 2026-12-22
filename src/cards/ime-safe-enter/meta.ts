@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'ime-safe-enter',
   title: 'IME-safe Enter',
   category: 'Actions',
+  group: 'Forms and fields',
   colour: '#5c7cfa',
   cardSummary: 'The Enter that confirms a word in a Japanese, Chinese or Korean keyboard never sends the message.',
   description:

@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'thumb-reach',
   title: 'Thumb reach',
   category: 'Actions',
+  group: 'Buttons and actions',
   colour: '#00699e',
   cardSummary: 'On a phone, the main action sits low on the screen, where the thumb of the hand holding it already reaches.',
   description:

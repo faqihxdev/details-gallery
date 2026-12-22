@@ -1,10 +1,10 @@
 import { RANKED } from '@/cards/deck';
-import { ACCESS, DOC_SECTIONS, PAGES, SKILL_GROUPS } from './site';
+import { SKILL_GROUPS } from '@/cards/types';
+import { ACCESS, DOC_SECTIONS, PAGES } from './site';
 
 /** /SKILL.md: every card and the Access floor, as a skill a coding agent can install. */
 export function skillMarkdown(site: URL): string {
   const url = (path: string) => new URL(path, site).href;
-  const rank = (slug: string) => RANKED.findIndex((card) => card.slug === slug);
   const lines: string[] = [
     '---',
     'name: ui-details',
@@ -23,9 +23,8 @@ export function skillMarkdown(site: URL): string {
   ];
 
   for (const group of SKILL_GROUPS) {
-    lines.push('', `## ${group.title}`, '');
-    for (const slug of [...group.slugs].sort((a, b) => rank(a) - rank(b))) {
-      const card = RANKED[rank(slug)];
+    lines.push('', `## ${group}`, '');
+    for (const card of RANKED.filter((item) => item.group === group)) {
       lines.push(`- **[${card.title}](${url(`/details/${card.slug}`)})**: ${card.doRule} _Don’t:_ ${card.dontRule}`);
     }
   }

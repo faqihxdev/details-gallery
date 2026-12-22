@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'anchored-motion',
   title: 'Anchored motion',
   category: 'Motion',
+  group: 'Motion',
   colour: '#d43fd9',
   cardSummary: 'A menu grows out of the button that opened it, and shrinks back into it.',
   description:

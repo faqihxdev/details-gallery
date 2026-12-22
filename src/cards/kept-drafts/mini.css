@@ -1,8 +1,8 @@
 /* Kept drafts */
-.pm-mini.m20 { --dur: 6.6s; --still: 0.8; }
-.pm-mini.m20 .win { left: 1.3em; top: 2.4em; width: 15.2em; height: 15.4em; }
-.pm-mini.m20 .tabs { left: 0.6em; top: 0.6em; width: 14em; height: 2.6em; border-radius: 0.55em; background: #eef2f6; }
-.pm-mini.m20 .hl {
+.pm-mini.mini-kept-drafts { --dur: 6.6s; --still: 0.8; }
+.pm-mini.mini-kept-drafts .win { left: 1.3em; top: 2.4em; width: 15.2em; height: 15.4em; }
+.pm-mini.mini-kept-drafts .tabs { left: 0.6em; top: 0.6em; width: 14em; height: 2.6em; border-radius: 0.55em; background: #eef2f6; }
+.pm-mini.mini-kept-drafts .hl {
   left: 0.8em;
   top: 0.8em;
   width: 4.4em;
@@ -10,22 +10,22 @@
   border-radius: 0.45em;
   background: #fff;
   box-shadow: 0 0 0 0.07em var(--mini-line);
-  animation: pm-m20hl var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: pm-kept-drafts-hl var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
-.pm-mini.m20 .tl { top: 1.68em; height: 0.45em; border-radius: 0.23em; background: #a7b2bf; }
-.pm-mini.m20 .t1 { left: 1.7em; width: 2.2em; animation: pm-m20t1 var(--dur) linear infinite; }
-.pm-mini.m20 .t2 { left: 6.3em; width: 2.6em; animation: pm-m20t2 var(--dur) linear infinite; }
-.pm-mini.m20 .t3 { left: 10.9em; width: 2em; }
-.pm-mini.m20 .dot {
+.pm-mini.mini-kept-drafts .tl { top: 1.68em; height: 0.45em; border-radius: 0.23em; background: #a7b2bf; }
+.pm-mini.mini-kept-drafts .t1 { left: 1.7em; width: 2.2em; animation: pm-kept-drafts-t1 var(--dur) linear infinite; }
+.pm-mini.mini-kept-drafts .t2 { left: 6.3em; width: 2.6em; animation: pm-kept-drafts-t2 var(--dur) linear infinite; }
+.pm-mini.mini-kept-drafts .t3 { left: 10.9em; width: 2em; }
+.pm-mini.mini-kept-drafts .dot {
   left: 4.25em;
   top: 1.45em;
   width: 0.9em;
   height: 0.9em;
   border-radius: 50%;
   background: var(--card-c);
-  animation: pm-m20dot var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+  animation: pm-kept-drafts-dot var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
 }
-.pm-mini.m20 .msg {
+.pm-mini.mini-kept-drafts .msg {
   left: 0.8em;
   top: 4.2em;
   width: 8.6em;
@@ -33,9 +33,9 @@
   border-radius: 0.9em 0.9em 0.9em 0.3em;
   background: #fff;
   box-shadow: 0 0 0 0.07em var(--mini-line);
-  animation: pm-m20msg var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: pm-kept-drafts-msg var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
-.pm-mini.m20 .msg::after {
+.pm-mini.mini-kept-drafts .msg::after {
   content: "";
   position: absolute;
   left: 0.7em;
@@ -45,7 +45,7 @@
   border-radius: 0.23em;
   background: var(--mini-muted);
 }
-.pm-mini.m20 .fld {
+.pm-mini.mini-kept-drafts .fld {
   left: 0.6em;
   top: 8.8em;
   width: 14em;
@@ -53,9 +53,9 @@
   border-radius: 0.6em;
   background: #eef2f6;
   overflow: hidden;
-  animation: pm-m20fld var(--dur) linear infinite;
+  animation: pm-kept-drafts-fld var(--dur) linear infinite;
 }
-.pm-mini.m20 .txt {
+.pm-mini.mini-kept-drafts .txt {
   left: 0.8em;
   top: 1.4em;
   width: 9.6em;
@@ -63,17 +63,17 @@
   background: var(--mini-ink);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 60' preserveAspectRatio='none'%3E%3Crect width='56' height='60' rx='14'/%3E%3C/svg%3E") 0 0 / 0.88em 100% repeat-x;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 60' preserveAspectRatio='none'%3E%3Crect width='56' height='60' rx='14'/%3E%3C/svg%3E") 0 0 / 0.88em 100% repeat-x;
-  animation: pm-m20txt var(--dur) linear infinite;
+  animation: pm-kept-drafts-txt var(--dur) linear infinite;
 }
-.pm-mini.m20 .cover {
+.pm-mini.mini-kept-drafts .cover {
   left: 0.7em;
   top: 0.6em;
   width: 12.4em;
   height: 2.2em;
   background: #eef2f6;
-  animation: pm-m20type var(--dur) steps(11, jump-none) infinite;
+  animation: pm-kept-drafts-type var(--dur) steps(11, jump-none) infinite;
 }
-.pm-mini.m20 .caret {
+.pm-mini.mini-kept-drafts .caret {
   left: 0.76em;
   top: 0.7em;
   width: 0.14em;
@@ -81,19 +81,19 @@
   border-radius: 999px;
   background: var(--card-c);
   animation:
-    pm-m20type var(--dur) steps(11, jump-none) infinite,
-    pm-m20caret var(--dur) linear infinite;
+    pm-kept-drafts-type var(--dur) steps(11, jump-none) infinite,
+    pm-kept-drafts-caret var(--dur) linear infinite;
 }
-.pm-mini.m20 .ok {
+.pm-mini.mini-kept-drafts .ok {
   left: 0.8em;
   top: 13.15em;
   width: 1.2em;
   height: 1.2em;
   border-radius: 50%;
   background: var(--card-c);
-  animation: pm-m20ok var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+  animation: pm-kept-drafts-ok var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
 }
-.pm-mini.m20 .ok::before {
+.pm-mini.mini-kept-drafts .ok::before {
   content: "";
   position: absolute;
   left: 0.44em;
@@ -104,7 +104,7 @@
   border-width: 0 0.15em 0.15em 0;
   transform: rotate(45deg);
 }
-.pm-mini.m20 .ok::after {
+.pm-mini.mini-kept-drafts .ok::after {
   content: "";
   position: absolute;
   left: 1.6em;
@@ -114,64 +114,64 @@
   border-radius: 0.23em;
   background: var(--card-c);
 }
-.pm-mini.m20 .send { left: 10.6em; top: 12.9em; width: 4em; height: 1.8em; border-radius: 0.5em; background: var(--card-c); }
-.pm-mini.m20 .cur { animation: pm-m20cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
-@keyframes pm-m20hl {
+.pm-mini.mini-kept-drafts .send { left: 10.6em; top: 12.9em; width: 4em; height: 1.8em; border-radius: 0.5em; background: var(--card-c); }
+.pm-mini.mini-kept-drafts .cur { animation: pm-kept-drafts-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+@keyframes pm-kept-drafts-hl {
   0%, 42% { transform: translateX(0); }
   46%, 72% { transform: translateX(4.6em); }
   76%, 100% { transform: translateX(0); }
 }
-@keyframes pm-m20t1 {
+@keyframes pm-kept-drafts-t1 {
   0%, 42% { background-color: var(--mini-ink); }
   43%, 72% { background-color: #a7b2bf; }
   73%, 100% { background-color: var(--mini-ink); }
 }
-@keyframes pm-m20t2 {
+@keyframes pm-kept-drafts-t2 {
   0%, 42% { background-color: #a7b2bf; }
   43%, 72% { background-color: var(--mini-ink); }
   73%, 100% { background-color: #a7b2bf; }
 }
-@keyframes pm-m20dot {
+@keyframes pm-kept-drafts-dot {
   0%, 43% { transform: scale(0); }
   48%, 72% { transform: scale(1); }
   75%, 100% { transform: scale(0); }
 }
-@keyframes pm-m20msg {
+@keyframes pm-kept-drafts-msg {
   0%, 42% { width: 8.6em; }
   46%, 72% { width: 6.4em; }
   76%, 100% { width: 8.6em; }
 }
-@keyframes pm-m20fld {
+@keyframes pm-kept-drafts-fld {
   0%, 5% { box-shadow: none; }
   7%, 42% { box-shadow: 0 0 0 0.14em var(--card-c); }
   43%, 73% { box-shadow: none; }
   74%, 92% { box-shadow: 0 0 0 0.14em var(--card-c); }
   94%, 100% { box-shadow: none; }
 }
-@keyframes pm-m20type {
+@keyframes pm-kept-drafts-type {
   0%, 8% { transform: translateX(0); }
   34%, 95% { transform: translateX(9.6em); }
   100% { transform: translateX(0); }
 }
-@keyframes pm-m20txt {
+@keyframes pm-kept-drafts-txt {
   0%, 42% { opacity: 1; }
   43%, 72% { opacity: 0; }
   73%, 91% { opacity: 1; }
   94%, 100% { opacity: 0; }
 }
-@keyframes pm-m20caret {
+@keyframes pm-kept-drafts-caret {
   0%, 6% { opacity: 0; }
   7%, 42% { opacity: 1; }
   43%, 73% { opacity: 0; }
   74%, 92% { opacity: 1; }
   93%, 100% { opacity: 0; }
 }
-@keyframes pm-m20ok {
+@keyframes pm-kept-drafts-ok {
   0%, 73% { transform: scale(0.4); opacity: 0; }
   78%, 91% { transform: scale(1); opacity: 1; }
   95%, 100% { transform: scale(0.4); opacity: 0; }
 }
-@keyframes pm-m20cur {
+@keyframes pm-kept-drafts-cur {
   0%, 1% { transform: translate(10.6em, 16.4em); }
   5% { transform: translate(13.4em, 12.4em); }
   6% { transform: translate(13.4em, 12.4em) scale(0.86); }

@@ -1,8 +1,8 @@
 /* Literal usernames: jdoe typed twice on a phone keyboard. The first time Shift is on, the j becomes
    a capital and Go corrects the word, dropping a letter, and the sign-in fails. The second time
    nothing changes it, and the sign-in goes through. */
-.pm-mini.m38 { --dur: 7s; --still: 0.85; }
-.pm-mini.m38 .lab {
+.pm-mini.mini-literal-usernames { --dur: 7s; --still: 0.85; }
+.pm-mini.mini-literal-usernames .lab {
   left: 2em;
   top: 2.9em;
   width: 4.4em;
@@ -10,14 +10,14 @@
   border-radius: 999px;
   background: #8a96a4;
 }
-.pm-mini.m38 .fld {
+.pm-mini.mini-literal-usernames .fld {
   left: 1.9em;
   top: 3.9em;
   width: 14em;
   height: 2.9em;
-  animation: pm-m38ring var(--dur) linear infinite;
+  animation: pm-literal-usernames-ring var(--dur) linear infinite;
 }
-.pm-mini.m38 .c {
+.pm-mini.mini-literal-usernames .c {
   top: 1.12em;
   width: 0.68em;
   height: 0.78em;
@@ -25,20 +25,20 @@
   background: var(--mini-ink);
   opacity: 0;
 }
-.pm-mini.m38 .c1 { left: 1em; animation: pm-m38c1 var(--dur) linear infinite; }
-.pm-mini.m38 .c2 { left: 1.9em; animation: pm-m38c2 var(--dur) ease-out infinite; }
-.pm-mini.m38 .c3 { left: 2.8em; animation: pm-m38c3 var(--dur) ease-out infinite; }
-.pm-mini.m38 .c4 { left: 3.7em; animation: pm-m38c4 var(--dur) ease-out infinite; }
-.pm-mini.m38 .caret {
+.pm-mini.mini-literal-usernames .c1 { left: 1em; animation: pm-literal-usernames-c1 var(--dur) linear infinite; }
+.pm-mini.mini-literal-usernames .c2 { left: 1.9em; animation: pm-literal-usernames-c2 var(--dur) ease-out infinite; }
+.pm-mini.mini-literal-usernames .c3 { left: 2.8em; animation: pm-literal-usernames-c3 var(--dur) ease-out infinite; }
+.pm-mini.mini-literal-usernames .c4 { left: 3.7em; animation: pm-literal-usernames-c4 var(--dur) ease-out infinite; }
+.pm-mini.mini-literal-usernames .caret {
   left: 0.88em;
   top: 0.76em;
   width: 0.14em;
   height: 1.26em;
   border-radius: 999px;
   background: var(--card-c);
-  animation: pm-m38caret var(--dur) linear infinite;
+  animation: pm-literal-usernames-caret var(--dur) linear infinite;
 }
-.pm-mini.m38 .badge {
+.pm-mini.mini-literal-usernames .badge {
   right: 0.7em;
   top: 0.75em;
   width: 1.4em;
@@ -47,8 +47,8 @@
   color: #fff;
   opacity: 0;
 }
-.pm-mini.m38 .badge svg,
-.pm-mini.m38 .sh svg {
+.pm-mini.mini-literal-usernames .badge svg,
+.pm-mini.mini-literal-usernames .sh svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -59,9 +59,9 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.pm-mini.m38 .no { background: #8a96a4; animation: pm-m38no var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite; }
-.pm-mini.m38 .ok { background: var(--card-c); animation: pm-m38ok var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite; }
-.pm-mini.m38 .kb {
+.pm-mini.mini-literal-usernames .no { background: #8a96a4; animation: pm-literal-usernames-no var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite; }
+.pm-mini.mini-literal-usernames .ok { background: var(--card-c); animation: pm-literal-usernames-ok var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite; }
+.pm-mini.mini-literal-usernames .kb {
   left: 1.9em;
   top: 8.1em;
   width: 14em;
@@ -69,27 +69,27 @@
   background: #e9edf2;
 }
 /* A row of keys: one rounded key per 1.32 em, drawn by a mask. */
-.pm-mini.m38 .row {
+.pm-mini.mini-literal-usernames .row {
   height: 1.75em;
   background: #fff;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 175' preserveAspectRatio='none'%3E%3Crect width='112' height='175' rx='28'/%3E%3C/svg%3E") 0 0 / 1.32em 100% repeat-x;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 175' preserveAspectRatio='none'%3E%3Crect width='112' height='175' rx='28'/%3E%3C/svg%3E") 0 0 / 1.32em 100% repeat-x;
 }
-.pm-mini.m38 .r1 { left: 0.5em; top: 0.6em; width: 13em; }
-.pm-mini.m38 .r2 { left: 1.16em; top: 2.65em; width: 11.68em; }
-.pm-mini.m38 .r3 { left: 2.48em; top: 4.7em; width: 9.04em; }
-.pm-mini.m38 .key {
+.pm-mini.mini-literal-usernames .r1 { left: 0.5em; top: 0.6em; width: 13em; }
+.pm-mini.mini-literal-usernames .r2 { left: 1.16em; top: 2.65em; width: 11.68em; }
+.pm-mini.mini-literal-usernames .r3 { left: 2.48em; top: 4.7em; width: 9.04em; }
+.pm-mini.mini-literal-usernames .key {
   height: 1.75em;
   border-radius: 0.28em;
   background: #fff;
 }
-.pm-mini.m38 .sh { left: 0.5em; top: 4.7em; width: 1.78em; color: #8a96a4; animation: pm-m38sh var(--dur) linear infinite; }
-.pm-mini.m38 .sh svg { left: 0.39em; top: 0.375em; width: 1em; height: 1em; stroke-width: 1.6; }
-.pm-mini.m38 .bk { left: 11.72em; top: 4.7em; width: 1.78em; }
-.pm-mini.m38 .nb { left: 0.5em; top: 6.75em; width: 1.78em; }
-.pm-mini.m38 .sp { left: 2.48em; top: 6.75em; width: 9.04em; }
-.pm-mini.m38 .go { left: 11.72em; top: 6.75em; width: 1.78em; background: var(--card-c); animation: pm-m38go var(--dur) linear infinite; }
-.pm-mini.m38 .hit {
+.pm-mini.mini-literal-usernames .sh { left: 0.5em; top: 4.7em; width: 1.78em; color: #8a96a4; animation: pm-literal-usernames-sh var(--dur) linear infinite; }
+.pm-mini.mini-literal-usernames .sh svg { left: 0.39em; top: 0.375em; width: 1em; height: 1em; stroke-width: 1.6; }
+.pm-mini.mini-literal-usernames .bk { left: 11.72em; top: 4.7em; width: 1.78em; }
+.pm-mini.mini-literal-usernames .nb { left: 0.5em; top: 6.75em; width: 1.78em; }
+.pm-mini.mini-literal-usernames .sp { left: 2.48em; top: 6.75em; width: 9.04em; }
+.pm-mini.mini-literal-usernames .go { left: 11.72em; top: 6.75em; width: 1.78em; background: var(--card-c); animation: pm-literal-usernames-go var(--dur) linear infinite; }
+.pm-mini.mini-literal-usernames .hit {
   left: 0;
   top: 0;
   width: 1.12em;
@@ -98,11 +98,11 @@
   background: var(--card-c);
   opacity: 0;
   animation:
-    pm-m38at var(--dur) linear infinite,
-    pm-m38hit var(--dur) linear infinite;
+    pm-literal-usernames-at var(--dur) linear infinite,
+    pm-literal-usernames-hit var(--dur) linear infinite;
 }
 /* The keys j, d, o and e, where the lit key sits for each press. */
-@keyframes pm-m38at {
+@keyframes pm-literal-usernames-at {
   0%, 10% { transform: translate(9.08em, 2.65em); }
   10.01%, 14% { transform: translate(3.8em, 2.65em); }
   14.01%, 18% { transform: translate(11.06em, 0.6em); }
@@ -112,7 +112,7 @@
   60.01%, 64% { transform: translate(11.06em, 0.6em); }
   64.01%, 100% { transform: translate(3.14em, 0.6em); }
 }
-@keyframes pm-m38hit {
+@keyframes pm-literal-usernames-hit {
   0%, 6.9% { opacity: 0; }
   7%, 9.5% { opacity: 1; }
   9.6%, 10.9% { opacity: 0; }
@@ -132,12 +132,12 @@
   67.6%, 100% { opacity: 0; }
 }
 /* Shift is on while the field is empty the first time, so the j comes out a capital. */
-@keyframes pm-m38sh {
+@keyframes pm-literal-usernames-sh {
   0%, 6.9% { background: var(--mini-ink); color: #fff; }
   7%, 95.9% { background: #fff; color: #8a96a4; }
   96%, 100% { background: var(--mini-ink); color: #fff; }
 }
-@keyframes pm-m38c1 {
+@keyframes pm-literal-usernames-c1 {
   0%, 6.9% { opacity: 0; top: 0.7em; height: 1.2em; }
   7%, 45.9% { opacity: 1; top: 0.7em; height: 1.2em; }
   46%, 52.9% { opacity: 0; top: 1.12em; height: 0.78em; }
@@ -145,14 +145,14 @@
   96%, 100% { opacity: 0; top: 0.7em; height: 1.2em; }
 }
 /* Go corrects the word: the d goes, and the letters after it close up. */
-@keyframes pm-m38c2 {
+@keyframes pm-literal-usernames-c2 {
   0%, 10.9% { opacity: 0; transform: none; }
   11%, 27.9% { opacity: 1; transform: none; }
   29.5%, 56.9% { opacity: 0; transform: scale(0.2); }
   57%, 95.9% { opacity: 1; transform: none; }
   96%, 100% { opacity: 0; transform: none; }
 }
-@keyframes pm-m38c3 {
+@keyframes pm-literal-usernames-c3 {
   0%, 14.9% { opacity: 0; transform: none; }
   15%, 27.9% { opacity: 1; transform: none; }
   29.5%, 45.9% { opacity: 1; transform: translateX(-0.9em); }
@@ -160,7 +160,7 @@
   61%, 95.9% { opacity: 1; transform: none; }
   96%, 100% { opacity: 0; transform: none; }
 }
-@keyframes pm-m38c4 {
+@keyframes pm-literal-usernames-c4 {
   0%, 18.9% { opacity: 0; transform: none; }
   19%, 27.9% { opacity: 1; transform: none; }
   29.5%, 45.9% { opacity: 1; transform: translateX(-0.9em); }
@@ -168,7 +168,7 @@
   65%, 95.9% { opacity: 1; transform: none; }
   96%, 100% { opacity: 0; transform: none; }
 }
-@keyframes pm-m38caret {
+@keyframes pm-literal-usernames-caret {
   0%, 6.9% { opacity: 1; transform: none; }
   7%, 10.9% { opacity: 1; transform: translateX(0.9em); }
   11%, 14.9% { opacity: 1; transform: translateX(1.8em); }
@@ -183,24 +183,24 @@
   73%, 95.9% { opacity: 0; transform: translateX(3.6em); }
   96%, 100% { opacity: 1; transform: none; }
 }
-@keyframes pm-m38go {
+@keyframes pm-literal-usernames-go {
   0%, 26% { transform: none; }
   27% { transform: scale(0.88); }
   28.5%, 72% { transform: none; }
   73% { transform: scale(0.88); }
   74.5%, 100% { transform: none; }
 }
-@keyframes pm-m38no {
+@keyframes pm-literal-usernames-no {
   0%, 30% { opacity: 0; transform: scale(0.4); }
   33%, 44% { opacity: 1; transform: scale(1); }
   46%, 100% { opacity: 0; transform: scale(0.4); }
 }
-@keyframes pm-m38ok {
+@keyframes pm-literal-usernames-ok {
   0%, 74% { opacity: 0; transform: scale(0.4); }
   77%, 93% { opacity: 1; transform: scale(1); }
   95.5%, 100% { opacity: 0; transform: scale(0.4); }
 }
-@keyframes pm-m38ring {
+@keyframes pm-literal-usernames-ring {
   0%, 73.9% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
   74%, 94% { box-shadow: 0 0 0 0.14em var(--card-c), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
   96%, 100% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }

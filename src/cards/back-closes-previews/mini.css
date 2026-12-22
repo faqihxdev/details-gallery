@@ -1,6 +1,6 @@
 /* Back closes previews */
-.pm-mini.m41 { --dur: 6.4s; --still: 0.44; }
-.pm-mini.m41 .ph {
+.pm-mini.mini-back-closes-previews { --dur: 6.4s; --still: 0.44; }
+.pm-mini.mini-back-closes-previews .ph {
   left: 1.4em;
   top: 2.3em;
   width: 9.6em;
@@ -9,7 +9,7 @@
   background: #20252b;
   box-shadow: 0 0.5em 1.2em rgba(24, 39, 62, 0.22);
 }
-.pm-mini.m41 .scr {
+.pm-mini.mini-back-closes-previews .scr {
   left: 0.35em;
   top: 0.35em;
   width: 8.9em;
@@ -18,7 +18,7 @@
   border-radius: 1.15em;
   background: #fff;
 }
-.pm-mini.m41 .url {
+.pm-mini.mini-back-closes-previews .url {
   left: 0.6em;
   top: 0.6em;
   width: 7.7em;
@@ -26,21 +26,21 @@
   border-radius: 999px;
   background: #eef1f5;
 }
-.pm-mini.m41 .url b,
-.pm-mini.m41 .url u {
+.pm-mini.mini-back-closes-previews .url b,
+.pm-mini.mini-back-closes-previews .url u {
   top: 0.38em;
   height: 0.34em;
   border-radius: 999px;
 }
-.pm-mini.m41 .url b { left: 0.55em; width: 3.2em; background: var(--mini-muted); }
-.pm-mini.m41 .url u {
+.pm-mini.mini-back-closes-previews .url b { left: 0.55em; width: 3.2em; background: var(--mini-muted); }
+.pm-mini.mini-back-closes-previews .url u {
   left: 4em;
   width: 2.8em;
   background: var(--card-c);
-  animation: pm-m41url var(--dur) linear infinite;
+  animation: pm-back-closes-previews-url var(--dur) linear infinite;
 }
-.pm-mini.m41 .hd { left: 0.7em; top: 2.4em; width: 3.2em; height: 0.5em; border-radius: 999px; background: var(--mini-ink); }
-.pm-mini.m41 .tl {
+.pm-mini.mini-back-closes-previews .hd { left: 0.7em; top: 2.4em; width: 3.2em; height: 0.5em; border-radius: 999px; background: var(--mini-ink); }
+.pm-mini.mini-back-closes-previews .tl {
   width: 2.4em;
   height: 2.4em;
   overflow: hidden;
@@ -48,8 +48,8 @@
   background: color-mix(in srgb, var(--card-c) 18%, #fff);
 }
 /* A hill along the foot of each photo. */
-.pm-mini.m41 .tl::after,
-.pm-mini.m41 .pic::after {
+.pm-mini.mini-back-closes-previews .tl::after,
+.pm-mini.mini-back-closes-previews .pic::after {
   content: "";
   position: absolute;
   left: -20%;
@@ -59,31 +59,31 @@
   border-radius: 50% 50% 0 0;
   background: color-mix(in srgb, var(--card-c) 55%, #fff);
 }
-.pm-mini.m41 .tl.alt::after { left: 10%; right: -40%; background: var(--card-lo); }
-.pm-mini.m41 .c1 { left: 0.6em; }
-.pm-mini.m41 .c2 { left: 3.25em; }
-.pm-mini.m41 .c3 { left: 5.9em; }
-.pm-mini.m41 .r1 { top: 3.5em; }
-.pm-mini.m41 .r2 { top: 6.15em; }
-.pm-mini.m41 .r3 { top: 8.8em; }
-.pm-mini.m41 .tl.go { animation: pm-m41go var(--dur) linear infinite; }
-.pm-mini.m41 .nav {
+.pm-mini.mini-back-closes-previews .tl.alt::after { left: 10%; right: -40%; background: var(--card-lo); }
+.pm-mini.mini-back-closes-previews .c1 { left: 0.6em; }
+.pm-mini.mini-back-closes-previews .c2 { left: 3.25em; }
+.pm-mini.mini-back-closes-previews .c3 { left: 5.9em; }
+.pm-mini.mini-back-closes-previews .r1 { top: 3.5em; }
+.pm-mini.mini-back-closes-previews .r2 { top: 6.15em; }
+.pm-mini.mini-back-closes-previews .r3 { top: 8.8em; }
+.pm-mini.mini-back-closes-previews .tl.go { animation: pm-back-closes-previews-go var(--dur) linear infinite; }
+.pm-mini.mini-back-closes-previews .nav {
   left: 0;
   bottom: 0;
   width: 8.9em;
   height: 1.7em;
   box-shadow: inset 0 0.07em 0 var(--mini-line);
 }
-.pm-mini.m41 .bk {
+.pm-mini.mini-back-closes-previews .bk {
   left: 0.35em;
   top: 0.2em;
   width: 1.9em;
   height: 1.3em;
   border-radius: 999px;
-  animation: pm-m41bk var(--dur) linear infinite;
+  animation: pm-back-closes-previews-bk var(--dur) linear infinite;
 }
-.pm-mini.m41 .bk svg,
-.pm-mini.m41 .vw svg {
+.pm-mini.mini-back-closes-previews .bk svg,
+.pm-mini.mini-back-closes-previews .vw svg {
   position: absolute;
   width: 0.9em;
   height: 0.9em;
@@ -92,10 +92,10 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.pm-mini.m41 .bk svg { left: 0.5em; top: 0.2em; stroke: var(--mini-ink); }
-.pm-mini.m41 .home { left: 3.65em; top: 0.7em; width: 1.6em; height: 0.3em; border-radius: 999px; background: var(--mini-muted); }
+.pm-mini.mini-back-closes-previews .bk svg { left: 0.5em; top: 0.2em; stroke: var(--mini-ink); }
+.pm-mini.mini-back-closes-previews .home { left: 3.65em; top: 0.7em; width: 1.6em; height: 0.3em; border-radius: 999px; background: var(--mini-muted); }
 /* The photo, full screen under the address bar; it grows from its tile and shrinks back into it. */
-.pm-mini.m41 .vw {
+.pm-mini.mini-back-closes-previews .vw {
   left: 0;
   top: 2em;
   width: 8.9em;
@@ -105,10 +105,10 @@
   border-radius: 0.4em;
   background: #15181d;
   transform-origin: 7.1em 2.7em;
-  animation: pm-m41vw var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: pm-back-closes-previews-vw var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
-.pm-mini.m41 .vw svg { right: 0.55em; top: 0.5em; stroke: #fff; }
-.pm-mini.m41 .pic {
+.pm-mini.mini-back-closes-previews .vw svg { right: 0.55em; top: 0.5em; stroke: #fff; }
+.pm-mini.mini-back-closes-previews .pic {
   left: 0.3em;
   top: 2.4em;
   width: 8.3em;
@@ -117,33 +117,33 @@
   overflow: hidden;
   background: color-mix(in srgb, var(--card-c) 18%, #fff);
 }
-.pm-mini.m41 .cap { left: 0.6em; top: 9.4em; width: 3.4em; height: 0.4em; border-radius: 999px; background: #9aa3ad; }
+.pm-mini.mini-back-closes-previews .cap { left: 0.6em; top: 9.4em; width: 3.4em; height: 0.4em; border-radius: 999px; background: #9aa3ad; }
 /* The phone's history, newest on top. */
-.pm-mini.m41 .e {
+.pm-mini.mini-back-closes-previews .e {
   left: 11.8em;
   width: 4.8em;
   height: 1.8em;
   border-radius: 0.5em;
 }
-.pm-mini.m41 .e b {
+.pm-mini.mini-back-closes-previews .e b {
   left: 0.6em;
   top: 0.68em;
   height: 0.44em;
   border-radius: 999px;
 }
-.pm-mini.m41 .e1 { top: 16.1em; }
-.pm-mini.m41 .e1 b { width: 2.8em; background: var(--mini-muted); }
-.pm-mini.m41 .e2 { top: 13.9em; }
-.pm-mini.m41 .e2 b { width: 2.2em; background: var(--mini-ink); }
-.pm-mini.m41 .e3 {
+.pm-mini.mini-back-closes-previews .e1 { top: 16.1em; }
+.pm-mini.mini-back-closes-previews .e1 b { width: 2.8em; background: var(--mini-muted); }
+.pm-mini.mini-back-closes-previews .e2 { top: 13.9em; }
+.pm-mini.mini-back-closes-previews .e2 b { width: 2.2em; background: var(--mini-ink); }
+.pm-mini.mini-back-closes-previews .e3 {
   top: 11.7em;
   background: color-mix(in srgb, var(--card-c) 14%, #fff);
   box-shadow: 0 0 0 0.1em var(--card-c);
-  animation: pm-m41e3 var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: pm-back-closes-previews-e3 var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
-.pm-mini.m41 .e3 b { width: 2.6em; background: var(--card-c); }
-.pm-mini.m41 .cur { animation: pm-m41cur var(--dur) cubic-bezier(0.45, 0, 0.25, 1) infinite; }
-@keyframes pm-m41cur {
+.pm-mini.mini-back-closes-previews .e3 b { width: 2.6em; background: var(--card-c); }
+.pm-mini.mini-back-closes-previews .cur { animation: pm-back-closes-previews-cur var(--dur) cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+@keyframes pm-back-closes-previews-cur {
   0% { transform: translate(13.4em, 5.2em); }
   9%, 11% { transform: translate(8.6em, 7.2em) scale(1); }
   12% { transform: translate(8.6em, 7.2em) scale(0.86); }
@@ -153,26 +153,26 @@
   47%, 70% { transform: translate(2.4em, 16.5em) scale(1); }
   92%, 100% { transform: translate(13.4em, 5.2em); }
 }
-@keyframes pm-m41vw {
+@keyframes pm-back-closes-previews-vw {
   0%, 12% { opacity: 0; transform: scale(0.27); }
   19%, 47% { opacity: 1; transform: none; }
   54%, 100% { opacity: 0; transform: scale(0.27); }
 }
-@keyframes pm-m41url {
+@keyframes pm-back-closes-previews-url {
   0%, 13%, 51%, 100% { opacity: 0; }
   16%, 48% { opacity: 1; }
 }
-@keyframes pm-m41e3 {
+@keyframes pm-back-closes-previews-e3 {
   0%, 14% { opacity: 0; transform: translateY(-0.8em); }
   20%, 47% { opacity: 1; transform: none; }
   53%, 100% { opacity: 0; transform: translateY(-0.8em); }
 }
-@keyframes pm-m41bk {
+@keyframes pm-back-closes-previews-bk {
   0%, 39.9%, 50%, 100% { background: transparent; }
   40%, 49.9% { background: color-mix(in srgb, var(--card-c) 24%, #fff); }
 }
 /* Focus is back on the photo's tile once it has closed. */
-@keyframes pm-m41go {
+@keyframes pm-back-closes-previews-go {
   0%, 9.9%, 76%, 100% { box-shadow: none; }
   10%, 13% { box-shadow: 0 0 0 0.14em #fff, 0 0 0 0.3em var(--card-c); }
   13.1%, 52.9% { box-shadow: none; }

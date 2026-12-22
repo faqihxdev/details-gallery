@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'drag-dead-zone',
   title: 'Drag dead zone',
   category: 'Controls',
+  group: 'Pages, lists and search',
   colour: { c: '#ff5a3d', hi: '#ffa08a', lo: '#c92d16', k: '#d93a1e' },
   cardSummary: 'Ignore the first few pixels of movement, so a shaky click still counts as a click.',
   description:

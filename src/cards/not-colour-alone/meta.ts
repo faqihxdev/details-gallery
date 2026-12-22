@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'not-colour-alone',
   title: 'Not colour alone',
   category: 'Feedback',
+  group: 'Loading, saving and status',
   colour: '#867208',
   cardSummary: 'A status carries a shape and a word as well as its colour, so it still reads to someone who cannot tell red from green.',
   description:

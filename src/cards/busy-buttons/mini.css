@@ -1,13 +1,13 @@
 /* Busy buttons */
-.pm-mini.m12 { --dur: 6s; }
-.pm-mini.m12 .row {
+.pm-mini.mini-busy-buttons { --dur: 6s; }
+.pm-mini.mini-busy-buttons .row {
   left: 1.8em;
   top: 2.4em;
   width: 14.2em;
   height: 2.6em;
 }
-.pm-mini.m12 .row::before,
-.pm-mini.m12 .row::after {
+.pm-mini.mini-busy-buttons .row::before,
+.pm-mini.mini-busy-buttons .row::after {
   content: "";
   position: absolute;
   top: 50%;
@@ -16,9 +16,9 @@
   border-radius: 999px;
   background: var(--mini-muted);
 }
-.pm-mini.m12 .row::before { left: 0.9em; width: 6em; }
-.pm-mini.m12 .row::after { right: 0.9em; width: 2.2em; }
-.pm-mini.m12 .btn {
+.pm-mini.mini-busy-buttons .row::before { left: 0.9em; width: 6em; }
+.pm-mini.mini-busy-buttons .row::after { right: 0.9em; width: 2.2em; }
+.pm-mini.mini-busy-buttons .btn {
   position: absolute;
   left: 1.8em;
   top: 5.9em;
@@ -26,9 +26,9 @@
   height: 3.1em;
   border-radius: 0.7em;
   background: var(--card-c);
-  animation: pm-m12btn var(--dur) linear infinite;
+  animation: pm-busy-buttons-btn var(--dur) linear infinite;
 }
-.pm-mini.m12 .btn::before {
+.pm-mini.mini-busy-buttons .btn::before {
   content: "";
   position: absolute;
   left: 5.5em;
@@ -37,9 +37,9 @@
   height: 0.45em;
   border-radius: 0.23em;
   background: #fff;
-  animation: pm-m12lab var(--dur) linear infinite;
+  animation: pm-busy-buttons-lab var(--dur) linear infinite;
 }
-.pm-mini.m12 .spin {
+.pm-mini.mini-busy-buttons .spin {
   left: 3.5em;
   top: 0.85em;
   width: 1.4em;
@@ -50,9 +50,9 @@
   box-sizing: border-box;
   animation:
     pm-spin 0.9s linear infinite,
-    pm-m12busy var(--dur) linear infinite;
+    pm-busy-buttons-busy var(--dur) linear infinite;
 }
-.pm-mini.m12 .tick {
+.pm-mini.mini-busy-buttons .tick {
   left: 3.95em;
   top: 0.78em;
   width: 0.42em;
@@ -60,9 +60,9 @@
   border: solid #fff;
   border-width: 0 0.2em 0.2em 0;
   rotate: 45deg;
-  animation: pm-m12tick var(--dur) linear infinite;
+  animation: pm-busy-buttons-tick var(--dur) linear infinite;
 }
-.pm-mini.m12 .well {
+.pm-mini.mini-busy-buttons .well {
   position: absolute;
   left: 1.8em;
   top: 10.3em;
@@ -72,7 +72,7 @@
   background: #f1f4f8;
   box-shadow: inset 0 0 0 0.07em var(--mini-line);
 }
-.pm-mini.m12 .o1 {
+.pm-mini.mini-busy-buttons .o1 {
   left: 0.8em;
   right: 0.8em;
   top: 0.8em;
@@ -80,9 +80,9 @@
   border-radius: 0.5em;
   background: #fff;
   box-shadow: 0 0 0 0.07em var(--mini-line);
-  animation: pm-m12order var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: pm-busy-buttons-order var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
-.pm-mini.m12 .o1::before {
+.pm-mini.mini-busy-buttons .o1::before {
   content: "";
   position: absolute;
   left: 0.8em;
@@ -93,7 +93,7 @@
   border-radius: 999px;
   background: var(--card-c);
 }
-.pm-mini.m12 .rip {
+.pm-mini.mini-busy-buttons .rip {
   left: 9em;
   top: 6.7em;
   width: 1.5em;
@@ -102,45 +102,45 @@
   z-index: 4;
   opacity: 0;
 }
-.pm-mini.m12 .r1 { box-shadow: 0 0 0 0.14em #fff; animation: pm-m12r1 var(--dur) ease-out infinite; }
-.pm-mini.m12 .r2 { box-shadow: 0 0 0 0.14em #8a96a4; animation: pm-m12r2 var(--dur) ease-out infinite; }
-.pm-mini.m12 .cur { animation: pm-m12cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
-@keyframes pm-m12btn {
+.pm-mini.mini-busy-buttons .r1 { box-shadow: 0 0 0 0.14em #fff; animation: pm-busy-buttons-r1 var(--dur) ease-out infinite; }
+.pm-mini.mini-busy-buttons .r2 { box-shadow: 0 0 0 0.14em #8a96a4; animation: pm-busy-buttons-r2 var(--dur) ease-out infinite; }
+.pm-mini.mini-busy-buttons .cur { animation: pm-busy-buttons-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+@keyframes pm-busy-buttons-btn {
   0%, 16% { background-color: var(--card-c); }
   19%, 56% { background-color: color-mix(in srgb, var(--card-c) 20%, #fff); }
   59%, 100% { background-color: var(--card-c); }
 }
-@keyframes pm-m12lab {
+@keyframes pm-busy-buttons-lab {
   0%, 16% { background-color: #fff; }
   19%, 56% { background-color: var(--card-c); }
   59%, 100% { background-color: #fff; }
 }
-@keyframes pm-m12busy {
+@keyframes pm-busy-buttons-busy {
   0%, 16% { opacity: 0; }
   19%, 56% { opacity: 1; }
   58%, 100% { opacity: 0; }
 }
-@keyframes pm-m12tick {
+@keyframes pm-busy-buttons-tick {
   0%, 58% { opacity: 0; }
   60%, 80% { opacity: 1; }
   84%, 100% { opacity: 0; }
 }
-@keyframes pm-m12order {
+@keyframes pm-busy-buttons-order {
   0%, 57% { transform: translateY(0.7em); opacity: 0; }
   61%, 90% { transform: none; opacity: 1; }
   96%, 100% { transform: none; opacity: 0; }
 }
-@keyframes pm-m12r1 {
+@keyframes pm-busy-buttons-r1 {
   0%, 15% { transform: scale(0.4); opacity: 0; }
   16% { transform: scale(0.4); opacity: 0.9; }
   24%, 100% { transform: scale(1.9); opacity: 0; }
 }
-@keyframes pm-m12r2 {
+@keyframes pm-busy-buttons-r2 {
   0%, 31% { transform: scale(0.4); opacity: 0; }
   32% { transform: scale(0.4); opacity: 0.8; }
   40%, 100% { transform: scale(1.9); opacity: 0; }
 }
-@keyframes pm-m12cur {
+@keyframes pm-busy-buttons-cur {
   0%, 4% { transform: translate(4em, 15.4em); }
   12%, 14% { transform: translate(9.4em, 7.2em); }
   16% { transform: translate(9.4em, 7.2em) scale(0.86); }

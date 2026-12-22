@@ -1,8 +1,8 @@
 /* Keyboard-aware sheets: a phone with an Add a comment sheet. The first time the keyboard rises it
    covers the sheet, and the page slides up just far enough to show the field, with Post still
    under the keyboard. The second time the sheet rides up above the keyboard, and Post is pressed. */
-.pm-mini.m43 { --dur: 7s; --still: 0.72; }
-.pm-mini.m43 .ph {
+.pm-mini.mini-keyboard-aware-sheets { --dur: 7s; --still: 0.72; }
+.pm-mini.mini-keyboard-aware-sheets .ph {
   left: 4.5em;
   top: 1em;
   width: 8.8em;
@@ -11,15 +11,15 @@
   border-radius: 1em;
   box-shadow: 0 0 0 0.36em #1f2429, 0 0.3em 0.8em rgba(24, 39, 62, 0.1);
 }
-.pm-mini.m43 .vw { inset: 0; animation: pm-m43pan var(--dur) cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
-.pm-mini.m43 .hd { left: 0.6em; top: 1.5em; width: 3.6em; height: 0.55em; border-radius: 999px; background: var(--mini-ink); }
-.pm-mini.m43 .pic { left: 0.5em; right: 0.5em; top: 2.7em; height: 4.4em; border-radius: 0.5em; background: #e9edf2; }
-.pm-mini.m43 .tram { left: 2.4em; top: 1.6em; width: 3em; height: 1.7em; border-radius: 0.4em; background: #f2c84b; }
-.pm-mini.m43 .cm { left: 0.6em; height: 0.42em; border-radius: 999px; background: var(--mini-muted); }
-.pm-mini.m43 .c1 { top: 7.7em; width: 5.4em; }
-.pm-mini.m43 .c2 { top: 8.7em; width: 3.8em; }
-.pm-mini.m43 .shd { inset: 0; background: rgba(29, 39, 51, 0.16); }
-.pm-mini.m43 .sh {
+.pm-mini.mini-keyboard-aware-sheets .vw { inset: 0; animation: pm-keyboard-aware-sheets-pan var(--dur) cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
+.pm-mini.mini-keyboard-aware-sheets .hd { left: 0.6em; top: 1.5em; width: 3.6em; height: 0.55em; border-radius: 999px; background: var(--mini-ink); }
+.pm-mini.mini-keyboard-aware-sheets .pic { left: 0.5em; right: 0.5em; top: 2.7em; height: 4.4em; border-radius: 0.5em; background: #e9edf2; }
+.pm-mini.mini-keyboard-aware-sheets .tram { left: 2.4em; top: 1.6em; width: 3em; height: 1.7em; border-radius: 0.4em; background: #f2c84b; }
+.pm-mini.mini-keyboard-aware-sheets .cm { left: 0.6em; height: 0.42em; border-radius: 999px; background: var(--mini-muted); }
+.pm-mini.mini-keyboard-aware-sheets .c1 { top: 7.7em; width: 5.4em; }
+.pm-mini.mini-keyboard-aware-sheets .c2 { top: 8.7em; width: 3.8em; }
+.pm-mini.mini-keyboard-aware-sheets .shd { inset: 0; background: rgba(29, 39, 51, 0.16); }
+.pm-mini.mini-keyboard-aware-sheets .sh {
   left: 0;
   right: 0;
   bottom: 0;
@@ -27,11 +27,11 @@
   border-radius: 0.8em 0.8em 0 0;
   background: #fff;
   box-shadow: 0 -0.2em 0.7em rgba(24, 39, 62, 0.12);
-  animation: pm-m43ride var(--dur) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  animation: pm-keyboard-aware-sheets-ride var(--dur) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
 }
-.pm-mini.m43 .hdl { left: 3.7em; top: 0.3em; width: 1.4em; height: 0.2em; border-radius: 999px; background: var(--mini-muted); }
-.pm-mini.m43 .tt { left: 0.6em; top: 0.95em; width: 3.4em; height: 0.45em; border-radius: 999px; background: var(--mini-ink); }
-.pm-mini.m43 .fl {
+.pm-mini.mini-keyboard-aware-sheets .hdl { left: 3.7em; top: 0.3em; width: 1.4em; height: 0.2em; border-radius: 999px; background: var(--mini-muted); }
+.pm-mini.mini-keyboard-aware-sheets .tt { left: 0.6em; top: 0.95em; width: 3.4em; height: 0.45em; border-radius: 999px; background: var(--mini-ink); }
+.pm-mini.mini-keyboard-aware-sheets .fl {
   left: 0.5em;
   right: 0.5em;
   top: 2em;
@@ -40,7 +40,7 @@
   background: #f1f4f8;
   box-shadow: inset 0 0 0 0.07em var(--mini-line);
 }
-.pm-mini.m43 .ch {
+.pm-mini.mini-keyboard-aware-sheets .ch {
   top: 0.55em;
   width: 0.5em;
   height: 0.55em;
@@ -48,10 +48,10 @@
   background: var(--mini-ink);
   opacity: 0;
 }
-.pm-mini.m43 .ca { left: 0.5em; animation: pm-m43ca var(--dur) linear infinite; }
-.pm-mini.m43 .cb { left: 1.12em; animation: pm-m43cb var(--dur) linear infinite; }
-.pm-mini.m43 .cc { left: 1.74em; animation: pm-m43cc var(--dur) linear infinite; }
-.pm-mini.m43 .caret {
+.pm-mini.mini-keyboard-aware-sheets .ca { left: 0.5em; animation: pm-keyboard-aware-sheets-ca var(--dur) linear infinite; }
+.pm-mini.mini-keyboard-aware-sheets .cb { left: 1.12em; animation: pm-keyboard-aware-sheets-cb var(--dur) linear infinite; }
+.pm-mini.mini-keyboard-aware-sheets .cc { left: 1.74em; animation: pm-keyboard-aware-sheets-cc var(--dur) linear infinite; }
+.pm-mini.mini-keyboard-aware-sheets .caret {
   left: 0.42em;
   top: 0.4em;
   width: 0.12em;
@@ -59,18 +59,18 @@
   border-radius: 999px;
   background: var(--card-c);
   opacity: 0;
-  animation: pm-m43caret var(--dur) linear infinite;
+  animation: pm-keyboard-aware-sheets-caret var(--dur) linear infinite;
 }
-.pm-mini.m43 .po {
+.pm-mini.mini-keyboard-aware-sheets .po {
   left: 0.5em;
   right: 0.5em;
   top: 4.9em;
   height: 1.6em;
   border-radius: 999px;
   background: var(--card-c);
-  animation: pm-m43post var(--dur) linear infinite;
+  animation: pm-keyboard-aware-sheets-post var(--dur) linear infinite;
 }
-.pm-mini.m43 .po::before {
+.pm-mini.mini-keyboard-aware-sheets .po::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -80,47 +80,47 @@
   border-radius: 999px;
   background: #fff;
 }
-.pm-mini.m43 .kb {
+.pm-mini.mini-keyboard-aware-sheets .kb {
   left: 0;
   right: 0;
   bottom: 0;
   height: 7.5em;
   background: #e4e8ed;
   box-shadow: 0 -0.07em 0 var(--mini-line);
-  animation: pm-m43kb var(--dur) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  animation: pm-keyboard-aware-sheets-kb var(--dur) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
 }
 /* A row of keys: one rounded key per 0.84 em, drawn by a mask. */
-.pm-mini.m43 .row {
+.pm-mini.mini-keyboard-aware-sheets .row {
   height: 1.1em;
   background: #fff;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 110' preserveAspectRatio='none'%3E%3Crect width='70' height='110' rx='18'/%3E%3C/svg%3E") 0 0 / 0.84em 100% repeat-x;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 110' preserveAspectRatio='none'%3E%3Crect width='70' height='110' rx='18'/%3E%3C/svg%3E") 0 0 / 0.84em 100% repeat-x;
 }
-.pm-mini.m43 .r1 { left: 0.27em; top: 0.9em; width: 8.4em; }
-.pm-mini.m43 .r2 { left: 0.69em; top: 2.3em; width: 7.56em; }
-.pm-mini.m43 .r3 { left: 1.53em; top: 3.7em; width: 5.88em; }
-.pm-mini.m43 .sp { left: 2.3em; top: 5.1em; width: 4.2em; height: 1.1em; border-radius: 0.3em; background: #fff; }
-.pm-mini.m43 .nt { left: 3.4em; top: 0.3em; width: 2em; height: 0.45em; border-radius: 999px; background: #1f2429; }
+.pm-mini.mini-keyboard-aware-sheets .r1 { left: 0.27em; top: 0.9em; width: 8.4em; }
+.pm-mini.mini-keyboard-aware-sheets .r2 { left: 0.69em; top: 2.3em; width: 7.56em; }
+.pm-mini.mini-keyboard-aware-sheets .r3 { left: 1.53em; top: 3.7em; width: 5.88em; }
+.pm-mini.mini-keyboard-aware-sheets .sp { left: 2.3em; top: 5.1em; width: 4.2em; height: 1.1em; border-radius: 0.3em; background: #fff; }
+.pm-mini.mini-keyboard-aware-sheets .nt { left: 3.4em; top: 0.3em; width: 2em; height: 0.45em; border-radius: 999px; background: #1f2429; }
 
 /* The keyboard rises twice: over the sheet, then under a sheet that rides up with it. */
-@keyframes pm-m43kb {
+@keyframes pm-keyboard-aware-sheets-kb {
   0%, 8% { transform: translateY(100%); }
   14%, 40% { transform: none; }
   46%, 50% { transform: translateY(100%); }
   56%, 88% { transform: none; }
   94%, 100% { transform: translateY(100%); }
 }
-@keyframes pm-m43pan {
+@keyframes pm-keyboard-aware-sheets-pan {
   0%, 8% { transform: none; }
   14%, 40% { transform: translateY(-4.8em); }
   46%, 100% { transform: none; }
 }
-@keyframes pm-m43ride {
+@keyframes pm-keyboard-aware-sheets-ride {
   0%, 50% { transform: none; }
   56%, 88% { transform: translateY(-7.5em); }
   94%, 100% { transform: none; }
 }
-@keyframes pm-m43caret {
+@keyframes pm-keyboard-aware-sheets-caret {
   0%, 13% { opacity: 0; transform: none; }
   14%, 17% { opacity: 1; transform: none; }
   18%, 21% { opacity: 1; transform: translateX(0.62em); }
@@ -134,28 +134,28 @@
   78%, 88% { opacity: 1; transform: none; }
   89%, 100% { opacity: 0; transform: none; }
 }
-@keyframes pm-m43ca {
+@keyframes pm-keyboard-aware-sheets-ca {
   0%, 17% { opacity: 0; }
   18%, 43% { opacity: 1; }
   44%, 59% { opacity: 0; }
   60%, 77% { opacity: 1; }
   78%, 100% { opacity: 0; }
 }
-@keyframes pm-m43cb {
+@keyframes pm-keyboard-aware-sheets-cb {
   0%, 21% { opacity: 0; }
   22%, 43% { opacity: 1; }
   44%, 63% { opacity: 0; }
   64%, 77% { opacity: 1; }
   78%, 100% { opacity: 0; }
 }
-@keyframes pm-m43cc {
+@keyframes pm-keyboard-aware-sheets-cc {
   0%, 26% { opacity: 0; }
   27%, 43% { opacity: 1; }
   44%, 68% { opacity: 0; }
   69%, 77% { opacity: 1; }
   78%, 100% { opacity: 0; }
 }
-@keyframes pm-m43post {
+@keyframes pm-keyboard-aware-sheets-post {
   0%, 74% { transform: none; }
   76% { transform: scale(0.92); }
   79%, 100% { transform: none; }

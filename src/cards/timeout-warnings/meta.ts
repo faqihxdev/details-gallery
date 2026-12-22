@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'timeout-warnings',
   title: 'Timeout warnings',
   category: 'Feedback',
+  group: 'Loading, saving and status',
   colour: '#d9480f',
   cardSummary: 'Before a session runs out, a countdown offers more time, and nothing typed is lost.',
   description:

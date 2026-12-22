@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'still-carousels',
   title: 'Still carousels',
   category: 'Motion',
+  group: 'Motion',
   colour: '#c2185b',
   cardSummary: 'A carousel moves when the person moves it, not on a timer.',
   description:

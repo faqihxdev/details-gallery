@@ -1,4 +1,4 @@
 {
   "$schema": "./node_modules/knip/schema.json",
-  "entry": ["svelte.config.mjs"]
+  "entry": ["svelte.config.mjs", "src/cards/*/{meta,mini}.ts"]
 }

@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'interruptible-motion',
   title: 'Interruptible motion',
   category: 'Motion',
+  group: 'Motion',
   colour: { c: '#0fae6b', hi: '#62e2a7', lo: '#067a48', k: '#078552' },
   cardSummary: 'Let a moving panel reverse mid-flight, from its current position and speed.',
   description:

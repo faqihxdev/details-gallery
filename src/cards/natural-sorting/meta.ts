@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'natural-sorting',
   title: 'Natural sorting',
   category: 'Controls',
+  group: 'Pages, lists and search',
   colour: '#db8d06',
   cardSummary: 'Sorting A to Z puts Lesson 2 before Lesson 10, because a run of digits is compared as one number.',
   description:

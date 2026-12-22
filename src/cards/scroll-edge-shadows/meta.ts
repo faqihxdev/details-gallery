@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'scroll-edge-shadows',
   title: 'Scroll edge shadows',
   category: 'Navigation',
+  group: 'Pages, lists and search',
   colour: '#1664ca',
   cardSummary:
     'A row that scrolls sideways shows a soft shadow at each edge with more beyond it, so a row that ends in a gap does not pass for the whole row.',

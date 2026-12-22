@@ -1,9 +1,9 @@
 import type { CardMeta } from '../types';
 
 export const meta: CardMeta = {
-  slug: 'steady-caret',
   title: 'Steady caret',
   category: 'Forms',
+  group: 'Forms and fields',
   colour: '#c95f8a',
   cardSummary: 'When a field reformats as you type, the caret stays by the character you typed.',
   description:
