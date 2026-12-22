@@ -1,0 +1,156 @@
+/* State in the address: a filter and a sort are picked in a small browser, and each adds a
+   piece to its address. Reload is pressed, and the same three walks come back in the same order. */
+.pm-mini.mini-state-in-the-address { --dur: 7s; --still: 0.78; --on: color-mix(in srgb, var(--card-c) 26%, #fff); }
+.pm-mini.mini-state-in-the-address .win { left: 1.3em; top: 2.2em; width: 15.2em; height: 15.8em; }
+.pm-mini.mini-state-in-the-address .bar {
+  left: 0;
+  top: 0;
+  width: 15.2em;
+  height: 3em;
+  border-radius: 0.7em 0.7em 0 0;
+  background: #e9edf2;
+}
+.pm-mini.mini-state-in-the-address svg {
+  position: absolute;
+  fill: none;
+  stroke: var(--mini-ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pm-mini.mini-state-in-the-address .rl {
+  left: 0.75em;
+  top: 0.75em;
+  width: 1.5em;
+  height: 1.5em;
+  animation: pm-state-in-the-address-rl var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.pm-mini.mini-state-in-the-address .url {
+  left: 2.9em;
+  top: 0.65em;
+  width: 11.6em;
+  height: 1.7em;
+  border-radius: 999px;
+  background: #fff;
+}
+.pm-mini.mini-state-in-the-address .url b { top: 0.6em; height: 0.5em; border-radius: 999px; }
+.pm-mini.mini-state-in-the-address .h { left: 0.7em; width: 3.4em; background: var(--mini-muted); }
+.pm-mini.mini-state-in-the-address .q { background: var(--card-c); transform-origin: left; }
+.pm-mini.mini-state-in-the-address .q1 {
+  left: 4.5em;
+  width: 3em;
+  animation: pm-state-in-the-address-q1 var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.pm-mini.mini-state-in-the-address .q2 {
+  left: 7.9em;
+  width: 2.6em;
+  animation: pm-state-in-the-address-q2 var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* The filter's two choices and the sort button. */
+.pm-mini.mini-state-in-the-address .ch {
+  top: 3.9em;
+  height: 2em;
+  border-radius: 0.5em;
+  box-shadow: inset 0 0 0 0.08em var(--mini-line);
+}
+.pm-mini.mini-state-in-the-address .ch b { left: 0.8em; top: 0.77em; height: 0.46em; border-radius: 999px; background: #8a96a4; }
+.pm-mini.mini-state-in-the-address .all { left: 0.8em; width: 3em; animation: pm-state-in-the-address-all var(--dur) linear infinite; }
+.pm-mini.mini-state-in-the-address .all b { width: 1.4em; }
+.pm-mini.mini-state-in-the-address .easy { left: 4.2em; width: 3.8em; animation: pm-state-in-the-address-easy var(--dur) linear infinite; }
+.pm-mini.mini-state-in-the-address .easy b { width: 2.2em; }
+.pm-mini.mini-state-in-the-address .sort { left: 12.1em; width: 2.3em; animation: pm-state-in-the-address-sort var(--dur) linear infinite; }
+.pm-mini.mini-state-in-the-address .sort svg { left: 0.5em; top: 0.35em; width: 1.3em; height: 1.3em; }
+
+/* Each walk: a dot for its level, and a line as long as the walk. */
+.pm-mini.mini-state-in-the-address .list {
+  left: 0.8em;
+  top: 6.5em;
+  width: 13.6em;
+  height: 8.8em;
+  animation: pm-state-in-the-address-list var(--dur) linear infinite;
+}
+.pm-mini.mini-state-in-the-address .row { left: 0; top: 0; width: 13.6em; height: 1.6em; border-radius: 0.4em; background: #f1f4f8; }
+.pm-mini.mini-state-in-the-address .lv { left: 0.55em; top: 0.45em; width: 0.7em; height: 0.7em; border-radius: 50%; background: #8a96a4; }
+.pm-mini.mini-state-in-the-address .lv.ez { background: var(--card-c); }
+.pm-mini.mini-state-in-the-address .km { left: 1.8em; top: 0.57em; height: 0.46em; border-radius: 999px; background: #8a96a4; }
+.pm-mini.mini-state-in-the-address .a { animation: pm-state-in-the-address-a var(--dur) cubic-bezier(0.3, 0, 0.2, 1) infinite; }
+.pm-mini.mini-state-in-the-address .b { animation: pm-state-in-the-address-b var(--dur) cubic-bezier(0.3, 0, 0.2, 1) infinite; }
+.pm-mini.mini-state-in-the-address .c { animation: pm-state-in-the-address-c var(--dur) cubic-bezier(0.3, 0, 0.2, 1) infinite; }
+.pm-mini.mini-state-in-the-address .x1 { transform: translateY(1.8em); animation: pm-state-in-the-address-x var(--dur) linear infinite; }
+.pm-mini.mini-state-in-the-address .x2 { transform: translateY(5.4em); animation: pm-state-in-the-address-x var(--dur) linear infinite; }
+.pm-mini.mini-state-in-the-address .cur { animation: pm-state-in-the-address-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+
+/* Presses land at 11% on the filter, 29% on the sort and 52% on Reload. */
+@keyframes pm-state-in-the-address-cur {
+  0%, 1% { transform: translate(12em, 17.4em); }
+  9% { transform: translate(7.6em, 7.4em); }
+  11% { transform: translate(7.6em, 7.4em) scale(0.86); }
+  13%, 18% { transform: translate(7.6em, 7.4em); }
+  27% { transform: translate(14.6em, 7.4em); }
+  29% { transform: translate(14.6em, 7.4em) scale(0.86); }
+  31%, 38% { transform: translate(14.6em, 7.4em); }
+  49% { transform: translate(3em, 4em); }
+  52% { transform: translate(3em, 4em) scale(0.86); }
+  54%, 88% { transform: translate(3em, 4em); }
+  100% { transform: translate(12em, 17.4em); }
+}
+@keyframes pm-state-in-the-address-q1 {
+  0%, 12% { opacity: 0; transform: scaleX(0.2); }
+  17%, 92% { opacity: 1; transform: none; }
+  95%, 100% { opacity: 0; transform: scaleX(0.2); }
+}
+@keyframes pm-state-in-the-address-q2 {
+  0%, 30% { opacity: 0; transform: scaleX(0.2); }
+  35%, 92% { opacity: 1; transform: none; }
+  95%, 100% { opacity: 0; transform: scaleX(0.2); }
+}
+@keyframes pm-state-in-the-address-all {
+  0%, 11% { background: var(--on); }
+  13%, 93% { background: #fff; }
+  95%, 100% { background: var(--on); }
+}
+@keyframes pm-state-in-the-address-easy {
+  0%, 11% { background: #fff; }
+  13%, 93% { background: var(--on); }
+  95%, 100% { background: #fff; }
+}
+@keyframes pm-state-in-the-address-sort {
+  0%, 29% { background: #fff; }
+  31%, 93% { background: var(--on); }
+  95%, 100% { background: #fff; }
+}
+@keyframes pm-state-in-the-address-rl {
+  0%, 52% { transform: none; }
+  66%, 100% { transform: rotate(360deg); }
+}
+/* The page goes blank for the reload, and again before the loop starts over. */
+@keyframes pm-state-in-the-address-list {
+  0%, 53% { opacity: 1; }
+  55%, 61% { opacity: 0; }
+  66%, 91% { opacity: 1; }
+  94%, 96% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes pm-state-in-the-address-x {
+  0%, 12% { opacity: 1; }
+  16%, 94% { opacity: 0; }
+  95%, 100% { opacity: 1; }
+}
+/* Rows go down in steps of 1.8em. Filtered: a, b, c. Sorted, shortest first: c, b, a. */
+@keyframes pm-state-in-the-address-a {
+  0%, 30% { transform: none; }
+  38%, 94% { transform: translateY(3.6em); }
+  95%, 100% { transform: none; }
+}
+@keyframes pm-state-in-the-address-b {
+  0%, 13% { transform: translateY(3.6em); }
+  20%, 94% { transform: translateY(1.8em); }
+  95%, 100% { transform: translateY(3.6em); }
+}
+@keyframes pm-state-in-the-address-c {
+  0%, 13% { transform: translateY(7.2em); }
+  20%, 30% { transform: translateY(3.6em); }
+  38%, 94% { transform: none; }
+  95%, 100% { transform: translateY(7.2em); }
+}

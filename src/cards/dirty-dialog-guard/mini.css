@@ -106,7 +106,15 @@
     0 0.22em 0 #cfd6df;
   animation: pm-dirty-dialog-guard-key var(--dur) linear infinite;
 }
-.pm-mini.mini-dirty-dialog-guard .key::before { bottom: auto; top: 0.95em; width: 2em; height: 0.42em; background: #5d6a79; }
+.pm-mini.mini-dirty-dialog-guard .key::before {
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h13a6.5 6.5 0 1 0-2.1 4.8M34.6 7.4c-1-1.3-2.6-1.9-4.4-1.9-2.6 0-4.4 1.2-4.4 3.1 0 4.4 9.2 2 9.2 6.6 0 2-2 3.3-4.7 3.3-2.1 0-3.9-.8-5-2.3M54.6 8a6.5 6.5 0 1 0 0 8'/%3E%3C/svg%3E");
+  width: 3em;
+  height: 1.2em;
+  border-radius: 0;
+  background: #5d6a79;
+  -webkit-mask: var(--glyph) center / contain no-repeat;
+  mask: var(--glyph) center / contain no-repeat;
+}
 /* Nine characters, one 0.9 em block at a time; kept through the question, cleared for the next loop. */
 @keyframes pm-dirty-dialog-guard-tx {
   0%, 6% { clip-path: inset(0 8.1em 0 0); animation-timing-function: steps(9, end); }

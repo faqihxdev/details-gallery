@@ -1,0 +1,124 @@
+/* Layered Escape: the first press closes the menu, the second closes the dialog. */
+.pm-mini.mini-layered-escape { --dur: 6.6s; --still: 0.44; }
+.pm-mini.mini-layered-escape .pg { left: 1.2em; top: 1.2em; width: 15.4em; height: 13.6em; }
+.pm-mini.mini-layered-escape .pg i { left: 1.7em; height: 0.5em; border-radius: 999px; background: var(--mini-muted); }
+.pm-mini.mini-layered-escape .pg .hd { top: 1.4em; width: 5em; background: var(--mini-ink); }
+.pm-mini.mini-layered-escape .pg .l1 { top: 3.6em; width: 11em; }
+.pm-mini.mini-layered-escape .pg .l2 { top: 5.6em; width: 8.4em; }
+.pm-mini.mini-layered-escape .shade {
+  left: 1.2em;
+  top: 1.2em;
+  width: 15.4em;
+  height: 13.6em;
+  z-index: 1;
+  border-radius: 0.7em;
+  background: rgba(29, 39, 51, 0.34);
+  animation: pm-layered-escape-shade var(--dur) linear infinite;
+}
+.pm-mini.mini-layered-escape .dlg {
+  left: 2.4em;
+  top: 2.2em;
+  width: 13em;
+  height: 10.6em;
+  z-index: 2;
+  box-shadow:
+    0 0 0 0.07em var(--mini-line),
+    0 0.8em 1.8em rgba(24, 39, 62, 0.24);
+  animation: pm-layered-escape-dlg var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.pm-mini.mini-layered-escape .dlg .t { left: 1em; top: 1em; width: 5em; height: 0.5em; border-radius: 999px; background: var(--mini-ink); }
+.pm-mini.mini-layered-escape .dlg .f {
+  left: 1em;
+  width: 11em;
+  height: 2em;
+  border-radius: 0.45em;
+  background: #f6f8fa;
+  box-shadow: inset 0 0 0 0.07em #cfd6df;
+}
+.pm-mini.mini-layered-escape .dlg .f1 { top: 2.2em; }
+.pm-mini.mini-layered-escape .dlg .f2 { top: 4.8em; }
+.pm-mini.mini-layered-escape .dlg .f::before,
+.pm-mini.mini-layered-escape .ok::before,
+.pm-mini.mini-layered-escape .key::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 0.42em;
+  border-radius: 999px;
+}
+.pm-mini.mini-layered-escape .dlg .f::before { right: auto; left: 0.7em; width: 6em; background: #5d6a79; }
+.pm-mini.mini-layered-escape .dlg .f2::before { width: 3.6em; }
+.pm-mini.mini-layered-escape .ok { right: 1em; bottom: 0.9em; width: 3.8em; height: 1.8em; border-radius: 0.45em; background: var(--card-c); }
+.pm-mini.mini-layered-escape .ok::before { width: 1.9em; background: #fff; }
+.pm-mini.mini-layered-escape .menu,
+.pm-mini.mini-layered-escape .gone {
+  left: 3.4em;
+  top: 9.3em;
+  width: 6.9em;
+  height: 5.8em;
+  z-index: 3;
+  border-radius: 0.6em;
+}
+.pm-mini.mini-layered-escape .menu {
+  box-shadow:
+    0 0 0 0.07em var(--mini-line),
+    0 0.7em 1.4em rgba(24, 39, 62, 0.28);
+  animation: pm-layered-escape-menu var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.pm-mini.mini-layered-escape .menu .on { left: 0.35em; right: 0.35em; top: 2.1em; height: 1.6em; border-radius: 0.35em; background: var(--card-c); }
+.pm-mini.mini-layered-escape .menu .m { left: 0.9em; height: 0.45em; border-radius: 999px; background: #5d6a79; }
+.pm-mini.mini-layered-escape .menu .m1 { top: 1.05em; width: 3.6em; }
+.pm-mini.mini-layered-escape .menu .m2 { top: 2.68em; width: 4.6em; background: #fff; }
+.pm-mini.mini-layered-escape .menu .m3 { top: 4.35em; width: 3.2em; }
+/* Where the menu was, for the moment after it closes: one layer has gone and the dialog has not. */
+.pm-mini.mini-layered-escape .gone {
+  border: 0.14em dashed var(--card-c);
+  opacity: 0;
+  animation: pm-layered-escape-gone var(--dur) linear infinite;
+}
+.pm-mini.mini-layered-escape .key {
+  left: 6.4em;
+  top: 16.3em;
+  width: 5em;
+  height: 2.5em;
+  border-radius: 0.55em;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.07em var(--mini-line),
+    0 0.22em 0 #cfd6df;
+  animation: pm-layered-escape-key var(--dur) linear infinite;
+}
+.pm-mini.mini-layered-escape .key::before {
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h13a6.5 6.5 0 1 0-2.1 4.8M34.6 7.4c-1-1.3-2.6-1.9-4.4-1.9-2.6 0-4.4 1.2-4.4 3.1 0 4.4 9.2 2 9.2 6.6 0 2-2 3.3-4.7 3.3-2.1 0-3.9-.8-5-2.3M54.6 8a6.5 6.5 0 1 0 0 8'/%3E%3C/svg%3E");
+  width: 3em;
+  height: 1.2em;
+  border-radius: 0;
+  background: #5d6a79;
+  -webkit-mask: var(--glyph) center / contain no-repeat;
+  mask: var(--glyph) center / contain no-repeat;
+}
+@keyframes pm-layered-escape-menu {
+  0%, 10% { opacity: 0; transform: translateY(-0.5em); }
+  14%, 36% { opacity: 1; transform: none; }
+  39%, 100% { opacity: 0; transform: translateY(-0.2em); }
+}
+@keyframes pm-layered-escape-gone {
+  0%, 36% { opacity: 0; }
+  39%, 50% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+@keyframes pm-layered-escape-dlg {
+  0%, 70% { opacity: 1; transform: none; }
+  74%, 90% { opacity: 0; transform: translateY(0.3em) scale(0.98); }
+  95%, 100% { opacity: 1; transform: none; }
+}
+@keyframes pm-layered-escape-shade {
+  0%, 70% { opacity: 1; }
+  74%, 90% { opacity: 0; }
+  95%, 100% { opacity: 1; }
+}
+@keyframes pm-layered-escape-key {
+  0%, 34%, 40%, 67%, 73%, 100% { transform: none; box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.22em 0 #cfd6df; }
+  35.5%, 38%, 68.5%, 71% { transform: translateY(0.18em); box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.04em 0 #cfd6df; }
+}

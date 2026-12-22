@@ -1,0 +1,205 @@
+/* Matching keyboards: an amount typed twice. The first time the letter keyboard opens, so the switch
+   key goes first and the digits are small taps. The second time a number keypad rises in its place,
+   and the digits are typed on keys three times as wide. */
+.pm-mini.mini-matching-keyboards { --dur: 6.5s; --still: 0.66; }
+.pm-mini.mini-matching-keyboards .lab {
+  left: 2em;
+  top: 1.9em;
+  width: 3.6em;
+  height: 0.5em;
+  border-radius: 999px;
+  background: #8a96a4;
+}
+.pm-mini.mini-matching-keyboards .fld {
+  left: 1.9em;
+  top: 2.9em;
+  width: 14em;
+  height: 2.9em;
+  animation: pm-matching-keyboards-ring var(--dur) linear infinite;
+}
+.pm-mini.mini-matching-keyboards .c {
+  top: 0.9em;
+  width: 0.68em;
+  height: 1.1em;
+  border-radius: 0.22em;
+  background: var(--mini-ink);
+  opacity: 0;
+}
+.pm-mini.mini-matching-keyboards .c1 { left: 1em; animation: pm-matching-keyboards-c1 var(--dur) linear infinite; }
+.pm-mini.mini-matching-keyboards .c2 { left: 1.9em; animation: pm-matching-keyboards-c2 var(--dur) linear infinite; }
+.pm-mini.mini-matching-keyboards .c3 { left: 2.8em; animation: pm-matching-keyboards-c3 var(--dur) linear infinite; }
+.pm-mini.mini-matching-keyboards .c4 { left: 3.7em; animation: pm-matching-keyboards-c4 var(--dur) linear infinite; }
+.pm-mini.mini-matching-keyboards .caret {
+  left: 0.88em;
+  top: 0.76em;
+  width: 0.14em;
+  height: 1.38em;
+  border-radius: 999px;
+  background: var(--card-c);
+  animation: pm-matching-keyboards-caret var(--dur) linear infinite;
+}
+.pm-mini.mini-matching-keyboards .badge {
+  right: 0.7em;
+  top: 0.75em;
+  width: 1.4em;
+  height: 1.4em;
+  border-radius: 50%;
+  background: var(--card-c);
+  color: #fff;
+  opacity: 0;
+  animation: pm-matching-keyboards-ok var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+}
+.pm-mini.mini-matching-keyboards svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pm-mini.mini-matching-keyboards .kb {
+  left: 1.9em;
+  top: 7.6em;
+  width: 14em;
+  height: 9.6em;
+  overflow: hidden;
+  background: #e9edf2;
+}
+.pm-mini.mini-matching-keyboards .abc { inset: 0; animation: pm-matching-keyboards-abc var(--dur) cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
+.pm-mini.mini-matching-keyboards .pad { inset: 0; animation: pm-matching-keyboards-pad var(--dur) cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
+/* A row of keys: one rounded key per 1.32 em, drawn by a mask. */
+.pm-mini.mini-matching-keyboards .row {
+  height: 1.85em;
+  background: #fff;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 185' preserveAspectRatio='none'%3E%3Crect width='112' height='185' rx='28'/%3E%3C/svg%3E") 0 0 / 1.32em 100% repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 185' preserveAspectRatio='none'%3E%3Crect width='112' height='185' rx='28'/%3E%3C/svg%3E") 0 0 / 1.32em 100% repeat-x;
+}
+.pm-mini.mini-matching-keyboards .r1 { left: 0.5em; top: 0.6em; width: 13em; }
+.pm-mini.mini-matching-keyboards .r2 { left: 1.16em; top: 2.78em; width: 11.68em; }
+.pm-mini.mini-matching-keyboards .r3 { left: 2.48em; top: 4.96em; width: 9.04em; }
+.pm-mini.mini-matching-keyboards .key {
+  height: 1.85em;
+  border-radius: 0.28em;
+  background: #fff;
+}
+.pm-mini.mini-matching-keyboards .sh { left: 0.5em; top: 4.96em; width: 1.78em; }
+.pm-mini.mini-matching-keyboards .bk { left: 11.72em; top: 4.96em; width: 1.78em; }
+.pm-mini.mini-matching-keyboards .nb { left: 0.5em; top: 7.14em; width: 2.44em; animation: pm-matching-keyboards-nb var(--dur) linear infinite; }
+.pm-mini.mini-matching-keyboards .sp { left: 3.14em; top: 7.14em; width: 7.72em; }
+.pm-mini.mini-matching-keyboards .nx { left: 11.06em; top: 7.14em; width: 2.44em; }
+.pm-mini.mini-matching-keyboards .tap {
+  left: 0.5em;
+  top: 0.6em;
+  width: 1.12em;
+  height: 1.85em;
+  border-radius: 0.28em;
+  background: #8a96a4;
+  opacity: 0;
+  animation: pm-matching-keyboards-tap var(--dur) linear infinite;
+}
+.pm-mini.mini-matching-keyboards .keys { fill: #fff; stroke: none; }
+.pm-mini.mini-matching-keyboards .nums { color: var(--mini-ink); stroke-width: 1.7; }
+.pm-mini.mini-matching-keyboards .hit {
+  left: 0.5em;
+  top: 0.55em;
+  width: 4.1em;
+  height: 1.9em;
+  border-radius: 0.32em;
+  background: var(--card-c);
+  opacity: 0;
+  animation: pm-matching-keyboards-hit var(--dur) linear infinite;
+}
+/* The letter keyboard's switch key, before any digit can be typed. */
+@keyframes pm-matching-keyboards-nb {
+  0%, 7.9% { background: #fff; }
+  8%, 12% { background: var(--mini-ink); }
+  12.1%, 100% { background: #fff; }
+}
+/* 1, 2, 5 and 0 in the top row of small keys, then on the keypad. */
+@keyframes pm-matching-keyboards-tap {
+  0%, 16.9% { opacity: 0; transform: none; }
+  17%, 20% { opacity: 1; transform: none; }
+  20.1%, 23.9% { opacity: 0; transform: translateX(1.32em); }
+  24%, 27% { opacity: 1; transform: translateX(1.32em); }
+  27.1%, 30.9% { opacity: 0; transform: translateX(5.28em); }
+  31%, 34% { opacity: 1; transform: translateX(5.28em); }
+  34.1%, 37.9% { opacity: 0; transform: translateX(11.88em); }
+  38%, 41% { opacity: 1; transform: translateX(11.88em); }
+  41.1%, 100% { opacity: 0; transform: translateX(11.88em); }
+}
+@keyframes pm-matching-keyboards-hit {
+  0%, 53.9% { opacity: 0; transform: none; }
+  54%, 57% { opacity: 1; transform: none; }
+  57.1%, 58.9% { opacity: 0; transform: translate(4.45em, 0); }
+  59%, 62% { opacity: 1; transform: translate(4.45em, 0); }
+  62.1%, 63.9% { opacity: 0; transform: translate(4.45em, 2.2em); }
+  64%, 67% { opacity: 1; transform: translate(4.45em, 2.2em); }
+  67.1%, 68.9% { opacity: 0; transform: translate(4.45em, 6.6em); }
+  69%, 72% { opacity: 1; transform: translate(4.45em, 6.6em); }
+  72.1%, 100% { opacity: 0; transform: translate(4.45em, 6.6em); }
+}
+@keyframes pm-matching-keyboards-abc {
+  0%, 46% { transform: none; }
+  50%, 95% { transform: translateY(100%); }
+  99%, 100% { transform: none; }
+}
+@keyframes pm-matching-keyboards-pad {
+  0%, 46% { transform: translateY(100%); }
+  50%, 95% { transform: none; }
+  99%, 100% { transform: translateY(100%); }
+}
+@keyframes pm-matching-keyboards-c1 {
+  0%, 16.9% { opacity: 0; }
+  17%, 45.9% { opacity: 1; }
+  46%, 53.9% { opacity: 0; }
+  54%, 94.9% { opacity: 1; }
+  95%, 100% { opacity: 0; }
+}
+@keyframes pm-matching-keyboards-c2 {
+  0%, 23.9% { opacity: 0; }
+  24%, 45.9% { opacity: 1; }
+  46%, 58.9% { opacity: 0; }
+  59%, 94.9% { opacity: 1; }
+  95%, 100% { opacity: 0; }
+}
+@keyframes pm-matching-keyboards-c3 {
+  0%, 30.9% { opacity: 0; }
+  31%, 45.9% { opacity: 1; }
+  46%, 63.9% { opacity: 0; }
+  64%, 94.9% { opacity: 1; }
+  95%, 100% { opacity: 0; }
+}
+@keyframes pm-matching-keyboards-c4 {
+  0%, 37.9% { opacity: 0; }
+  38%, 45.9% { opacity: 1; }
+  46%, 68.9% { opacity: 0; }
+  69%, 94.9% { opacity: 1; }
+  95%, 100% { opacity: 0; }
+}
+@keyframes pm-matching-keyboards-caret {
+  0%, 16.9% { opacity: 1; transform: none; }
+  17%, 23.9% { opacity: 1; transform: translateX(0.9em); }
+  24%, 30.9% { opacity: 1; transform: translateX(1.8em); }
+  31%, 37.9% { opacity: 1; transform: translateX(2.7em); }
+  38%, 45.9% { opacity: 1; transform: translateX(3.6em); }
+  46%, 53.9% { opacity: 1; transform: none; }
+  54%, 58.9% { opacity: 1; transform: translateX(0.9em); }
+  59%, 63.9% { opacity: 1; transform: translateX(1.8em); }
+  64%, 68.9% { opacity: 1; transform: translateX(2.7em); }
+  69%, 74.9% { opacity: 1; transform: translateX(3.6em); }
+  75%, 94.9% { opacity: 0; transform: translateX(3.6em); }
+  95%, 100% { opacity: 1; transform: none; }
+}
+@keyframes pm-matching-keyboards-ok {
+  0%, 74% { opacity: 0; transform: scale(0.4); }
+  77%, 92% { opacity: 1; transform: scale(1); }
+  95%, 100% { opacity: 0; transform: scale(0.4); }
+}
+@keyframes pm-matching-keyboards-ring {
+  0%, 73.9% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+  75%, 93% { box-shadow: 0 0 0 0.14em var(--card-c), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+  95%, 100% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+}
