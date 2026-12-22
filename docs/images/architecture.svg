@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 580" width="1280" height="580" role="img" aria-labelledby="dg-dark-title dg-dark-desc">
-  <title id="dg-dark-title">details.gallery architecture (dark theme)</title>
-  <desc id="dg-dark-desc">Each card is one folder in src/cards. The deck check orders the cards by one ranked list and stops the build when a card is incomplete or its colour is too close to another card's. Astro builds static pages with Svelte islands, share images, SKILL.md and llms.txt into dist. The page check opens every built page in headless Chrome at two widths. pnpm ship then deploys dist to Cloudflare Workers as static assets, where people open the cards and coding agents read SKILL.md.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 580" width="1280" height="580" role="img" aria-labelledby="dg-title dg-desc">
+  <title id="dg-title">details.gallery architecture</title>
+  <desc id="dg-desc">Each card is one folder in src/cards. The deck check orders the cards by one ranked list and stops the build when a card is incomplete or its colour is too close to another card's. Astro builds static pages with Svelte islands, share images, SKILL.md and llms.txt into dist. The page check opens every built page in headless Chrome at two widths. pnpm ship then deploys dist to Cloudflare Workers as static assets, where people open the cards and coding agents read SKILL.md.</desc>
   <defs>
-    <marker id="dg-dark-edge" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <marker id="dg-edge" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#8fa69d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
-    <marker id="dg-dark-live" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <marker id="dg-live" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#45f0aa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
     <style>
@@ -19,8 +19,8 @@
       .caption { fill: #a9bcb4; font-size: 14px; }
       .tag { fill: #a9bcb4; font-size: 13px; }
       .tag-live { fill: #45f0aa; font-size: 13px; }
-      .edge { fill: none; stroke: #8fa69d; stroke-width: 1.75; marker-end: url(#dg-dark-edge); }
-      .edge-live { fill: none; stroke: #45f0aa; stroke-width: 1.75; marker-end: url(#dg-dark-live); }
+      .edge { fill: none; stroke: #8fa69d; stroke-width: 1.75; marker-end: url(#dg-edge); }
+      .edge-live { fill: none; stroke: #45f0aa; stroke-width: 1.75; marker-end: url(#dg-live); }
     </style>
   </defs>
 

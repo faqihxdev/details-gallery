@@ -13,11 +13,7 @@ Live at [details.gallery](https://details.gallery) as static files, with no serv
 
 A card is one folder. The build collects the folders, orders them by a single ranked list and writes the site, the share images and the agent skill from the same source, so they cannot disagree. Two checks stand between a card and a release.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="docs/images/architecture-light.svg" />
-  <img alt="Architecture: card folders pass the deck check into the Astro build, the built pages pass the page check in headless Chrome, and pnpm ship deploys them to Cloudflare Workers, where people open the cards and agents read SKILL.md" src="docs/images/architecture-light.svg" />
-</picture>
+<img alt="Architecture: card folders pass the deck check into the Astro build, the built pages pass the page check in headless Chrome, and pnpm ship deploys them to Cloudflare Workers, where people open the cards and agents read SKILL.md" src="docs/images/architecture.svg" />
 
 ## Engineering highlights
 
