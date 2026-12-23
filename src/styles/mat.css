@@ -472,9 +472,14 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-.pm-brand-btn:hover,
 .pm-brand-btn[aria-expanded="true"] {
   background: var(--mat-glass);
+}
+
+@media (hover: hover) {
+  .pm-brand-btn:hover {
+    background: var(--mat-glass);
+  }
 }
 
 .pm-brand-btn:focus-visible {
@@ -565,9 +570,14 @@ body {
   color: var(--mat-ink-3);
 }
 
-.pm-site-menu .pm-site-menu-sections a:hover,
 .pm-site-menu .pm-site-menu-sections a[aria-current] {
   color: var(--mat-ink);
+}
+
+@media (hover: hover) {
+  .pm-site-menu .pm-site-menu-sections a:hover {
+    color: var(--mat-ink);
+  }
 }
 
 .pm-site-menu .pm-site-menu-sections a[aria-current] {
@@ -586,8 +596,10 @@ body {
   transition: background var(--t-quick);
 }
 
-.pm-site-menu a:hover {
-  background: var(--mat-glass);
+@media (hover: hover) {
+  .pm-site-menu a:hover {
+    background: var(--mat-glass);
+  }
 }
 
 .pm-site-menu a:focus-visible {
@@ -613,8 +625,10 @@ body {
   transition: stroke var(--t-quick);
 }
 
-.pm-site-menu a:hover .pm-site-menu-icon {
-  stroke: var(--mat-ink);
+@media (hover: hover) {
+  .pm-site-menu a:hover .pm-site-menu-icon {
+    stroke: var(--mat-ink);
+  }
 }
 
 /* The open page's icon takes the colour of the title's gem. */
@@ -691,9 +705,11 @@ body {
   inset: -5px -3px -10px;
 }
 
-.pm-pill:hover {
-  transform: translateY(-2px);
-  color: #ffffff;
+@media (hover: hover) {
+  .pm-pill:hover {
+    transform: translateY(-2px);
+    color: #ffffff;
+  }
 }
 
 .pm-pill:active {
@@ -821,9 +837,16 @@ body {
 /* The pointer or the keyboard is on the bookmark button. The phone deck has no script
    following the pointer, so there the button itself is the place to come close to. */
 .pm-slot.is-marking .pm-ribbon,
-.pm-slot:not(.is-marked) .pm-card:has(.pm-mobile-mark:is(:hover, :focus-visible)) .pm-ribbon {
+.pm-slot:not(.is-marked) .pm-card:has(.pm-mobile-mark:focus-visible) .pm-ribbon {
   transform: scaleY(0.78);
   opacity: 0.75;
+}
+
+@media (hover: hover) {
+  .pm-slot:not(.is-marked) .pm-card:has(.pm-mobile-mark:hover) .pm-ribbon {
+    transform: scaleY(0.78);
+    opacity: 0.75;
+  }
 }
 
 .pm-slot.is-marked .pm-ribbon {
@@ -837,10 +860,18 @@ body {
 
 /* Pressing a marked ribbon takes it away, and it draws back a little to say so. */
 .pm-slot.is-marked.is-marking .pm-ribbon,
-.pm-slot.is-marked .pm-card:has(.pm-mobile-mark:is(:hover, :focus-visible)) .pm-ribbon {
+.pm-slot.is-marked .pm-card:has(.pm-mobile-mark:focus-visible) .pm-ribbon {
   transform: scaleY(0.86);
   transition-duration: var(--t-settle), var(--t-quick);
   transition-timing-function: var(--ease-settle), ease;
+}
+
+@media (hover: hover) {
+  .pm-slot.is-marked .pm-card:has(.pm-mobile-mark:hover) .pm-ribbon {
+    transform: scaleY(0.86);
+    transition-duration: var(--t-settle), var(--t-quick);
+    transition-timing-function: var(--ease-settle), ease;
+  }
 }
 
 /* The ribbon that flies to the bookmarked pill when a card is marked. */
@@ -935,8 +966,10 @@ body {
   inset: -7px 0;
 }
 
-.pm-seg button:hover {
-  color: #ffffff;
+@media (hover: hover) {
+  .pm-seg button:hover {
+    color: #ffffff;
+  }
 }
 
 .pm-seg button[aria-pressed="true"] {
@@ -1019,9 +1052,11 @@ body {
   stroke-linejoin: round;
 }
 
-.pm-chip:hover {
-  background: var(--mat-glass-hover);
-  color: #ffffff;
+@media (hover: hover) {
+  .pm-chip:hover {
+    background: var(--mat-glass-hover);
+    color: #ffffff;
+  }
 }
 
 .pm-chip:active {
@@ -1038,12 +1073,16 @@ body {
   transition: transform var(--t-spring) var(--ease-spring);
 }
 
-.pm-turn:hover svg {
-  transform: translateX(-2px);
+@media (hover: hover) {
+  .pm-turn:hover svg {
+    transform: translateX(-2px);
+  }
 }
 
-.pm-turn-next:hover svg {
-  transform: translateX(2px);
+@media (hover: hover) {
+  .pm-turn-next:hover svg {
+    transform: translateX(2px);
+  }
 }
 
 .pm-chip[aria-expanded="true"],
@@ -1157,16 +1196,22 @@ body {
   filter: brightness(0.78);
 }
 
-.pm-back:hover .pm-deckico i:nth-child(1) {
-  transform: translate(-5px, 2px) rotate(-17deg);
+@media (hover: hover) {
+  .pm-back:hover .pm-deckico i:nth-child(1) {
+    transform: translate(-5px, 2px) rotate(-17deg);
+  }
 }
 
-.pm-back:hover .pm-deckico i:nth-child(2) {
-  transform: translate(-2px, 1px) rotate(-8deg);
+@media (hover: hover) {
+  .pm-back:hover .pm-deckico i:nth-child(2) {
+    transform: translate(-2px, 1px) rotate(-8deg);
+  }
 }
 
-.pm-back:hover .pm-deckico i:nth-child(3) {
-  transform: translate(1px, -1px) rotate(3deg);
+@media (hover: hover) {
+  .pm-back:hover .pm-deckico i:nth-child(3) {
+    transform: translate(1px, -1px) rotate(3deg);
+  }
 }
 
 /* ---------- Panel: dark glass that holds text or settings on the mat ---------- */
@@ -1381,12 +1426,20 @@ html::-webkit-scrollbar,
   transition-duration: 120ms, var(--t-quick), var(--t-quick);
 }
 
-.pm-rail:hover .pm-thumb,
 .pm-rail.is-drag .pm-thumb {
   right: var(--thumb-in, 2px);
   width: 5px;
   opacity: 0.82;
   transition-duration: 120ms, var(--t-quick), var(--t-quick);
+}
+
+@media (hover: hover) {
+  .pm-rail:hover .pm-thumb {
+    right: var(--thumb-in, 2px);
+    width: 5px;
+    opacity: 0.82;
+    transition-duration: 120ms, var(--t-quick), var(--t-quick);
+  }
 }
 
 .pm-rail.is-drag .pm-thumb {
@@ -1681,8 +1734,10 @@ html[data-flight="deal"]::view-transition-old(card) {
   display: none;
 }
 
-.pm-search:hover {
-  background: var(--mat-glass-hover);
+@media (hover: hover) {
+  .pm-search:hover {
+    background: var(--mat-glass-hover);
+  }
 }
 
 .pm-search:focus-within,

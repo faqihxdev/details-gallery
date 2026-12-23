@@ -143,10 +143,12 @@
     font-weight: 500;
   }
 
-  .ns-field:hover {
-    box-shadow:
-      inset 0 0 0 1px var(--mat-panel-line),
-      inset 0 0 0 100px rgba(255, 255, 255, 0.03);
+  @media (hover: hover) {
+    .ns-field:hover {
+      box-shadow:
+        inset 0 0 0 1px var(--mat-panel-line),
+        inset 0 0 0 100px rgba(255, 255, 255, 0.03);
+    }
   }
 
   .ns-refusal {

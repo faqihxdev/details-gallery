@@ -98,8 +98,10 @@
   transition: text-decoration-color var(--t-quick);
 }
 
-.tx-main a:not([class]):hover {
-  text-decoration-color: currentColor;
+@media (hover: hover) {
+  .tx-main a:not([class]):hover {
+    text-decoration-color: currentColor;
+  }
 }
 
 .tx-main a:focus-visible {

@@ -432,9 +432,14 @@
     transition: text-decoration-color var(--t-quick) ease;
   }
 
-  .name[aria-expanded='true'],
-  .name:hover {
+  .name[aria-expanded='true'] {
     text-decoration-color: currentColor;
+  }
+
+  @media (hover: hover) {
+    .name:hover {
+      text-decoration-color: currentColor;
+    }
   }
 
   .when {

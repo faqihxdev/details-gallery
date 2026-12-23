@@ -559,13 +559,18 @@
   }
 
   .le-item[aria-checked='true'] {
-    color: var(--ui-accent);
+    color: var(--ui-accent-ink);
     font-weight: 600;
   }
 
-  .le-item:hover,
   .le-item:focus {
     background: var(--ui-accent-soft);
+  }
+
+  @media (hover: hover) {
+    .le-item:hover {
+      background: var(--ui-accent-soft);
+    }
   }
 
   .pm-window .le-item:focus-visible {
