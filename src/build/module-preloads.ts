@@ -47,7 +47,7 @@ export function modulePreloads(): AstroIntegration {
             const html = await readFile(file, 'utf8');
             const islands = [...html.matchAll(/ (?:component|renderer)-url="\/([^"]+)"/g)].map((match) => match[1]!);
             if (!islands.length) return;
-            const scripts = [...html.matchAll(/<script type="module" src="\/([^"]+)"/g)].map((match) => match[1]!);
+            const scripts = [...html.matchAll(/<script\b(?=[^>]*\btype="module")[^>]*\bsrc="\/([^"]+)"/g)].map((match) => match[1]!);
             const modules = new Set<string>();
             for (const name of [...islands, ...scripts]) collect(name, modules);
             for (const name of scripts) modules.delete(name);
