@@ -9,6 +9,8 @@
  * so repeated presses never sound machine-identical.
  */
 
+import { whenLanded } from './flight';
+
 export type Voice =
   | 'press'
   | 'release'
@@ -644,11 +646,17 @@ export function initTactileAudio(): void {
       if (pendingReturnSlug) {
         const slug = pendingReturnSlug;
         pendingReturnSlug = null;
-        requestAnimationFrame(() => {
-          document
-            .querySelector<HTMLElement>(`[data-deck-slug="${slug}"]`)
+        // A card has one link for the desktop deck and one for the phone's, and only one is displayed.
+        // The phone's deck is not drawn while a card is in the air, and cannot take focus till then.
+        const focusCard = () => {
+          if (document.activeElement !== document.body) return;
+          const links = document.querySelectorAll<HTMLElement>(`[data-deck-slug="${slug}"], #card-${slug} .pm-mobile-link`);
+          Array.from(links)
+            .find((link) => link.getClientRects().length > 0)
             ?.focus({ preventScroll: true });
-        });
+        };
+        requestAnimationFrame(focusCard);
+        void whenLanded().then(focusCard);
       }
     } else {
       cameFromDeck = false;
