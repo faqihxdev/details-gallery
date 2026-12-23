@@ -952,6 +952,7 @@ export function mountDeck(): void {
     { rootMargin: `${AHEAD * 100}% 0px` },
   );
   for (const b of bodies) drawObserver.observe(b.el);
+  field.dataset.watched = '';
 
   function dealPhone(order: Map<CardItem, number>, instant: boolean) {
     const place = () => {

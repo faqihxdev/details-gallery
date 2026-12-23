@@ -359,4 +359,14 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
       </button>
     </div>
   </main>
+  {/* The page marks far cards not to be drawn, and only deck.ts can bring them back. */}
+  <script is:inline>
+    addEventListener('load', () =>
+      setTimeout(() => {
+        if (document.querySelector('[data-pm-field]:not([data-watched])')) {
+          document.querySelectorAll('.pm-slot').forEach((slot) => slot.removeAttribute('data-drawn'));
+        }
+      }),
+    );
+  </script>
 </BaseLayout>

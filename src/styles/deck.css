@@ -68,6 +68,12 @@
   .pm-slot[data-drawn="none"] {
     content-visibility: hidden;
   }
+
+  @supports not (content-visibility: hidden) {
+    .pm-slot[data-drawn="none"] {
+      visibility: hidden;
+    }
+  }
 }
 
 .pm-hit {
