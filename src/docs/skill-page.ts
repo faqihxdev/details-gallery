@@ -37,6 +37,8 @@ export function skillPage(site: URL): SkillPage {
     },
     renderer: {
       checkbox: () => '<span class="tx-check" aria-hidden="true"></span>',
+      // A rule that names a tag, such as <textarea>, shows it and never makes one.
+      html: ({ text }) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;'),
     },
   });
   const html = (text: string) => marked.parse(text, { async: false });

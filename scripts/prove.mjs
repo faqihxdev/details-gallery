@@ -147,6 +147,10 @@ async function visit(context, path, view) {
     await page.waitForFunction(atRest, null, { timeout: 15_000 }).catch(() => report(where, 'never comes to rest'));
     const { found, targets } = await page.evaluate(inspect);
     for (const what of found) report(where, what);
+    if (path === '/skill') {
+      const missing = cards.filter((slug) => !targets.includes(`/details/${slug}`));
+      if (missing.length) report(where, `does not show ${missing.join(', ')}`);
+    }
     for (const target of new Set(targets)) {
       const [to] = target.split(/[?#]/);
       if (!built.includes(to) && !statSync(join(dist, to), { throwIfNoEntry: false })?.isFile()) report(where, `links to ${target}, which is not in dist`);
