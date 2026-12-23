@@ -10,6 +10,13 @@
 
 let cleanup: (() => void) | null = null;
 
+// A page opened from another one can wait too, unless the reader goes back or forward to a place in it.
+document.addEventListener('astro:before-swap', ({ navigationType, newDocument }) => {
+  if (navigationType !== 'traverse' && newDocument.querySelector('[data-can-wait]')) {
+    newDocument.documentElement.dataset.sectionsWait = '';
+  }
+});
+
 export function mountSections(): void {
   unmountSections();
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[data-section]'));
