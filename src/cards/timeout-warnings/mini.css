@@ -61,11 +61,11 @@
 .pm-mini.mini-timeout-warnings .no { left: 6.4em; top: 4.7em; width: 3.8em; height: 1.6em; border-radius: 0.45em; background: #fff; box-shadow: inset 0 0 0 0.08em var(--mini-line); }
 .pm-mini.mini-timeout-warnings .cur { animation: pm-timeout-warnings-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
 @keyframes pm-timeout-warnings-fill {
-  0% { clip-path: inset(0 10% 0 0 round 999px); }
-  38% { clip-path: inset(0 68% 0 0 round 999px); }
-  62% { clip-path: inset(0 82% 0 0 round 999px); }
-  68% { clip-path: inset(0 0 0 0 round 999px); }
-  100% { clip-path: inset(0 10% 0 0 round 999px); }
+  0% { transform: translateX(-10%); }
+  38% { transform: translateX(-68%); }
+  62% { transform: translateX(-82%); }
+  68% { transform: none; }
+  100% { transform: translateX(-10%); }
 }
 @keyframes pm-timeout-warnings-show {
   0%, 37% { opacity: 0; }

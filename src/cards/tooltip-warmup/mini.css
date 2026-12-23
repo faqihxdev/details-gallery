@@ -33,8 +33,14 @@
   width: 2.875em;
   height: 0.2em;
   border-radius: 0.1em;
+  overflow: hidden;
+}
+.pm-mini.mini-tooltip-warmup .warm::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
   background: var(--card-c);
-  transform-origin: 0 50%;
   animation: pm-tooltip-warmup-warm var(--dur) linear infinite;
 }
 .pm-mini.mini-tooltip-warmup .tip {
@@ -80,9 +86,9 @@
   74%, 100% { transform: translate(13em, 16.6em); }
 }
 @keyframes pm-tooltip-warmup-warm {
-  0%, 10% { clip-path: inset(0 100% 0 0 round 999px); opacity: 1; }
-  32% { clip-path: inset(0 0 0 0 round 999px); opacity: 1; }
-  36%, 100% { clip-path: inset(0 0 0 0 round 999px); opacity: 0; }
+  0%, 10% { transform: translateX(-100%); opacity: 1; }
+  32% { transform: none; opacity: 1; }
+  36%, 100% { transform: none; opacity: 0; }
 }
 @keyframes pm-tooltip-warmup-t1 {
   0%, 31.5% { opacity: 0; transform: translateY(0.3em); }

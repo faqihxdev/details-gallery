@@ -53,7 +53,13 @@
   box-shadow: inset 0 0 0 0.09em var(--mini-line);
 }
 .pm-mini.mini-scroll-safe-numbers .f1 { top: 1.8em; }
-.pm-mini.mini-scroll-safe-numbers .f2 { top: 5.5em; animation: pm-scroll-safe-numbers-ring var(--dur) linear infinite; }
+.pm-mini.mini-scroll-safe-numbers .f2 { top: 5.5em; }
+.pm-mini.mini-scroll-safe-numbers .f .on {
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 0.14em var(--card-c), 0 0 0 0.24em color-mix(in srgb, var(--card-c) 22%, transparent);
+  animation: pm-scroll-safe-numbers-ring var(--dur) linear infinite;
+}
 .pm-mini.mini-scroll-safe-numbers .f3 { top: 9.2em; }
 .pm-mini.mini-scroll-safe-numbers .f b {
   left: 0.8em;
@@ -151,9 +157,9 @@
   98%, 100% { transform: translate(13.2em, 18.2em); }
 }
 @keyframes pm-scroll-safe-numbers-ring {
-  0%, 9% { box-shadow: inset 0 0 0 0.09em var(--mini-line); }
-  11%, 88% { box-shadow: inset 0 0 0 0.14em var(--card-c), 0 0 0 0.24em color-mix(in srgb, var(--card-c) 22%, transparent); }
-  92%, 100% { box-shadow: inset 0 0 0 0.09em var(--mini-line); }
+  0%, 9% { opacity: 0; }
+  11%, 88% { opacity: 1; }
+  92%, 100% { opacity: 0; }
 }
 @keyframes pm-scroll-safe-numbers-ct {
   0%, 18% { transform: translateY(0); }

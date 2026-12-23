@@ -10,12 +10,12 @@
   border-radius: 0.4em;
 }
 .pm-mini.mini-safe-triangle .menu i::before,
-.pm-mini.mini-safe-triangle .sub i::before {
+.pm-mini.mini-safe-triangle .sub i::before,
+.pm-mini.mini-safe-triangle .sub b::before {
   content: "";
   position: absolute;
   left: 0.55em;
   top: 50%;
-  z-index: 1;
   width: 58%;
   height: 0.42em;
   margin-top: -0.21em;
@@ -31,16 +31,14 @@
   background-color: color-mix(in srgb, var(--card-c) 16%, #fff);
 }
 .pm-mini.mini-safe-triangle .menu i.on::before { background: var(--card-c); }
-.pm-mini.mini-safe-triangle .sub i.go::before { animation: pm-safe-triangle-goline var(--dur) linear infinite; }
-.pm-mini.mini-safe-triangle .sub i.go::after {
-  content: "";
-  position: absolute;
+.pm-mini.mini-safe-triangle .sub b {
   inset: 0;
   border-radius: inherit;
   background: var(--card-c);
   opacity: 0;
   animation: pm-safe-triangle-go var(--dur) linear infinite;
 }
+.pm-mini.mini-safe-triangle .sub b::before { background: #fff; }
 .pm-mini.mini-safe-triangle .tri {
   position: absolute;
   left: 6.3em;
@@ -66,9 +64,4 @@
   0%, 50% { opacity: 0; }
   55%, 84% { opacity: 1; }
   90%, 100% { opacity: 0; }
-}
-@keyframes pm-safe-triangle-goline {
-  0%, 50% { background-color: var(--mini-muted); }
-  55%, 84% { background-color: #fff; }
-  90%, 100% { background-color: var(--mini-muted); }
 }

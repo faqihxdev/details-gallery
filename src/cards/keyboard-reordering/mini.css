@@ -15,7 +15,8 @@
 .pm-mini.mini-keyboard-reordering .r3 { top: calc(2.4em + var(--step) * 2); animation: pm-keyboard-reordering-r3 var(--dur) ease-in-out infinite; }
 .pm-mini.mini-keyboard-reordering .r4 { top: calc(2.4em + var(--step) * 3); z-index: 2; animation: pm-keyboard-reordering-r4 var(--dur) ease-in-out infinite; }
 /* The handle: six dots drawn as one path. */
-.pm-mini.mini-keyboard-reordering .row::before {
+.pm-mini.mini-keyboard-reordering .row::before,
+.pm-mini.mini-keyboard-reordering .fr::before {
   content: "";
   position: absolute;
   left: 0.42em;
@@ -40,13 +41,21 @@
 .pm-mini.mini-keyboard-reordering .r2::after { width: 7.4em; }
 .pm-mini.mini-keyboard-reordering .r3::after { width: 4.4em; }
 .pm-mini.mini-keyboard-reordering .r4::after { width: 6.6em; background: var(--card-c); }
-.pm-mini.mini-keyboard-reordering .r4::before { animation: pm-keyboard-reordering-grip var(--dur) linear infinite; }
+.pm-mini.mini-keyboard-reordering .lift {
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0.14em var(--card-c), 0 0.5em 1em rgba(24, 39, 62, 0.2);
+  animation: pm-keyboard-reordering-lift var(--dur) ease-in-out infinite;
+}
+/* The focus ring brings the handle in the card's colour with it. */
+.pm-mini.mini-keyboard-reordering .fr::before { left: 0.12em; top: 0.2em; background: var(--card-c); }
 .pm-mini.mini-keyboard-reordering .fr {
   left: 0.3em;
   top: 0.2em;
   width: 1.64em;
   height: 1.8em;
   border-radius: 0.36em;
+  background: #fff;
   box-shadow: 0 0 0 0.12em var(--card-c);
   animation: pm-keyboard-reordering-fr var(--dur) linear infinite;
 }
@@ -60,7 +69,8 @@
     0 0.2em 0 #c9d1db,
     0 0.36em 0.7em rgba(24, 39, 62, 0.12);
 }
-.pm-mini.mini-keyboard-reordering .k::before {
+.pm-mini.mini-keyboard-reordering .k::before,
+.pm-mini.mini-keyboard-reordering .k u::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -71,6 +81,14 @@
   -webkit-mask: var(--glyph) center / contain no-repeat;
   mask: var(--glyph) center / contain no-repeat;
 }
+.pm-mini.mini-keyboard-reordering .k u {
+  inset: 0;
+  border-radius: inherit;
+  background: var(--card-c);
+  color: #fff;
+  animation: pm-keyboard-reordering-sp-lit var(--dur) linear infinite;
+}
+.pm-mini.mini-keyboard-reordering .up u { animation-name: pm-keyboard-reordering-up-lit; }
 .pm-mini.mini-keyboard-reordering .sp {
   left: 1.6em;
   width: 5em;
@@ -113,12 +131,17 @@
   animation: pm-keyboard-reordering-ln var(--dur) linear infinite;
 }
 @keyframes pm-keyboard-reordering-r4 {
-  0%, 13% { transform: none; box-shadow: 0 0 0 0.07em var(--mini-line); }
-  17%, 30% { transform: scale(1.04); box-shadow: 0 0 0 0.14em var(--card-c), 0 0.5em 1em rgba(24, 39, 62, 0.2); }
-  35%, 46% { transform: translateY(calc(var(--step) * -1)) scale(1.04); box-shadow: 0 0 0 0.14em var(--card-c), 0 0.5em 1em rgba(24, 39, 62, 0.2); }
-  51%, 62% { transform: translateY(calc(var(--step) * -2)) scale(1.04); box-shadow: 0 0 0 0.14em var(--card-c), 0 0.5em 1em rgba(24, 39, 62, 0.2); }
-  66%, 91% { transform: translateY(calc(var(--step) * -2)); box-shadow: 0 0 0 0.07em var(--mini-line); }
-  97%, 100% { transform: none; box-shadow: 0 0 0 0.07em var(--mini-line); }
+  0%, 13% { transform: none; }
+  17%, 30% { transform: scale(1.04); }
+  35%, 46% { transform: translateY(calc(var(--step) * -1)) scale(1.04); }
+  51%, 62% { transform: translateY(calc(var(--step) * -2)) scale(1.04); }
+  66%, 91% { transform: translateY(calc(var(--step) * -2)); }
+  97%, 100% { transform: none; }
+}
+@keyframes pm-keyboard-reordering-lift {
+  0%, 13% { opacity: 0; }
+  17%, 62% { opacity: 1; }
+  66%, 100% { opacity: 0; }
 }
 @keyframes pm-keyboard-reordering-r3 {
   0%, 30% { transform: none; }
@@ -130,23 +153,26 @@
   51%, 91% { transform: translateY(var(--step)); }
   97%, 100% { transform: none; }
 }
-@keyframes pm-keyboard-reordering-grip {
-  0%, 6% { background: #a9b3be; }
-  8%, 91% { background: var(--card-c); }
-  95%, 100% { background: #a9b3be; }
-}
 @keyframes pm-keyboard-reordering-fr {
   0%, 6% { opacity: 0; }
   8%, 91% { opacity: 1; }
   95%, 100% { opacity: 0; }
 }
 @keyframes pm-keyboard-reordering-sp {
-  0%, 13%, 19%, 61%, 67%, 100% { transform: none; background-color: #fff; color: var(--mini-ink); }
-  14%, 18%, 62%, 66% { transform: translateY(0.16em); background-color: var(--card-c); color: #fff; }
+  0%, 13%, 19%, 61%, 67%, 100% { transform: none; }
+  14%, 18%, 62%, 66% { transform: translateY(0.16em); }
+}
+@keyframes pm-keyboard-reordering-sp-lit {
+  0%, 13%, 19%, 61%, 67%, 100% { opacity: 0; }
+  14%, 18%, 62%, 66% { opacity: 1; }
 }
 @keyframes pm-keyboard-reordering-up {
-  0%, 29%, 35%, 45%, 51%, 100% { transform: none; background-color: #fff; color: var(--mini-ink); }
-  30%, 34%, 46%, 50% { transform: translateY(0.16em); background-color: var(--card-c); color: #fff; }
+  0%, 29%, 35%, 45%, 51%, 100% { transform: none; }
+  30%, 34%, 46%, 50% { transform: translateY(0.16em); }
+}
+@keyframes pm-keyboard-reordering-up-lit {
+  0%, 29%, 35%, 45%, 51%, 100% { opacity: 0; }
+  30%, 34%, 46%, 50% { opacity: 1; }
 }
 @keyframes pm-keyboard-reordering-say {
   0%, 14% { opacity: 0; transform: scale(0.9); }

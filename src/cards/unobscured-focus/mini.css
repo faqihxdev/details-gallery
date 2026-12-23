@@ -38,7 +38,14 @@
 .pm-mini.mini-unobscured-focus .ct { right: 0.9em; top: 1.09em; width: 2.6em; height: 0.42em; background: var(--card-c); }
 .pm-mini.mini-unobscured-focus .tx { left: 0.9em; top: 1.11em; width: 6.4em; height: 0.38em; background: #9aa5b2; }
 .pm-mini.mini-unobscured-focus .ok { right: 0.6em; top: 0.6em; width: 2.8em; height: 1.4em; background: #fff; box-shadow: 0 0 0 0.07em var(--mini-line); }
-.pm-mini.mini-unobscured-focus .k { top: 17.1em; height: 1.9em; border-radius: 0.5em; animation: pm-unobscured-focus-key var(--dur) linear infinite; }
+.pm-mini.mini-unobscured-focus .k { top: 17.1em; height: 1.9em; border-radius: 0.5em; box-shadow: 0 0 0 0.07em var(--mini-line); animation: pm-unobscured-focus-key var(--dur) linear infinite; }
+/* The shadows under the two keys: one for keys that are up, one for keys that are down. */
+.pm-mini.mini-unobscured-focus .sh { left: 0; top: 17.1em; animation: pm-unobscured-focus-up var(--dur) linear infinite; }
+.pm-mini.mini-unobscured-focus .sh b { height: 1.9em; border-radius: 0.5em; box-shadow: 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+.pm-mini.mini-unobscured-focus .sh b:first-child { left: 4.4em; width: 4.6em; }
+.pm-mini.mini-unobscured-focus .sh b:last-child { left: 9.6em; width: 3.8em; }
+.pm-mini.mini-unobscured-focus .dn { top: 17.24em; animation-name: pm-unobscured-focus-dn; }
+.pm-mini.mini-unobscured-focus .dn b { box-shadow: 0 0.1em 0.2em rgba(24, 39, 62, 0.1); }
 .pm-mini.mini-unobscured-focus .k1 { left: 4.4em; width: 4.6em; }
 .pm-mini.mini-unobscured-focus .k2 { left: 9.6em; width: 3.8em; }
 .pm-mini.mini-unobscured-focus .k i { left: 0.8em; top: 0.76em; height: 0.38em; border-radius: 999px; background: var(--mini-ink); }
@@ -70,6 +77,14 @@
   100% { transform: translateY(12em); opacity: 1; }
 }
 @keyframes pm-unobscured-focus-key {
-  0%, 13%, 16%, 29%, 32%, 45%, 48%, 100% { transform: none; box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
-  14.5%, 30.5%, 46.5% { transform: translateY(0.14em); box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.1em 0.2em rgba(24, 39, 62, 0.1); }
+  0%, 13%, 16%, 29%, 32%, 45%, 48%, 100% { transform: none; }
+  14.5%, 30.5%, 46.5% { transform: translateY(0.14em); }
+}
+@keyframes pm-unobscured-focus-up {
+  0%, 13%, 16%, 29%, 32%, 45%, 48%, 100% { opacity: 1; }
+  14.5%, 30.5%, 46.5% { opacity: 0; }
+}
+@keyframes pm-unobscured-focus-dn {
+  0%, 13%, 16%, 29%, 32%, 45%, 48%, 100% { opacity: 0; }
+  14.5%, 30.5%, 46.5% { opacity: 1; }
 }

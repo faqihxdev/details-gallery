@@ -7,22 +7,41 @@
   border-radius: 999px;
   background: #8a96a4;
 }
-.pm-mini.mini-one-name-field .la { left: 2.2em; width: 3.4em; animation: pm-one-name-field-la var(--dur) ease-in-out infinite; }
+.pm-mini.mini-one-name-field .la { left: 2.2em; width: 2.8em; }
+.pm-mini.mini-one-name-field .la::after {
+  content: "";
+  position: absolute;
+  left: 1em;
+  top: 0;
+  width: 2.4em;
+  height: 100%;
+  border-radius: inherit;
+  background: inherit;
+  animation: pm-one-name-field-la var(--dur) ease-in-out infinite;
+}
 .pm-mini.mini-one-name-field .lb { left: 9.6em; width: 3.2em; animation: pm-one-name-field-lb var(--dur) ease-in-out infinite; }
 .pm-mini.mini-one-name-field .fa,
 .pm-mini.mini-one-name-field .fb { top: 7.2em; height: 2.9em; border-radius: 0.55em; }
-.pm-mini.mini-one-name-field .fa {
-  left: 1.9em;
-  width: 6.7em;
-  z-index: 1;
-  animation:
-    pm-one-name-field-fa var(--dur) ease-in-out infinite,
-    pm-one-name-field-ring var(--dur) linear infinite;
+/* The field is drawn twice: the first keeps its left part, the second its right, which slides. */
+.pm-mini.mini-one-name-field .fa { position: absolute; left: 1.9em; width: 14em; z-index: 1; }
+.pm-mini.mini-one-name-field .fa .sur { left: 1.5em; top: 1.5em; width: 14em; height: 2.9em; border-radius: 0.55em; }
+.pm-mini.mini-one-name-field .fa u { left: -1.5em; top: -1.5em; width: 4.5em; height: 5.9em; overflow: hidden; }
+.pm-mini.mini-one-name-field .fa u + u { left: 3em; width: 12.5em; }
+.pm-mini.mini-one-name-field .fa u + u .sur { left: -3em; animation: pm-one-name-field-fa var(--dur) ease-in-out infinite; }
+.pm-mini.mini-one-name-field .ring {
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0.14em var(--card-c);
+  animation: pm-one-name-field-ring var(--dur) linear infinite;
 }
 .pm-mini.mini-one-name-field .fb { left: 9.2em; width: 6.7em; animation: pm-one-name-field-fb var(--dur) ease-in-out infinite; }
-.pm-mini.mini-one-name-field .tx {
-  left: 1.1em;
-  top: 1.15em;
+/* Every character is the same block, so a row of them that steps along behind a window looks typed. */
+.pm-mini.mini-one-name-field .tx { left: 0.95em; top: 1.05em; width: 6.5em; height: 0.8em; overflow: hidden; }
+.pm-mini.mini-one-name-field .tx::before {
+  content: "";
+  position: absolute;
+  left: 0.15em;
+  top: 0.1em;
   width: 6.3em;
   height: 0.6em;
   background: var(--mini-ink);
@@ -95,9 +114,9 @@
 .pm-mini.mini-one-name-field .cur { animation: pm-one-name-field-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
 /* The two fields join into one: the left one widens over the right one as it fades. */
 @keyframes pm-one-name-field-fa {
-  0%, 8% { width: 6.7em; }
-  20%, 90% { width: 14em; }
-  98%, 100% { width: 6.7em; }
+  0%, 8% { transform: translateX(-7.3em); }
+  20%, 90% { transform: none; }
+  98%, 100% { transform: translateX(-7.3em); }
 }
 @keyframes pm-one-name-field-fb {
   0%, 8% { opacity: 1; transform: none; }
@@ -105,9 +124,9 @@
   98%, 100% { opacity: 1; transform: none; }
 }
 @keyframes pm-one-name-field-la {
-  0%, 8% { width: 3.4em; }
-  20%, 90% { width: 4.6em; }
-  98%, 100% { width: 3.4em; }
+  0%, 8% { transform: none; }
+  20%, 90% { transform: translateX(1.2em); }
+  98%, 100% { transform: none; }
 }
 @keyframes pm-one-name-field-lb {
   0%, 8% { opacity: 1; }
@@ -115,15 +134,15 @@
   98%, 100% { opacity: 1; }
 }
 @keyframes pm-one-name-field-ring {
-  0%, 24% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
-  26%, 56% { box-shadow: 0 0 0 0.14em var(--card-c), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
-  58%, 100% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+  0%, 24% { opacity: 0; }
+  26%, 56% { opacity: 1; }
+  58%, 100% { opacity: 0; }
 }
 /* Seven characters, one 0.9 em block at a time. */
 @keyframes pm-one-name-field-tx {
-  0%, 27% { clip-path: inset(0 6.3em 0 0); animation-timing-function: steps(7, end); }
-  48%, 87.9% { clip-path: inset(0 0 0 0); }
-  88%, 100% { clip-path: inset(0 6.3em 0 0); }
+  0%, 27% { transform: translateX(-6.3em); animation-timing-function: steps(7, end); }
+  48%, 87.9% { transform: none; }
+  88%, 100% { transform: translateX(-6.3em); }
 }
 @keyframes pm-one-name-field-caret {
   0%, 25.9% { opacity: 0; transform: none; }

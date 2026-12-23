@@ -2,12 +2,10 @@
 .pm-mini.mini-not-colour-alone {
   --dur: 6s;
   --still: 0.45;
-  --ok: #1f9d55;
-  --bad: #e5484d;
-  /* The same two colours through the deuteranopia matrix the card uses. */
-  --ok-d: #8f855a;
-  --bad-d: #9b8c48;
 }
+.pm-mini.mini-not-colour-alone .marks { inset: 0; --ok: #1f9d55; --bad: #e5484d; animation: pm-not-colour-alone-seen var(--dur) linear infinite; }
+/* The same marks, with their two colours through the deuteranopia matrix the card uses. */
+.pm-mini.mini-not-colour-alone .cvd { --ok: #8f855a; --bad: #9b8c48; animation-name: pm-not-colour-alone-cvd; }
 .pm-mini.mini-not-colour-alone .sw {
   left: 1.3em;
   top: 1.35em;
@@ -15,6 +13,13 @@
   height: 1.4em;
   border-radius: 999px;
   background: var(--mini-muted);
+}
+.pm-mini.mini-not-colour-alone .sw::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--card-c);
   animation: pm-not-colour-alone-sw var(--dur) linear infinite;
 }
 .pm-mini.mini-not-colour-alone .sw b {
@@ -34,7 +39,7 @@
 .pm-mini.mini-not-colour-alone .r1 { top: 0.35em; }
 .pm-mini.mini-not-colour-alone .r2 { top: 2.45em; }
 .pm-mini.mini-not-colour-alone .r3 { top: 4.55em; }
-.pm-mini.mini-not-colour-alone .r + .r::before {
+.pm-mini.mini-not-colour-alone .sur .r + .r::before {
   content: "";
   position: absolute;
   left: 0.9em;
@@ -47,8 +52,8 @@
 .pm-mini.mini-not-colour-alone .r1 .ln { width: 4.6em; }
 .pm-mini.mini-not-colour-alone .r2 .ln { width: 5.8em; }
 .pm-mini.mini-not-colour-alone .r3 .ln { width: 3.9em; }
-.pm-mini.mini-not-colour-alone .ok { color: var(--ok); animation: pm-not-colour-alone-ok var(--dur) linear infinite; }
-.pm-mini.mini-not-colour-alone .bad { color: var(--bad); animation: pm-not-colour-alone-bad var(--dur) linear infinite; }
+.pm-mini.mini-not-colour-alone .ok { color: var(--ok); }
+.pm-mini.mini-not-colour-alone .bad { color: var(--bad); }
 .pm-mini.mini-not-colour-alone .dot { right: 1.1em; top: 0.6em; width: 0.9em; height: 0.9em; border-radius: 50%; background: currentColor; }
 .pm-mini.mini-not-colour-alone .r svg {
   position: absolute;
@@ -77,22 +82,22 @@
   86%, 100% { transform: translate(11.5em, 10.4em); }
 }
 @keyframes pm-not-colour-alone-sw {
-  0%, 16% { background: var(--mini-muted); }
-  18%, 66% { background: var(--card-c); }
-  68%, 100% { background: var(--mini-muted); }
+  0%, 16% { opacity: 0; }
+  18%, 66% { opacity: 1; }
+  68%, 100% { opacity: 0; }
 }
 @keyframes pm-not-colour-alone-knob {
   0%, 16% { transform: none; }
   20%, 66% { transform: translateX(1.1em); }
   70%, 100% { transform: none; }
 }
-@keyframes pm-not-colour-alone-ok {
-  0%, 17% { color: var(--ok); }
-  23%, 66% { color: var(--ok-d); }
-  72%, 100% { color: var(--ok); }
+@keyframes pm-not-colour-alone-seen {
+  0%, 22.9% { opacity: 1; }
+  23%, 66% { opacity: 0; }
+  66.1%, 100% { opacity: 1; }
 }
-@keyframes pm-not-colour-alone-bad {
-  0%, 17% { color: var(--bad); }
-  23%, 66% { color: var(--bad-d); }
-  72%, 100% { color: var(--bad); }
+@keyframes pm-not-colour-alone-cvd {
+  0%, 17% { opacity: 0; }
+  23%, 66% { opacity: 1; }
+  72%, 100% { opacity: 0; }
 }

@@ -13,9 +13,15 @@
   animation: pm-kept-drafts-hl var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 .pm-mini.mini-kept-drafts .tl { top: 1.68em; height: 0.45em; border-radius: 0.23em; background: #a7b2bf; }
-.pm-mini.mini-kept-drafts .t1 { left: 1.7em; width: 2.2em; animation: pm-kept-drafts-t1 var(--dur) linear infinite; }
-.pm-mini.mini-kept-drafts .t2 { left: 6.3em; width: 2.6em; animation: pm-kept-drafts-t2 var(--dur) linear infinite; }
+.pm-mini.mini-kept-drafts .t1 { left: 1.7em; width: 2.2em; }
+.pm-mini.mini-kept-drafts .t2 { left: 6.3em; width: 2.6em; }
 .pm-mini.mini-kept-drafts .t3 { left: 10.9em; width: 2em; }
+/* The names of the first two tabs, drawn with the first one open and with the second. */
+.pm-mini.mini-kept-drafts .on1,
+.pm-mini.mini-kept-drafts .on2 { left: 0; top: 0; animation: pm-kept-drafts-on1 var(--dur) linear infinite; }
+.pm-mini.mini-kept-drafts .on2 { animation-name: pm-kept-drafts-on2; }
+.pm-mini.mini-kept-drafts .on1 .t1,
+.pm-mini.mini-kept-drafts .on2 .t2 { background: var(--mini-ink); }
 .pm-mini.mini-kept-drafts .dot {
   left: 4.25em;
   top: 1.45em;
@@ -25,17 +31,21 @@
   background: var(--card-c);
   animation: pm-kept-drafts-dot var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
 }
-.pm-mini.mini-kept-drafts .msg {
-  left: 0.8em;
-  top: 4.2em;
+/* The bubble is drawn twice: the first keeps its left part, the second its right, which slides. */
+.pm-mini.mini-kept-drafts .msg { left: 0.8em; top: 4.2em; width: 8.6em; height: 2.1em; }
+.pm-mini.mini-kept-drafts .msg b {
+  left: 0;
+  top: 0;
   width: 8.6em;
   height: 2.1em;
   border-radius: 0.9em 0.9em 0.9em 0.3em;
   background: #fff;
   box-shadow: 0 0 0 0.07em var(--mini-line);
-  animation: pm-kept-drafts-msg var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
-.pm-mini.mini-kept-drafts .msg::after {
+.pm-mini.mini-kept-drafts .msg > b { clip-path: inset(-0.1em 4.6em -0.1em -0.1em); }
+.pm-mini.mini-kept-drafts .msg u { left: 3.9em; right: -0.1em; top: -0.1em; bottom: -0.1em; overflow: hidden; }
+.pm-mini.mini-kept-drafts .msg u b { left: -3.9em; top: 0.1em; animation: pm-kept-drafts-msg var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.pm-mini.mini-kept-drafts .msg b::after {
   content: "";
   position: absolute;
   left: 0.7em;
@@ -53,7 +63,15 @@
   border-radius: 0.6em;
   background: #eef2f6;
   overflow: hidden;
-  animation: pm-kept-drafts-fld var(--dur) linear infinite;
+}
+.pm-mini.mini-kept-drafts .ring {
+  left: 0.6em;
+  top: 8.8em;
+  width: 14em;
+  height: 3.4em;
+  border-radius: 0.6em;
+  box-shadow: 0 0 0 0.14em var(--card-c);
+  animation: pm-kept-drafts-ring var(--dur) linear infinite;
 }
 .pm-mini.mini-kept-drafts .txt {
   left: 0.8em;
@@ -121,15 +139,15 @@
   46%, 72% { transform: translateX(4.6em); }
   76%, 100% { transform: translateX(0); }
 }
-@keyframes pm-kept-drafts-t1 {
-  0%, 42% { background-color: var(--mini-ink); }
-  43%, 72% { background-color: #a7b2bf; }
-  73%, 100% { background-color: var(--mini-ink); }
+@keyframes pm-kept-drafts-on1 {
+  0%, 42.9% { opacity: 1; }
+  43%, 72% { opacity: 0; }
+  72.1%, 100% { opacity: 1; }
 }
-@keyframes pm-kept-drafts-t2 {
-  0%, 42% { background-color: #a7b2bf; }
-  43%, 72% { background-color: var(--mini-ink); }
-  73%, 100% { background-color: #a7b2bf; }
+@keyframes pm-kept-drafts-on2 {
+  0%, 42% { opacity: 0; }
+  43%, 72% { opacity: 1; }
+  73%, 100% { opacity: 0; }
 }
 @keyframes pm-kept-drafts-dot {
   0%, 43% { transform: scale(0); }
@@ -137,16 +155,16 @@
   75%, 100% { transform: scale(0); }
 }
 @keyframes pm-kept-drafts-msg {
-  0%, 42% { width: 8.6em; }
-  46%, 72% { width: 6.4em; }
-  76%, 100% { width: 8.6em; }
+  0%, 42% { transform: none; }
+  46%, 72% { transform: translateX(-2.2em); }
+  76%, 100% { transform: none; }
 }
-@keyframes pm-kept-drafts-fld {
-  0%, 5% { box-shadow: none; }
-  7%, 42% { box-shadow: 0 0 0 0.14em var(--card-c); }
-  43%, 73% { box-shadow: none; }
-  74%, 92% { box-shadow: 0 0 0 0.14em var(--card-c); }
-  94%, 100% { box-shadow: none; }
+@keyframes pm-kept-drafts-ring {
+  0%, 5% { opacity: 0; }
+  7%, 42% { opacity: 1; }
+  43%, 73% { opacity: 0; }
+  74%, 92% { opacity: 1; }
+  94%, 100% { opacity: 0; }
 }
 @keyframes pm-kept-drafts-type {
   0%, 8% { transform: translateX(0); }

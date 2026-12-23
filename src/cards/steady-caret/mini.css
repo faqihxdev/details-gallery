@@ -55,6 +55,15 @@
 .pm-mini.mini-steady-caret .k { top: 12em; width: 3.4em; height: 3em; border-radius: 0.6em; }
 .pm-mini.mini-steady-caret .k1 { left: 4.4em; animation: pm-steady-caret-k1 var(--dur) linear infinite; }
 .pm-mini.mini-steady-caret .k7 { left: 10em; animation: pm-steady-caret-k7 var(--dur) linear infinite; }
+.pm-mini.mini-steady-caret .k::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--card-c) 16%, #fff);
+  animation: pm-steady-caret-k1-lit var(--dur) linear infinite;
+}
+.pm-mini.mini-steady-caret .k7::before { animation-name: pm-steady-caret-k7-lit; }
 .pm-mini.mini-steady-caret .k b { left: 1.05em; top: 0.95em; width: 1.3em; height: 1.1em; }
 .pm-mini.mini-steady-caret .k1 b {
   background: var(--mini-ink);
@@ -107,14 +116,24 @@
   95%, 100% { opacity: 0; transform: translateX(2.81em); }
 }
 @keyframes pm-steady-caret-k1 {
-  0%, 26% { transform: none; background-color: #fff; }
-  28% { transform: scale(0.9); background-color: color-mix(in srgb, var(--card-c) 16%, #fff); }
-  32%, 100% { transform: none; background-color: #fff; }
+  0%, 26% { transform: none; }
+  28% { transform: scale(0.9); }
+  32%, 100% { transform: none; }
+}
+@keyframes pm-steady-caret-k1-lit {
+  0%, 26% { opacity: 0; }
+  28% { opacity: 1; }
+  32%, 100% { opacity: 0; }
 }
 @keyframes pm-steady-caret-k7 {
-  0%, 48% { transform: none; background-color: #fff; }
-  50% { transform: scale(0.9); background-color: color-mix(in srgb, var(--card-c) 16%, #fff); }
-  54%, 100% { transform: none; background-color: #fff; }
+  0%, 48% { transform: none; }
+  50% { transform: scale(0.9); }
+  54%, 100% { transform: none; }
+}
+@keyframes pm-steady-caret-k7-lit {
+  0%, 48% { opacity: 0; }
+  50% { opacity: 1; }
+  54%, 100% { opacity: 0; }
 }
 @keyframes pm-steady-caret-cur {
   0%, 2% { transform: translate(12.4em, 16.6em); }
