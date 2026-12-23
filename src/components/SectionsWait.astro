@@ -21,6 +21,20 @@
 {/* Async, or it would hold up the sections below it until the stylesheets are in. */}
 <script is:inline type="module" async data-can-wait>
   if (document.readyState !== 'complete' && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
-    document.documentElement.dataset.sectionsWait = '';
+    const root = document.documentElement;
+    root.dataset.sectionsWait = '';
+    // A reader who moves first goes by the true heights. This may be before sections.ts is here.
+    const stop = new AbortController();
+    for (const type of ['keydown', 'wheel', 'touchstart', 'pointerdown']) {
+      addEventListener(
+        type,
+        () => {
+          delete root.dataset.sectionsWait;
+          stop.abort();
+        },
+        { capture: true, passive: true, signal: stop.signal },
+      );
+    }
+    document.addEventListener('astro:before-swap', () => stop.abort(), { once: true });
   }
 </script>

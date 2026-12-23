@@ -48,7 +48,9 @@ export function mountSections(): void {
   };
   if (root.dataset.sectionsWait !== undefined) {
     laying = requestAnimationFrame(layOutNext);
-    window.addEventListener('keydown', layOutAll, { capture: true, signal });
+    for (const type of ['keydown', 'wheel', 'touchstart', 'pointerdown']) {
+      window.addEventListener(type, layOutAll, { capture: true, passive: true, once: true, signal });
+    }
   }
 
   let current = -1;
