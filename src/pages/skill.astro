@@ -47,12 +47,13 @@ const install = `mkdir -p .claude/skills/${skill.name}\ncurl -o .claude/skills/$
 </TextPage>
 
 <script>
-  const button = document.querySelector<HTMLButtonElement>('[data-skill-copy]');
-  const label = document.querySelector<HTMLElement>('[data-skill-copy-label]');
-  const status = document.querySelector<HTMLElement>('[data-skill-copy-status]');
   let reset = 0;
 
-  button?.addEventListener('click', async () => {
+  // This runs once, and the button is a new one each time the page is opened.
+  document.addEventListener('click', async (event) => {
+    if (!(event.target instanceof Element && event.target.closest('[data-skill-copy]'))) return;
+    const label = document.querySelector<HTMLElement>('[data-skill-copy-label]');
+    const status = document.querySelector<HTMLElement>('[data-skill-copy-status]');
     let said: string;
     try {
       const response = await fetch('/SKILL.md');
