@@ -1,0 +1,65 @@
+/* Concentric corners: a grey picture has the same corner as its frame, so the gap swells there.
+   Its corner tightens until both curves share one centre, and it takes the card's colour. */
+.pm-mini.mini-concentric-corners { --dur: 6s; }
+.pm-mini.mini-concentric-corners .frm {
+  left: 1.9em;
+  top: 3.1em;
+  width: 14em;
+  height: 14em;
+  border-radius: 4.6em;
+}
+.pm-mini.mini-concentric-corners .pic {
+  inset: 2em;
+  overflow: hidden;
+  border-radius: 2.6em;
+  background: var(--card-c);
+  animation: pm-concentric-corners-pic var(--dur) ease-in-out infinite;
+}
+.pm-mini.mini-concentric-corners .sun {
+  right: 1.7em;
+  top: 1.9em;
+  width: 1.8em;
+  height: 1.8em;
+  border-radius: 50%;
+  background: #fff;
+}
+.pm-mini.mini-concentric-corners .far,
+.pm-mini.mini-concentric-corners .near {
+  border-radius: 50%;
+  background: var(--card-lo);
+  animation: pm-concentric-corners-hill var(--dur) ease-in-out infinite;
+}
+.pm-mini.mini-concentric-corners .far { left: -3em; top: 6em; width: 10em; height: 8em; opacity: 0.55; }
+.pm-mini.mini-concentric-corners .near { left: 1em; top: 7.2em; width: 14em; height: 8em; }
+.pm-mini.mini-concentric-corners .arc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: pm-concentric-corners-arc var(--dur) ease-in-out infinite;
+}
+.pm-mini.mini-concentric-corners .o {
+  fill: none;
+  stroke: var(--card-lo);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 3.5 4.5;
+}
+.pm-mini.mini-concentric-corners .dot { fill: var(--card-lo); }
+
+@keyframes pm-concentric-corners-pic {
+  0%, 26% { border-radius: 4.6em; background: #c3cad3; }
+  42%, 88% { border-radius: 2.6em; background: var(--card-c); }
+  98%, 100% { border-radius: 4.6em; background: #c3cad3; }
+}
+@keyframes pm-concentric-corners-hill {
+  0%, 26% { background: #7c8794; }
+  42%, 88% { background: var(--card-lo); }
+  98%, 100% { background: #7c8794; }
+}
+@keyframes pm-concentric-corners-arc {
+  0%, 38% { opacity: 0; }
+  48%, 84% { opacity: 1; }
+  90%, 100% { opacity: 0; }
+}

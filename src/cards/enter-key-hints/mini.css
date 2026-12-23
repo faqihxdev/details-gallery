@@ -1,0 +1,155 @@
+/* Enter key hints: a search field, a form field and a message box take turns. The big Enter key
+   shows a magnifier, then an arrow to the next field, then a paper plane, and is pressed each time. */
+.pm-mini.mini-enter-key-hints { --dur: 6.6s; --still: 0.14; }
+.pm-mini.mini-enter-key-hints .fld {
+  left: 1.9em;
+  width: 14em;
+  height: 2.35em;
+  display: flex;
+  align-items: center;
+  gap: 0.24em;
+  padding: 0 0.85em;
+}
+.pm-mini.mini-enter-key-hints .f1 { top: 1.5em; animation: pm-enter-key-hints-ring1 var(--dur) linear infinite; }
+.pm-mini.mini-enter-key-hints .f2 { top: 4.4em; animation: pm-enter-key-hints-ring2 var(--dur) linear infinite; }
+.pm-mini.mini-enter-key-hints .f3 { top: 7.3em; border-radius: 1.2em; animation: pm-enter-key-hints-ring3 var(--dur) linear infinite; }
+.pm-mini.mini-enter-key-hints .fld i,
+.pm-mini.mini-enter-key-hints .lens { position: static; flex: none; }
+.pm-mini.mini-enter-key-hints svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pm-mini.mini-enter-key-hints .lens { width: 1.25em; height: 1.25em; margin-right: 0.2em; color: #8a96a4; }
+.pm-mini.mini-enter-key-hints .lab {
+  width: 2.4em;
+  height: 0.46em;
+  margin-right: 0.6em;
+  border-radius: 999px;
+  background: var(--mini-muted);
+}
+.pm-mini.mini-enter-key-hints .c {
+  width: 0.68em;
+  height: 0.78em;
+  border-radius: 0.22em;
+  background: var(--mini-ink);
+}
+.pm-mini.mini-enter-key-hints .f3 .c { animation: pm-enter-key-hints-sent var(--dur) ease-in infinite; }
+.pm-mini.mini-enter-key-hints .caret {
+  width: 0.14em;
+  height: 1.26em;
+  border-radius: 999px;
+  background: var(--card-c);
+}
+.pm-mini.mini-enter-key-hints .f1 .caret { animation: pm-enter-key-hints-on1 var(--dur) linear infinite; }
+.pm-mini.mini-enter-key-hints .f2 .caret { animation: pm-enter-key-hints-on2 var(--dur) linear infinite; }
+.pm-mini.mini-enter-key-hints .f3 .caret { animation: pm-enter-key-hints-on3 var(--dur) linear infinite; }
+.pm-mini.mini-enter-key-hints .kb {
+  left: 1.9em;
+  top: 10.7em;
+  width: 14em;
+  height: 8em;
+  background: #e9edf2;
+}
+/* A row of keys: one rounded key per 1.32 em, drawn by a mask. */
+.pm-mini.mini-enter-key-hints .row {
+  height: 1.6em;
+  background: #fff;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 160' preserveAspectRatio='none'%3E%3Crect width='112' height='160' rx='28'/%3E%3C/svg%3E") 0 0 / 1.32em 100% repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 160' preserveAspectRatio='none'%3E%3Crect width='112' height='160' rx='28'/%3E%3C/svg%3E") 0 0 / 1.32em 100% repeat-x;
+}
+.pm-mini.mini-enter-key-hints .r1 { left: 0.5em; top: 0.5em; width: 13em; }
+.pm-mini.mini-enter-key-hints .r2 { left: 1.16em; top: 2.3em; width: 11.68em; }
+.pm-mini.mini-enter-key-hints .key {
+  top: 4.2em;
+  height: 3.3em;
+  border-radius: 0.4em;
+  background: #fff;
+}
+.pm-mini.mini-enter-key-hints .nb { left: 0.5em; width: 2.2em; }
+.pm-mini.mini-enter-key-hints .sp { left: 2.9em; width: 5.4em; }
+.pm-mini.mini-enter-key-hints .enter {
+  left: 8.5em;
+  width: 5em;
+  background: var(--card-c);
+  color: #fff;
+  animation: pm-enter-key-hints-press var(--dur) ease-out infinite;
+}
+.pm-mini.mini-enter-key-hints .enter svg {
+  position: absolute;
+  left: 1.3em;
+  top: 0.45em;
+  width: 2.4em;
+  height: 2.4em;
+  opacity: 0;
+}
+.pm-mini.mini-enter-key-hints .s1 { animation: pm-enter-key-hints-s1 var(--dur) ease-out infinite; }
+.pm-mini.mini-enter-key-hints .s2 { animation: pm-enter-key-hints-s2 var(--dur) ease-out infinite; }
+.pm-mini.mini-enter-key-hints .s3 { animation: pm-enter-key-hints-s3 var(--dur) ease-out infinite; }
+
+@keyframes pm-enter-key-hints-ring1 {
+  0%, 32.9% { box-shadow: 0 0 0 0.16em var(--card-c), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+  33.3%, 99.6% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+  100% { box-shadow: 0 0 0 0.16em var(--card-c), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+}
+@keyframes pm-enter-key-hints-ring2 {
+  0%, 32.9% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+  33.3%, 66.2% { box-shadow: 0 0 0 0.16em var(--card-c), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+  66.6%, 100% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+}
+@keyframes pm-enter-key-hints-ring3 {
+  0%, 66.2% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+  66.6%, 99.6% { box-shadow: 0 0 0 0.16em var(--card-c), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+  100% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+}
+@keyframes pm-enter-key-hints-on1 {
+  0%, 33% { opacity: 1; }
+  33.1%, 100% { opacity: 0; }
+}
+@keyframes pm-enter-key-hints-on2 {
+  0%, 33.2% { opacity: 0; }
+  33.3%, 66.4% { opacity: 1; }
+  66.5%, 100% { opacity: 0; }
+}
+@keyframes pm-enter-key-hints-on3 {
+  0%, 66.5% { opacity: 0; }
+  66.6%, 90% { opacity: 1; }
+  90.1%, 100% { opacity: 0; }
+}
+/* The message leaves the box when the paper plane is pressed. */
+@keyframes pm-enter-key-hints-sent {
+  0%, 90% { opacity: 1; transform: none; }
+  93% { opacity: 0; transform: translateY(-1em); }
+  98%, 100% { opacity: 1; transform: none; }
+}
+@keyframes pm-enter-key-hints-press {
+  0%, 21% { transform: none; }
+  23.5% { transform: scale(0.9); }
+  27%, 54% { transform: none; }
+  56.5% { transform: scale(0.9); }
+  60%, 87.5% { transform: none; }
+  90% { transform: scale(0.9); }
+  93.5%, 100% { transform: none; }
+}
+@keyframes pm-enter-key-hints-s1 {
+  0% { opacity: 1; transform: scale(0.6); }
+  2.5% { opacity: 1; transform: scale(1.14); }
+  4.5%, 33% { opacity: 1; transform: none; }
+  33.3%, 100% { opacity: 0; transform: none; }
+}
+@keyframes pm-enter-key-hints-s2 {
+  0%, 33% { opacity: 0; transform: scale(0.6); }
+  33.3% { opacity: 1; transform: scale(0.6); }
+  35.8% { opacity: 1; transform: scale(1.14); }
+  37.8%, 66.3% { opacity: 1; transform: none; }
+  66.6%, 100% { opacity: 0; transform: none; }
+}
+@keyframes pm-enter-key-hints-s3 {
+  0%, 66.3% { opacity: 0; transform: scale(0.6); }
+  66.6% { opacity: 1; transform: scale(0.6); }
+  69.1% { opacity: 1; transform: scale(1.14); }
+  71.1%, 99.7% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}

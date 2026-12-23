@@ -1,0 +1,148 @@
+/* Early uploads: a video's bar fills while its caption is still being typed. The bar is full and
+   ticked before the last word, so Post goes through on the press. */
+.pm-mini.mini-early-uploads { --dur: 6.6s; --still: 0.56; }
+.pm-mini.mini-early-uploads .post { left: 1.2em; top: 1.5em; width: 15.4em; height: 17.2em; }
+.pm-mini.mini-early-uploads svg { position: absolute; stroke-linecap: round; stroke-linejoin: round; }
+
+.pm-mini.mini-early-uploads .clip {
+  left: 0.9em;
+  top: 0.9em;
+  width: 13.6em;
+  height: 6.8em;
+  border-radius: 0.5em;
+  background: color-mix(in srgb, var(--card-c) 30%, #fff);
+}
+.pm-mini.mini-early-uploads .sun,
+.pm-mini.mini-early-uploads .disc { fill: #fff; }
+.pm-mini.mini-early-uploads .sea { fill: color-mix(in srgb, var(--card-c) 80%, #fff); }
+.pm-mini.mini-early-uploads .deep { fill: var(--card-k); }
+.pm-mini.mini-early-uploads .play { fill: var(--mini-ink); stroke: var(--mini-ink); stroke-width: 2; }
+
+.pm-mini.mini-early-uploads .bar {
+  left: 0.9em;
+  top: 8.4em;
+  width: 13.6em;
+  height: 0.8em;
+  border-radius: 999px;
+  background: var(--mini-line);
+}
+.pm-mini.mini-early-uploads .fill {
+  inset: 0;
+  border-radius: 999px;
+  background: var(--card-k);
+  animation: pm-early-uploads-fill var(--dur) linear infinite;
+}
+.pm-mini.mini-early-uploads .ok {
+  z-index: 1;
+  right: 0.2em;
+  top: 7.8em;
+  width: 2em;
+  height: 2em;
+  border-radius: 50%;
+  background: var(--card-k);
+  box-shadow: 0 0 0 0.16em #fff;
+  animation: pm-early-uploads-ok var(--dur) linear infinite;
+}
+.pm-mini.mini-early-uploads .ok svg,
+.pm-mini.mini-early-uploads .send svg { fill: none; stroke: #fff; stroke-width: 2.2; }
+.pm-mini.mini-early-uploads .ok svg { inset: 0.15em; width: 1.7em; height: 1.7em; }
+
+/* The words are uncovered one character at a time, so no character is ever cut. */
+.pm-mini.mini-early-uploads .ln { left: 1em; height: 0.9em; overflow: hidden; }
+.pm-mini.mini-early-uploads .l1 { top: 10.6em; width: 11.18em; animation: pm-early-uploads-l1 var(--dur) linear infinite; }
+.pm-mini.mini-early-uploads .l2 { top: 12.4em; width: 6.88em; animation: pm-early-uploads-l2 var(--dur) linear infinite; }
+.pm-mini.mini-early-uploads .ln u { top: 0.1em; width: 0.62em; height: 0.7em; border-radius: 0.2em; background: #8a96a4; }
+.pm-mini.mini-early-uploads .caret {
+  left: 1em;
+  top: 10.3em;
+  width: 0.18em;
+  height: 1.5em;
+  border-radius: 999px;
+  background: var(--card-k);
+  animation: pm-early-uploads-caret var(--dur) linear infinite;
+}
+
+.pm-mini.mini-early-uploads .send {
+  right: 0.9em;
+  bottom: 0.8em;
+  width: 4.4em;
+  height: 2.1em;
+  border-radius: 0.5em;
+  background: var(--card-k);
+  animation: pm-early-uploads-send var(--dur) linear infinite;
+}
+.pm-mini.mini-early-uploads .lb {
+  left: 1.1em;
+  top: 0.8em;
+  width: 2.2em;
+  height: 0.5em;
+  border-radius: 999px;
+  background: #fff;
+  animation: pm-early-uploads-lb var(--dur) linear infinite;
+}
+.pm-mini.mini-early-uploads .send svg {
+  left: 1.3em;
+  top: 0.15em;
+  width: 1.8em;
+  height: 1.8em;
+  animation: pm-early-uploads-sent var(--dur) linear infinite;
+}
+.pm-mini.mini-early-uploads .cur { animation: pm-early-uploads-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+
+/* The bar is full at 46%, the last character comes at 62%, and Post is pressed at 76%. */
+@keyframes pm-early-uploads-fill {
+  0%, 5% { clip-path: inset(0 94% 0 0 round 999px); }
+  46%, 96% { clip-path: inset(0 0 0 0 round 999px); }
+  97%, 100% { clip-path: inset(0 94% 0 0 round 999px); }
+}
+@keyframes pm-early-uploads-ok {
+  0%, 46% { opacity: 0; transform: scale(0.4); }
+  48% { opacity: 1; transform: scale(1.15); }
+  50%, 94% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+@keyframes pm-early-uploads-l1 {
+  0%, 10% { width: 0; animation-timing-function: steps(13); }
+  40%, 95% { width: 11.18em; opacity: 1; }
+  97%, 98% { width: 11.18em; opacity: 0; }
+  99%, 100% { width: 0; opacity: 0; }
+}
+@keyframes pm-early-uploads-l2 {
+  0%, 42% { width: 0; animation-timing-function: steps(8); }
+  62%, 95% { width: 6.88em; opacity: 1; }
+  97%, 98% { width: 6.88em; opacity: 0; }
+  99%, 100% { width: 0; opacity: 0; }
+}
+@keyframes pm-early-uploads-caret {
+  0%, 10% { transform: none; animation-timing-function: steps(13); }
+  40% { transform: translate(11.18em, 0); animation-timing-function: step-end; }
+  42% { transform: translate(0, 1.8em); animation-timing-function: steps(8); }
+  62%, 72% { transform: translate(6.88em, 1.8em); opacity: 1; }
+  74%, 97% { transform: translate(6.88em, 1.8em); opacity: 0; }
+  98% { transform: none; opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes pm-early-uploads-cur {
+  0%, 58% { transform: translate(8.6em, 18.6em); }
+  74% { transform: translate(13.6em, 16.6em); }
+  76% { transform: translate(13.6em, 16.6em) scale(0.86); }
+  78% { transform: translate(13.6em, 16.6em); }
+  84%, 90% { transform: translate(15.2em, 18.2em); }
+  100% { transform: translate(8.6em, 18.6em); }
+}
+@keyframes pm-early-uploads-send {
+  0%, 75% { transform: none; }
+  76.5% { transform: scale(0.94); }
+  79%, 100% { transform: none; }
+}
+@keyframes pm-early-uploads-lb {
+  0%, 77% { opacity: 1; }
+  78%, 95% { opacity: 0; }
+  97%, 100% { opacity: 1; }
+}
+@keyframes pm-early-uploads-sent {
+  0%, 77% { opacity: 0; transform: scale(0.5); }
+  79% { opacity: 1; transform: scale(1.2); }
+  81%, 95% { opacity: 1; transform: none; }
+  97%, 100% { opacity: 0; transform: none; }
+}

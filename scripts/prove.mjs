@@ -112,11 +112,13 @@ function inspect() {
 }
 
 /** Runs in the page: scrolls the deck to its end, then deals only one category. */
-function filterFromEnd() {
+async function filterFromEnd() {
   const field = document.querySelector('.pm-field');
   const mat = field.closest('[data-pm-scroll]');
   const scroller = getComputedStyle(mat).overflowY === 'visible' ? document.scrollingElement : mat;
   scroller.scrollTop = scroller.scrollHeight;
+  // The deck hears of the scroll in the next frame, as it would long before a visitor reached a pill.
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   document.querySelector('.pm-pill[data-cat="Motion"]').click();
 }
 

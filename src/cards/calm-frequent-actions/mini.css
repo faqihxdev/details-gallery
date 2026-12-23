@@ -1,0 +1,152 @@
+/* Calm frequent actions: the last row is sorted already, and the other three are sorted from a
+   menu that is there at once and gone at once. Only the tick at the end of the list springs in. */
+.pm-mini.mini-calm-frequent-actions { --dur: 6.4s; --still: 0.32; --row: 3.9em; }
+.pm-mini.mini-calm-frequent-actions .ls { left: 1.2em; top: 1.6em; width: 15.4em; height: 17em; }
+.pm-mini.mini-calm-frequent-actions .rw { position: absolute; left: 0; right: 0; height: var(--row); }
+.pm-mini.mini-calm-frequent-actions .r1 { top: 0.7em; }
+.pm-mini.mini-calm-frequent-actions .r2 { top: 4.6em; }
+.pm-mini.mini-calm-frequent-actions .r3 { top: 8.5em; }
+.pm-mini.mini-calm-frequent-actions .r4 { top: 12.4em; }
+.pm-mini.mini-calm-frequent-actions .rw + .rw::before {
+  content: "";
+  position: absolute;
+  left: 1.3em;
+  right: 1.1em;
+  top: 0;
+  height: 0.07em;
+  background: var(--mini-line);
+}
+.pm-mini.mini-calm-frequent-actions .nm {
+  left: 1.3em;
+  top: 1.7em;
+  height: 0.5em;
+  border-radius: 999px;
+  background: #5d6a79;
+}
+/* The button of a row, and over it the category it was given. */
+.pm-mini.mini-calm-frequent-actions .pl {
+  right: 1.1em;
+  top: 1em;
+  width: 4em;
+  height: 1.9em;
+  box-sizing: border-box;
+  border-radius: 0.55em;
+  background: #fff;
+  box-shadow: inset 0 0 0 0.1em var(--mini-muted);
+}
+.pm-mini.mini-calm-frequent-actions .pl::after {
+  content: "";
+  position: absolute;
+  left: 1.1em;
+  right: 1.1em;
+  top: 0.72em;
+  height: 0.46em;
+  border-radius: 999px;
+  background: var(--mini-muted);
+}
+.pm-mini.mini-calm-frequent-actions .pl.on { background: var(--card-c); box-shadow: none; }
+.pm-mini.mini-calm-frequent-actions .pl.on::after { background: #fff; }
+.pm-mini.mini-calm-frequent-actions .r1 .on { animation: pm-calm-frequent-actions-on1 var(--dur) step-end infinite; }
+.pm-mini.mini-calm-frequent-actions .r2 .on { animation: pm-calm-frequent-actions-on2 var(--dur) step-end infinite; }
+.pm-mini.mini-calm-frequent-actions .r3 .on { animation: pm-calm-frequent-actions-on3 var(--dur) step-end infinite; }
+.pm-mini.mini-calm-frequent-actions .mn {
+  left: 8.4em;
+  top: 5.5em;
+  z-index: 2;
+  width: 7.6em;
+  height: 6.7em;
+  box-shadow:
+    0 0 0 0.07em #d5dce4,
+    0 0.7em 1.5em rgba(24, 39, 62, 0.26);
+  animation: pm-calm-frequent-actions-mn var(--dur) step-end infinite;
+}
+.pm-mini.mini-calm-frequent-actions .it {
+  left: 1.1em;
+  height: 0.5em;
+  border-radius: 999px;
+  background: #5d6a79;
+}
+.pm-mini.mini-calm-frequent-actions .it:nth-child(2) { top: 1.15em; width: 3.6em; }
+.pm-mini.mini-calm-frequent-actions .it:nth-child(3) { top: 3.1em; width: 4.6em; }
+.pm-mini.mini-calm-frequent-actions .it:nth-child(4) { top: 5.05em; width: 4em; }
+.pm-mini.mini-calm-frequent-actions .hl {
+  left: 0.4em;
+  right: 0.4em;
+  top: 0.45em;
+  height: 1.9em;
+  border-radius: 0.4em;
+  background: color-mix(in srgb, var(--card-c) 34%, #fff);
+  animation: pm-calm-frequent-actions-hl var(--dur) step-end infinite;
+}
+.pm-mini.mini-calm-frequent-actions .ok {
+  position: absolute;
+  left: 5.7em;
+  top: 6.9em;
+  z-index: 3;
+  width: 6.4em;
+  height: 6.4em;
+  border-radius: 50%;
+  background: var(--card-c);
+  box-shadow:
+    0 0 0 0.35em #fff,
+    0 0.7em 1.5em 0.2em rgba(24, 39, 62, 0.3);
+  animation: pm-calm-frequent-actions-ok var(--dur) linear infinite;
+}
+.pm-mini.mini-calm-frequent-actions .ok i {
+  inset: 1.2em;
+  background: #fff;
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 12.5 5 5 10-11'/%3E%3C/svg%3E");
+  -webkit-mask: var(--glyph) center / contain no-repeat;
+  mask: var(--glyph) center / contain no-repeat;
+}
+.pm-mini.mini-calm-frequent-actions .cur { animation: pm-calm-frequent-actions-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+
+/* Each row: a press on its button, the menu, a press on a category. The menu has no steps in between. */
+@keyframes pm-calm-frequent-actions-mn {
+  0% { opacity: 0; transform: none; }
+  7% { opacity: 1; transform: none; }
+  17% { opacity: 0; transform: none; }
+  26% { opacity: 1; transform: translateY(var(--row)); }
+  36% { opacity: 0; transform: translateY(var(--row)); }
+  45% { opacity: 1; transform: translateY(calc(var(--row) * 2)); }
+  55% { opacity: 0; transform: none; }
+}
+@keyframes pm-calm-frequent-actions-hl {
+  0% { transform: none; }
+  11% { transform: translateY(1.95em); }
+  26% { transform: none; }
+  48% { transform: translateY(1.95em); }
+  49.8% { transform: translateY(3.9em); }
+}
+@keyframes pm-calm-frequent-actions-on1 {
+  0% { opacity: 0; }
+  17%, 97% { opacity: 1; }
+  98%, 100% { opacity: 0; }
+}
+@keyframes pm-calm-frequent-actions-on2 {
+  0% { opacity: 0; }
+  36%, 97% { opacity: 1; }
+  98%, 100% { opacity: 0; }
+}
+@keyframes pm-calm-frequent-actions-on3 {
+  0% { opacity: 0; }
+  55%, 97% { opacity: 1; }
+  98%, 100% { opacity: 0; }
+}
+@keyframes pm-calm-frequent-actions-ok {
+  0%, 60% { opacity: 0; transform: scale(0.2); }
+  64% { opacity: 1; transform: scale(1.14); }
+  67% { transform: scale(0.95); }
+  70%, 90% { opacity: 1; transform: none; }
+  95%, 100% { opacity: 0; transform: scale(0.8); }
+}
+@keyframes pm-calm-frequent-actions-cur {
+  0%, 7% { transform: translate(13em, 4.2em); }
+  14%, 17% { transform: translate(11.6em, 8.7em); }
+  24%, 26% { transform: translate(13em, 8.1em); }
+  33%, 36% { transform: translate(11.6em, 10.7em); }
+  43%, 45% { transform: translate(13em, 12em); }
+  52%, 55% { transform: translate(11.6em, 18.4em); }
+  64%, 88% { transform: translate(14.6em, 17.6em); }
+  100% { transform: translate(13em, 4.2em); }
+}

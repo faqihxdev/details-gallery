@@ -83,6 +83,12 @@ const RANKING = [
   'no-focus-zoom',
   'prefetch-on-intent',
   'steady-digits',
+  'no-sticky-hover',
+  'early-uploads',
+  'quiet-double-clicks',
+  'calm-frequent-actions',
+  'enter-key-hints',
+  'concentric-corners',
   'anchored-motion',
 ];
 
