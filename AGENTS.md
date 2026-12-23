@@ -12,7 +12,7 @@ A gallery of small interface details, each shown without and with, for people an
 
 ## Prove
 
-`pnpm prove [slug or page ...]` opens the built pages in headless Chrome at 1440 and 390 wide, and fails on errors, sideways overflow, a demo that never starts, a dead link, or a card missing from the home page, `/SKILL.md` or `/llms.txt`. `--shots <folder>` saves a screenshot of each. It does not work the demos: for a new or changed card, also use its Without and With pair as a visitor would, and look at its miniature.
+`pnpm prove [slug or page ...]` opens the built pages in headless Chrome at 1440 and 390 wide, and fails on errors, sideways overflow, a demo that never starts, a dead link, a filtered deck that scrolls past its last card, or a card missing from the home page, `/SKILL.md` or `/llms.txt`. `--shots <folder>` saves a screenshot of each. It does not work the demos: for a new or changed card, also use its Without and With pair as a visitor would, and look at its miniature.
 
 ## Ship
 

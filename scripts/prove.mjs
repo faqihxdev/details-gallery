@@ -107,6 +107,24 @@ function inspect() {
   return { found, targets };
 }
 
+/** Runs in the page: scrolls the deck to its end, then deals only one category. */
+function filterFromEnd() {
+  const field = document.querySelector('.pm-field');
+  const mat = field.closest('[data-pm-scroll]');
+  const scroller = getComputedStyle(mat).overflowY === 'visible' ? document.scrollingElement : mat;
+  scroller.scrollTop = scroller.scrollHeight;
+  document.querySelector('.pm-pill[data-cat="Motion"]').click();
+}
+
+/** Runs in the page: whether the deck shows its first card and scrolls no further than its field. */
+function endsWithCards() {
+  const field = document.querySelector('.pm-field');
+  const mat = field.closest('[data-pm-scroll]');
+  const scroller = getComputedStyle(mat).overflowY === 'visible' ? document.scrollingElement : mat;
+  const spare = scroller.scrollHeight - Math.max(scroller.clientHeight, field.offsetTop + field.offsetHeight);
+  return scroller.scrollTop === 0 && spare <= 60;
+}
+
 async function visit(context, path, view) {
   const where = `${path} at ${view.name}`;
   const page = await context.newPage();
@@ -130,6 +148,10 @@ async function visit(context, path, view) {
     if (values.shots) {
       const name = path === '/' ? 'home' : path.slice(1).replaceAll('/', '-');
       await page.screenshot({ path: join(values.shots, `${name}-${view.name}.png`) });
+    }
+    if (path === '/') {
+      await page.evaluate(filterFromEnd);
+      await page.waitForFunction(endsWithCards, null, { timeout: 8_000 }).catch(() => report(where, 'scrolls past the last card, or starts below the first, after a filter'));
     }
   } catch (error) {
     report(where, error.message.split('\n')[0]);

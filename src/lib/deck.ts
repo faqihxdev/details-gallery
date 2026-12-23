@@ -739,8 +739,9 @@ export function mountDeck(): void {
           b.hold = true;
           aimBody(b, { ...w, s: 1, o: 0 });
         } else {
+          // Kept inside the field: an unseen card lower than that would hold the mat's scroll open.
           const h = hide || from || { x: b.x.t, y: b.y.t };
-          aimBody(b, { x: h.x, y: h.y, r: 0, s: 0.2, o: 0 });
+          aimBody(b, { x: h.x, y: Math.min(h.y, L.H - L.ch / 2), r: 0, s: 0.2, o: 0 });
         }
         if (instant || reduce || b.o < 0.05 || unseen(b.y.x)) snapBody(b);
         continue;
@@ -1607,10 +1608,26 @@ export function mountDeck(): void {
 
   const deckPoint = () => see().deck;
 
+  /** A new set of cards is read from its first. The cards in sight keep their place on the screen, and are dealt from there. */
+  function toTop() {
+    const by = scrolledY;
+    if (by <= 0) return;
+    (see().framed ? scroller! : window).scrollTo({ top: 0, behavior: 'instant' });
+    scrolledY = 0;
+    if (isMobile()) return;
+    if (over) over.y -= by;
+    for (const b of bodies) {
+      b.y.x = Math.max(b.y.x - by, -b.h);
+      b.y.t = Math.max(b.y.t - by, -b.h);
+      b.dirty = true;
+    }
+  }
+
   const filterButtons = Array.from(filtersEl.querySelectorAll<HTMLButtonElement>('.pm-pill'));
   function refilter(cat: string, quiet = false) {
     if (cat === filter) return;
     filter = cat;
+    toTop();
     // Measured before anything changes, while the page is still clean to measure.
     const pill = filterButtons.find((p) => p.dataset.cat === cat);
     const pt = pillPoint(pill);
@@ -1732,6 +1749,9 @@ export function mountDeck(): void {
     }
     announce(true);
 
+    toTop();
+    // Cards dealt under a resting pointer are not pointed at, so Enter still opens the best match.
+    restedAt = pointerAt;
     setHover(null, true);
     restHand();
     const pt = searchPoint();
