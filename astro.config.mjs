@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
 import sitemap from '@astrojs/sitemap';
+import { modulePreloads } from './src/build/module-preloads.ts';
 
 export default defineConfig({
   site: 'https://details.gallery',
@@ -14,6 +15,7 @@ export default defineConfig({
   },
   integrations: [
     svelte(),
+    modulePreloads(),
     sitemap({
       filter: (page) => !page.endsWith('/404') && !page.endsWith('/404/'),
     }),
