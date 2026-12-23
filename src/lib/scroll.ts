@@ -244,11 +244,13 @@ export function mountScroll(): void {
   if (mat && bar) {
     // The stylesheet already knows the bar's usual heights, so this seldom has to write.
     const setBar = () => {
+      if (!framed()) return;
       const height = `${bar.offsetHeight}px`;
       if (getComputedStyle(mat).getPropertyValue('--bar-h').trim() !== height) mat.style.setProperty('--bar-h', height);
     };
     barObserver = new ResizeObserver(setBar);
     barObserver.observe(bar);
+    window.addEventListener('resize', setBar, { passive: true, signal });
     setBar();
   }
 
