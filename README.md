@@ -55,6 +55,7 @@ Other agents can read [SKILL.md](https://details.gallery/SKILL.md) directly.
 | `pnpm check` | Types, lint, dead code, the build and the page check. |
 | `pnpm check:code` | The quick part of that, without the build. |
 | `pnpm prove [slug or page ...]` | The page check alone, on the last build. `--shots <folder>` saves screenshots. |
+| `pnpm perf [load, deck or open]` | How fast the last build loads and runs, on a simulated phone and a desktop. `--against <folder>` compares it with another build. |
 | `pnpm ship` | Runs `pnpm check`, then deploys to Cloudflare Workers. |
 
 Set `CHROME_PATH` to use another Chromium browser for the page check.

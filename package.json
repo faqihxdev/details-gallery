@@ -10,6 +10,7 @@
     "check": "pnpm check:code && astro build && node scripts/prove.mjs",
     "check:code": "astro check --minimumFailingSeverity hint && oxlint && knip",
     "prove": "node scripts/prove.mjs",
+    "perf": "node scripts/perf.mjs",
     "ship": "pnpm check && pnpm dlx wrangler@4 deploy"
   },
   "keywords": [],

@@ -1,0 +1,415 @@
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { brotliCompressSync, constants } from 'node:zlib';
+import { chromium } from 'playwright-core';
+
+const HELP = `Measures the built site in headless Chrome, as a mid-range phone on 4G and as a desktop.
+
+  pnpm perf                          every case, medians and spread
+  pnpm perf load deck                only these cases: load, deck, open
+  pnpm perf --against <other dist>   both builds, turn about, with the difference and its 95% interval
+  pnpm perf --profile phone          one profile: phone or desktop
+  pnpm perf --page docs              one page of the load case, home for the deck
+  pnpm perf --runs 15                more runs (default 9)
+  pnpm perf --json <file>            also save every run
+
+Run pnpm build first, and keep the machine quiet. In a comparison A is dist and B is the other build,
+and a difference is marked only when its interval leaves out zero.
+Set CHROME_PATH to use a browser other than the installed Chrome.`;
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    against: { type: 'string' },
+    profile: { type: 'string' },
+    page: { type: 'string', multiple: true },
+    runs: { type: 'string', default: '9' },
+    json: { type: 'string' },
+    help: { type: 'boolean', short: 'h' },
+  },
+});
+if (values.help) {
+  console.log(HELP);
+  process.exit(0);
+}
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const RUNS = Number(values.runs);
+const PAGES = (values.page ?? ['home', 'details/skeleton-screens', 'docs', 'skill', 'design-language']).map((name) => (name === 'home' ? '/' : `/${name}`));
+/** Not the deck's first card: the site warms that one for every visitor. */
+const CARD = 'skeleton-screens';
+
+const PROFILES = {
+  phone: {
+    context: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
+    cpu: 4,
+    // Chrome DevTools' Fast 4G.
+    network: { latency: 165, downloadThroughput: (8.1 * 1e6) / 8, uploadThroughput: (1.35 * 1e6) / 8 },
+  },
+  desktop: {
+    context: { viewport: { width: 1440, height: 900 } },
+    cpu: 1,
+    network: { latency: 40, downloadThroughput: (40 * 1e6) / 8, uploadThroughput: (10 * 1e6) / 8 },
+  },
+};
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+  '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml',
+};
+const PACKED = new Set(['.html', '.css', '.js', '.svg', '.txt', '.md', '.xml']);
+
+/** Serves a build as Cloudflare does: compressed, no trailing slash, and hashed files kept for good. */
+async function serve(dist) {
+  if (!existsSync(join(dist, 'index.html'))) {
+    console.error(`${dist} has no pages. Run pnpm build first.`);
+    process.exit(1);
+  }
+  const kept = new Map();
+  const read = (path) => {
+    if (kept.has(path)) return kept.get(path);
+    const file = [path, `${path}.html`, join(path, 'index.html')].map((end) => join(dist, end)).find((at) => statSync(at, { throwIfNoEntry: false })?.isFile());
+    if (!file) return null;
+    const type = extname(file);
+    const raw = readFileSync(file);
+    const body = PACKED.has(type) ? brotliCompressSync(raw, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }) : raw;
+    const headers = {
+      'content-type': TYPES[type] ?? 'application/octet-stream',
+      'cache-control': path.startsWith('/_astro/') ? 'public, max-age=31536000, immutable' : 'public, max-age=60',
+      'content-length': body.length,
+      ...(PACKED.has(type) && { 'content-encoding': 'br' }),
+    };
+    kept.set(path, { body, headers });
+    return kept.get(path);
+  };
+  const server = createServer((request, response) => {
+    const found = read(decodeURIComponent(new URL(request.url, 'http://localhost').pathname));
+    response.writeHead(found ? 200 : 404, found?.headers);
+    response.end(found?.body);
+  });
+  await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  return { origin: `http://127.0.0.1:${server.address().port}`, close: () => server.close() };
+}
+
+/** Runs in every page before its own scripts. */
+function watch() {
+  const seen = { lcp: 0, cls: 0, long: [], frames: null, marks: {} };
+  window.perfSeen = seen;
+  const on = (type, take) => new PerformanceObserver((list) => list.getEntries().forEach(take)).observe({ type, buffered: true });
+  on('largest-contentful-paint', (entry) => (seen.lcp = entry.startTime));
+  on('layout-shift', (entry) => entry.hadRecentInput || (seen.cls += entry.value));
+  on('longtask', (entry) => seen.long.push([entry.startTime, entry.duration]));
+  const mark = (name) => (seen.marks[name] ??= performance.now());
+  const alive = () => {
+    if (document.readyState !== 'loading' && !document.querySelector('astro-island[ssr]')) return mark('alive');
+    requestAnimationFrame(alive);
+  };
+  requestAnimationFrame(alive);
+  document.addEventListener('astro:page-load', () => mark('booted'));
+}
+
+/** Runs in the page: whether every animation that ends has ended. */
+const atRest = () =>
+  document.getAnimations().every((animation) => animation.playState !== 'running' || animation.effect?.getComputedTiming().endTime === Infinity);
+
+const blocked = (long, from = 0, to = Infinity) => long.reduce((sum, [at, took]) => sum + (at >= from && at < to ? Math.max(0, took - 50) : 0), 0);
+
+const browser = await chromium.launch({
+  ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
+  args: ['--enable-gpu', '--use-angle=d3d11'].slice(0, process.platform === 'win32' ? 2 : 1),
+});
+const control = await browser.newBrowserCDPSession();
+
+/** Seconds of processor time that Chrome's processes have used, all but the browser's own. */
+async function processors() {
+  const { processInfo } = await control.send('SystemInfo.getProcessInfo');
+  return processInfo.reduce((sum, { type, cpuTime }) => (type === 'browser' ? sum : sum + cpuTime), 0);
+}
+
+async function mainThread(session) {
+  const { metrics } = await session.send('Performance.getMetrics');
+  return Object.fromEntries(metrics.map(({ name, value }) => [name, value]));
+}
+
+async function open(profile, origin) {
+  const context = await browser.newContext(profile.context);
+  const page = await context.newPage();
+  await page.addInitScript(watch);
+  const session = await context.newCDPSession(page);
+  await session.send('Performance.enable');
+  await session.send('Network.enable');
+  await session.send('Network.emulateNetworkConditions', { offline: false, ...profile.network });
+  await session.send('Emulation.setCPUThrottlingRate', { rate: profile.cpu });
+  const traffic = { bytes: 0, requests: 0 };
+  // Images written into the CSS as data: addresses are not fetched.
+  const inline = new Set();
+  session.on('Network.requestWillBeSent', ({ requestId, request }) => request.url.startsWith('data:') && inline.add(requestId));
+  session.on('Network.loadingFinished', ({ requestId, encodedDataLength }) => {
+    if (inline.has(requestId)) return;
+    traffic.bytes += encodedDataLength;
+    traffic.requests += 1;
+  });
+  return { context, page, session, traffic, origin };
+}
+
+async function load({ page, session, traffic, origin }, { path }) {
+  await page.goto(origin + path, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.perfSeen.marks.alive && window.perfSeen.marks.booted, null, { timeout: 30_000 });
+  const first = { ...traffic };
+  await page.waitForTimeout(1500);
+  const main = await mainThread(session);
+  const seen = await page.evaluate(() => ({
+    ...window.perfSeen,
+    fcp: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0,
+  }));
+  return {
+    'KB to start': first.bytes / 1024,
+    'requests to start': first.requests,
+    'first paint ms': seen.fcp,
+    'largest paint ms': seen.lcp,
+    'usable ms': Math.max(seen.marks.alive, seen.marks.booted),
+    'blocked ms': blocked(seen.long),
+    'main thread ms': main.TaskDuration * 1000,
+    'style and layout ms': (main.RecalcStyleDuration + main.LayoutDuration) * 1000,
+    'layout shift x1000': seen.cls * 1000,
+    'DOM nodes': main.Nodes,
+  };
+}
+
+/** Works the page and says what it cost: frames, main thread and processors. */
+async function cost({ page, session }, name, work) {
+  const before = [await mainThread(session), await processors()];
+  await page.evaluate(() => {
+    const frames = [];
+    window.perfSeen.frames = frames;
+    window.perfSeen.from = performance.now();
+    const tick = (now) => {
+      if (window.perfSeen.frames !== frames) return;
+      frames.push(now);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  await work();
+  const { gaps, long } = await page.evaluate(() => {
+    const { frames, from, long: tasks } = window.perfSeen;
+    window.perfSeen.frames = null;
+    return { gaps: frames.slice(1).map((at, i) => at - frames[i]), long: tasks.filter(([at]) => at >= from) };
+  });
+  const after = [await mainThread(session), await processors()];
+  const total = gaps.reduce((sum, gap) => sum + gap, 0);
+  return {
+    [`${name}: main thread ms/s`]: ((after[0].TaskDuration - before[0].TaskDuration) * 1e6) / total,
+    [`${name}: processors ms/s`]: ((after[1] - before[1]) * 1e6) / total,
+    [`${name}: late frames %`]: (gaps.reduce((sum, gap) => sum + Math.max(0, Math.round(gap / 16.7) - 1), 0) / (total / 16.7)) * 100,
+    [`${name}: worst frame ms`]: Math.max(...gaps),
+    [`${name}: blocked ms`]: blocked(long),
+  };
+}
+
+/** What the page costs while nobody touches it. Counting its frames would make it draw some, so they are not counted. */
+async function rest({ page, session }) {
+  const before = [await mainThread(session), await processors(), performance.now()];
+  await page.waitForTimeout(4000);
+  const after = [await mainThread(session), await processors(), performance.now()];
+  const total = after[2] - before[2];
+  return {
+    'idle: main thread ms/s': ((after[0].TaskDuration - before[0].TaskDuration) * 1e6) / total,
+    'idle: style and layout ms/s': ((after[0].RecalcStyleDuration + after[0].LayoutDuration - before[0].RecalcStyleDuration - before[0].LayoutDuration) * 1e6) / total,
+    'idle: processors ms/s': ((after[1] - before[1]) * 1e6) / total,
+  };
+}
+
+async function settle(page, origin) {
+  await page.goto(`${origin}/`, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.perfSeen.marks.booted, null, { timeout: 30_000 });
+  await page.waitForFunction(atRest, null, { timeout: 30_000 });
+  await page.waitForTimeout(2500);
+}
+
+async function deck(tab, { phone }) {
+  const { page, session, origin } = tab;
+  await settle(page, origin);
+  const result = await rest(tab);
+  const swipe = (distance) =>
+    session.send('Input.synthesizeScrollGesture', {
+      x: phone ? 195 : 720,
+      y: phone ? 420 : 450,
+      yDistance: distance,
+      speed: 2400,
+      gestureSourceType: phone ? 'touch' : 'mouse',
+    });
+  Object.assign(result, await cost(tab, 'scroll', () => swipe(-5000)));
+  await swipe(6000);
+  await page.waitForTimeout(600);
+  const pick = (category) =>
+    page.evaluate(
+      (name) =>
+        new Promise((done) => {
+          const from = performance.now();
+          document.querySelector(`.pm-pill[data-cat="${name}"]`).click();
+          requestAnimationFrame(() => setTimeout(() => done(performance.now() - from)));
+        }),
+      category,
+    );
+  let answered = 0;
+  Object.assign(
+    result,
+    await cost(tab, 'filter', async () => {
+      answered = await pick('Forms');
+      await page.waitForTimeout(900);
+      answered = Math.max(answered, await pick('All'));
+      await page.waitForTimeout(900);
+    }),
+  );
+  result['filter: next frame ms'] = answered;
+  if (!phone) {
+    Object.assign(
+      result,
+      await cost(tab, 'point', async () => {
+        for (let step = 0; step <= 60; step++) {
+          await page.mouse.move(240 + step * 16, 420 + Math.sin(step / 5) * 160);
+          await page.waitForTimeout(16);
+        }
+      }),
+    );
+  }
+  return result;
+}
+
+async function flight(tab, { phone }) {
+  const { page, origin } = tab;
+  await settle(page, origin);
+  const link = page.locator(phone ? `#card-${CARD} .pm-mobile-link` : `.pm-hit[data-deck-slug="${CARD}"]`);
+  await link.scrollIntoViewIfNeeded();
+  if (!phone) {
+    const box = await link.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 5 });
+    await page.waitForTimeout(150);
+  }
+  /** Runs in the page: notes when the next page is in place, and when it answers. */
+  const listen = () => {
+    window.perfTrip = { from: 0 };
+    const trip = window.perfTrip;
+    addEventListener('click', () => (trip.from ||= performance.now()), { capture: true, once: true });
+    addEventListener('popstate', () => (trip.from ||= performance.now()), { capture: true, once: true });
+    document.addEventListener('astro:after-swap', () => (trip.swapped = performance.now()), { once: true });
+    document.addEventListener(
+      'astro:page-load',
+      () => {
+        const ready = () => {
+          if (!document.querySelector('astro-island[ssr]')) return (trip.ready = performance.now());
+          requestAnimationFrame(ready);
+        };
+        ready();
+      },
+      { once: true },
+    );
+  };
+  const trip = async (name) => {
+    await page.waitForFunction(() => window.perfTrip.ready, null, { timeout: 30_000 });
+    await page.waitForTimeout(1200);
+    const { from, swapped, ready, long } = await page.evaluate(() => ({ ...window.perfTrip, long: window.perfSeen.long }));
+    return {
+      [`${name}: page in place ms`]: swapped - from,
+      [`${name}: usable ms`]: ready - from,
+      [`${name}: blocked ms`]: blocked(long, from),
+    };
+  };
+  await page.evaluate(listen);
+  await (phone ? link.tap() : link.click());
+  const there = await trip('open');
+  await page.evaluate(listen);
+  await page.evaluate(() => history.back());
+  return { ...there, ...(await trip('back')) };
+}
+
+const CASES = {
+  load: { pages: PAGES, run: load },
+  deck: { pages: ['/'], run: deck },
+  open: { pages: [`/details/${CARD}`], run: flight },
+};
+const wanted = positionals.length ? positionals : Object.keys(CASES);
+const profiles = values.profile ? [values.profile] : Object.keys(PROFILES);
+const unknown = [...wanted.filter((name) => !CASES[name]), ...profiles.filter((name) => !PROFILES[name])];
+if (unknown.length || !(RUNS > 0)) {
+  console.error(unknown.length ? `Unknown: ${unknown.join(', ')}` : '--runs needs a number');
+  process.exit(1);
+}
+
+const middle = (list) => {
+  const sorted = [...list].sort((a, b) => a - b);
+  const half = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2;
+};
+/** Half the distance between the quartiles, as a share of the median. */
+const spread = (list) => {
+  const sorted = [...list].sort((a, b) => a - b);
+  const at = (part) => sorted[Math.round((sorted.length - 1) * part)];
+  return middle(list) ? ((at(0.75) - at(0.25)) / 2 / middle(list)) * 100 : 0;
+};
+/** The 95% interval of the median of paired differences, by resampling them. */
+const interval = (pairs) => {
+  let seed = 1;
+  const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  const medians = Array.from({ length: 2000 }, () => middle(pairs.map(() => pairs[Math.floor(random() * pairs.length)]))).sort((a, b) => a - b);
+  return [medians[49], medians[1949]];
+};
+const show = (value) => (Math.abs(value) >= 100 ? value.toFixed(0) : value.toFixed(1));
+
+const builds = [{ name: 'A', dist: join(root, 'dist') }, ...(values.against ? [{ name: 'B', dist: resolve(values.against) }] : [])];
+for (const build of builds) build.server = await serve(build.dist);
+
+const all = [];
+try {
+  for (const profileName of profiles) {
+    const profile = PROFILES[profileName];
+    for (const caseName of wanted) {
+      for (const path of CASES[caseName].pages) {
+        const runs = Object.fromEntries(builds.map(({ name }) => [name, []]));
+        // The first turn only warms the browser.
+        for (let turn = -1; turn < RUNS; turn++) {
+          for (const build of turn % 2 ? builds : builds.toReversed()) {
+            const tab = await open(profile, build.server.origin);
+            try {
+              const result = await CASES[caseName].run(tab, { path, phone: profileName === 'phone' });
+              if (turn >= 0) runs[build.name].push(result);
+            } finally {
+              await tab.context.close();
+            }
+          }
+        }
+        all.push({ profile: profileName, case: caseName, page: path, runs });
+        console.log(`\n${profileName} · ${caseName} · ${path}`);
+        for (const metric of Object.keys(runs.A[0])) {
+          const a = runs.A.map((run) => run[metric]);
+          let line = `  ${metric.padEnd(34)} ${show(middle(a)).padStart(8)}  ±${spread(a).toFixed(0)}%`;
+          if (runs.B) {
+            const b = runs.B.map((run) => run[metric]);
+            const [low, high] = interval(b.map((value, i) => value - a[i]));
+            const clear = low > 0 || high < 0;
+            const change = middle(a) ? ((middle(b) - middle(a)) / middle(a)) * 100 : 0;
+            line += `  → ${show(middle(b)).padStart(8)}  ${change > 0 ? '+' : ''}${change.toFixed(0)}%  [${show(low)}, ${show(high)}]${clear ? '  *' : ''}`;
+          }
+          console.log(line);
+        }
+      }
+    }
+  }
+} finally {
+  await browser.close();
+  for (const { server } of builds) server.close();
+}
+if (values.json) writeFileSync(values.json, JSON.stringify(all));
