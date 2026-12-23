@@ -243,16 +243,33 @@ async function deck(tab, { phone }) {
   const { page, session, origin } = tab;
   await settle(page, origin);
   const result = await rest(tab);
-  const swipe = (distance) =>
-    session.send('Input.synthesizeScrollGesture', {
-      x: phone ? 195 : 720,
-      y: phone ? 420 : 450,
-      yDistance: distance,
-      speed: 2400,
-      gestureSourceType: phone ? 'touch' : 'mouse',
-    });
-  Object.assign(result, await cost(tab, 'scroll', () => swipe(-5000)));
-  await swipe(6000);
+  const touch = (type, y) => session.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 195, y }] });
+  /** Down the deck and on: four flicks of a thumb, or a wheel turned for two seconds. */
+  const scroll = async () => {
+    if (phone) {
+      for (let flick = 0; flick < 4; flick++) {
+        await touch('touchStart', 700);
+        for (let y = 660; y >= 180; y -= 40) {
+          await touch('touchMove', y);
+          await page.waitForTimeout(16);
+        }
+        await touch('touchEnd');
+        await page.waitForTimeout(350);
+      }
+    } else {
+      await page.mouse.move(720, 450);
+      for (let turn = 0; turn < 40; turn++) {
+        await page.mouse.wheel(0, 120);
+        await page.waitForTimeout(50);
+      }
+    }
+  };
+  /** Runs in the page: how far down the deck it is. The page scrolls on a phone, and the mat on a desktop. */
+  const depth = () => Math.max(window.scrollY, document.querySelector('.pm-scroll').scrollTop);
+  Object.assign(result, await cost(tab, 'scroll', scroll));
+  result['scroll: distance px'] = await page.evaluate(depth);
+  if (result['scroll: distance px'] < 1000) throw new Error('The deck did not scroll, so its scroll figures mean nothing.');
+  await page.evaluate(() => [window, document.querySelector('.pm-scroll')].forEach((part) => part.scrollTo({ top: 0, behavior: 'instant' })));
   await page.waitForTimeout(600);
   const pick = (category) =>
     page.evaluate(
