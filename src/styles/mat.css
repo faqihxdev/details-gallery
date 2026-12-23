@@ -32,7 +32,10 @@ body {
   }
 }
 
-::selection {
+/* Not on everything: a rule that matches the root makes a view transition restyle the whole
+   page, and one that names the miniatures' thousands of parts, which hold no text, slows every
+   restyle of the deck. */
+body :where(:not(.pm-art *))::selection {
   background: color-mix(in srgb, var(--card-c) 32%, transparent);
 }
 
