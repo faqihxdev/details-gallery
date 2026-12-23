@@ -12,10 +12,10 @@ import {
 } from '@/cards/card-theme';
 import PairCard from '@/components/PairCard.svelte';
 import { getMini } from '@/cards/minis';
+import { miniCss } from '@/cards/mini-css';
 import { BOOKMARK_PATH } from '@/lib/bookmarks';
 import tokensCss from '@/styles/tokens.css?raw';
-import '@/styles/deck.css';
-import '@/cards/mini-styles';
+import deckCss from '@/styles/deck.css?inline';
 import '@/styles/pair.css';
 import '@/styles/kit.css';
 import '@/styles/language.css';
@@ -183,6 +183,7 @@ const FINISHES = CATEGORIES.map((category) => {
     finish,
     name: finish[0].toUpperCase() + finish.slice(1),
     note: FINISH_NOTE[finish],
+    slug: card.slug,
     theme: getCardTheme(card),
     mini: getMini(card.slug),
   };
@@ -249,6 +250,9 @@ const SIDES = [
   { key: 'with', hint: 'Picked Passionfruit.', state: 'is-hit' },
 ] as const;
 
+/** Written into the page: a file shared with the home page would cost that page another request. */
+const CARD_CSS = deckCss + miniCss(FINISHES.map((item) => item.slug));
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
@@ -271,6 +275,8 @@ const jsonLd = {
   <PageBar slot="bar" heading="Design language" path="/design-language" sections={SECTIONS} sound />
 
   <main id="main" tabindex="-1" class="dl-main" data-dl>
+    <style is:inline set:html={CARD_CSS} />
+
     <section class="dl-section" id="principles" aria-labelledby="h-principles">
       <div class="dl-head">
         <span class="pm-eyebrow is-card">{num('principles')}</span>
