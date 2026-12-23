@@ -138,6 +138,17 @@ async function processors() {
   return processInfo.reduce((sum, { type, cpuTime }) => (type === 'browser' ? sum : sum + cpuTime), 0);
 }
 
+/** What an empty page costs in a second. Chrome slows a page down by keeping a processor busy, and that is not the site's. */
+async function emptyPage(profile) {
+  const { context, page } = await open(profile, '');
+  await page.waitForTimeout(500);
+  const before = [await processors(), performance.now()];
+  await page.waitForTimeout(3000);
+  const spent = (((await processors()) - before[0]) * 1e6) / (performance.now() - before[1]);
+  await context.close();
+  return spent;
+}
+
 async function mainThread(session) {
   const { metrics } = await session.send('Performance.getMetrics');
   return Object.fromEntries(metrics.map(({ name, value }) => [name, value]));
@@ -189,7 +200,7 @@ async function load({ page, session, traffic, origin }, { path }) {
 }
 
 /** Works the page and says what it cost: frames, main thread and processors. */
-async function cost({ page, session }, name, work) {
+async function cost({ page, session, floor }, name, work) {
   const before = [await mainThread(session), await processors()];
   await page.evaluate(() => {
     const frames = [];
@@ -212,7 +223,7 @@ async function cost({ page, session }, name, work) {
   const total = gaps.reduce((sum, gap) => sum + gap, 0);
   return {
     [`${name}: main thread ms/s`]: ((after[0].TaskDuration - before[0].TaskDuration) * 1e6) / total,
-    [`${name}: processors ms/s`]: ((after[1] - before[1]) * 1e6) / total,
+    [`${name}: processors ms/s`]: ((after[1] - before[1]) * 1e6) / total - floor,
     [`${name}: late frames %`]: (gaps.reduce((sum, gap) => sum + Math.max(0, Math.round(gap / 16.7) - 1), 0) / (total / 16.7)) * 100,
     [`${name}: worst frame ms`]: Math.max(...gaps),
     [`${name}: blocked ms`]: blocked(long),
@@ -220,7 +231,7 @@ async function cost({ page, session }, name, work) {
 }
 
 /** What the page costs while nobody touches it. Counting its frames would make it draw some, so they are not counted. */
-async function rest({ page, session }) {
+async function rest({ page, session, floor }) {
   const before = [await mainThread(session), await processors(), performance.now()];
   await page.waitForTimeout(4000);
   const after = [await mainThread(session), await processors(), performance.now()];
@@ -228,7 +239,7 @@ async function rest({ page, session }) {
   return {
     'idle: main thread ms/s': ((after[0].TaskDuration - before[0].TaskDuration) * 1e6) / total,
     'idle: style and layout ms/s': ((after[0].RecalcStyleDuration + after[0].LayoutDuration - before[0].RecalcStyleDuration - before[0].LayoutDuration) * 1e6) / total,
-    'idle: processors ms/s': ((after[1] - before[1]) * 1e6) / total,
+    'idle: processors ms/s': ((after[1] - before[1]) * 1e6) / total - floor,
   };
 }
 
@@ -393,13 +404,14 @@ const all = [];
 try {
   for (const profileName of profiles) {
     const profile = PROFILES[profileName];
+    const floor = await emptyPage(profile);
     for (const caseName of wanted) {
       for (const path of CASES[caseName].pages) {
         const runs = Object.fromEntries(builds.map(({ name }) => [name, []]));
         // The first turn only warms the browser.
         for (let turn = -1; turn < RUNS; turn++) {
           for (const build of turn % 2 ? builds : builds.toReversed()) {
-            const tab = await open(profile, build.server.origin);
+            const tab = { ...(await open(profile, build.server.origin)), floor };
             try {
               const result = await CASES[caseName].run(tab, { path, phone: profileName === 'phone' });
               if (turn >= 0) runs[build.name].push(result);
