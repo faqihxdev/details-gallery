@@ -165,6 +165,20 @@ const MARK_FAR = 7.5;
 const HAND_MAX = 11;
 const HAND_STORAGE_KEY = 'dg-hand-at';
 
+const isMobile = () => window.innerWidth < 620;
+
+/** Whether a card is on a phone's screen, or close enough to it to be worth moving. */
+const inSight = (r: DOMRect) => r.bottom > -120 && r.top < window.innerHeight + 120;
+
+// The page marks the first screen's cards to be dealt in (deck.css). A phone deck come back to
+// part way down deals the cards that are there, chosen before the new page is first drawn.
+document.addEventListener('astro:after-swap', () => {
+  if (!isMobile() || window.scrollY <= 0) return;
+  const slots = Array.from(document.querySelectorAll<HTMLElement>('[data-pm-field] .pm-slot'));
+  const dealt = slots.map((slot) => inSight(slot.getBoundingClientRect()));
+  slots.forEach((slot, i) => slot.toggleAttribute('data-deal', dealt[i]));
+});
+
 let activeCleanup: (() => void) | null = null;
 
 export function mountDeck(): void {
@@ -363,8 +377,6 @@ export function mountDeck(): void {
   let glowing = false;
   /** The card under a finger on a touch screen wide enough for the full deck. */
   let touched: CardItem | null = null;
-
-  const isMobile = () => window.innerWidth < 620;
 
   function wake() {
     if (destroyed || isMobile()) return;
@@ -913,10 +925,7 @@ export function mountDeck(): void {
       return;
     }
 
-    // Only what is on the screen, or close to it, is worth moving.
-    const vh = window.innerHeight;
     const vw = window.innerWidth;
-    const near = (r: DOMRect) => r.bottom > -120 && r.top < vh + 120;
     const fieldBox = field!.getBoundingClientRect();
     const first = new Map<CardItem, DOMRect>();
     for (const c of shown) first.set(c, c.slot.getBoundingClientRect());
@@ -925,7 +934,7 @@ export function mountDeck(): void {
     field!.classList.add('is-dealt');
 
     place();
-    const leavers = shown.filter((c) => !c.vis && near(first.get(c)!));
+    const leavers = shown.filter((c) => !c.vis && inSight(first.get(c)!));
     for (const c of leavers) {
       const r = first.get(c)!;
       const st = c.slot.style;
@@ -962,21 +971,21 @@ export function mountDeck(): void {
       );
     });
 
+    // Measured together, before the first of them moves: an animation unsettles the page.
+    const places = cards.filter((c) => c.vis).map((c) => [c, c.slot.getBoundingClientRect()] as const);
     let joined = 0;
-    for (const c of cards) {
-      if (!c.vis) continue;
-      const last = c.slot.getBoundingClientRect();
+    for (const [c, last] of places) {
       const was = first.get(c);
       if (was) {
         const dx = was.left - last.left;
         const dy = was.top - last.top;
-        if ((Math.abs(dx) < 1 && Math.abs(dy) < 1) || (!near(was) && !near(last))) continue;
+        if ((Math.abs(dx) < 1 && Math.abs(dy) < 1) || (!inSight(was) && !inSight(last))) continue;
         movePhone(c, [{ translate: `${dx.toFixed(1)}px ${dy.toFixed(1)}px` }, { translate: '0 0' }], {
           duration: 420,
           delay: leavers.length ? 70 : 0,
           easing: settle,
         });
-      } else if (near(last)) {
+      } else if (inSight(last)) {
         const dx = toSide(last);
         movePhone(
           c,

@@ -423,13 +423,18 @@
 
   /* The phone deck deals in without a script, and a card gives under the thumb. */
   .pm-cards .pm-float {
-    animation: pm-phone-deal var(--t-deal) var(--ease-settle) both;
-    animation-delay: calc(70ms + var(--i, 0) * 45ms);
+    animation: none;
     transition: scale var(--t-spring) var(--ease-spring);
   }
 
+  /* Only the cards on the first screen, or on the one come back to, are dealt (deck.ts). */
+  .pm-cards [data-deal] .pm-float {
+    animation: pm-phone-deal var(--t-deal) var(--ease-settle) both;
+    animation-delay: calc(70ms + var(--i, 0) * 45ms);
+  }
+
   /* A shadow arrives with its card, not before it. */
-  .pm-cards .pm-shadow {
+  .pm-cards [data-deal] .pm-shadow {
     animation: pm-phone-shadow var(--t-deal) ease both;
     animation-delay: calc(170ms + var(--i, 0) * 45ms);
   }
@@ -559,8 +564,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   [data-mode="hand"] .pm-float,
-  .pm-cards .pm-float,
-  .pm-cards .pm-shadow {
+  .pm-cards [data-deal] .pm-float,
+  .pm-cards [data-deal] .pm-shadow {
     animation: none;
   }
 }

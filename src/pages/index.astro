@@ -51,6 +51,9 @@ const ALL_CATEGORIES = ['All', ...CATEGORIES] as const;
 const dealt = (category: string) =>
   category === 'All' ? DECK.length + 1 : DECK.filter((card) => card.category === category).length;
 
+/** How many cards a phone deals in: the tallest screen that shows the phone deck holds no more. */
+const DEALT = 20;
+
 // The deck's last card is its rules card. It opens the design language page.
 const RULES_LABEL = 'Design language, the rules of the deck';
 // Its four shapes wear the colours of four cards in the deck.
@@ -224,6 +227,7 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
           return (
             <div
               class="pm-slot"
+              data-deal={index < DEALT ? '' : undefined}
               id={`card-${card.slug}`}
               data-slug={card.slug}
               data-category={card.category}
