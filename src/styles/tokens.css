@@ -4,8 +4,8 @@
   color-scheme: dark;
 
   /* Type */
-  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Instrument Sans", "Instrument Sans stand-in", "Instrument Sans stand-in Android", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", "IBM Plex Mono stand-in", "IBM Plex Mono stand-in Mac", ui-monospace, SFMono-Regular, Menlo, monospace;
   --fs-micro: 0.75rem;
   --fs-label: 0.8125rem;
   --fs-small: 0.875rem;
