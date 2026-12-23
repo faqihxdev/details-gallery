@@ -448,7 +448,7 @@
   .se-chip[aria-pressed='true'] {
     background: var(--ui-accent-soft);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 45%, transparent);
-    color: var(--ui-accent);
+    color: var(--ui-accent-ink);
   }
 
   @media (hover: hover) and (pointer: fine) {

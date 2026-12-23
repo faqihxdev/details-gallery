@@ -605,7 +605,7 @@
 
   .month[aria-current="true"] {
     background: var(--ui-accent-soft);
-    color: var(--ui-accent);
+    color: var(--ui-accent-ink);
     font-weight: 600;
   }
 

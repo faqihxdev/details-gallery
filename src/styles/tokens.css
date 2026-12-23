@@ -135,4 +135,6 @@
   --ui-accent-ink: #3c444c;
   --ui-accent-soft: rgba(90, 100, 110, 0.12);
   --ui-accent-strong: rgba(90, 100, 110, 0.22);
+  --ui-ok: #0c683b;
+  --ui-error: #b0221b;
 }

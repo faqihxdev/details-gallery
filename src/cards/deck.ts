@@ -78,6 +78,8 @@ const RANKING = [
   'optimistic-updates',
   'latest-results',
   'contained-scroll',
+  'no-click-through',
+  'steady-scrollbar',
   'anchored-motion',
 ];
 

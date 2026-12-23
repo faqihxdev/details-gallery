@@ -611,7 +611,7 @@
     align-items: center;
     padding: 0 20px;
     background: var(--ui-accent-soft);
-    color: var(--ui-accent);
+    color: var(--ui-accent-ink);
     transition:
       background-color var(--t-quick) ease,
       color var(--t-quick) ease;

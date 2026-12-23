@@ -474,7 +474,7 @@
 
   .sl-side a[aria-current='page'] {
     background: var(--ui-accent-soft);
-    color: var(--ui-accent);
+    color: var(--ui-accent-ink);
     font-weight: 600;
   }
 
@@ -513,7 +513,7 @@
     padding: 0 12px 0 10px;
     border-radius: var(--r-control);
     background: var(--ui-accent-soft);
-    color: var(--ui-accent) !important;
+    color: var(--ui-accent-ink) !important;
     font-size: var(--fs-small);
     font-weight: 600;
   }
