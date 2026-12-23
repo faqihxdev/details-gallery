@@ -1,0 +1,104 @@
+/* Middle truncation: three files whose long names are cut at the end, so all three read the same.
+   The cut moves to the middle, the ends come into view, each different, and one is picked. */
+.pm-mini.mini-middle-truncation { --dur: 6.4s; --still: 0.6; }
+.pm-mini.mini-middle-truncation .pnl { left: 1.2em; top: 2.3em; width: 15.4em; height: 15.4em; }
+.pm-mini.mini-middle-truncation .tt { left: 1.1em; top: 1.3em; width: 5.4em; height: 0.6em; border-radius: 999px; background: var(--mini-ink); }
+.pm-mini.mini-middle-truncation .row {
+  left: 0.8em;
+  width: 13.8em;
+  height: 3.2em;
+  border-radius: 0.5em;
+  background: #f1f4f8;
+  box-shadow: inset 0 0 0 0.07em var(--mini-line);
+}
+.pm-mini.mini-middle-truncation .r1 { top: 3.2em; }
+.pm-mini.mini-middle-truncation .r2 { top: 7em; animation: pm-middle-truncation-pick var(--dur) linear infinite; }
+.pm-mini.mini-middle-truncation .r3 { top: 10.8em; }
+.pm-mini.mini-middle-truncation .fi {
+  position: absolute;
+  left: 0.55em;
+  top: 0.7em;
+  width: 1.8em;
+  height: 1.8em;
+  fill: #fff;
+  stroke: #8a96a4;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pm-mini.mini-middle-truncation .hd {
+  left: 2.7em;
+  top: 1.33em;
+  width: 8.6em;
+  height: 0.54em;
+  border-radius: 999px;
+  background: #a9b3bf;
+  animation: pm-middle-truncation-head var(--dur) var(--ease-settle, ease) infinite;
+}
+.pm-mini.mini-middle-truncation .dots { left: 11.65em; top: 1.5em; animation: pm-middle-truncation-dots var(--dur) var(--ease-settle, ease) infinite; }
+.pm-mini.mini-middle-truncation .dots b { top: 0; left: 0; width: 0.38em; height: 0.38em; border-radius: 50%; background: var(--mini-ink); }
+.pm-mini.mini-middle-truncation .dots b:nth-child(2) { left: 0.6em; }
+.pm-mini.mini-middle-truncation .dots b:nth-child(3) { left: 1.2em; }
+
+/* The kept end: blocks for the version, then a word, laid out from the left. */
+.pm-mini.mini-middle-truncation .end { left: 8.9em; top: 1em; display: flex; align-items: center; gap: 0.24em; height: 1.2em; animation: pm-middle-truncation-end var(--dur) var(--ease-settle, ease) infinite; }
+.pm-mini.mini-middle-truncation .end b { position: static; flex: none; background: var(--card-c); }
+.pm-mini.mini-middle-truncation .ch { width: 0.6em; height: 1.15em; border-radius: 0.18em; }
+.pm-mini.mini-middle-truncation .wd { height: 0.54em; margin-left: 0.15em; border-radius: 999px; }
+
+.pm-mini.mini-middle-truncation .ok {
+  right: -0.45em;
+  top: -0.55em;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  background: var(--card-c);
+  box-shadow: 0 0 0 0.16em #fff;
+  animation: pm-middle-truncation-ok var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+}
+.pm-mini.mini-middle-truncation .ok svg {
+  position: absolute;
+  inset: 0.2em;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pm-mini.mini-middle-truncation .cur { animation: pm-middle-truncation-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+
+/* Cut at the end until 26%, in the middle by 36%, picked at 54%, and back from 90%. */
+@keyframes pm-middle-truncation-head {
+  0%, 26% { width: 8.6em; }
+  36%, 90% { width: 3.7em; }
+  98%, 100% { width: 8.6em; }
+}
+@keyframes pm-middle-truncation-dots {
+  0%, 26% { transform: none; }
+  36%, 90% { transform: translateX(-4.9em); }
+  98%, 100% { transform: none; }
+}
+@keyframes pm-middle-truncation-end {
+  0%, 27% { opacity: 0; transform: translateX(2.6em); }
+  37%, 89% { opacity: 1; transform: none; }
+  94%, 100% { opacity: 0; transform: translateX(2.6em); }
+}
+@keyframes pm-middle-truncation-cur {
+  0%, 4% { transform: translate(12.6em, 17.4em); }
+  14%, 24% { transform: translate(12.8em, 6.9em); }
+  30%, 42% { transform: translate(13.2em, 14.6em); }
+  52% { transform: translate(12.6em, 10.9em); }
+  54% { transform: translate(12.6em, 10.9em) scale(0.86); }
+  57%, 88% { transform: translate(12.6em, 10.9em); }
+  98%, 100% { transform: translate(12.6em, 17.4em); }
+}
+@keyframes pm-middle-truncation-pick {
+  0%, 53% { background: #f1f4f8; box-shadow: inset 0 0 0 0.07em var(--mini-line); }
+  55%, 88% { background: color-mix(in srgb, var(--card-c) 12%, #fff); box-shadow: inset 0 0 0 0.1em var(--card-c); }
+  92%, 100% { background: #f1f4f8; box-shadow: inset 0 0 0 0.07em var(--mini-line); }
+}
+@keyframes pm-middle-truncation-ok {
+  0%, 54% { opacity: 0; transform: scale(0.4); }
+  58%, 87% { opacity: 1; transform: none; }
+  91%, 100% { opacity: 0; transform: scale(0.4); }
+}
