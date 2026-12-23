@@ -61,6 +61,9 @@ interface QueueTarget {
   fx?: (() => void) | null;
 }
 
+/** How much of a card the browser draws (deck.css): all of it, only what find and Tab need, or nothing. */
+type Drawn = 'near' | 'far' | 'none';
+
 interface CardBody {
   el: HTMLElement;
   card: HTMLElement;
@@ -105,6 +108,7 @@ interface CardBody {
   lastF: string;
   lastB: string;
   lastO: number;
+  drawn: Drawn;
   lastCrisp: boolean;
   lastLit: boolean;
   /** True for a card sliding off the mat: it stays solid until it is over the edge. */
@@ -170,13 +174,21 @@ const isMobile = () => window.innerWidth < 620;
 /** Whether a card is on a phone's screen, or close enough to it to be worth moving. */
 const inSight = (r: DOMRect) => r.bottom > -120 && r.top < window.innerHeight + 120;
 
-// The page marks the first screen's cards to be dealt in (deck.css). A phone deck come back to
-// part way down deals the cards that are there, chosen before the new page is first drawn.
+/** How far past its screen a phone draws cards, in screens, so that a flick does not outrun them. */
+const AHEAD = 0.5;
+const isAhead = (r: DOMRect) => r.bottom > -AHEAD * window.innerHeight && r.top < (1 + AHEAD) * window.innerHeight;
+
+// The page marks the first screen's cards to be drawn and dealt in (deck.css). A phone deck come
+// back to part way down has the cards that are there marked instead, before it is first drawn.
 document.addEventListener('astro:after-swap', () => {
   if (!isMobile() || window.scrollY <= 0) return;
   const slots = Array.from(document.querySelectorAll<HTMLElement>('[data-pm-field] .pm-slot'));
-  const dealt = slots.map((slot) => inSight(slot.getBoundingClientRect()));
-  slots.forEach((slot, i) => slot.toggleAttribute('data-deal', dealt[i]));
+  for (const slot of slots) slot.dataset.drawn = 'far';
+  const places = slots.map((slot) => slot.getBoundingClientRect());
+  slots.forEach((slot, i) => {
+    slot.dataset.drawn = isAhead(places[i]) ? 'near' : 'far';
+    slot.toggleAttribute('data-deal', inSight(places[i]));
+  });
 });
 
 let activeCleanup: (() => void) | null = null;
@@ -251,6 +263,7 @@ export function mountDeck(): void {
       lastF: '',
       lastB: '',
       lastO: -1,
+      drawn: el.dataset.drawn as Drawn,
       lastCrisp: false,
       lastLit: false,
       hold: false,
@@ -386,7 +399,30 @@ export function mountDeck(): void {
     }
   }
 
+  function setDrawn(b: CardBody, drawn: Drawn) {
+    if (b.drawn === drawn) return;
+    b.drawn = drawn;
+    b.el.dataset.drawn = drawn;
+  }
+
+  /** Whether a card at this height is out of sight, now or after the mat has scrolled `by` more. */
+  function unseen(y: number, by = 0): boolean {
+    const top = scrolledY - see().top;
+    const h = gal?.ch ?? 0;
+    return y + h < top - 80 + Math.min(0, by) || y - h > top + see().viewH + 80 + Math.max(0, by);
+  }
+
+  /** How much further a mat in motion goes in the next few frames. Without it the End key outruns the drawing. */
+  let coming = 0;
+  let stopTimer = 0;
+
+  /** Decided from where the card is and where it is going, so it is drawn before it shows. */
+  function draw(b: CardBody) {
+    setDrawn(b, b.o <= 0.002 ? 'none' : unseen(b.y.x, coming) && unseen(b.y.t, coming) ? 'far' : 'near');
+  }
+
   function render(b: CardBody, crisp: boolean) {
+    draw(b);
     const x = b.x.x + b.ox.x - b.w / 2;
     const y = b.y.x + b.oy.x - b.h / 2;
     const r = b.r.x + b.or.x;
@@ -450,7 +486,6 @@ export function mountDeck(): void {
 
     if (b.o !== b.lastO) {
       b.el.style.opacity = b.o.toFixed(3);
-      b.el.style.visibility = b.o <= 0.002 ? 'hidden' : 'visible';
       b.lastO = b.o;
     }
 
@@ -721,12 +756,6 @@ export function mountDeck(): void {
     drawZones(L);
     drawPager(L);
 
-    // A card that is out of sight now and will be out of sight after is put straight in its
-    // place. Moving it would cost the frames of the cards that can be seen.
-    const viewTop = scrolledY - see().top;
-    const viewBottom = viewTop + see().viewH;
-    const unseen = (y: number) => y + L.ch < viewTop - 80 || y - L.ch > viewBottom + 80;
-
     const now = performance.now();
     let turn = 0;
     for (const c of cards) {
@@ -765,6 +794,8 @@ export function mountDeck(): void {
       c.slot.style.setProperty('--i', String(k));
       c.hit.style.transform = `translate(${Math.round(p.x - L.cw / 2)}px,${Math.round(p.y - L.ch / 2)}px) rotate(${p.r.toFixed(2)}deg)`;
       const T = { x: p.x, y: p.y, r: p.r, s: 1, o: 1 };
+      // A card that is out of sight now and will be out of sight after is put straight in its
+      // place. Moving it would cost the frames of the cards that can be seen.
       const still = unseen(p.y) && (b.o < 0.05 || unseen(b.y.x));
       if (from && b.o < 0.05 && !still) {
         placeBody(b, { x: from.x, y: from.y, r: k % 2 ? 12 : -12, s: 0.2 });
@@ -910,6 +941,18 @@ export function mountDeck(): void {
     a.finished.then(end, () => phoneMoves.delete(a));
   }
 
+  const drawObserver = new IntersectionObserver(
+    (entries) => {
+      if (!isMobile()) return;
+      for (const entry of entries) {
+        const b = bodies.find((body) => body.el === entry.target);
+        if (b) setDrawn(b, entry.isIntersecting ? 'near' : 'far');
+      }
+    },
+    { rootMargin: `${AHEAD * 100}% 0px` },
+  );
+  for (const b of bodies) drawObserver.observe(b.el);
+
   function dealPhone(order: Map<CardItem, number>, instant: boolean) {
     const place = () => {
       for (const c of cards) {
@@ -922,6 +965,8 @@ export function mountDeck(): void {
     if (instant || !changed) {
       settlePhone();
       place();
+      const ahead = cards.map((c) => c.vis && isAhead(c.slot.getBoundingClientRect()));
+      cards.forEach((c, i) => setDrawn(c.body, ahead[i] ? 'near' : 'far'));
       return;
     }
 
@@ -973,6 +1018,8 @@ export function mountDeck(): void {
 
     // Measured together, before the first of them moves: an animation unsettles the page.
     const places = cards.filter((c) => c.vis).map((c) => [c, c.slot.getBoundingClientRect()] as const);
+    // One that moves out of sight is put away by the observer, once it is there.
+    for (const [c, r] of places) if (isAhead(r)) setDrawn(c.body, 'near');
     let joined = 0;
     for (const [c, last] of places) {
       const was = first.get(c);
@@ -1482,7 +1529,15 @@ export function mountDeck(): void {
   });
 
   const keepScroll = () => {
+    const before = scrolledY;
     scrolledY = see().framed ? scroller!.scrollTop : window.scrollY;
+    const step = scrolledY - before;
+    // A jump has arrived already.
+    coming = Math.abs(step) > see().viewH ? 0 : step * 6;
+    // One that stops short sends no last event, and Chrome can send scrollend while it still moves.
+    window.clearTimeout(stopTimer);
+    if (coming) stopTimer = window.setTimeout(keepScroll, 200);
+    if (!isMobile()) for (const b of bodies) draw(b);
   };
   on(window, 'scroll', keepScroll, { passive: true });
   if (scroller) on(scroller, 'scroll', keepScroll, { passive: true });
@@ -1601,7 +1656,7 @@ export function mountDeck(): void {
   // On a phone the link sits inside the card itself.
   on(field, 'click', (e) => {
     const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('.pm-mobile-link') : null;
-    const card = link?.closest<HTMLElement>('.pm-card');
+    const card = link?.closest('.pm-slot')?.querySelector<HTMLElement>('.pm-card');
     if (!link || !card) return;
     playTactile(card, 'card-thwip');
     if (flies(link)) takeOff(card);
@@ -1928,6 +1983,8 @@ export function mountDeck(): void {
   const ro = new ResizeObserver(() => {
     const before = seen;
     seen = look();
+    // A mat that stops or starts scrolling inside its frame moves without a scroll event.
+    keepScroll();
     if (before && before.w === seen.w && before.minH === seen.minH) return;
     applyLayout({ instant: true });
   });
@@ -2019,11 +2076,13 @@ export function mountDeck(): void {
     settlePhone();
     if (phoneFrame) cancelAnimationFrame(phoneFrame);
     phoneObserver.disconnect();
+    drawObserver.disconnect();
     stopTilt();
     ro.disconnect();
     rmQuery.removeEventListener('change', onRmChange);
     for (const c of cards) window.clearTimeout(c.zt);
     window.clearTimeout(spotTimer);
+    window.clearTimeout(stopTimer);
     window.clearTimeout(searchTimer);
     moveSpot(null);
     hovered?.hit.classList.remove('is-raised');

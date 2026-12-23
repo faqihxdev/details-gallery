@@ -53,6 +53,8 @@ const dealt = (category: string) =>
 
 /** How many cards a phone deals in: the tallest screen that shows the phone deck holds no more. */
 const DEALT = 20;
+/** How many the page draws before its script says which are in sight: a phone's first screen and a row more. */
+const DRAWN = 12;
 
 // The deck's last card is its rules card. It opens the design language page.
 const RULES_LABEL = 'Design language, the rules of the deck';
@@ -227,6 +229,7 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
           return (
             <div
               class="pm-slot"
+              data-drawn={index < DRAWN ? 'near' : 'far'}
               data-deal={index < DEALT ? '' : undefined}
               id={`card-${card.slug}`}
               data-slug={card.slug}
@@ -237,19 +240,19 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
               style={`--card-c:${theme.c};--card-hi:${theme.hi};--card-lo:${theme.lo};--i:${index};`}
             >
               <div class="pm-shadow" aria-hidden="true" />
+              <a
+                class="pm-mobile-link"
+                href={`/details/${card.slug}`}
+                aria-label={`${card.title}, ${card.category}`}
+              />
+              <button
+                type="button"
+                class="pm-mobile-mark"
+                aria-pressed="false"
+                aria-label={`Bookmark ${card.title}`}
+              />
               <div class="pm-float">
                 <div class="pm-card" data-finish={theme.finish}>
-                  <a
-                    class="pm-mobile-link"
-                    href={`/details/${card.slug}`}
-                    aria-label={`${card.title}, ${card.category}`}
-                  />
-                  <button
-                    type="button"
-                    class="pm-mobile-mark"
-                    aria-pressed="false"
-                    aria-label={`Bookmark ${card.title}`}
-                  />
                   <div class="pm-art" aria-hidden="true">
                     <div
                       class={`pm-mini ${mini.cls}`}
@@ -276,6 +279,7 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
 
       <div
         class="pm-slot"
+        data-drawn="far"
         id="card-design-language"
         data-slug="design-language"
         data-category="Rules"
@@ -285,9 +289,9 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
         style={`--i:${DECK.length};`}
       >
         <div class="pm-shadow" aria-hidden="true" />
+        <a class="pm-mobile-link" href="/design-language" aria-label={RULES_LABEL} />
         <div class="pm-float">
           <div class="pm-card pm-card-rules" data-finish="prism">
-            <a class="pm-mobile-link" href="/design-language" aria-label={RULES_LABEL} />
             <div class="pm-art" aria-hidden="true">
               <svg class="pm-rules-art" viewBox="0 0 178 202">
                 <defs>

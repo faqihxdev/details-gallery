@@ -840,13 +840,13 @@ body :where(:not(.pm-art *))::selection {
 /* The pointer or the keyboard is on the bookmark button. The phone deck has no script
    following the pointer, so there the button itself is the place to come close to. */
 .pm-slot.is-marking .pm-ribbon,
-.pm-slot:not(.is-marked) .pm-card:has(.pm-mobile-mark:focus-visible) .pm-ribbon {
+.pm-slot:not(.is-marked):has(.pm-mobile-mark:focus-visible) .pm-ribbon {
   transform: scaleY(0.78);
   opacity: 0.75;
 }
 
 @media (hover: hover) {
-  .pm-slot:not(.is-marked) .pm-card:has(.pm-mobile-mark:hover) .pm-ribbon {
+  .pm-slot:not(.is-marked):has(.pm-mobile-mark:hover) .pm-ribbon {
     transform: scaleY(0.78);
     opacity: 0.75;
   }
@@ -863,14 +863,14 @@ body :where(:not(.pm-art *))::selection {
 
 /* Pressing a marked ribbon takes it away, and it draws back a little to say so. */
 .pm-slot.is-marked.is-marking .pm-ribbon,
-.pm-slot.is-marked .pm-card:has(.pm-mobile-mark:focus-visible) .pm-ribbon {
+.pm-slot.is-marked:has(.pm-mobile-mark:focus-visible) .pm-ribbon {
   transform: scaleY(0.86);
   transition-duration: var(--t-settle), var(--t-quick);
   transition-timing-function: var(--ease-settle), ease;
 }
 
 @media (hover: hover) {
-  .pm-slot.is-marked .pm-card:has(.pm-mobile-mark:hover) .pm-ribbon {
+  .pm-slot.is-marked:has(.pm-mobile-mark:hover) .pm-ribbon {
     transform: scaleY(0.86);
     transition-duration: var(--t-settle), var(--t-quick);
     transition-timing-function: var(--ease-settle), ease;

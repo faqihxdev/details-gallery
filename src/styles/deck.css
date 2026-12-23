@@ -44,6 +44,32 @@
   font-size: calc(var(--cw) / 20);
 }
 
+/* A card away from the screen has no window, foil or shadow, and the browser skips the rest of
+   it until it comes close. find still sees its name, and its link and button are outside what
+   is skipped: inside, a screen reader would also be told of the ones that are not displayed.
+   deck.ts says which cards are near before they show. A near one is not contained, since that
+   would clip its raised pose. */
+@media (scripting: enabled) {
+  .pm-slot[data-drawn="far"] .pm-float {
+    content-visibility: auto;
+  }
+
+  .pm-slot[data-drawn="far"] .pm-art {
+    content-visibility: hidden;
+  }
+
+  .pm-slot[data-drawn="far"] :is(.pm-shadow, .pm-foil-base, .pm-foil-tex, .pm-foil-glare) {
+    visibility: hidden;
+  }
+}
+
+/* A card that is not dealt, or waits for its turn, is not there at all. */
+@media (min-width: 620px) and (scripting: enabled) {
+  .pm-slot[data-drawn="none"] {
+    content-visibility: hidden;
+  }
+}
+
 .pm-hit {
   position: absolute;
   left: 0;
@@ -413,12 +439,7 @@
     aspect-ratio: 5 / 7;
     transform: none !important;
     opacity: 1 !important;
-    visibility: visible !important;
     container-type: inline-size;
-  }
-
-  .pm-float {
-    font-size: calc(100cqw / 20);
   }
 
   /* The phone deck deals in without a script, and a card gives under the thumb. */
@@ -453,7 +474,7 @@
     animation: none;
   }
 
-  .pm-cards .pm-float:has(.pm-mobile-link:active) {
+  .pm-cards .pm-slot:has(.pm-mobile-link:active) .pm-float {
     scale: 0.96;
     transition: scale var(--t-press) var(--ease-press);
   }
@@ -467,6 +488,7 @@
   }
 
   .pm-card {
+    font-size: calc(100cqw / 20);
     transform: none !important;
   }
 
@@ -474,14 +496,14 @@
     position: absolute;
     inset: 0;
     z-index: 10;
-    border-radius: inherit;
+    border-radius: 6.25% / 4.46%;
   }
 
   /* 44 px square over the ribbon, in the card's top corner. */
   .pm-mobile-mark {
     display: block;
     z-index: 11;
-    left: calc(2.7em - 22px);
+    left: calc(13.5% - 22px);
     top: -4px;
     width: 44px;
     height: 44px;
@@ -539,6 +561,7 @@
 @media (min-width: 620px) and (scripting: enabled) {
   .pm-field:not(.is-live) .pm-cards {
     visibility: hidden;
+    content-visibility: hidden;
   }
 }
 
