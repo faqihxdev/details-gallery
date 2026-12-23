@@ -463,7 +463,7 @@
   /* A pair flying back has the mat to itself, and the deck is dealt once it is down.
      Drawing ten cards for the first time under the flight takes its frames. */
   html[data-air] .pm-cards .pm-slot {
-    visibility: hidden !important;
+    content-visibility: hidden;
   }
 
   /* Once the deck has been dealt and then changed, the script moves the cards (deck.ts). */
