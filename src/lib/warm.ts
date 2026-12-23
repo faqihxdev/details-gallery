@@ -52,12 +52,7 @@ async function warm(url: string): Promise<void> {
       const href = link.getAttribute('href')!;
       if (!have.has(href)) fetchQuietly(href);
     }
-    for (const island of page.querySelectorAll('astro-island')) {
-      for (const name of ['renderer-url', 'component-url', 'before-hydration-url']) {
-        const href = island.getAttribute(name);
-        if (href) preloadModule(href);
-      }
-    }
+    for (const link of page.querySelectorAll<HTMLLinkElement>('link[rel="modulepreload"][href]')) preloadModule(link.getAttribute('href')!);
   } catch {
     fetched.delete(url);
   }
