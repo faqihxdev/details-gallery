@@ -1,4 +1,5 @@
 ---
+import SectionsWait from '@/components/SectionsWait.astro';
 import TextPage from '@/components/TextPage.astro';
 import { skillPage } from '@/docs/skill-page';
 
@@ -13,6 +14,8 @@ const install = `mkdir -p .claude/skills/${skill.name}\ncurl -o .claude/skills/$
   path="/skill"
   sections={skill.sections.map((section) => ({ id: section.id, label: section.title }))}
 >
+  <SectionsWait />
+
   <header class="sk-file" aria-labelledby="sk-name">
     <p class="sk-path">SKILL.md</p>
     <h2 class="sk-name" id="sk-name"><code>{skill.name}</code></h2>

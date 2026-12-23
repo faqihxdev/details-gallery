@@ -4,6 +4,8 @@
  * - The section being read is marked in both, and its chip kept in view in the row
  * - A link takes the reader to its section, and focus goes with them, so Tab carries on
  *   from there
+ * - Sections the first paint left out (SectionsWait.astro) are laid out, one a frame, or all
+ *   at once when the reader is about to be taken somewhere
  */
 
 let cleanup: (() => void) | null = null;
@@ -22,6 +24,25 @@ export function mountSections(): void {
   const framed = () => Boolean(main) && getComputedStyle(main!).overflowY !== 'visible';
   const controller = new AbortController();
   const { signal } = controller;
+
+  const root = document.documentElement;
+  const waiting = targets.filter((target) => target !== null);
+  let laying = 0;
+  const layOutAll = () => {
+    cancelAnimationFrame(laying);
+    delete root.dataset.sectionsWait;
+  };
+  const layOutNext = () => {
+    const next = waiting.shift();
+    if (!next) return layOutAll();
+    // Asking for a box inside a section lays it out. The page keeps its height until the last is done.
+    next.firstElementChild?.getBoundingClientRect();
+    laying = requestAnimationFrame(layOutNext);
+  };
+  if (root.dataset.sectionsWait !== undefined) {
+    laying = requestAnimationFrame(layOutNext);
+    window.addEventListener('keydown', layOutAll, { capture: true, signal });
+  }
 
   let current = -1;
   /** A section chosen from a link stays marked until the reader scrolls by hand. */
@@ -78,6 +99,7 @@ export function mountSections(): void {
         const target = targets[i];
         if (!target || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
+        layOutAll();
         chosen = i;
         schedule();
         target.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
@@ -114,6 +136,7 @@ export function mountSections(): void {
 
   cleanup = () => {
     controller.abort();
+    cancelAnimationFrame(laying);
     if (frame) cancelAnimationFrame(frame);
   };
 }

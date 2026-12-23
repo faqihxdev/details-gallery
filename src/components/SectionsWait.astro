@@ -1,0 +1,26 @@
+---
+/**
+ * On a fresh visit the sections after the next one wait: only those on screen are laid out
+ * for the first paint, and sections.ts then has the browser lay out the rest. Goes before
+ * the last section that a first screen shows.
+ * A reload goes back to where the reader was, and a link to a section straight to it, so
+ * those need every section at its true height from the start.
+ */
+---
+
+<style is:inline>
+  /* A browser that cannot let a panel's shadow past its section would show it cut off. */
+  @supports (overflow-clip-margin: 1px) {
+    :root[data-sections-wait]:not(:has(:target)) [data-can-wait] ~ section ~ section {
+      content-visibility: auto;
+      contain-intrinsic-height: 1200px;
+      overflow-clip-margin: 64px;
+    }
+  }
+</style>
+{/* Async, or it would hold up the sections below it until the stylesheets are in. */}
+<script is:inline type="module" async data-can-wait>
+  if (document.readyState !== 'complete' && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+    document.documentElement.dataset.sectionsWait = '';
+  }
+</script>
