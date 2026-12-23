@@ -1,0 +1,88 @@
+/* Selectable cards: a drag across the code on the first card selects it, and the list stays.
+   A plain click on the same card then opens its page. */
+.pm-mini.mini-selectable-cards { --dur: 6.4s; --still: 0.45; }
+.pm-mini.mini-selectable-cards .card { left: 1.2em; width: 15.4em; height: 5.2em; }
+.pm-mini.mini-selectable-cards .one { top: 1.4em; animation: pm-selectable-cards-one var(--dur) linear infinite; }
+.pm-mini.mini-selectable-cards .two { top: 7.4em; }
+.pm-mini.mini-selectable-cards .three { top: 13.4em; }
+.pm-mini.mini-selectable-cards .tile {
+  left: 0.9em;
+  top: 1.45em;
+  width: 2.3em;
+  height: 2.3em;
+  border-radius: 0.5em;
+  background: color-mix(in srgb, var(--card-c) 30%, #fff);
+}
+.pm-mini.mini-selectable-cards .t,
+.pm-mini.mini-selectable-cards .w,
+.pm-mini.mini-selectable-cards .r b { border-radius: 999px; }
+.pm-mini.mini-selectable-cards .t { left: 3.9em; top: 1.75em; height: 0.55em; background: var(--mini-ink); }
+.pm-mini.mini-selectable-cards .w { left: 3.9em; top: 3em; height: 0.45em; background: var(--mini-muted); }
+
+/* The booking code: six characters. */
+.pm-mini.mini-selectable-cards .code { right: 0.9em; top: 2.05em; width: 4.7em; height: 1.1em; }
+.pm-mini.mini-selectable-cards .code b { top: 0; width: 0.6em; height: 1.1em; border-radius: 0.18em; background: #8a96a4; }
+.pm-mini.mini-selectable-cards .one .code b { background: var(--mini-ink); }
+.pm-mini.mini-selectable-cards .code b:nth-child(2) { left: 0.82em; }
+.pm-mini.mini-selectable-cards .code b:nth-child(3) { left: 1.64em; }
+.pm-mini.mini-selectable-cards .code b:nth-child(4) { left: 2.46em; }
+.pm-mini.mini-selectable-cards .code b:nth-child(5) { left: 3.28em; }
+.pm-mini.mini-selectable-cards .code b:nth-child(6) { left: 4.1em; }
+.pm-mini.mini-selectable-cards .sel {
+  right: 0.65em;
+  top: 1.6em;
+  width: 5.2em;
+  height: 2em;
+  border-radius: 0.35em;
+  background: color-mix(in srgb, var(--card-c) 62%, #fff);
+  transform-origin: left;
+  animation: pm-selectable-cards-sel var(--dur) linear infinite;
+}
+
+/* The page the click opens. */
+.pm-mini.mini-selectable-cards .page {
+  left: 1.2em;
+  top: 1.4em;
+  width: 15.4em;
+  height: 17.2em;
+  z-index: 3;
+  animation: pm-selectable-cards-page var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.pm-mini.mini-selectable-cards .page .t { left: 1.3em; top: 1.7em; width: 6.4em; height: 0.8em; }
+.pm-mini.mini-selectable-cards .page .w { left: 1.3em; top: 3.5em; width: 4.2em; }
+.pm-mini.mini-selectable-cards .r { left: 1.3em; width: 12.8em; height: 0.5em; }
+.pm-mini.mini-selectable-cards .r1 { top: 6.6em; }
+.pm-mini.mini-selectable-cards .r2 { top: 9.2em; }
+.pm-mini.mini-selectable-cards .r3 { top: 11.8em; }
+.pm-mini.mini-selectable-cards .r b { top: 0; left: 0; width: 3.4em; height: 0.5em; background: var(--mini-muted); }
+.pm-mini.mini-selectable-cards .r b + b { left: auto; right: 0; width: 4.6em; background: #8a96a4; }
+.pm-mini.mini-selectable-cards .cur { animation: pm-selectable-cards-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+
+/* The drag runs from 14% to 34%. The plain click lands at 63%. */
+@keyframes pm-selectable-cards-cur {
+  0%, 2% { transform: translate(13.4em, 17.6em); }
+  12% { transform: translate(10.6em, 3.9em); }
+  14% { transform: translate(10.6em, 3.9em) scale(0.86); animation-timing-function: linear; }
+  34% { transform: translate(15.8em, 4.1em) scale(0.86); }
+  36%, 50% { transform: translate(15.8em, 4.1em); }
+  60% { transform: translate(7.6em, 4.7em); }
+  63% { transform: translate(7.6em, 4.7em) scale(0.86); }
+  65%, 90% { transform: translate(7.6em, 4.7em); }
+  100% { transform: translate(13.4em, 17.6em); }
+}
+@keyframes pm-selectable-cards-sel {
+  0%, 14% { transform: scaleX(0); }
+  34%, 63% { transform: none; opacity: 1; }
+  64% { transform: none; opacity: 0; }
+  65%, 100% { transform: scaleX(0); opacity: 0; }
+}
+@keyframes pm-selectable-cards-one {
+  0%, 61% { background: #fff; }
+  63%, 90% { background: color-mix(in srgb, var(--card-c) 14%, #fff); }
+  92%, 100% { background: #fff; }
+}
+@keyframes pm-selectable-cards-page {
+  0%, 64% { opacity: 0; transform: translateX(1.4em); }
+  70%, 89% { opacity: 1; transform: none; }
+  94%, 100% { opacity: 0; transform: none; }
+}

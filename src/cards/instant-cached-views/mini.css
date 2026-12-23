@@ -1,0 +1,91 @@
+/* Instant cached views: an order opens over the list, which stays where it is. Back uncovers it
+   at once, the arrow in its corner turns while it refreshes, and one order's status changes. */
+.pm-mini.mini-instant-cached-views { --dur: 6.4s; --still: 0.72; }
+.pm-mini.mini-instant-cached-views svg {
+  position: absolute;
+  fill: none;
+  stroke: #5d6a79;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pm-mini.mini-instant-cached-views .ls { left: 1.5em; top: 2em; width: 14.8em; height: 16em; }
+.pm-mini.mini-instant-cached-views .ttl { left: 1em; top: 1.2em; width: 4.6em; height: 0.6em; border-radius: 999px; background: var(--mini-ink); }
+.pm-mini.mini-instant-cached-views .upd {
+  right: 0.9em;
+  top: 0.65em;
+  width: 1.7em;
+  height: 1.7em;
+  stroke: color-mix(in srgb, var(--card-c) 82%, #000);
+  stroke-width: 2;
+  animation: pm-instant-cached-views-upd var(--dur) linear infinite;
+}
+.pm-mini.mini-instant-cached-views .row { position: relative; top: 3em; height: 2.55em; box-shadow: inset 0 0.07em 0 var(--mini-line); }
+.pm-mini.mini-instant-cached-views .nm { left: 1em; top: 1.05em; height: 0.46em; border-radius: 999px; background: #8a96a4; }
+.pm-mini.mini-instant-cached-views .st { right: 0.9em; top: 0.6em; width: 3.4em; height: 1.4em; border-radius: 0.4em; background: #e9edf2; }
+.pm-mini.mini-instant-cached-views .st u { left: 0.75em; top: 0.49em; width: 1.9em; height: 0.42em; border-radius: 999px; background: #b4bdc8; }
+.pm-mini.mini-instant-cached-views .nw { animation: pm-instant-cached-views-nw var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.pm-mini.mini-instant-cached-views .nw u { animation: pm-instant-cached-views-tx var(--dur) linear infinite; }
+
+/* The open order leaves the list's top edge in view, so the list is seen to be still there. */
+.pm-mini.mini-instant-cached-views .od {
+  left: 1.5em;
+  top: 5em;
+  width: 14.8em;
+  height: 13em;
+  z-index: 2;
+  box-shadow:
+    0 0 0 0.07em var(--mini-line),
+    0 -0.4em 1.4em rgba(24, 39, 62, 0.2);
+  animation: pm-instant-cached-views-od var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.pm-mini.mini-instant-cached-views .od > .bk {
+  left: 0.9em;
+  top: 0.9em;
+  width: 2.6em;
+  height: 2.1em;
+  border-radius: 0.45em;
+  background: #eef2f6;
+  box-shadow: inset 0 0 0 0.07em var(--mini-line);
+}
+.pm-mini.mini-instant-cached-views .bk svg { left: 0.55em; top: 0.3em; width: 1.5em; height: 1.5em; stroke-width: 2; }
+.pm-mini.mini-instant-cached-views .od > i { left: 1em; height: 0.46em; border-radius: 999px; background: var(--mini-muted); }
+.pm-mini.mini-instant-cached-views .od > .a { top: 4.5em; width: 6.4em; height: 0.6em; background: #5d6a79; }
+.pm-mini.mini-instant-cached-views .od > .b { top: 6.4em; width: 12em; }
+.pm-mini.mini-instant-cached-views .od > .c { top: 7.8em; width: 10.4em; }
+.pm-mini.mini-instant-cached-views .od > .d { top: 9.2em; width: 7.2em; }
+.pm-mini.mini-instant-cached-views .cur { animation: pm-instant-cached-views-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+
+/* Presses land at 12% on a row and 40% on Back. The answer lands at 68%. */
+@keyframes pm-instant-cached-views-cur {
+  0%, 2% { transform: translate(12em, 17.6em); }
+  10% { transform: translate(7em, 11.4em); }
+  12% { transform: translate(7em, 11.4em) scale(0.86); }
+  14%, 24% { transform: translate(7em, 11.4em); }
+  37% { transform: translate(3.8em, 7.2em); }
+  40% { transform: translate(3.8em, 7.2em) scale(0.86); }
+  42%, 50% { transform: translate(3.8em, 7.2em); }
+  64%, 100% { transform: translate(12em, 17.6em); }
+}
+@keyframes pm-instant-cached-views-od {
+  0%, 13% { opacity: 0; transform: translateY(2.4em); }
+  19%, 40% { opacity: 1; transform: none; }
+  43%, 100% { opacity: 0; transform: translateY(2.4em); }
+}
+@keyframes pm-instant-cached-views-upd {
+  0%, 41% { opacity: 0; transform: none; }
+  43% { opacity: 1; transform: rotate(20deg); }
+  68% { opacity: 1; transform: rotate(740deg); }
+  76%, 100% { opacity: 0; transform: rotate(740deg); }
+}
+@keyframes pm-instant-cached-views-nw {
+  0%, 67% { background: #e9edf2; transform: none; }
+  70% { background: var(--card-c); transform: scale(1.16); }
+  74%, 95% { background: var(--card-c); transform: none; }
+  98%, 100% { background: #e9edf2; transform: none; }
+}
+@keyframes pm-instant-cached-views-tx {
+  0%, 67% { background: #b4bdc8; }
+  69%, 95% { background: #fff; }
+  98%, 100% { background: #b4bdc8; }
+}

@@ -1,0 +1,87 @@
+/* Paste to attach: Ctrl and V go down under a message, and the screenshot lands in it as an
+   attachment, with its name, its size and a way to remove it. */
+.pm-mini.mini-paste-to-attach { --dur: 6s; --still: 0.62; }
+.pm-mini.mini-paste-to-attach .box { left: 1.2em; top: 1.3em; width: 15.4em; height: 12.6em; }
+.pm-mini.mini-paste-to-attach .ln { left: 1.1em; height: 0.55em; border-radius: 999px; background: #8a96a4; }
+.pm-mini.mini-paste-to-attach .l1 { top: 1.3em; width: 11.6em; }
+.pm-mini.mini-paste-to-attach .l2 { top: 2.7em; width: 6.4em; }
+.pm-mini.mini-paste-to-attach .caret {
+  left: 8em;
+  top: 2.27em;
+  width: 0.16em;
+  height: 1.4em;
+  border-radius: 999px;
+  background: var(--card-c);
+}
+.pm-mini.mini-paste-to-attach .att {
+  left: 0.7em;
+  top: 4.4em;
+  width: 14em;
+  height: 5em;
+  border-radius: 0.5em;
+  background: color-mix(in srgb, var(--card-c) 13%, #fff);
+  transform-origin: 25% 100%;
+  animation: pm-paste-to-attach-att var(--dur) linear infinite;
+}
+.pm-mini.mini-paste-to-attach svg {
+  position: absolute;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pm-mini.mini-paste-to-attach .shot { left: 0.5em; top: 0.5em; width: 5.34em; height: 4em; }
+.pm-mini.mini-paste-to-attach .pg { fill: #fff; stroke: #cfd6df; stroke-width: 1.2; }
+.pm-mini.mini-paste-to-attach .top { fill: var(--card-c); }
+.pm-mini.mini-paste-to-attach .tx { stroke: #8a96a4; stroke-width: 4; }
+.pm-mini.mini-paste-to-attach .ring { stroke: #d92d20; stroke-width: 2.6; }
+.pm-mini.mini-paste-to-attach .nm { left: 6.7em; top: 1.6em; width: 4.4em; height: 0.55em; border-radius: 999px; background: var(--mini-ink); }
+.pm-mini.mini-paste-to-attach .sz { left: 6.7em; top: 2.9em; width: 2.6em; height: 0.45em; border-radius: 999px; background: #8a96a4; }
+.pm-mini.mini-paste-to-attach .x { right: 0.4em; top: 1.6em; width: 1.8em; height: 1.8em; stroke: #5d6a79; stroke-width: 1.7; }
+.pm-mini.mini-paste-to-attach .clip {
+  left: 1em;
+  bottom: 0.7em;
+  width: 3.8em;
+  height: 1.7em;
+  border-radius: 0.45em;
+  box-shadow: inset 0 0 0 0.07em #cfd6df;
+}
+.pm-mini.mini-paste-to-attach .send { right: 0.8em; bottom: 0.7em; width: 3.8em; height: 1.7em; border-radius: 0.45em; background: var(--card-c); }
+.pm-mini.mini-paste-to-attach .clip::before,
+.pm-mini.mini-paste-to-attach .send::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 2em;
+  height: 0.4em;
+  border-radius: 999px;
+  background: #fff;
+}
+.pm-mini.mini-paste-to-attach .clip::before { background: #8a96a4; }
+.pm-mini.mini-paste-to-attach .key {
+  top: 15.6em;
+  height: 2.6em;
+  border-radius: 0.55em;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.07em var(--mini-line),
+    0 0.22em 0 #cfd6df;
+}
+.pm-mini.mini-paste-to-attach .ctrl { left: 4.2em; width: 5.4em; animation: pm-paste-to-attach-ctrl var(--dur) linear infinite; }
+.pm-mini.mini-paste-to-attach .v { left: 10.3em; width: 3.3em; animation: pm-paste-to-attach-v var(--dur) linear infinite; }
+.pm-mini.mini-paste-to-attach .key svg { inset: 0; margin: auto; height: 1.2em; stroke: #3f4b59; stroke-width: 2.6; }
+.pm-mini.mini-paste-to-attach .ctrl svg { width: 3.1em; }
+.pm-mini.mini-paste-to-attach .v svg { width: 1.2em; }
+@keyframes pm-paste-to-attach-ctrl {
+  0%, 20%, 40%, 100% { transform: none; box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.22em 0 #cfd6df; }
+  22%, 37% { transform: translateY(0.18em); box-shadow: 0 0 0 0.09em var(--card-c), 0 0.04em 0 #cfd6df; }
+}
+@keyframes pm-paste-to-attach-v {
+  0%, 27%, 36%, 100% { transform: none; box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.22em 0 #cfd6df; }
+  29%, 33% { transform: translateY(0.18em); box-shadow: 0 0 0 0.09em var(--card-c), 0 0.04em 0 #cfd6df; }
+}
+@keyframes pm-paste-to-attach-att {
+  0%, 30% { opacity: 0; transform: translateY(1.2em) scale(0.86); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  39%, 91% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}

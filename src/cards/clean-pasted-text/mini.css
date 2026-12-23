@@ -1,0 +1,78 @@
+/* Clean pasted text: a piece of a recipe page on cream paper, and a message below it. A copy of
+   the piece comes down into the message in the page's brown and size, on its cream. Then the
+   cream goes and its lines take the message's own grey and size. The bold title, the link and
+   the bullets stay. */
+.pm-mini.mini-clean-pasted-text { --dur: 6s; --still: 0.75; --ink: #a9b3bf; --page-title: #8a3b12; --page-ink: #b98a5e; --page-link: #d0483c; }
+.pm-mini.mini-clean-pasted-text .ln { height: 0.5em; border-radius: 999px; background: var(--ink); }
+.pm-mini.mini-clean-pasted-text .src { left: 1.2em; top: 1.3em; width: 11.6em; height: 7.4em; transform: rotate(-2deg); }
+.pm-mini.mini-clean-pasted-text .pg {
+  inset: 0;
+  border-radius: 0.5em;
+  background: #ffe9b8;
+  box-shadow: inset 0 0 0 0.07em #ecd08d;
+}
+.pm-mini.mini-clean-pasted-text .msg { left: 2.6em; top: 7.6em; width: 13.8em; height: 11em; overflow: hidden; }
+.pm-mini.mini-clean-pasted-text .own { left: 1.1em; top: 1.1em; width: 9em; }
+.pm-mini.mini-clean-pasted-text .crt {
+  left: 1.1em;
+  top: 2.5em;
+  width: 0.16em;
+  height: 1.2em;
+  border-radius: 999px;
+  background: var(--card-c);
+  animation: pm-clean-pasted-text-caret var(--dur) linear infinite;
+}
+.pm-mini.mini-clean-pasted-text .pp {
+  left: 0.5em;
+  top: 2.3em;
+  width: 11.6em;
+  height: 7.4em;
+  animation: pm-clean-pasted-text-in var(--dur) var(--ease-settle, ease) infinite;
+}
+
+/* The piece itself, in the page's style. */
+.pm-mini.mini-clean-pasted-text .tt { left: 0.6em; top: 0.7em; width: 8.2em; height: 1.1em; background: var(--page-title); }
+.pm-mini.mini-clean-pasted-text .l1 { left: 0.6em; top: 2.75em; width: 5em; background: var(--page-ink); }
+.pm-mini.mini-clean-pasted-text .lk { left: 6em; top: 2.75em; width: 4em; background: var(--page-link); }
+.pm-mini.mini-clean-pasted-text .it { left: 0.6em; width: 10em; height: 0.6em; }
+.pm-mini.mini-clean-pasted-text .i1 { top: 4.3em; }
+.pm-mini.mini-clean-pasted-text .i2 { top: 5.75em; }
+.pm-mini.mini-clean-pasted-text .dt { left: 0.15em; top: 0; width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--page-ink); }
+.pm-mini.mini-clean-pasted-text .it .ln { left: 1.2em; top: 0.05em; width: 6em; background: var(--page-ink); }
+.pm-mini.mini-clean-pasted-text .i2 .ln { width: 4em; }
+
+/* And in the message, where it loses it. */
+.pm-mini.mini-clean-pasted-text .pp .pg { animation: pm-clean-pasted-text-paper var(--dur) linear infinite; }
+.pm-mini.mini-clean-pasted-text .pp .tt { animation: pm-clean-pasted-text-title var(--dur) var(--ease-settle, ease) infinite; }
+.pm-mini.mini-clean-pasted-text .pp .l1,
+.pm-mini.mini-clean-pasted-text .pp .dt,
+.pm-mini.mini-clean-pasted-text .pp .it .ln { animation: pm-clean-pasted-text-line var(--dur) linear infinite; }
+.pm-mini.mini-clean-pasted-text .pp .lk { animation: pm-clean-pasted-text-link var(--dur) linear infinite; }
+
+/* In by 24 %, in the page's style until 46 %, in the message's own by 56 %, out from 93 %. */
+@keyframes pm-clean-pasted-text-in {
+  0%, 13% { opacity: 0; transform: translateY(-3em) rotate(-2deg); }
+  24%, 92% { opacity: 1; transform: none; }
+  97%, 100% { opacity: 0; transform: none; }
+}
+@keyframes pm-clean-pasted-text-paper {
+  0%, 46% { opacity: 1; }
+  54%, 100% { opacity: 0; }
+}
+@keyframes pm-clean-pasted-text-title {
+  0%, 46% { height: 1.1em; width: 8.2em; background: var(--page-title); }
+  56%, 100% { height: 0.66em; width: 5.4em; background: var(--mini-ink); }
+}
+@keyframes pm-clean-pasted-text-line {
+  0%, 46% { background: var(--page-ink); }
+  54%, 100% { background: var(--ink); }
+}
+@keyframes pm-clean-pasted-text-link {
+  0%, 46% { background: var(--page-link); }
+  54%, 100% { background: var(--card-c); }
+}
+@keyframes pm-clean-pasted-text-caret {
+  0%, 13% { opacity: 1; }
+  15%, 97% { opacity: 0; }
+  99%, 100% { opacity: 1; }
+}

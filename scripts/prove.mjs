@@ -89,6 +89,10 @@ const atRest = () =>
 /** Runs in the page once it is at rest. */
 function inspect() {
   const found = [];
+  // A card still being dealt in lies past the edge for a moment, so what is measured is where it lands.
+  for (const animation of document.getAnimations()) {
+    if (animation.effect?.getComputedTiming().endTime !== Infinity) animation.finish();
+  }
   // The mat clips what leaves it, so the page alone would not show content that is too wide.
   for (const part of [document.documentElement, ...document.querySelectorAll('main, .pm-bar')]) {
     const over = part.scrollWidth - part.clientWidth;
