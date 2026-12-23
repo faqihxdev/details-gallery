@@ -30,12 +30,12 @@ export function splitAt(text: string, n: number): [string, string] {
   return [text.slice(0, units), text.slice(units)];
 }
 
-/** What a field with maxlength keeps of a paste: whole characters, up to its limit in string units. */
+/** What a field with maxlength keeps of a paste: code points, up to its limit in string units, so Chrome can split an emoji made of several. */
 export function fitUnits(text: string, units: number): string {
   let kept = 0;
-  for (const { segment } of graphemes.segment(text)) {
-    if (kept + segment.length > units) break;
-    kept += segment.length;
+  for (const point of text) {
+    if (kept + point.length > units) break;
+    kept += point.length;
   }
   return text.slice(0, kept);
 }
