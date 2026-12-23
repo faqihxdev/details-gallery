@@ -609,10 +609,14 @@ export function initTactileAudio(): void {
   };
 
   let simObserver: IntersectionObserver | null = null;
+  let observed: HTMLElement | undefined;
   const observeMiniatures = () => {
+    const sims = document.querySelectorAll<HTMLElement>('.pm-mini');
+    // The first page is set up twice: as this script runs, and again once it has loaded.
+    if (simObserver && observed === sims[0]) return;
     simObserver?.disconnect();
     simObserver = null;
-    const sims = document.querySelectorAll<HTMLElement>('.pm-mini');
+    observed = sims[0];
     if (sims.length === 0 || typeof IntersectionObserver === 'undefined') return;
     simObserver = new IntersectionObserver(
       (entries) => {
@@ -630,11 +634,6 @@ export function initTactileAudio(): void {
       { rootMargin: '64px 0px' },
     );
     sims.forEach((sim) => simObserver!.observe(sim));
-    requestAnimationFrame(() => {
-      sims.forEach((sim) => {
-        if (sim.dataset.offscreen !== 'true') syncSimClock(sim);
-      });
-    });
   };
 
   const onPageLoad = () => {
