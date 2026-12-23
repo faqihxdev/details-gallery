@@ -64,6 +64,7 @@ const RANKING = [
   'interruptible-motion',
   'tooltip-warmup',
   'selectable-cards',
+  'matched-fallback-fonts',
   'drag-dead-zone',
   'optimistic-updates',
   'latest-results',
