@@ -1,0 +1,130 @@
+/* Contained scroll: the list scrolls to its end, the wheel keeps turning, and the edge holds. The article never moves. */
+.pm-mini.mini-contained-scroll { --dur: 6.4s; --still: 0.6; }
+.pm-mini.mini-contained-scroll .pg { left: 1.4em; top: 2em; width: 15em; height: 16.2em; overflow: hidden; }
+.pm-mini.mini-contained-scroll .bar { left: 1.1em; top: 1.15em; width: 4.8em; height: 0.6em; border-radius: 999px; background: var(--mini-ink); }
+.pm-mini.mini-contained-scroll .btn { right: 0.8em; top: 0.7em; width: 3.4em; height: 1.5em; border-radius: 0.45em; box-shadow: inset 0 0 0 0.1em var(--mini-line); }
+.pm-mini.mini-contained-scroll .btn::before {
+  content: "";
+  position: absolute;
+  left: 0.6em;
+  top: 0.53em;
+  width: 2.2em;
+  height: 0.44em;
+  border-radius: 999px;
+  background: var(--card-c);
+}
+.pm-mini.mini-contained-scroll .tx { position: absolute; left: 1.1em; top: 4em; }
+.pm-mini.mini-contained-scroll .tx i { height: 0.5em; border-radius: 999px; background: var(--mini-muted); }
+.pm-mini.mini-contained-scroll .tx .h { height: 0.6em; background: var(--mini-ink); }
+/* The list, open over the article. */
+.pm-mini.mini-contained-scroll .ls {
+  left: 8.2em;
+  top: 4.8em;
+  width: 7.4em;
+  height: 9em;
+  z-index: 2;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 0.07em var(--mini-line),
+    0 0.7em 1.6em rgba(24, 39, 62, 0.24);
+}
+.pm-mini.mini-contained-scroll .rw {
+  position: absolute;
+  inset: 0;
+  animation: pm-contained-scroll-rw var(--dur) cubic-bezier(0.3, 0.7, 0.3, 1) infinite;
+}
+.pm-mini.mini-contained-scroll .rw i { left: 0.9em; height: 0.55em; border-radius: 999px; background: #8a96a4; }
+.pm-mini.mini-contained-scroll .rw i:nth-child(2) { background: var(--card-c); }
+.pm-mini.mini-contained-scroll .th {
+  right: 0.4em;
+  top: 0.5em;
+  width: 0.32em;
+  height: 4.6em;
+  border-radius: 999px;
+  background: var(--mini-muted);
+  animation: pm-contained-scroll-th var(--dur) cubic-bezier(0.3, 0.7, 0.3, 1) infinite;
+}
+/* The edge the scroll stops at. */
+.pm-mini.mini-contained-scroll .eg {
+  left: 7.95em;
+  top: 4.55em;
+  width: 7.9em;
+  height: 9.5em;
+  z-index: 3;
+  border-radius: 0.95em;
+  box-shadow:
+    inset 0 0 0 0.2em var(--card-c),
+    0 0 0 0.3em color-mix(in srgb, var(--card-c) 26%, transparent);
+  opacity: 0;
+  animation: pm-contained-scroll-eg var(--dur) ease-out infinite;
+}
+.pm-mini.mini-contained-scroll .whl {
+  left: 13.2em;
+  top: 10em;
+  width: 1.9em;
+  height: 2.5em;
+  z-index: 4;
+  border-radius: 0.6em;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.07em var(--mini-line),
+    0 0.2em 0.5em rgba(24, 39, 62, 0.16);
+  opacity: 0;
+  animation: pm-contained-scroll-whl var(--dur) ease-in-out infinite;
+}
+.pm-mini.mini-contained-scroll .whl::before {
+  content: "";
+  position: absolute;
+  left: 0.38em;
+  top: 0.32em;
+  width: 1.14em;
+  height: 1.86em;
+  background: var(--mini-ink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2a5 5 0 0 1 5 5v10a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5zM8 6.2v3.6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2a5 5 0 0 1 5 5v10a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5zM8 6.2v3.6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.pm-mini.mini-contained-scroll .cur { animation: pm-contained-scroll-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+@keyframes pm-contained-scroll-cur {
+  0%, 2% { transform: translate(14.4em, 17.4em); }
+  12%, 86% { transform: translate(11.5em, 9.4em); }
+  97%, 100% { transform: translate(14.4em, 17.4em); }
+}
+/* Two notches reach the end. The next three only lean on it. */
+@keyframes pm-contained-scroll-rw {
+  0%, 18% { transform: translateY(0); }
+  25%, 28% { transform: translateY(-2.7em); }
+  36%, 46% { transform: translateY(-5.4em); }
+  49% { transform: translateY(-5.75em); }
+  53%, 56% { transform: translateY(-5.4em); }
+  59% { transform: translateY(-5.75em); }
+  63%, 66% { transform: translateY(-5.4em); }
+  69% { transform: translateY(-5.75em); }
+  73%, 88% { transform: translateY(-5.4em); }
+  96%, 100% { transform: translateY(0); }
+}
+@keyframes pm-contained-scroll-th {
+  0%, 18% { transform: translateY(0); }
+  25%, 28% { transform: translateY(1.7em); }
+  36%, 88% { transform: translateY(3.4em); }
+  96%, 100% { transform: translateY(0); }
+}
+@keyframes pm-contained-scroll-eg {
+  0%, 46% { opacity: 0; }
+  49%, 74% { opacity: 1; }
+  80%, 100% { opacity: 0; }
+}
+@keyframes pm-contained-scroll-whl {
+  0%, 13% { opacity: 0; transform: translateY(-0.2em); }
+  16% { opacity: 1; transform: none; }
+  20% { transform: translateY(0.22em); }
+  25%, 28% { transform: none; }
+  31% { transform: translateY(0.22em); }
+  36%, 46% { transform: none; }
+  49% { transform: translateY(0.22em); }
+  53%, 56% { transform: none; }
+  59% { transform: translateY(0.22em); }
+  63%, 66% { transform: none; }
+  69% { transform: translateY(0.22em); }
+  73%, 78% { opacity: 1; transform: none; }
+  82%, 100% { opacity: 0; transform: none; }
+}

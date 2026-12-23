@@ -70,9 +70,14 @@ const RANKING = [
   'resting-pointer',
   'flick-to-dismiss',
   'steady-accordions',
+  'shift-click-ranges',
+  'roving-focus',
+  'whole-characters',
   'drag-dead-zone',
+  'typing-safe-shortcuts',
   'optimistic-updates',
   'latest-results',
+  'contained-scroll',
   'anchored-motion',
 ];
 

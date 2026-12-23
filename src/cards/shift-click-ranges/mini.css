@@ -1,0 +1,108 @@
+/* Shift-click ranges: an album with a run of screenshots. A click ticks the first, then a click on
+   the last with Shift held ticks every one between them. */
+.pm-mini.mini-shift-click-ranges { --dur: 5.6s; --still: 0.7; }
+.pm-mini.mini-shift-click-ranges .album { left: 1.2em; top: 1.5em; width: 15.4em; height: 17.2em; }
+.pm-mini.mini-shift-click-ranges .hd { left: 0.95em; top: 0.95em; width: 4.6em; height: 0.55em; border-radius: 999px; background: var(--mini-ink); }
+.pm-mini.mini-shift-click-ranges .tl { width: 3.1em; height: 3.1em; }
+.pm-mini.mini-shift-click-ranges .pc,
+.pm-mini.mini-shift-click-ranges .on {
+  inset: 0;
+  border-radius: 0.5em;
+  overflow: hidden;
+}
+.pm-mini.mini-shift-click-ranges .pc { background: color-mix(in srgb, var(--card-c) 22%, #fff); }
+.pm-mini.mini-shift-click-ranges .sc { background: #fff; box-shadow: 0 0 0 0.08em #c9d1db; }
+.pm-mini.mini-shift-click-ranges svg { display: block; width: 100%; height: 100%; }
+.pm-mini.mini-shift-click-ranges .lt { fill: #fff; }
+.pm-mini.mini-shift-click-ranges .md { fill: color-mix(in srgb, var(--card-c) 45%, #fff); }
+.pm-mini.mini-shift-click-ranges .dk { fill: color-mix(in srgb, var(--card-c) 72%, #fff); }
+.pm-mini.mini-shift-click-ranges .ln { fill: none; stroke: #bcc5d0; stroke-width: 2; stroke-linecap: round; }
+
+/* Ticked: a frame in the card's colour, the picture a little smaller inside it, and a tick. */
+.pm-mini.mini-shift-click-ranges .on {
+  inset: -0.1em;
+  border-radius: 0.6em;
+  background: var(--card-c);
+  opacity: 0;
+}
+.pm-mini.mini-shift-click-ranges .ck {
+  left: -0.3em;
+  top: -0.3em;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: var(--card-c);
+  box-shadow: 0 0 0 0.12em #fff;
+  opacity: 0;
+}
+.pm-mini.mini-shift-click-ranges .ck path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pm-mini.mini-shift-click-ranges .one .on,
+.pm-mini.mini-shift-click-ranges .one .ck { animation: pm-shift-click-ranges-one var(--dur) linear infinite; }
+.pm-mini.mini-shift-click-ranges .run .on,
+.pm-mini.mini-shift-click-ranges .run .ck { animation: pm-shift-click-ranges-run var(--dur) linear infinite; }
+.pm-mini.mini-shift-click-ranges .one .pc { animation: pm-shift-click-ranges-one-pc var(--dur) var(--ease-settle, ease) infinite; }
+.pm-mini.mini-shift-click-ranges .run .pc { animation: pm-shift-click-ranges-run-pc var(--dur) var(--ease-settle, ease) infinite; }
+
+.pm-mini.mini-shift-click-ranges .cur { animation: pm-shift-click-ranges-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+.pm-mini.mini-shift-click-ranges .key {
+  left: 1.35em;
+  top: 1.15em;
+  width: 2.3em;
+  height: 2em;
+  border-radius: 0.5em;
+  background: var(--mini-ink);
+  box-shadow: 0 0 0 0.12em #fff;
+  animation: pm-shift-click-ranges-key var(--dur) ease infinite;
+}
+.pm-mini.mini-shift-click-ranges .key svg {
+  width: 1.5em;
+  height: 1.5em;
+  margin: 0.25em auto;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+/* The first click lands at 17 %. Shift goes down at 26 %, and the second click lands at 50 %. */
+@keyframes pm-shift-click-ranges-cur {
+  0%, 3% { transform: translate(13.4em, 12.4em); }
+  15% { transform: translate(10.9em, 5.6em); }
+  17% { transform: translate(10.9em, 5.6em) scale(0.86); }
+  19%, 30% { transform: translate(10.9em, 5.6em); }
+  48% { transform: translate(3.7em, 16.2em); }
+  50% { transform: translate(3.7em, 16.2em) scale(0.86); }
+  52%, 88% { transform: translate(3.7em, 16.2em); }
+  100% { transform: translate(13.4em, 12.4em); }
+}
+@keyframes pm-shift-click-ranges-key {
+  0%, 24% { opacity: 0; transform: scale(0.7); }
+  28%, 72% { opacity: 1; transform: none; }
+  76%, 100% { opacity: 0; transform: scale(0.7); }
+}
+@keyframes pm-shift-click-ranges-one {
+  0%, 17% { opacity: 0; }
+  18%, 92% { opacity: 1; }
+  96%, 100% { opacity: 0; }
+}
+@keyframes pm-shift-click-ranges-run {
+  0%, 50% { opacity: 0; }
+  51%, 92% { opacity: 1; }
+  96%, 100% { opacity: 0; }
+}
+@keyframes pm-shift-click-ranges-one-pc {
+  0%, 17% { transform: none; }
+  21%, 92% { transform: scale(0.84); }
+  96%, 100% { transform: none; }
+}
+@keyframes pm-shift-click-ranges-run-pc {
+  0%, 50% { transform: none; }
+  54%, 92% { transform: scale(0.84); }
+  96%, 100% { transform: none; }
+}
