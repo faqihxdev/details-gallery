@@ -68,7 +68,7 @@ async function warm(url: string): Promise<void> {
 
 function warmShared(): void {
   if (sharedDone || savingData()) return;
-  const sample = document.querySelector<HTMLAnchorElement>(CARD_LINK);
+  const sample = document.querySelector<HTMLAnchorElement>(`[data-pm-field] ${CARD_LINK}`);
   if (!sample) return;
   sharedDone = true;
   whenIdle(() => {
