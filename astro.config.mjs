@@ -10,6 +10,8 @@ export default defineConfig({
   build: {
     format: 'directory',
   },
+  // src/lib/warm.ts fetches pages early. Astro's own prefetch would fetch every card a pointer crosses.
+  prefetch: false,
   markdown: {
     syntaxHighlight: false,
   },

@@ -1,16 +1,22 @@
 /**
- * Warm-up: fetches what a card page needs before anyone opens one, so the first card does
- * not stall on a stylesheet, a script or a font just as its flight should begin.
+ * Warm-up: fetches what a page needs before anyone opens it, so the first card does not
+ * stall on a stylesheet, a script or a font just as its flight should begin.
  *
  * - While the deck is idle: the stylesheet, the component runtime and the fonts that every
  *   card page shares
- * - When a link to a card is pointed at, focused or touched: that card's own script
+ * - When the pointer comes to rest on a link, or the link is pressed or focused: its page,
+ *   and for a card the page's own script
  *
  * Nothing is fetched when the visitor has asked to save data.
  */
 
-const CARD_LINK = 'a[href^="/details/"]';
+const CARD_PATH = '/details/';
+const CARD_LINK = `a[href^="${CARD_PATH}"]`;
 const FONTS = ['500 1em "Instrument Sans"', '400 1em "Instrument Sans"', '500 1em "IBM Plex Mono"'];
+
+/** How long the pointer rests on a link before its page is fetched, and how far it may drift meanwhile. */
+const REST_MS = 50;
+const STILL_PX = 5;
 
 const fetched = new Set<string>();
 let started = false;
@@ -39,14 +45,16 @@ function fetchQuietly(href: string): void {
   void fetch(href, { credentials: 'same-origin' }).catch(() => fetched.delete(href));
 }
 
-/** Reads a card page and fetches the stylesheets and scripts it will ask for. */
+/** Fetches a page. A card's page is also read, for the stylesheets and scripts it will ask for. */
 async function warm(url: string): Promise<void> {
   if (fetched.has(url)) return;
   fetched.add(url);
   try {
     const response = await fetch(url, { credentials: 'same-origin' });
     if (!response.ok) return;
-    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const html = await response.text();
+    if (!url.startsWith(CARD_PATH)) return;
+    const page = new DOMParser().parseFromString(html, 'text/html');
     const have = new Set(Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'), (l) => l.getAttribute('href')));
     for (const link of page.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][href]')) {
       const href = link.getAttribute('href')!;
@@ -69,18 +77,42 @@ function warmShared(): void {
   });
 }
 
+/** The other page of this site that an event's link leads to. */
+function pageAt(e: Event): string | null {
+  if (savingData() || !(e.target instanceof Element)) return null;
+  const path = e.target.closest<HTMLAnchorElement>('a[href^="/"]')?.pathname;
+  return path && path !== window.location.pathname ? path : null;
+}
+
 export function initWarm(): void {
   if (started || typeof document === 'undefined') return;
   started = true;
 
-  const onIntent = (e: Event) => {
-    if (savingData() || !(e.target instanceof Element)) return;
-    const link = e.target.closest<HTMLAnchorElement>(CARD_LINK);
-    if (link && link.pathname !== window.location.pathname) void warm(link.pathname);
+  let aimed: string | null = null;
+  let at = { x: 0, y: 0 };
+  let resting = 0;
+
+  const onMove = (e: PointerEvent) => {
+    const page = pageAt(e);
+    if (page === aimed && Math.hypot(e.clientX - at.x, e.clientY - at.y) < STILL_PX) return;
+    aimed = page;
+    at = { x: e.clientX, y: e.clientY };
+    clearTimeout(resting);
+    if (page) resting = window.setTimeout(() => void warm(page), REST_MS);
   };
-  document.addEventListener('pointerover', onIntent, { passive: true });
-  document.addEventListener('focusin', onIntent, { passive: true });
-  document.addEventListener('touchstart', onIntent, { passive: true });
+  const onScroll = () => {
+    aimed = null;
+    clearTimeout(resting);
+  };
+  const onChoice = (e: Event) => {
+    const page = pageAt(e);
+    if (page) void warm(page);
+  };
+  // Not pointerover: it also fires for cards that slide or scroll under a pointer nobody moved.
+  document.addEventListener('pointermove', onMove, { passive: true });
+  document.addEventListener('scroll', onScroll, { passive: true, capture: true });
+  document.addEventListener('pointerdown', onChoice, { passive: true });
+  document.addEventListener('focusin', onChoice, { passive: true });
 
   document.addEventListener('astro:page-load', warmShared);
   warmShared();
