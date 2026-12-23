@@ -1,0 +1,50 @@
+/* Steady digits: two timers count the same four seconds. The font's own digits push the button
+   about, and digits of one width leave it alone. The line under each is where its button has been. */
+.pm-mini.mini-steady-digits { --dur: 5s; }
+.pm-mini.mini-steady-digits .sur { left: 1.6em; width: 14.6em; height: 8em; overflow: hidden; }
+.pm-mini.mini-steady-digits .own { top: 1.7em; background: #f3f5f7; }
+.pm-mini.mini-steady-digits .one { top: 10.5em; }
+.pm-mini.mini-steady-digits svg { position: absolute; }
+.pm-mini.mini-steady-digits .tm { left: 1em; top: 1.1em; width: 7.67em; height: 2.533em; overflow: hidden; }
+.pm-mini.mini-steady-digits .own .tm { fill: #7c8794; }
+.pm-mini.mini-steady-digits .one .tm { fill: var(--mini-ink); }
+.pm-mini.mini-steady-digits .t0 { animation: pm-steady-digits-t0 var(--dur) step-end infinite; }
+.pm-mini.mini-steady-digits .t1 { opacity: 0; animation: pm-steady-digits-t1 var(--dur) step-end infinite; }
+.pm-mini.mini-steady-digits .own .at { animation: pm-steady-digits-at var(--dur) step-end infinite; }
+.pm-mini.mini-steady-digits .u { animation: pm-steady-digits-u var(--dur) steps(4) infinite; }
+.pm-mini.mini-steady-digits .go { left: 0; top: 1.1em; width: 3.6em; height: 2.5em; border-radius: 0.5em; background: #a9b3bf; }
+.pm-mini.mini-steady-digits .go::after {
+  content: "";
+  position: absolute;
+  left: 1.3em;
+  top: 0.75em;
+  width: 1em;
+  height: 1em;
+  border-radius: 0.2em;
+  background: #fff;
+}
+.pm-mini.mini-steady-digits .own .go { animation: pm-steady-digits-go var(--dur) step-end infinite; }
+.pm-mini.mini-steady-digits .one .go { left: 8.75em; background: var(--card-c); }
+.pm-mini.mini-steady-digits .tr { left: 0; top: 4.2em; width: 14.6em; height: 2.88em; overflow: hidden; }
+.pm-mini.mini-steady-digits .tr path {
+  fill: none;
+  stroke: #a9b3bf;
+  stroke-width: 0.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  animation: pm-steady-digits-tr var(--dur) steps(4) infinite;
+}
+.pm-mini.mini-steady-digits .one .tr path { stroke: var(--card-c); }
+
+/* After the first second the tens turn from 0 to 1, and in the font's own digits the last one closes up. */
+@keyframes pm-steady-digits-t0 { 0% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes pm-steady-digits-t1 { 0% { opacity: 0; } 25%, 100% { opacity: 1; } }
+@keyframes pm-steady-digits-at { 0% { transform: none; } 25%, 100% { transform: translateX(-29.7px); } }
+@keyframes pm-steady-digits-u { to { transform: translateY(-400px); } }
+@keyframes pm-steady-digits-tr { from { transform: translateY(-2.4px); } to { transform: translateY(0.8px); } }
+@keyframes pm-steady-digits-go {
+  0% { transform: translateX(9.38em); }
+  25% { transform: translateX(8.58em); }
+  50% { transform: translateX(7.59em); }
+  75%, 100% { transform: translateX(8.18em); }
+}

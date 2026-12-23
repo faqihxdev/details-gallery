@@ -1,0 +1,113 @@
+/* Prefetch on intent: the pointer comes down a menu and rests on a link. A bar under the link
+   fills before any click, and the click opens the page at once. */
+.pm-mini.mini-prefetch-on-intent { --dur: 6s; --still: 0.42; --row: 2.5em; }
+.pm-mini.mini-prefetch-on-intent .site { left: 0.9em; top: 1.6em; width: 16em; height: 16.6em; overflow: hidden; }
+.pm-mini.mini-prefetch-on-intent .bar { left: 0; right: 0; top: 0; height: 2.2em; background: #e9edf2; }
+.pm-mini.mini-prefetch-on-intent .tab { left: 0.6em; top: 0.6em; width: 5.4em; height: 1.6em; border-radius: 0.45em 0.45em 0 0; background: #fff; }
+.pm-mini.mini-prefetch-on-intent .tab::before {
+  content: "";
+  position: absolute;
+  left: 0.7em;
+  top: 0.62em;
+  width: 3.6em;
+  height: 0.42em;
+  border-radius: 999px;
+  background: #8a96a4;
+}
+.pm-mini.mini-prefetch-on-intent .nav {
+  position: absolute;
+  left: 0;
+  top: 2.2em;
+  bottom: 0;
+  width: 6em;
+  padding-top: 0.6em;
+  box-shadow: inset -0.07em 0 0 var(--mini-line);
+}
+.pm-mini.mini-prefetch-on-intent .on {
+  left: 0.4em;
+  top: 0.6em;
+  width: 5.2em;
+  height: 2.3em;
+  border-radius: 0.45em;
+  background: color-mix(in srgb, var(--card-c) 20%, #fff);
+  animation: pm-prefetch-on-intent-on var(--dur) step-end infinite;
+}
+.pm-mini.mini-prefetch-on-intent .row { position: relative; height: var(--row); }
+.pm-mini.mini-prefetch-on-intent .nm { left: 1em; top: 0.92em; height: 0.48em; border-radius: 999px; background: #5d6a79; }
+/* The link the pointer rests on: its name moves up a little to make room for the bar. */
+.pm-mini.mini-prefetch-on-intent .r3 .nm { animation: pm-prefetch-on-intent-nm var(--dur) ease-in-out infinite; }
+.pm-mini.mini-prefetch-on-intent .hv {
+  left: 0.4em;
+  top: 0.1em;
+  width: 5.2em;
+  height: 2.3em;
+  border-radius: 0.45em;
+  background: #edf1f5;
+}
+.pm-mini.mini-prefetch-on-intent .hv,
+.pm-mini.mini-prefetch-on-intent .ld { animation: pm-prefetch-on-intent-ld var(--dur) step-end infinite; }
+.pm-mini.mini-prefetch-on-intent .ld {
+  left: 1em;
+  top: 1.45em;
+  width: 4em;
+  height: 0.55em;
+  border-radius: 999px;
+  background: #d3dae3;
+  overflow: hidden;
+}
+.pm-mini.mini-prefetch-on-intent .ld u {
+  inset: 0;
+  border-radius: inherit;
+  background: var(--card-c);
+  transform-origin: left center;
+  animation: pm-prefetch-on-intent-fill var(--dur) linear infinite;
+}
+
+.pm-mini.mini-prefetch-on-intent .pg { position: absolute; left: 6em; right: 0; top: 2.2em; bottom: 0; }
+.pm-mini.mini-prefetch-on-intent .pg i { left: 1.2em; border-radius: 999px; }
+.pm-mini.mini-prefetch-on-intent .ttl { top: 1.3em; width: 4.4em; height: 0.62em; background: var(--mini-ink); }
+.pm-mini.mini-prefetch-on-intent .pg .pic { top: 2.9em; width: 7.6em; height: 4.7em; border-radius: 0.45em; background: #dfe5ec; }
+.pm-mini.mini-prefetch-on-intent .ln { height: 0.44em; background: var(--mini-muted); }
+.pm-mini.mini-prefetch-on-intent .b .ttl { width: 5.6em; }
+.pm-mini.mini-prefetch-on-intent .b .pic { background: var(--card-c); }
+.pm-mini.mini-prefetch-on-intent .a { animation: pm-prefetch-on-intent-a var(--dur) step-end infinite; }
+.pm-mini.mini-prefetch-on-intent .b { animation: pm-prefetch-on-intent-b var(--dur) step-end infinite; }
+.pm-mini.mini-prefetch-on-intent .cur { animation: pm-prefetch-on-intent-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+
+/* The pointer rests at 20%, the bar fills by 48%, and the click at 56% opens the page. */
+@keyframes pm-prefetch-on-intent-cur {
+  0%, 4% { transform: translate(11.6em, 5.6em); }
+  20%, 53% { transform: translate(5.3em, 13.6em); }
+  56% { transform: translate(5.3em, 13.6em) scale(0.84); }
+  59%, 74% { transform: translate(5.3em, 13.6em); }
+  92%, 100% { transform: translate(11.6em, 5.6em); }
+}
+@keyframes pm-prefetch-on-intent-nm {
+  0%, 20% { transform: none; }
+  22%, 56% { transform: translateY(-0.26em); }
+  58%, 100% { transform: none; }
+}
+@keyframes pm-prefetch-on-intent-ld {
+  0% { opacity: 0; }
+  22% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+@keyframes pm-prefetch-on-intent-fill {
+  0%, 22% { transform: scaleX(0); }
+  48%, 100% { transform: scaleX(1); }
+}
+@keyframes pm-prefetch-on-intent-on {
+  0% { transform: none; }
+  56% { transform: translateY(calc(var(--row) * 3)); }
+  94%, 100% { transform: none; }
+}
+@keyframes pm-prefetch-on-intent-a {
+  0% { opacity: 1; }
+  56% { opacity: 0; }
+  94%, 100% { opacity: 1; }
+}
+@keyframes pm-prefetch-on-intent-b {
+  0% { opacity: 0; }
+  56% { opacity: 1; }
+  94%, 100% { opacity: 0; }
+}

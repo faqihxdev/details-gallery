@@ -80,6 +80,9 @@ const RANKING = [
   'contained-scroll',
   'no-click-through',
   'steady-scrollbar',
+  'no-focus-zoom',
+  'prefetch-on-intent',
+  'steady-digits',
   'anchored-motion',
 ];
 
