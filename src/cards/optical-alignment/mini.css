@@ -1,0 +1,67 @@
+/* Optical alignment: a play button whose triangle is centred by its box looks pushed to the left.
+   It moves over until its weight, the dot, is on the button's middle, the dashed line. */
+.pm-mini.mini-optical-alignment { --dur: 5.6s; }
+.pm-mini.mini-optical-alignment .sur { left: 1.4em; top: 1.6em; width: 15em; height: 17em; }
+.pm-mini.mini-optical-alignment svg { position: absolute; }
+.pm-mini.mini-optical-alignment .btn {
+  left: 4.1em;
+  top: 3.4em;
+  width: 9.6em;
+  height: 9.6em;
+  border-radius: 50%;
+  background: #7c8794;
+  animation: pm-optical-alignment-btn var(--dur) linear infinite;
+}
+.pm-mini.mini-optical-alignment .btn svg {
+  left: 1.8em;
+  top: 1.2em;
+  width: 7.2em;
+  height: 7.2em;
+  fill: #fff;
+  animation: pm-optical-alignment-move var(--dur) cubic-bezier(0.3, 0, 0.2, 1) infinite;
+}
+.pm-mini.mini-optical-alignment .mid {
+  left: 8.83em;
+  top: 2.6em;
+  height: 11.9em;
+  border-left: 0.14em dashed color-mix(in srgb, var(--card-c) 60%, #fff);
+}
+.pm-mini.mini-optical-alignment .dot {
+  left: 8.4em;
+  top: 13.7em;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: var(--card-c);
+  animation: pm-optical-alignment-move var(--dur) cubic-bezier(0.3, 0, 0.2, 1) infinite;
+}
+.pm-mini.mini-optical-alignment .add {
+  left: 4.5em;
+  top: 15.5em;
+  width: 8.8em;
+  height: 2.3em;
+  border-radius: 0.5em;
+  box-shadow: inset 0 0 0 0.1em var(--mini-muted);
+}
+.pm-mini.mini-optical-alignment .add svg {
+  left: 0.9em;
+  top: 0.5em;
+  width: 1.3em;
+  height: 1.3em;
+  fill: none;
+  stroke: #5d6a79;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.pm-mini.mini-optical-alignment .add b { left: 2.7em; top: 0.87em; width: 4.9em; height: 0.56em; border-radius: 999px; background: #a9b3bf; }
+
+@keyframes pm-optical-alignment-move {
+  0%, 30% { transform: translateX(-0.6em); }
+  42%, 88% { transform: none; }
+  98%, 100% { transform: translateX(-0.6em); }
+}
+@keyframes pm-optical-alignment-btn {
+  0%, 32% { background: #7c8794; }
+  42%, 88% { background: var(--card-c); }
+  98%, 100% { background: #7c8794; }
+}

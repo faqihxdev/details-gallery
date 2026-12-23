@@ -89,7 +89,9 @@ const RANKING = [
   'calm-frequent-actions',
   'enter-key-hints',
   'concentric-corners',
+  'optical-alignment',
   'anchored-motion',
+  'balanced-headings',
 ];
 
 /** The owner's picks open the deck, so a first look lands on details people recognise at a glance. */

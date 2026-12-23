@@ -1,0 +1,54 @@
+/* Balanced headings: a page whose heading leaves one word alone on its second line. The word
+   above comes down to join it, and the two lines are as long as each other. */
+.pm-mini.mini-balanced-headings { --dur: 6s; --still: 0.6; }
+.pm-mini.mini-balanced-headings .pg { left: 1.1em; top: 1.5em; width: 15.6em; height: 17.2em; }
+.pm-mini.mini-balanced-headings .pic {
+  position: absolute;
+  left: 1.4em;
+  top: 1.4em;
+  width: 12.8em;
+  height: 4.2em;
+  border-radius: 0.4em;
+  background: #e7ecf2;
+  fill: #b9c3cf;
+  stroke: #b9c3cf;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.pm-mini.mini-balanced-headings .pic circle { stroke: none; }
+.pm-mini.mini-balanced-headings .hd { left: 1.4em; top: 7em; width: 12.8em; height: 3.5em; }
+.pm-mini.mini-balanced-headings .w { top: 0; height: 1.2em; border-radius: 999px; background: var(--mini-ink); }
+.pm-mini.mini-balanced-headings .d { background: var(--card-c); animation: pm-balanced-headings-down var(--dur) cubic-bezier(0.45, 0, 0.2, 1) infinite; }
+.pm-mini.mini-balanced-headings .e { top: 2.1em; animation: pm-balanced-headings-along var(--dur) cubic-bezier(0.45, 0, 0.2, 1) infinite; }
+
+/* The two lines, outlined once they are even. */
+.pm-mini.mini-balanced-headings .ln {
+  left: -0.3em;
+  width: 8.6em;
+  height: 1.8em;
+  border: 0.12em dashed var(--card-c);
+  border-radius: 0.5em;
+  animation: pm-balanced-headings-lines var(--dur) ease infinite;
+}
+.pm-mini.mini-balanced-headings .l1 { top: -0.3em; }
+.pm-mini.mini-balanced-headings .l2 { top: 1.8em; }
+
+.pm-mini.mini-balanced-headings .tx { left: 1.4em; top: 11.9em; }
+.pm-mini.mini-balanced-headings .tx b { position: static; height: 0.5em; margin-bottom: 0.55em; border-radius: 999px; background: var(--mini-muted); }
+
+/* One word alone until 26%, even by 38%, and back from 88%. */
+@keyframes pm-balanced-headings-down {
+  0%, 26% { transform: none; }
+  38%, 88% { transform: translate(-8.6em, 2.1em); }
+  97%, 100% { transform: none; }
+}
+@keyframes pm-balanced-headings-along {
+  0%, 25% { transform: none; }
+  35%, 89% { transform: translateX(4.8em); }
+  97%, 100% { transform: none; }
+}
+@keyframes pm-balanced-headings-lines {
+  0%, 40% { opacity: 0; }
+  45%, 84% { opacity: 1; }
+  88%, 100% { opacity: 0; }
+}
