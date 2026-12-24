@@ -2,13 +2,6 @@ export type PhoneParseResult =
   | { formatted: string; error?: undefined }
   | { error: string; formatted?: undefined };
 
-export const PHONE_SAMPLES = [
-  '+65 9123 4567',
-  '9123-4567',
-  '(65) 8123 4567',
-  '9123 456',
-] as const;
-
 export function readPhone(raw: string): PhoneParseResult {
   const value = raw.trim();
   if (!value) return { error: 'Enter a phone number.' };

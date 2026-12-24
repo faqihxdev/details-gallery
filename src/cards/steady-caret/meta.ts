@@ -25,17 +25,16 @@ export const meta: CardMeta = {
   a11y: {
     keyboard: [
       'Arrow keys, Home and End move the caret as in any field, and the With card’s Caret after line follows it. Backspace and Delete over a comma take the digit beyond it.',
-      'Starting a run from the tray leaves focus on the button. Stepping into either field stops the run and hands the field over.',
     ],
     pointerAndTouch: [
       'Each field is 48 px tall with 16 px text, so phones do not zoom in on focus, and it asks for the number keyboard. The switch and tray buttons have 44 px hit areas.',
-      'On a phone the caret is hard to place between two digits, so the tray makes the same edit in both fields and draws each caret while it does.',
+      'On a phone the caret is hard to place between two digits, so a caret that jumps away costs more there: it has to be placed again for each digit.',
     ],
     screenReader: [
       'Each field has a real label and points at its help line with aria-describedby. In the With card a screen reader goes on reading from the digit you were at, because the caret stays there.',
-      'What a key did is announced politely once typing pauses, not on every key. A run’s result is announced once when it ends. The counts and the Caret after line are plain text, not live regions.',
+      'What a key did is announced politely once typing pauses, not on every key. The counts and the Caret after line are plain text, not live regions.',
     ],
-    motion: 'Nothing in this card moves except the caret. The tray types at the same pace under prefers-reduced-motion, and the page jumps to the pair instead of scrolling.',
+    motion: 'Nothing in this card moves except the caret.',
   },
   publishedAt: '2026-12-10',
   updatedAt: '2026-12-10',

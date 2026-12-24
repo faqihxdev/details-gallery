@@ -1,18 +1,16 @@
 <script lang="ts">
-  import { tick, untrack } from 'svelte';
+  import { tick } from 'svelte';
   import { playTactile } from '../../lib/tactile-audio';
-  import { FIELDS, LABEL, SAMPLE_EMAIL, count, problemWith, type FieldId, type Values } from './form';
+  import { FIELDS, LABEL, count, problemWith, type FieldId, type Values } from './form';
 
   interface Props {
     mode: 'disabled' | 'enabled';
     showState?: boolean;
-    /** Starts with the email address filled in and the box left unticked. */
-    prefill?: boolean;
   }
 
-  let { mode, showState = false, prefill = false }: Props = $props();
+  let { mode, showState = false }: Props = $props();
 
-  let email = $state(untrack(() => (prefill ? SAMPLE_EMAIL : '')));
+  let email = $state('');
   let terms = $state(false);
   let presses = $state(0);
   let dead = $state(0);

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { playTactile } from '../../lib/tactile-audio';
-  import { LIMIT, SAY_MS, asTyped, characters, count, countText, ending, fitUnits, savedText, splitAt, type Mode } from './bio';
+  import { LIMIT, SAY_MS, asTyped, characters, count, countText, ending, savedText, splitAt, type Mode } from './bio';
 
   interface Props {
     mode: Mode;
@@ -69,13 +69,13 @@
     sayTimer = window.setTimeout(() => (said = text), 60);
   }
 
-  function recordCut(n: number, via: Cut['via'], quiet = false) {
+  function recordCut(n: number, via: Cut['via']) {
     lost += n;
     cutHere = true;
     lastCut = lastCut && lastCut.via === 'type' && via === 'type' ? { n: lastCut.n + n, via } : { n, via };
     outcome = null;
     if (fieldEl) playTactile(fieldEl, 'miss', 0.8);
-    if (!quiet) sayLater(() => hint.text);
+    sayLater(() => hint.text);
   }
 
   function readEdges() {
@@ -93,8 +93,8 @@
     readEdges();
   }
 
-  /** Bookkeeping after the value changed, by a key, a paste or the tray. */
-  function changed(previous: number, quiet = false) {
+  /** Bookkeeping after the value changed, by a key or a paste. */
+  function changed(previous: number) {
     outcome = null;
     void followEnd();
     if (length === 0) {
@@ -108,7 +108,7 @@
     if (over === 0) invalid = false;
     if (fieldEl && before === 0 && over > 0) playTactile(fieldEl, 'detent', 0.8);
     else if (fieldEl && before > 0 && over === 0) playTactile(fieldEl, 'select', 0.5);
-    if (!quiet) sayLater(() => countText(length));
+    sayLater(() => countText(length));
   }
 
   let lengthBefore = 0;
@@ -167,21 +167,6 @@
       : { text: savedText(length), tone: keeps ? 'hit' : undefined };
     sayNow(outcome.text);
     if (el) playTactile(el, cut ? 'miss' : 'select', cut ? 0.8 : 1);
-  }
-
-  /**
-   * Pastes over everything, as the browser would: a hard limit keeps only what fits. Quiet,
-   * because the tray reads out what happened in both fields at once.
-   */
-  export function paste(raw: string) {
-    const text = asTyped(raw);
-    const previous = length;
-    const all = count(text);
-    pasted += all;
-    value = keeps ? text : fitUnits(text, LIMIT);
-    changed(previous, true);
-    const cut = all - count(value);
-    if (!keeps && cut > 0) recordCut(cut, 'paste', true);
   }
 
   onMount(() => {
@@ -260,8 +245,7 @@
   {#if hint.text}
     {hint.text}
   {:else}
-    <span class="ui-hint-pointer">Paste a bio over 100 characters, or press Paste for me.</span>
-    <span class="ui-hint-touch">Paste a bio over 100 characters, or tap Paste for me.</span>
+    Paste or type a bio of more than 100 characters.
   {/if}
 </p>
 

@@ -25,19 +25,18 @@ export const meta: CardMeta = {
   a11y: {
     keyboard: [
       'From the keyboard the detail does not arise: Tab out of either field shows its message, and Enter or Space on Save follows focus wherever Save has moved. Enter in the field submits too.',
-      'A submit that finds the password too weak moves focus back to the field. Starting a run from the tray leaves focus on the button, and stepping into either form stops the run.',
+      'A submit that finds the password too weak moves focus back to the field.',
     ],
     pointerAndTouch: [
       'With a mouse or trackpad, press Save right after typing. Without moves Save 54 px down, more than its 44 px height, so the release lands on the form wherever on Save you pressed. The marks show where the press began and where it was let go, and the dashed box where Save was.',
       'A tap loses its click too. Chrome sends a tap’s mouse events only after the finger lifts, and focus leaves the field on the mousedown, so Save has moved before the mouseup and the click goes to the form.',
-      'Type and click Save, under the cards, types the same password into both forms and clicks Save in each, for anyone who would rather watch.',
     ],
     screenReader: [
       'Each field has a real label, points at its message with aria-describedby and sets aria-invalid while the message shows. Each rule in the message says whether the password has it or needs it.',
       'The message is announced politely when it appears, and each press says what happened, such as “No click: Save moved 54 px down as you pressed, so the click went to the form.”',
     ],
     motion:
-      'Nothing animates. The tray types one character at a time at the same pace under prefers-reduced-motion, but the page jumps to the pair instead of scrolling smoothly.',
+      'Nothing animates. The message appears and Save moves in one step, whatever the motion setting.',
   },
   publishedAt: '2026-12-21',
   updatedAt: '2026-12-21',

@@ -26,11 +26,11 @@ export const meta: CardMeta = {
   a11y: {
     keyboard: [
       'Each field is a textarea with Save after it. Saving the With field while it is over the limit keeps the text, marks the field invalid and puts focus back in it with the caret at the end, so you can trim it there.',
-      'Paste for me and Reset both leave focus on the button. Paste for me pastes into both fields the way a browser would, so the Without field keeps only the first 100 characters.',
+      'A paste from the keyboard does what a paste from a menu does: the Without field keeps only the first 100 characters.',
     ],
     pointerAndTouch: [
       'The fields use 16 px text, so phones do not zoom in on them, and grow with their text up to six lines. Save and the tray buttons have 44 px hit areas.',
-      'Pasting on a phone works the same way. Paste for me is there for anyone who would rather not copy a long text first.',
+      'Pasting on a phone works the same way.',
     ],
     screenReader: [
       'Each field has a real label and points at its limit and its count with aria-describedby. The marks over the excess are drawn behind the field and hidden from screen readers; the count says how many characters are over.',

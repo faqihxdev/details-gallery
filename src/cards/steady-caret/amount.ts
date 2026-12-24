@@ -85,22 +85,3 @@ export function stepOver(value: string, at: number, forward: boolean): Result | 
   const caret = caretAfter(next, Math.min(n, digitsOf(next).length));
   return { value: next, caret, effect: 'stepped', jumped: false };
 }
-
-export type RunId = 'fix' | 'comma';
-
-export interface Run {
-  /** The caret's place in START: just after the 5, or just after the comma. */
-  at: number;
-  keys: string[];
-  /** What the person meant to end up with. */
-  goal: string;
-  done: string;
-}
-
-export const RUNS: Record<RunId, Run> = {
-  fix: { at: 4, keys: ['Backspace', '7'], goal: '12,700', done: 'Changed the 5 to a 7' },
-  comma: { at: 3, keys: ['Backspace'], goal: '1,500', done: 'Pressed Backspace just after the comma' },
-};
-
-/** Pauses before each step, slow enough to watch where each caret goes. */
-export const PACE = { start: 500, place: 900, key: 900 } as const;

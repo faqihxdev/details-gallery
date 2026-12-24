@@ -25,18 +25,16 @@ export const meta: CardMeta = {
   a11y: {
     keyboard: [
       'Tab or Shift+Tab out of the With field checks it, and Enter checks it without moving focus. The Without field checks on every key.',
-      'Starting a run from the tray leaves focus on the button. Stepping into either field stops the run and hands the typing over.',
     ],
     pointerAndTouch: [
       'Each field is 48 px tall with 16 px text, so phones do not zoom in on focus, and it asks for the email keyboard. The switch and tray buttons have 44 px hit areas.',
-      'The tray types the same address into both fields, for anyone who would rather watch than type. If the pair is off screen it is scrolled into view first.',
     ],
     screenReader: [
       'Each field has a real label, points at its message line with aria-describedby, and sets aria-invalid only while an error is showing.',
       'An error or confirmation is announced once, politely, when it appears, not again on each key. The hint, counts and timing line are plain text, not live regions.',
     ],
     motion:
-      'The tray types one character at a time at the same pace under prefers-reduced-motion, but the page jumps to the pair instead of scrolling smoothly, and the kit’s short colour fades are removed.',
+      'Nothing moves. Under prefers-reduced-motion the kit’s short colour fades are removed.',
   },
   publishedAt: '2026-12-09',
   updatedAt: '2026-12-09',
