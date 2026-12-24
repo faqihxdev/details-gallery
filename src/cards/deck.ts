@@ -6,7 +6,6 @@ import type { Card, CardMeta } from './types';
  */
 const RANKING = [
   'kept-drafts',
-  'keyboard-reordering',
   'generous-hit-targets',
   'actions-without-hover',
   'not-colour-alone',
@@ -28,13 +27,9 @@ const RANKING = [
   'enabled-submit',
   'thumb-reach',
   'skeleton-screens',
-  'one-time-codes',
   'soft-limits',
-  'layered-escape',
   'state-in-the-address',
   'instant-cached-views',
-  'follow-new-messages',
-  'edge-scrolling',
   'paste-to-attach',
   'busy-buttons',
   'delayed-spinners',
@@ -42,25 +37,29 @@ const RANKING = [
   'tooltip-warmup',
   'delayed-list-removal',
   'middle-truncation',
-  'resting-pointer',
   'flick-to-dismiss',
   'steady-accordions',
-  'shift-click-ranges',
   'drag-dead-zone',
-  'typing-safe-shortcuts',
   'optimistic-updates',
   'contained-scroll',
   'prefetch-on-intent',
   'steady-digits',
   'early-uploads',
-  'calm-frequent-actions',
   'concentric-corners',
   'optical-alignment',
   'anchored-motion',
 ];
 
 /** The owner's picks open the deck, so a first look lands on details people recognise at a glance. */
-const FEATURED = ['safe-triangle', 'scroll-memory', 'thumb-reach', 'skeleton-screens', 'tooltip-warmup'];
+const FEATURED = [
+  'safe-triangle',
+  'not-colour-alone',
+  'scroll-memory',
+  'prefetch-on-intent',
+  'thumb-reach',
+  'skeleton-screens',
+  'tooltip-warmup',
+];
 
 const METAS = import.meta.glob<CardMeta>('./*/meta.ts', { import: 'meta', eager: true });
 

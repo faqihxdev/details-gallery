@@ -43,4 +43,76 @@ export const RULES: readonly Rule[] = [
       'Warn people a few minutes before a session ends, with the time left and a Stay signed in button, and give them at least 20 seconds to press it. If it ends anyway, keep what they typed and put it back after they sign in.',
     dontRule: 'End a session without warning, or let it throw away what someone has typed but not yet sent.',
   },
+  {
+    title: 'One-time codes',
+    group: 'Forms and fields',
+    doRule:
+      'Use one input with type="text", inputmode="numeric" and autocomplete="one-time-code". Keep only the digits from whatever is pasted. One plain field is enough; it needs no boxes.',
+    dontRule:
+      'Split the code across six one-character inputs, or set maxlength on the single input, which cuts a pasted message short before the digits can be picked out.',
+  },
+  {
+    title: 'Typing-safe shortcuts',
+    group: 'Buttons and actions',
+    doRule:
+      'Before a single-key shortcut runs, return if composedPath()[0] is an input that takes text, a textarea, a select or isContentEditable, or if ctrlKey, altKey, metaKey, repeat or isComposing is set. Add a setting that turns these shortcuts off.',
+    dontRule:
+      'Match event.key in a keydown listener on document and act at once. Letters typed into a reply then archive, star or delete, and testing event.target alone misses a field inside a web component.',
+  },
+  {
+    title: 'Layered Escape',
+    group: 'Dialogs, menus and popovers',
+    doRule:
+      'Close one layer per Escape, the newest first. showModal() with popover="auto" does it for you. For hand-built layers, keep one stack and one Escape listener that ignores event.repeat; a hand-built menu in a native dialog must call preventDefault() on that keydown.',
+    dontRule:
+      'Give each menu and dialog its own Escape listener on document, so one press closes them all, or rely on stopPropagation() to keep a native dialog open.',
+  },
+  {
+    title: 'Resting pointer',
+    group: 'Dialogs, menus and popovers',
+    doRule:
+      'Move a menu’s highlight on pointermove, and only once clientX and clientY differ by a few pixels from where the pointer lay when the menu opened, the query changed or an arrow key was pressed.',
+    dontRule:
+      'Set the active row from mouseenter, pointerenter or a :hover style. Rows that open, re-rank or scroll under a still pointer set them off, so Enter runs a command nobody chose.',
+  },
+  {
+    title: 'Keyboard reordering',
+    group: 'Pages, lists and search',
+    doRule:
+      'Give every draggable item a Move button with Move up, Move down, Move to top and Move to bottom. Let its handle pick it up with Space or Enter, carry it with the arrow keys and drop it with Space or Enter, and say its new position aloud after every move.',
+    dontRule:
+      'Make dragging the only way to reorder, or move an item without saying where it went. Don’t rebuild the list while a moved item has focus either: focus falls to the page.',
+  },
+  {
+    title: 'Follow new messages',
+    group: 'Pages, lists and search',
+    doRule:
+      'Before a chat or log grows, check whether the reader is within about 24 px of the bottom. If so, set scrollTop to the new end; if not, stay and show “Jump to latest” with a count. Catch growth in place with a ResizeObserver.',
+    dontRule:
+      'Set scrollTop or call scrollIntoView on every new message or streamed token, measure the distance after the new line is in, or take the app’s own scrolling for the reader’s.',
+  },
+  {
+    title: 'Edge scrolling',
+    group: 'Pages, lists and search',
+    doRule:
+      'In a drag built on pointer events, scroll the list from a requestAnimationFrame loop while the pointer is within about 40 px of its edge, faster nearer the edge and by elapsed time. Recompute the drop place each frame, and stop on drop, Escape, pointercancel or the list’s end.',
+    dontRule:
+      'Scroll only from pointermove, which stops when the hand holds still, or count on the browser: it may scroll for native HTML drag and drop, never for pointer events.',
+  },
+  {
+    title: 'Shift-click ranges',
+    group: 'Pages, lists and search',
+    doRule:
+      'Stretch each row’s checkbox over the row. On Shift-click or Shift+Space, give every row from the last one clicked without Shift to this one the start row’s state, in screen order. A second one replaces that range. Announce the count.',
+    dontRule:
+      'Keep the start as an index, which a sort or filter makes wrong, rely on a <label>, where Firefox ignores a Shift-click, or read Shift only from the click: Firefox leaves it off the click Space makes, so read it on keydown.',
+  },
+  {
+    title: 'Calm frequent actions',
+    group: 'Motion',
+    doRule:
+      'Show and hide a menu people use many times in a row, or open with a key, with no transition or animation. If closing needs softening, fade it for about 100 ms with pointer-events: none. Animate rare moments, such as a finished list.',
+    dontRule:
+      'Keep a library’s default enter and exit animation, such as animate-in and animate-out, on a menu used all day. At 300 ms in and 200 ms out, 200 uses cost 100 seconds.',
+  },
 ];

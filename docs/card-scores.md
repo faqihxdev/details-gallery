@@ -2,13 +2,16 @@
 
 ## The tests
 
-A detail gets a card only if it passes all six tests, the same ones as `/docs#choosing`. The deck is for the people and agents who build screens, so they get a detail right the first time without being told.
-1. **You can see it.** Without and With look or feel different on screen. A stand-in is fine: a drawn hand for reach, a shown keyboard, a sound. A difference only in the code, a screen reader, or after a setting changes fails.
+A detail gets a card only if it passes all seven tests, the same ones as `/docs#choosing`. The deck is for the people and agents who build screens, so they get a detail right the first time without being told.
+1. **You get it at a glance.** Without and With look or feel different on screen, and anyone can tell why, whether or not they have the problem themselves. A difference that shows only when working from the keyboard fails. A stand-in is fine: a drawn hand for reach, a shown keyboard, a sound. A difference only in the code, a screen reader, or after a setting changes fails.
 2. **Builders miss it unless told.** Asked for the screen in plain words, without the detail named, a capable developer or agent would usually leave it out or get it wrong. It fails when the browser gives it for free (a focus ring, a `<label>`) or when anyone would build it anyway (a date field you can type in).
 3. **It makes a real difference.** People feel it: a slip avoided, work kept, less waiting, less hunting. A difference only developers notice fails.
 4. **It fits in a card.** One screen and one person, with nothing to change behind the screen and no long setup.
 5. **It is in the interface, not the content.** Both cards hold the same information, and what differs is how the screen reads input, responds, moves or is laid out. It fails when the difference is which facts are shown (a price per 100 ml) or how they are worded (the text of an error or a button). A feature passes when it makes something people already try work (pasting a screenshot, Shift-clicking a range) and fails when it adds a control of its own (a Show password button).
-6. **More than one kind of app needs it.** It fails when only shops, only media players or only file managers would use it, however good it is.
+6. **The idea travels.** What the card teaches holds beyond that one control. It fails when only shops, only chats, only media players or only drag lists would use it, however good it is.
+7. **You would build the With version.** It fails when With repairs a design that was a poor choice to begin with (six boxes for a code).
+
+A detail that is right and often missed, but fails 1, 6 or 7, is a rule without a card in `src/docs/rules.ts`. The scores below say how much an agent needs the rule, and order the skill. They do not say how good the card is.
 
 Good products having a detail counts for it, not against it. Sources back a score but are not required. A detail that only repeats a card or another candidate fails.
 
@@ -41,60 +44,51 @@ Losing work scores 4 when an ordinary action loses it (a reload, Back, a timeout
 
 ## In the deck
 
-Scores are the middle of the three models' scores (2026-12-20). `RANKING` in `src/cards/deck.ts` and the skill for agents follow this order. The gallery opens with the owner's five picks (Safe triangle, Scroll memory, Thumb reach, Skeleton screens, Tooltip warmup), then this order.
+Scores are the middle of the three models' scores (2026-12-20). `RANKING` in `src/cards/deck.ts` and the skill for agents follow this order. The gallery opens with the owner's picks (`FEATURED`: Safe triangle, Not colour alone, Scroll memory, Prefetch on intent, Thumb reach, Skeleton screens, Tooltip warmup), then this order.
 
 1. **Kept drafts** (Cost 4, Miss 4; Intent): text lost to a reload, Back or a switch of thread has to be written again; many message boxes keep nothing. [GitHub session-resume](https://github.com/github/session-resume)
-2. **Keyboard reordering** (Cost 4, Miss 4; Input): a list that moves only by dragging shuts out keyboard and switch users; most hand-built drag lists have no other way. [WCAG 2.5.7](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)
-3. **Generous hit targets** (Cost 4, Miss 3; Intent): small icons with tiny hit areas get mis-tapped on phones and shut out people with shaky hands; many icon bars still size the target to the glyph.
-4. **Actions without hover** (Cost 4, Miss 3; Input): row buttons that show only under the mouse are out of sight on keyboard focus and missing on touch screens; many lists and tables hide them that way.
-5. **Not colour alone** (Cost 4, Miss 3; Feedback): red and green dots read the same to about one man in twelve; many status lists and charts rely on colour alone. [WCAG 1.4.1](https://www.w3.org/WAI/WCAG21/Understanding/use-of-color.html)
-6. **Forgiving inputs** (Cost 4, Miss 3; Intent): a phone or card number rejected for its spaces stops people at the last step of a form; many forms still reject them.
-7. **Hoverable popovers** (Cost 4, Miss 3; Intent): a hover card that closes on the way to its own button cannot be used at all; many hover cards close when the pointer leaves the trigger. [WCAG 1.4.13](https://www.w3.org/WAI/WCAG21/Understanding/content-on-hover-or-focus.html)
-8. **Steady caret** (Cost 3, Miss 4; Intent): a caret that jumps to the end after each reformat sends the next digits to the wrong place; most masking libraries have had the bug. [ngx-mask](https://www.github.com/JsDaddy/ngx-mask/issues/1344), [imask](https://www.github.com/uNmAnNeR/imaskjs/issues/916)
-9. **Safe triangle** (Cost 3, Miss 4; Intent): a submenu that closes on a diagonal move is hit on every trip through a nested menu; operating systems do this, many web menus do not.
-10. **Drag-safe backdrops** (Cost 3, Miss 4; Intent): selecting text in a dialog and letting go on the shade closes it, so the code or address being copied is lost; a backdrop that closes on `click` cannot tell a drag from a click. Reported against [PrimeVue](https://github.com/primefaces/primevue/issues/2597) in 2022 and still open against [Bluesky](https://github.com/bluesky-social/social-app/issues/6096)
-11. **Dirty dialog guard** (Cost 3, Miss 4; Intent): a stray Escape or click outside throws away what was typed in a dialog; Radix, Headless UI and MUI close regardless by default.
-12. **Room for errors** (Cost 3, Miss 4; Layout): an error shown as you leave a field grows the form and pushes Save from under the click, so the click is lost; many forms show the message on blur without keeping its room. [Vaadin #5267](https://github.com/vaadin/flow-components/issues/5267)
-13. **Back closes previews** (Cost 3, Miss 4; Intent): Back on a full-screen photo leaves the album instead of closing the photo; 37% of shops did not close overlays on Back in 2020 ([Baymard](https://baymard.com/research-articles/back-button-expectations))
-14. **Keyboard-aware sheets** (Cost 3, Miss 4; Layout; owner): the phone keyboard covers a bottom sheet's field and its button; most sheets stay pinned to the bottom of the layout.
-15. **Scroll edge shadows** (Cost 3, Miss 4; Layout): a row with its scrollbar hidden, cut at an item's edge, looks complete, so what lies past it goes unseen; even strong cues are often missed ([NN/g](https://www.nngroup.com/articles/horizontal-scrolling/))
-16. **Natural sorting** (Cost 3, Miss 4; Intent): "Lesson 10" sorts between Lesson 1 and Lesson 2; a plain `sort()` or `localeCompare` reads digits as text. [MDN Intl.Collator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Collator)
-17. **Safe file drop** (Cost 3, Miss 4; Intent): a file dropped just outside the drop zone opens over the form and throws away what was typed; most drop zones cancel only drops on themselves. [MDN](https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API/File_drag_and_drop)
-18. **Undo over confirm** (Cost 3, Miss 3; Intent): people click through confirmations without reading and still lose things; many products still put a dialog before every delete.
-19. **Patient validation** (Cost 3, Miss 3; Intent): errors shouting at people while they type are met in almost every form; many forms validate on every key press.
-20. **Scroll memory** (Cost 3, Miss 3; Intent): losing your place in a long list is a regular frustration; many single-page apps reset the scroll on Back.
-21. **Enabled submit** (Cost 3, Miss 3; Feedback): a greyed-out button that does not say why can leave people stuck; the pattern is common.
-22. **Thumb reach** (Cost 3, Miss 3; Layout): a main action at the top of a phone screen means shifting the grip for every press; many apps still put it in the top bar. In 1,333 observations of people using a phone, 49% held it in one hand, and a third of those used the left thumb ([Steven Hoober](https://www.uxmatters.com/mt/archives/2013/02/how-do-users-really-hold-mobile-devices.php))
-23. **Skeleton screens** (Cost 3, Miss 3; Layout): content that jumps as it loads leads to misclicks; most good products now hold the layout.
-24. **One-time codes** (Cost 3, Miss 3; Intent): a code that will not paste or autofill means retyping it, sometimes after it expires; many six-box fields are six separate inputs.
-25. **Soft limits** (Cost 3, Miss 3; Feedback): a field that cuts a paste at its limit loses the end without a word; many forms use a bare `maxlength`. [GOV.UK character count](https://design-system.service.gov.uk/components/character-count/)
-26. **Layered Escape** (Cost 3, Miss 3; Intent): one Escape closes a menu and the dialog under it, and the half-filled form goes too; hand-built layers each listen for the key on their own. Reported against [Headless UI](https://github.com/tailwindlabs/headlessui/issues/779) in 2021 and fixed, and open against [Semantic UI React](https://github.com/Semantic-Org/Semantic-UI-React/issues/3194) since 2018
-27. **State in the address** (Cost 3, Miss 3; Missing feature): Reload and a shared link lose the filters and the sort; many lists keep them only in the page. [MDN URLSearchParams](https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams)
-28. **Instant cached views** (Cost 3, Miss 3; Speed): going back to a list shows it at once and refreshes it quietly. [web.dev](https://web.dev/articles/stale-while-revalidate)
-29. **Follow new messages** (Cost 3, Miss 3; Intent): a chat or log follows new lines only while you are at the bottom, and offers "Jump to latest" otherwise. [use-stick-to-bottom](https://github.com/stackblitz-labs/use-stick-to-bottom)
-30. **Edge scrolling** (Cost 3, Miss 3; Intent): a list scrolls when a dragged item nears its edge. Atlassian ships it as an optional package
-31. **Paste to attach** (Cost 3, Miss 3; Missing feature): a pasted screenshot attaches to the message. [MDN paste](https://developer.mozilla.org/en-US/docs/Web/API/Element/paste_event)
-32. **Busy buttons** (Cost 4, Miss 2; Intent): a second press can pay twice or post twice; most good products already guard against it.
-33. **Delayed spinners** (Cost 2, Miss 4; Feedback): a spinner flashing for a moment makes a fast action feel slow; most spinners appear at once.
-34. **Interruptible motion** (Cost 2, Miss 4; Intent): a panel that finishes its run before reversing feels sluggish; most web animation cannot be reversed from its current speed, even in good products.
-35. **Tooltip warmup** (Cost 2, Miss 4; Intent): waiting again for every neighbouring tooltip is small friction; many tooltip libraries leave grouping out or off.
-36. **Delayed list removal** (Cost 2, Miss 4; Feedback): a ticked item stays in a filtered list for a moment, showing the change took, instead of vanishing and pulling the next row under the pointer. Judgement.
-37. **Middle truncation** (Cost 2, Miss 4; Polish): long file names are cut in the middle, so `…-v1.pdf` and `…-v2.pdf` stay apart. CSS has no way to do it yet; the working group agreed in August 2026 to add one ([CSSWG #3937](https://github.com/w3c/csswg-drafts/issues/3937))
-38. **Resting pointer** (Cost 2, Miss 4; Intent): a menu that opens under a still pointer highlights nothing until the pointer moves. [Wikimedia Codex T330665](https://phabricator.wikimedia.org/T330665). The deck uses this itself.
-39. **Flick to dismiss** (Cost 2, Miss 4; Intent): a quick flick closes a sheet even over a short distance. [Vaul](https://emilkowal.ski/ui/building-a-drawer-component)
-40. **Steady accordions** (Cost 2, Miss 4; Layout): when a long section above closes, the header just clicked stays under the pointer. Chrome 159, Firefox 150 and WebKit 27.2 do not hold it for `<details name>`: the header moved by the whole height of the closed answer (measured 2026-12-23).
-41. **Shift-click ranges** (Cost 2, Miss 4; Missing feature): Shift-click selects every row since the last click.
-42. **Drag dead zone** (Cost 3, Miss 2; Intent): a click that turns into a small drag can move something by accident; most drag libraries have a threshold, though some need it switched on.
-43. **Typing-safe shortcuts** (Cost 3, Miss 2; Intent): single-key shortcuts never fire while typing in a field. [WCAG 2.1.4](https://www.w3.org/WAI/WCAG21/Understanding/character-key-shortcuts)
-44. **Optimistic updates** (Cost 2, Miss 3; Feedback): waiting on the server for a like or a tick feels slow; most good products already update at once.
-45. **Contained scroll** (Cost 2, Miss 3; Intent): scrolling past the end of a menu or drawer does not scroll the page behind it. [Chrome](https://developer.chrome.com/blog/overscroll-behavior)
-46. **Prefetch on intent** (Cost 2, Miss 3; Speed): a link starts loading while the pointer rests on it, so the page opens at once.
-47. **Steady digits** (Cost 2, Miss 3; Polish): changing numbers use equal-width digits, so a timer or a price does not jitter.
-48. **Early uploads** (Cost 2, Miss 3; Speed): a file starts uploading when it is picked. [Uppy](https://uppy.io/docs/uppy/) waits by default
-49. **Calm frequent actions** (Cost 2, Miss 3; Motion): a menu opened hundreds of times a day appears without animation. Contested. [Emil Kowalski](https://emilkowal.ski/ui/you-dont-need-animations)
-50. **Concentric corners** (Cost 1, Miss 4; Polish): a rounded box inside a rounded box has a smaller radius, so the gap stays even.
-51. **Optical alignment** (Cost 1, Miss 4; Polish): an icon or a play triangle is nudged to look centred, not just measure centred.
-52. **Anchored motion** (Cost 1, Miss 3; Feedback): a menu that appears from nowhere is barely noticed; many menus simply fade in.
+2. **Generous hit targets** (Cost 4, Miss 3; Intent): small icons with tiny hit areas get mis-tapped on phones and shut out people with shaky hands; many icon bars still size the target to the glyph.
+3. **Actions without hover** (Cost 4, Miss 3; Input): row buttons that show only under the mouse are out of sight on keyboard focus and missing on touch screens; many lists and tables hide them that way.
+4. **Not colour alone** (Cost 4, Miss 3; Feedback): red and green dots read the same to about one man in twelve; many status lists and charts rely on colour alone. [WCAG 1.4.1](https://www.w3.org/WAI/WCAG21/Understanding/use-of-color.html)
+5. **Forgiving inputs** (Cost 4, Miss 3; Intent): a phone or card number rejected for its spaces stops people at the last step of a form; many forms still reject them.
+6. **Hoverable popovers** (Cost 4, Miss 3; Intent): a hover card that closes on the way to its own button cannot be used at all; many hover cards close when the pointer leaves the trigger. [WCAG 1.4.13](https://www.w3.org/WAI/WCAG21/Understanding/content-on-hover-or-focus.html)
+7. **Steady caret** (Cost 3, Miss 4; Intent): a caret that jumps to the end after each reformat sends the next digits to the wrong place; most masking libraries have had the bug. [ngx-mask](https://www.github.com/JsDaddy/ngx-mask/issues/1344), [imask](https://www.github.com/uNmAnNeR/imaskjs/issues/916)
+8. **Safe triangle** (Cost 3, Miss 4; Intent): a submenu that closes on a diagonal move is hit on every trip through a nested menu; operating systems do this, many web menus do not.
+9. **Drag-safe backdrops** (Cost 3, Miss 4; Intent): selecting text in a dialog and letting go on the shade closes it, so the code or address being copied is lost; a backdrop that closes on `click` cannot tell a drag from a click. Reported against [PrimeVue](https://github.com/primefaces/primevue/issues/2597) in 2022 and still open against [Bluesky](https://github.com/bluesky-social/social-app/issues/6096)
+10. **Dirty dialog guard** (Cost 3, Miss 4; Intent): a stray Escape or click outside throws away what was typed in a dialog; Radix, Headless UI and MUI close regardless by default.
+11. **Room for errors** (Cost 3, Miss 4; Layout): an error shown as you leave a field grows the form and pushes Save from under the click, so the click is lost; many forms show the message on blur without keeping its room. [Vaadin #5267](https://github.com/vaadin/flow-components/issues/5267)
+12. **Back closes previews** (Cost 3, Miss 4; Intent): Back on a full-screen photo leaves the album instead of closing the photo; 37% of shops did not close overlays on Back in 2020 ([Baymard](https://baymard.com/research-articles/back-button-expectations))
+13. **Keyboard-aware sheets** (Cost 3, Miss 4; Layout; owner): the phone keyboard covers a bottom sheet's field and its button; most sheets stay pinned to the bottom of the layout.
+14. **Scroll edge shadows** (Cost 3, Miss 4; Layout): a row with its scrollbar hidden, cut at an item's edge, looks complete, so what lies past it goes unseen; even strong cues are often missed ([NN/g](https://www.nngroup.com/articles/horizontal-scrolling/))
+15. **Natural sorting** (Cost 3, Miss 4; Intent): "Lesson 10" sorts between Lesson 1 and Lesson 2; a plain `sort()` or `localeCompare` reads digits as text. [MDN Intl.Collator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Collator)
+16. **Safe file drop** (Cost 3, Miss 4; Intent): a file dropped just outside the drop zone opens over the form and throws away what was typed; most drop zones cancel only drops on themselves. [MDN](https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API/File_drag_and_drop)
+17. **Undo over confirm** (Cost 3, Miss 3; Intent): people click through confirmations without reading and still lose things; many products still put a dialog before every delete.
+18. **Patient validation** (Cost 3, Miss 3; Intent): errors shouting at people while they type are met in almost every form; many forms validate on every key press.
+19. **Scroll memory** (Cost 3, Miss 3; Intent): losing your place in a long list is a regular frustration; many single-page apps reset the scroll on Back.
+20. **Enabled submit** (Cost 3, Miss 3; Feedback): a greyed-out button that does not say why can leave people stuck; the pattern is common.
+21. **Thumb reach** (Cost 3, Miss 3; Layout): a main action at the top of a phone screen means shifting the grip for every press; many apps still put it in the top bar. In 1,333 observations of people using a phone, 49% held it in one hand, and a third of those used the left thumb ([Steven Hoober](https://www.uxmatters.com/mt/archives/2013/02/how-do-users-really-hold-mobile-devices.php))
+22. **Skeleton screens** (Cost 3, Miss 3; Layout): content that jumps as it loads leads to misclicks; most good products now hold the layout.
+23. **Soft limits** (Cost 3, Miss 3; Feedback): a field that cuts a paste at its limit loses the end without a word; many forms use a bare `maxlength`. [GOV.UK character count](https://design-system.service.gov.uk/components/character-count/)
+24. **State in the address** (Cost 3, Miss 3; Missing feature): Reload and a shared link lose the filters and the sort; many lists keep them only in the page. [MDN URLSearchParams](https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams)
+25. **Instant cached views** (Cost 3, Miss 3; Speed): going back to a list shows it at once and refreshes it quietly. [web.dev](https://web.dev/articles/stale-while-revalidate)
+26. **Paste to attach** (Cost 3, Miss 3; Missing feature): a pasted screenshot attaches to the message. [MDN paste](https://developer.mozilla.org/en-US/docs/Web/API/Element/paste_event)
+27. **Busy buttons** (Cost 4, Miss 2; Intent): a second press can pay twice or post twice; most good products already guard against it.
+28. **Delayed spinners** (Cost 2, Miss 4; Feedback): a spinner flashing for a moment makes a fast action feel slow; most spinners appear at once.
+29. **Interruptible motion** (Cost 2, Miss 4; Intent): a panel that finishes its run before reversing feels sluggish; most web animation cannot be reversed from its current speed, even in good products.
+30. **Tooltip warmup** (Cost 2, Miss 4; Intent): waiting again for every neighbouring tooltip is small friction; many tooltip libraries leave grouping out or off.
+31. **Delayed list removal** (Cost 2, Miss 4; Feedback): a ticked item stays in a filtered list for a moment, showing the change took, instead of vanishing and pulling the next row under the pointer. Judgement.
+32. **Middle truncation** (Cost 2, Miss 4; Polish): long file names are cut in the middle, so `…-v1.pdf` and `…-v2.pdf` stay apart. CSS has no way to do it yet; the working group agreed in August 2026 to add one ([CSSWG #3937](https://github.com/w3c/csswg-drafts/issues/3937))
+33. **Flick to dismiss** (Cost 2, Miss 4; Intent): a quick flick closes a sheet even over a short distance. [Vaul](https://emilkowal.ski/ui/building-a-drawer-component)
+34. **Steady accordions** (Cost 2, Miss 4; Layout): when a long section above closes, the header just clicked stays under the pointer. Chrome 159, Firefox 150 and WebKit 27.2 do not hold it for `<details name>`: the header moved by the whole height of the closed answer (measured 2026-12-23).
+35. **Drag dead zone** (Cost 3, Miss 2; Intent): a click that turns into a small drag can move something by accident; most drag libraries have a threshold, though some need it switched on.
+36. **Optimistic updates** (Cost 2, Miss 3; Feedback): waiting on the server for a like or a tick feels slow; most good products already update at once.
+37. **Contained scroll** (Cost 2, Miss 3; Intent): scrolling past the end of a menu or drawer does not scroll the page behind it. [Chrome](https://developer.chrome.com/blog/overscroll-behavior)
+38. **Prefetch on intent** (Cost 2, Miss 3; Speed): a link starts loading while the pointer rests on it, so the page opens at once.
+39. **Steady digits** (Cost 2, Miss 3; Polish): changing numbers use equal-width digits, so a timer or a price does not jitter.
+40. **Early uploads** (Cost 2, Miss 3; Speed): a file starts uploading when it is picked. [Uppy](https://uppy.io/docs/uppy/) waits by default
+41. **Concentric corners** (Cost 1, Miss 4; Polish): a rounded box inside a rounded box has a smaller radius, so the gap stays even.
+42. **Optical alignment** (Cost 1, Miss 4; Polish): an icon or a play triangle is nudged to look centred, not just measure centred.
+43. **Anchored motion** (Cost 1, Miss 3; Feedback): a menu that appears from nowhere is barely noticed; many menus simply fade in.
 
 ## Candidates
 
@@ -104,7 +98,7 @@ The queue is empty.
 
 ## Trimmed
 
-These pass the tests. The owner took them out to bring the deck down to 52 cards, SKILL.md included. Do not propose them again. IME-safe Enter, Focus return, One name field, Timeout warnings and Scroll-safe numbers keep their rule in the skill (`src/docs/rules.ts`).
+The owner took these out to bring the deck down to 52 cards, SKILL.md included. Do not propose them again. Those listed in `src/docs/rules.ts` keep their rule in the skill. The last nine went by tests 1, 6 and 7 (owner, 2026-12-24): One-time codes repairs a poor design, Follow new messages and Edge scrolling fit one kind of screen, Calm frequent actions does not come across, and the rest need a keyboard to show.
 
 - **Unobscured focus** (Cost 4, Miss 4; Layout): a link that takes focus behind a sticky header or cookie bar stays hidden, so keyboard users lose their place; most sticky bars leave `scroll-padding` unset. [WCAG 2.4.11](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)
 - **IME-safe Enter** (Cost 4, Miss 4; Intent): for people writing Japanese, Chinese or Korean, the Enter that confirms a word sends half a message; many chat boxes ignore `isComposing`. Reports against [Kagi](https://kagifeedback.org/d/3406) and [Cursor](https://forum.cursor.com/t/japanese-ime-input-causes-unintended-chat-submission-when-pressing-enter-key-in-browser-version-agent/132905)
@@ -139,6 +133,15 @@ These pass the tests. The owner took them out to bring the deck down to 52 cards
 - **Selectable cards** (Cost 2, Miss 4; Intent): dragging across a clickable card's text selects it instead of opening the card. [Inclusive Components](https://inclusive-components.design/cards/)
 - **Axis locking** (Cost 3, Miss 3; Intent): once a drag is clearly vertical, a swipeable row stops moving sideways. [@use-gesture](https://use-gesture.netlify.app/docs/options/) needs it switched on
 - **Still carousels** (Cost 3, Miss 3; Intent): text that slides away before it is read is a regular annoyance and a barrier for slow readers; many hero carousels still run on a timer.
+- **One-time codes** (Cost 3, Miss 3; Intent): a code that will not paste or autofill means retyping it, sometimes after it expires; many six-box fields are six separate inputs.
+- **Typing-safe shortcuts** (Cost 3, Miss 2; Intent): single-key shortcuts never fire while typing in a field. [WCAG 2.1.4](https://www.w3.org/WAI/WCAG21/Understanding/character-key-shortcuts)
+- **Layered Escape** (Cost 3, Miss 3; Intent): one Escape closes a menu and the dialog under it, and the half-filled form goes too; hand-built layers each listen for the key on their own. Reported against [Headless UI](https://github.com/tailwindlabs/headlessui/issues/779) in 2021 and fixed, and open against [Semantic UI React](https://github.com/Semantic-Org/Semantic-UI-React/issues/3194) since 2018
+- **Resting pointer** (Cost 2, Miss 4; Intent): a menu that opens under a still pointer highlights nothing until the pointer moves. [Wikimedia Codex T330665](https://phabricator.wikimedia.org/T330665). The deck uses this itself.
+- **Keyboard reordering** (Cost 4, Miss 4; Input): a list that moves only by dragging shuts out keyboard and switch users; most hand-built drag lists have no other way. [WCAG 2.5.7](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)
+- **Follow new messages** (Cost 3, Miss 3; Intent): a chat or log follows new lines only while you are at the bottom, and offers "Jump to latest" otherwise. [use-stick-to-bottom](https://github.com/stackblitz-labs/use-stick-to-bottom)
+- **Edge scrolling** (Cost 3, Miss 3; Intent): a list scrolls when a dragged item nears its edge. Atlassian ships it as an optional package
+- **Shift-click ranges** (Cost 2, Miss 4; Missing feature): Shift-click selects every row since the last click.
+- **Calm frequent actions** (Cost 2, Miss 3; Motion): a menu opened hundreds of times a day appears without animation. Contested. [Emil Kowalski](https://emilkowal.ski/ui/you-dont-need-animations)
 
 ## Left out
 

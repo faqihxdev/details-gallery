@@ -19,7 +19,7 @@ function pageImage(slug: (typeof PAGES)[number]): Promise<Uint8Array> {
   if (slug === 'design-language') return renderPageOg('The design language', 'rules');
   if (slug === 'skill') {
     const layout = coloursOf('thumb-reach');
-    const input = coloursOf('keyboard-reordering');
+    const input = coloursOf('actions-without-hover');
     const cards: CardOptions[] = [
       { kind: 'with', colours: input, label: 'Input', width: 250, left: 600, top: 160, rotate: -10 },
       { kind: 'with', colours: layout, label: 'Layout', width: 282, left: 848, top: 112, rotate: 6 },
