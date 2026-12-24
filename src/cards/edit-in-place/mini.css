@@ -9,20 +9,19 @@
   height: 3em;
   box-shadow: inset 0 0.07em 0 var(--mini-line);
 }
-.pm-mini.mini-edit-in-place .r1 { top: 2.4em; animation: pm-edit-in-place-r1 var(--dur) linear infinite; }
-.pm-mini.mini-edit-in-place .r2 { top: 5.4em; }
-.pm-mini.mini-edit-in-place .r3 { top: 8.4em; }
-.pm-mini.mini-edit-in-place .r2,
-.pm-mini.mini-edit-in-place .r3 { animation: pm-edit-in-place-push var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.pm-mini.mini-edit-in-place .r1 { top: 2.4em; }
+.pm-mini.mini-edit-in-place .r3 { top: 3em; }
+.pm-mini.mini-edit-in-place .push { left: 0; right: 0; top: 5.4em; animation: pm-edit-in-place-push var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite; }
 .pm-mini.mini-edit-in-place .row .k { left: 1.1em; top: 0.72em; width: 2.9em; height: 0.36em; border-radius: 999px; background: var(--mini-muted); }
 .pm-mini.mini-edit-in-place .row .v,
-.pm-mini.mini-edit-in-place .row .nv { left: 1.1em; top: 1.45em; width: 4.4em; height: 0.5em; border-radius: 999px; background: #5d6a79; }
+.pm-mini.mini-edit-in-place .row .nv::before { left: 1.1em; top: 1.45em; width: 4.4em; height: 0.5em; border-radius: 999px; background: #5d6a79; }
 .pm-mini.mini-edit-in-place .r2 .k { width: 3.8em; }
 .pm-mini.mini-edit-in-place .r2 .v { width: 6.2em; }
 .pm-mini.mini-edit-in-place .r3 .k { width: 3.2em; }
 .pm-mini.mini-edit-in-place .r3 .v { width: 5.4em; }
-.pm-mini.mini-edit-in-place .r1 .v { animation: pm-edit-in-place-old var(--dur) linear infinite; }
-.pm-mini.mini-edit-in-place .r1 .nv { width: 4em; background: var(--card-c); opacity: 0; animation: pm-edit-in-place-new var(--dur) linear infinite; }
+/* The new value, on a patch that covers the old one. */
+.pm-mini.mini-edit-in-place .nv { left: 1em; top: 1.35em; width: 4.6em; height: 0.7em; background: #fff; opacity: 0; animation: pm-edit-in-place-new var(--dur) linear infinite; }
+.pm-mini.mini-edit-in-place .row .nv::before { content: ""; position: absolute; left: 0.1em; top: 0.1em; width: 4em; background: var(--card-c); }
 .pm-mini.mini-edit-in-place .c,
 .pm-mini.mini-edit-in-place .cn,
 .pm-mini.mini-edit-in-place .sv { border-radius: 0.45em; }
@@ -67,25 +66,25 @@
     inset 0 0 0 0.13em var(--card-c),
     0 0 0 0.28em color-mix(in srgb, var(--card-c) 18%, transparent);
 }
+/* The typed characters step along behind a window, and take the caret with them. */
+.pm-mini.mini-edit-in-place .in { left: 0.72em; top: 0.3em; width: 4.2em; height: 1.3em; overflow: hidden; }
+.pm-mini.mini-edit-in-place .ty { left: 0; top: 0; animation: pm-edit-in-place-type var(--dur) steps(6, jump-end) infinite; }
 .pm-mini.mini-edit-in-place .tx {
-  left: 0.75em;
-  top: 0.66em;
+  left: 0.03em;
+  top: 0.36em;
   width: 3.6em;
   height: 0.58em;
   background: var(--mini-ink);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 58' preserveAspectRatio='none'%3E%3Crect width='44' height='58' rx='13'/%3E%3C/svg%3E") 0 0 / 0.6em 100% repeat-x;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 58' preserveAspectRatio='none'%3E%3Crect width='44' height='58' rx='13'/%3E%3C/svg%3E") 0 0 / 0.6em 100% repeat-x;
-  clip-path: inset(0 100% 0 0);
-  animation: pm-edit-in-place-type var(--dur) steps(6, jump-end) infinite;
 }
 .pm-mini.mini-edit-in-place .caret {
-  left: 0.72em;
-  top: 0.45em;
+  left: 3.6em;
+  top: 0.15em;
   width: 0.13em;
   height: 1em;
   border-radius: 999px;
   background: var(--card-c);
-  animation: pm-edit-in-place-caret var(--dur) steps(6, jump-end) infinite;
 }
 .pm-mini.mini-edit-in-place .cn,
 .pm-mini.mini-edit-in-place .sv { top: 1.6em; height: 1.6em; }
@@ -106,11 +105,6 @@
   animation: pm-edit-in-place-ring var(--dur) linear infinite;
 }
 .pm-mini.mini-edit-in-place .cur { animation: pm-edit-in-place-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
-@keyframes pm-edit-in-place-r1 {
-  0%, 21% { opacity: 1; }
-  23%, 52% { opacity: 0; }
-  55%, 100% { opacity: 1; }
-}
 @keyframes pm-edit-in-place-ed {
   0%, 21% { opacity: 0; transform: translateY(-0.3em); }
   25%, 52% { opacity: 1; transform: none; }
@@ -122,25 +116,16 @@
   58%, 100% { transform: none; }
 }
 @keyframes pm-edit-in-place-type {
-  0%, 28% { clip-path: inset(0 100% 0 0); }
-  44%, 100% { clip-path: inset(0 0 0 0); }
-}
-@keyframes pm-edit-in-place-caret {
-  0%, 28% { transform: none; }
-  44%, 100% { transform: translateX(3.6em); }
+  0%, 28% { transform: translateX(-3.6em); }
+  44%, 100% { transform: none; }
 }
 @keyframes pm-edit-in-place-press {
-  0%, 20%, 23%, 100% { transform: none; background-color: #eef2f6; }
-  21%, 22% { transform: translateY(0.08em); background-color: #dfe5ec; }
+  0%, 20%, 23%, 100% { transform: none; filter: none; }
+  21%, 22% { transform: translateY(0.08em); filter: brightness(0.945); }
 }
 @keyframes pm-edit-in-place-save {
   0%, 49%, 52%, 100% { transform: none; filter: none; }
   50%, 51% { transform: translateY(0.08em); filter: brightness(0.9); }
-}
-@keyframes pm-edit-in-place-old {
-  0%, 53% { opacity: 1; }
-  55%, 92% { opacity: 0; }
-  96%, 100% { opacity: 1; }
 }
 @keyframes pm-edit-in-place-new {
   0%, 53% { opacity: 0; }

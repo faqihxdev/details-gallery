@@ -10,19 +10,13 @@ const SMOOTH = ['transform', 'translate', 'rotate', 'scale', 'opacity', 'filter'
 
 /** Miniatures that still animate something else. Convert one and take it off. Never add one. */
 const REPAINTING = [
-  'dirty-dialog-guard',
-  'literal-usernames',
   'skip-link',
-  'room-for-errors',
   'back-closes-previews',
-  'two-step-backspace',
   'slider-precision',
   'scroll-edge-shadows',
   'natural-sorting',
   'undo-over-confirm',
-  'patient-validation',
   'enabled-submit',
-  'edit-in-place',
   'one-time-codes',
   'still-carousels',
 ];

@@ -8,8 +8,10 @@
 .pm-mini.mini-two-step-backspace .dv1 { top: 2.3em; }
 .pm-mini.mini-two-step-backspace .dv2 { top: 5.3em; }
 .pm-mini.mini-two-step-backspace .lb { left: 1em; top: 3.6em; width: 0.9em; height: 0.42em; border-radius: 999px; background: #8a96a4; }
+/* What moves in the line stays in this window, so the mail below needs no layer of its own. */
+.pm-mini.mini-two-step-backspace .to { left: 0; right: 0; top: 2.5em; height: 2.6em; overflow: hidden; }
 .pm-mini.mini-two-step-backspace .ch {
-  top: 3em;
+  top: 0.5em;
   width: 2.9em;
   height: 1.6em;
   border-radius: 999px;
@@ -27,21 +29,31 @@
 .pm-mini.mini-two-step-backspace .c1 { left: 2.3em; }
 .pm-mini.mini-two-step-backspace .c2 { left: 5.5em; }
 .pm-mini.mini-two-step-backspace .c3 { left: 8.7em; animation: pm-two-step-backspace-chip var(--dur) linear infinite; }
-.pm-mini.mini-two-step-backspace .c3 b { animation: pm-two-step-backspace-name var(--dur) linear infinite; }
+/* The recipient highlighted, drawn over the plain one. */
+.pm-mini.mini-two-step-backspace .hl {
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--card-c) 20%, #fff);
+  box-shadow: inset 0 0 0 0.16em var(--card-c);
+  animation: pm-two-step-backspace-hl var(--dur) linear infinite;
+}
+.pm-mini.mini-two-step-backspace .hl b { background: var(--card-c); }
+/* Every letter is the same block, so a row of them that steps along behind a window looks typed. */
+.pm-mini.mini-two-step-backspace .in { left: 11.77em; top: 0.8em; width: 2em; height: 1em; overflow: hidden; }
+.pm-mini.mini-two-step-backspace .ty { left: 0; top: 0; animation: pm-two-step-backspace-ty var(--dur) steps(1, end) infinite; }
 .pm-mini.mini-two-step-backspace .k {
-  top: 3.42em;
+  top: 0.12em;
   width: 0.44em;
   height: 0.78em;
   border-radius: 0.2em;
   background: var(--mini-ink);
-  opacity: 0;
 }
-.pm-mini.mini-two-step-backspace .k1 { left: 11.95em; animation: pm-two-step-backspace-k1 var(--dur) linear infinite; }
-.pm-mini.mini-two-step-backspace .k2 { left: 12.57em; animation: pm-two-step-backspace-k2 var(--dur) linear infinite; }
-.pm-mini.mini-two-step-backspace .k3 { left: 13.19em; animation: pm-two-step-backspace-k3 var(--dur) linear infinite; }
+.pm-mini.mini-two-step-backspace .k1 { left: 0.18em; }
+.pm-mini.mini-two-step-backspace .k2 { left: 0.8em; }
+.pm-mini.mini-two-step-backspace .k3 { left: 1.42em; }
 .pm-mini.mini-two-step-backspace .caret {
   left: 11.8em;
-  top: 3.15em;
+  top: 0.65em;
   width: 0.14em;
   height: 1.3em;
   border-radius: 999px;
@@ -53,6 +65,8 @@
 .pm-mini.mini-two-step-backspace .l1 { top: 7.7em; width: 13.2em; }
 .pm-mini.mini-two-step-backspace .l2 { top: 8.75em; width: 10.4em; }
 .pm-mini.mini-two-step-backspace .l3 { top: 9.8em; width: 6.8em; }
+/* The key's front edge stays where it is while the key goes down over it. */
+.pm-mini.mini-two-step-backspace .edge { left: 5.2em; top: 14.52em; width: 7.4em; height: 3em; border-radius: 0.6em; background: #cfd6df; }
 .pm-mini.mini-two-step-backspace .key {
   left: 5.2em;
   top: 14.3em;
@@ -60,9 +74,7 @@
   height: 3em;
   border-radius: 0.6em;
   background: #fff;
-  box-shadow:
-    0 0 0 0.07em var(--mini-line),
-    0 0.22em 0 #cfd6df;
+  box-shadow: 0 0 0 0.07em var(--mini-line);
   animation: pm-two-step-backspace-key var(--dur) linear infinite;
 }
 .pm-mini.mini-two-step-backspace .key svg {
@@ -79,20 +91,14 @@
   stroke-linejoin: round;
 }
 /* Typed at 6, 12 and 18 %, deleted at 24, 29 and 34 %. */
-@keyframes pm-two-step-backspace-k1 {
-  0%, 5.9% { opacity: 0; }
-  6%, 33.9% { opacity: 1; }
-  34%, 100% { opacity: 0; }
-}
-@keyframes pm-two-step-backspace-k2 {
-  0%, 11.9% { opacity: 0; }
-  12%, 28.9% { opacity: 1; }
-  29%, 100% { opacity: 0; }
-}
-@keyframes pm-two-step-backspace-k3 {
-  0%, 17.9% { opacity: 0; }
-  18%, 23.9% { opacity: 1; }
-  24%, 100% { opacity: 0; }
+@keyframes pm-two-step-backspace-ty {
+  0%, 5.9% { transform: translateX(-2.2em); }
+  6%, 11.9% { transform: translateX(-1.24em); }
+  12%, 17.9% { transform: translateX(-0.62em); }
+  18%, 23.9% { transform: none; }
+  24%, 28.9% { transform: translateX(-0.62em); }
+  29%, 33.9% { transform: translateX(-1.24em); }
+  34%, 100% { transform: translateX(-2.2em); }
 }
 /* The caret steps aside while the recipient is highlighted, then sits after the one before it. */
 @keyframes pm-two-step-backspace-caret {
@@ -109,24 +115,16 @@
 }
 /* First press at 44 %: highlighted. Second press at 74 %: removed. Back at 88 % for the next loop. */
 @keyframes pm-two-step-backspace-chip {
-  0%, 43.5% { opacity: 1; transform: none; background: #eef1f5; box-shadow: inset 0 0 0 0.07em var(--mini-line); }
-  44.5%, 73.9% { opacity: 1; transform: none; background: color-mix(in srgb, var(--card-c) 20%, #fff); box-shadow: inset 0 0 0 0.16em var(--card-c); }
-  74% { opacity: 1; transform: none; background: color-mix(in srgb, var(--card-c) 20%, #fff); box-shadow: inset 0 0 0 0.16em var(--card-c); }
-  76.5%, 87.9% { opacity: 0; transform: scale(0.8); background: color-mix(in srgb, var(--card-c) 20%, #fff); box-shadow: inset 0 0 0 0.16em var(--card-c); }
-  88% { opacity: 0; transform: none; background: #eef1f5; box-shadow: inset 0 0 0 0.07em var(--mini-line); }
-  92%, 100% { opacity: 1; transform: none; background: #eef1f5; box-shadow: inset 0 0 0 0.07em var(--mini-line); }
+  0%, 74% { opacity: 1; transform: none; }
+  76.5%, 87.9% { opacity: 0; transform: scale(0.8); }
+  88% { opacity: 0; transform: none; }
+  92%, 100% { opacity: 1; transform: none; }
 }
-@keyframes pm-two-step-backspace-name {
-  0%, 43.5%, 88%, 100% { background: #5d6a79; }
-  44.5%, 87.9% { background: var(--card-c); }
+@keyframes pm-two-step-backspace-hl {
+  0%, 43.5%, 88%, 100% { opacity: 0; }
+  44.5%, 87.9% { opacity: 1; }
 }
 @keyframes pm-two-step-backspace-key {
-  0%, 22.5%, 25%, 27.5%, 30%, 32.5%, 35%, 42.5%, 45%, 72.5%, 75%, 100% {
-    transform: none;
-    box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.22em 0 #cfd6df;
-  }
-  23%, 24.5%, 28%, 29.5%, 33%, 34.5%, 43%, 44.5%, 73%, 74.5% {
-    transform: translateY(0.18em);
-    box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.04em 0 #cfd6df;
-  }
+  0%, 22.5%, 25%, 27.5%, 30%, 32.5%, 35%, 42.5%, 45%, 72.5%, 75%, 100% { transform: none; }
+  23%, 24.5%, 28%, 29.5%, 33%, 34.5%, 43%, 44.5%, 73%, 74.5% { transform: translateY(0.18em); }
 }

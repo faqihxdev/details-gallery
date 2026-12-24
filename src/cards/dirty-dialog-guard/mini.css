@@ -28,7 +28,18 @@
   height: 3.6em;
   border-radius: 0.45em;
   background: #f6f8fa;
-  animation: pm-dirty-dialog-guard-f var(--dur) linear infinite;
+  box-shadow: 0 0 0 0.14em var(--card-c);
+}
+/* The typed characters step along behind a window, and take the caret with them. */
+.pm-mini.mini-dirty-dialog-guard .in { left: 0.6em; top: 0.4em; width: 9em; height: 1.4em; overflow: hidden; }
+.pm-mini.mini-dirty-dialog-guard .ty { left: -0.6em; top: -0.4em; animation: pm-dirty-dialog-guard-ty var(--dur) steps(1, end) infinite; }
+/* The field without focus, drawn over the one that has it. */
+.pm-mini.mini-dirty-dialog-guard .off {
+  inset: 0;
+  border-radius: inherit;
+  background: #f6f8fa;
+  box-shadow: inset 0 0 0 0.07em #cfd6df, 0 0 0 0.2em #fff;
+  animation: pm-dirty-dialog-guard-off var(--dur) linear infinite;
 }
 .pm-mini.mini-dirty-dialog-guard .tx {
   left: 0.7em;
@@ -38,16 +49,14 @@
   background: var(--mini-ink);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' preserveAspectRatio='none'%3E%3Crect width='56' height='60' rx='14'/%3E%3C/svg%3E") 0 0 / 0.9em 100% repeat-x;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' preserveAspectRatio='none'%3E%3Crect width='56' height='60' rx='14'/%3E%3C/svg%3E") 0 0 / 0.9em 100% repeat-x;
-  animation: pm-dirty-dialog-guard-tx var(--dur) linear infinite;
 }
 .pm-mini.mini-dirty-dialog-guard .caret {
-  left: 0.6em;
+  left: 8.7em;
   top: 0.52em;
   width: 0.14em;
   height: 1.1em;
   border-radius: 999px;
   background: var(--card-c);
-  animation: pm-dirty-dialog-guard-caret var(--dur) linear infinite;
 }
 .pm-mini.mini-dirty-dialog-guard .dlg b,
 .pm-mini.mini-dirty-dialog-guard .ask b {
@@ -93,17 +102,17 @@
     0 0 0 0.3em var(--card-c);
 }
 .pm-mini.mini-dirty-dialog-guard .ask .keep::before { width: 3em; background: #fff; }
+/* The key's front edge stays where it is while the key goes down over it. */
+.pm-mini.mini-dirty-dialog-guard .edge { left: 6.4em; top: 15.82em; width: 5em; height: 2.5em; border-radius: 0.55em; background: #cfd6df; }
 .pm-mini.mini-dirty-dialog-guard .key {
-  position: absolute;
   left: 6.4em;
   top: 15.6em;
   width: 5em;
   height: 2.5em;
+  z-index: 3;
   border-radius: 0.55em;
   background: #fff;
-  box-shadow:
-    0 0 0 0.07em var(--mini-line),
-    0 0.22em 0 #cfd6df;
+  box-shadow: 0 0 0 0.07em var(--mini-line);
   animation: pm-dirty-dialog-guard-key var(--dur) linear infinite;
 }
 .pm-mini.mini-dirty-dialog-guard .key::before {
@@ -116,21 +125,14 @@
   mask: var(--glyph) center / contain no-repeat;
 }
 /* Nine characters, one 0.9 em block at a time; kept through the question, cleared for the next loop. */
-@keyframes pm-dirty-dialog-guard-tx {
-  0%, 6% { clip-path: inset(0 8.1em 0 0); animation-timing-function: steps(9, end); }
-  32%, 91.9% { clip-path: inset(0 0 0 0); }
-  92%, 100% { clip-path: inset(0 8.1em 0 0); }
+@keyframes pm-dirty-dialog-guard-ty {
+  0%, 6% { transform: translateX(-8.1em); animation-timing-function: steps(9, end); }
+  32%, 91.9% { transform: none; }
+  92%, 100% { transform: translateX(-8.1em); }
 }
-@keyframes pm-dirty-dialog-guard-caret {
-  0%, 6% { opacity: 1; transform: none; animation-timing-function: steps(9, end); }
-  32%, 39.9% { opacity: 1; transform: translateX(8.1em); }
-  40%, 73.9% { opacity: 0; transform: translateX(8.1em); }
-  74%, 91.9% { opacity: 1; transform: translateX(8.1em); }
-  92%, 100% { opacity: 1; transform: none; }
-}
-@keyframes pm-dirty-dialog-guard-f {
-  0%, 39.9%, 74%, 100% { box-shadow: 0 0 0 0.14em var(--card-c); }
-  40%, 73.9% { box-shadow: inset 0 0 0 0.07em #cfd6df; }
+@keyframes pm-dirty-dialog-guard-off {
+  0%, 39.9%, 74%, 100% { opacity: 0; }
+  40%, 73.9% { opacity: 1; }
 }
 @keyframes pm-dirty-dialog-guard-ask {
   0%, 39% { opacity: 0; transform: translateY(0.4em); }
@@ -138,6 +140,6 @@
   75%, 100% { opacity: 0; transform: translateY(0.2em); }
 }
 @keyframes pm-dirty-dialog-guard-key {
-  0%, 36%, 40%, 69%, 73%, 100% { transform: none; box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.22em 0 #cfd6df; }
-  37%, 39%, 70%, 72% { transform: translateY(0.18em); box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.04em 0 #cfd6df; }
+  0%, 36%, 40%, 69%, 73%, 100% { transform: none; }
+  37%, 39%, 70%, 72% { transform: translateY(0.18em); }
 }

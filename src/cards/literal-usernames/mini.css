@@ -15,38 +15,55 @@
   top: 3.9em;
   width: 14em;
   height: 2.9em;
-  animation: pm-literal-usernames-ring var(--dur) linear infinite;
 }
+/* What moves in the field stays in this window, so the keyboard below needs no layer of its own. */
+.pm-mini.mini-literal-usernames .in { inset: -0.2em; overflow: hidden; }
+/* One layer for two parts that are never on together: the capital's extra height over the j the
+   first time, and the ring when the sign-in goes through. */
+.pm-mini.mini-literal-usernames .on {
+  inset: 0.2em;
+  animation:
+    pm-literal-usernames-on var(--dur) steps(1, end) infinite,
+    pm-literal-usernames-on-in var(--dur) linear infinite;
+}
+.pm-mini.mini-literal-usernames .on::before,
+.pm-mini.mini-literal-usernames .on::after { content: ""; position: absolute; }
+.pm-mini.mini-literal-usernames .on::before { left: 21em; top: 0.7em; width: 0.68em; height: 1.2em; border-radius: 0.22em; background: var(--mini-ink); }
+.pm-mini.mini-literal-usernames .on::after { inset: 0; border-radius: 0.7em; box-shadow: 0 0 0 0.14em var(--card-c); }
 .pm-mini.mini-literal-usernames .c {
-  top: 1.12em;
+  top: 1.32em;
   width: 0.68em;
   height: 0.78em;
   border-radius: 0.22em;
   background: var(--mini-ink);
-  opacity: 0;
 }
-.pm-mini.mini-literal-usernames .c1 { left: 1em; animation: pm-literal-usernames-c1 var(--dur) linear infinite; }
-.pm-mini.mini-literal-usernames .c2 { left: 1.9em; animation: pm-literal-usernames-c2 var(--dur) ease-out infinite; }
-.pm-mini.mini-literal-usernames .c3 { left: 2.8em; animation: pm-literal-usernames-c3 var(--dur) ease-out infinite; }
-.pm-mini.mini-literal-usernames .c4 { left: 3.7em; animation: pm-literal-usernames-c4 var(--dur) ease-out infinite; }
-.pm-mini.mini-literal-usernames .caret {
-  left: 0.88em;
-  top: 0.76em;
+.pm-mini.mini-literal-usernames .c1 { left: 1.2em; }
+.pm-mini.mini-literal-usernames .c2 { left: 2.1em; animation: pm-literal-usernames-c2 var(--dur) ease-out infinite; }
+.pm-mini.mini-literal-usernames .end { left: 3em; top: 0; animation: pm-literal-usernames-end var(--dur) ease-out infinite; }
+.pm-mini.mini-literal-usernames .c3 { left: 0; }
+.pm-mini.mini-literal-usernames .c4 { left: 0.9em; }
+/* The word is all there. A cover steps along it with the caret at its edge, and leaves the window
+   when the field loses focus. */
+.pm-mini.mini-literal-usernames .cover { left: 1.08em; top: 0.8em; width: 5em; height: 1.5em; background: #fff; animation: pm-literal-usernames-cover var(--dur) steps(1, end) infinite; }
+.pm-mini.mini-literal-usernames .cover::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.16em;
   width: 0.14em;
   height: 1.26em;
   border-radius: 999px;
   background: var(--card-c);
-  animation: pm-literal-usernames-caret var(--dur) linear infinite;
 }
 .pm-mini.mini-literal-usernames .badge {
-  right: 0.7em;
-  top: 0.75em;
+  right: 0.9em;
+  top: 0.95em;
   width: 1.4em;
   height: 1.4em;
-  border-radius: 50%;
   color: #fff;
-  opacity: 0;
+  animation: pm-literal-usernames-badge var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
 }
+.pm-mini.mini-literal-usernames .badge b { left: 0; top: 0; width: 100%; height: 100%; border-radius: 50%; }
 .pm-mini.mini-literal-usernames .badge svg,
 .pm-mini.mini-literal-usernames .sh svg {
   position: absolute;
@@ -59,8 +76,8 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.pm-mini.mini-literal-usernames .no { background: #8a96a4; animation: pm-literal-usernames-no var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite; }
-.pm-mini.mini-literal-usernames .ok { background: var(--card-c); animation: pm-literal-usernames-ok var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite; }
+.pm-mini.mini-literal-usernames .no { background: #8a96a4; }
+.pm-mini.mini-literal-usernames .badge .ok { left: -20em; background: var(--card-c); }
 .pm-mini.mini-literal-usernames .kb {
   left: 1.9em;
   top: 8.1em;
@@ -83,38 +100,39 @@
   border-radius: 0.28em;
   background: #fff;
 }
-.pm-mini.mini-literal-usernames .sh { left: 0.5em; top: 4.7em; width: 1.78em; color: #8a96a4; animation: pm-literal-usernames-sh var(--dur) linear infinite; }
+.pm-mini.mini-literal-usernames .sh { left: 0.5em; top: 4.7em; width: 1.78em; color: #8a96a4; }
 .pm-mini.mini-literal-usernames .sh svg { left: 0.39em; top: 0.375em; width: 1em; height: 1em; stroke-width: 1.6; }
 .pm-mini.mini-literal-usernames .bk { left: 11.72em; top: 4.7em; width: 1.78em; }
 .pm-mini.mini-literal-usernames .nb { left: 0.5em; top: 6.75em; width: 1.78em; }
 .pm-mini.mini-literal-usernames .sp { left: 2.48em; top: 6.75em; width: 9.04em; }
 .pm-mini.mini-literal-usernames .go { left: 11.72em; top: 6.75em; width: 1.78em; background: var(--card-c); animation: pm-literal-usernames-go var(--dur) linear infinite; }
+/* The lit key, and Shift lit in its place while the field is empty the first time. */
 .pm-mini.mini-literal-usernames .hit {
   left: 0;
   top: 0;
   width: 1.12em;
   height: 1.75em;
-  border-radius: 0.28em;
-  background: var(--card-c);
-  opacity: 0;
   animation:
-    pm-literal-usernames-at var(--dur) linear infinite,
+    pm-literal-usernames-at var(--dur) steps(1, end) infinite,
     pm-literal-usernames-hit var(--dur) linear infinite;
 }
+.pm-mini.mini-literal-usernames .hit::before { content: ""; position: absolute; inset: 0; border-radius: 0.28em; background: var(--card-c); }
+.pm-mini.mini-literal-usernames .hit .sh { left: 20.5em; background: var(--mini-ink); color: #fff; }
 /* The keys j, d, o and e, where the lit key sits for each press. */
 @keyframes pm-literal-usernames-at {
-  0%, 10% { transform: translate(9.08em, 2.65em); }
+  0%, 6.9% { transform: translate(-20em, 0); }
+  6.91%, 10% { transform: translate(9.08em, 2.65em); }
   10.01%, 14% { transform: translate(3.8em, 2.65em); }
   14.01%, 18% { transform: translate(11.06em, 0.6em); }
   18.01%, 50% { transform: translate(3.14em, 0.6em); }
   50.01%, 56% { transform: translate(9.08em, 2.65em); }
   56.01%, 60% { transform: translate(3.8em, 2.65em); }
   60.01%, 64% { transform: translate(11.06em, 0.6em); }
-  64.01%, 100% { transform: translate(3.14em, 0.6em); }
+  64.01%, 95.99% { transform: translate(3.14em, 0.6em); }
+  96%, 100% { transform: translate(-20em, 0); }
 }
 @keyframes pm-literal-usernames-hit {
-  0%, 6.9% { opacity: 0; }
-  7%, 9.5% { opacity: 1; }
+  0%, 9.5% { opacity: 1; }
   9.6%, 10.9% { opacity: 0; }
   11%, 13.5% { opacity: 1; }
   13.6%, 14.9% { opacity: 0; }
@@ -129,59 +147,46 @@
   61%, 63.5% { opacity: 1; }
   63.6%, 64.9% { opacity: 0; }
   65%, 67.5% { opacity: 1; }
-  67.6%, 100% { opacity: 0; }
+  67.6%, 95.99% { opacity: 0; }
+  96%, 100% { opacity: 1; }
 }
-/* Shift is on while the field is empty the first time, so the j comes out a capital. */
-@keyframes pm-literal-usernames-sh {
-  0%, 6.9% { background: var(--mini-ink); color: #fff; }
-  7%, 95.9% { background: #fff; color: #8a96a4; }
-  96%, 100% { background: var(--mini-ink); color: #fff; }
+@keyframes pm-literal-usernames-on {
+  0%, 46% { transform: translateX(-20em); }
+  46.1%, 96% { transform: none; }
+  96.1%, 100% { transform: translateX(-20em); }
 }
-@keyframes pm-literal-usernames-c1 {
-  0%, 6.9% { opacity: 0; top: 0.7em; height: 1.2em; }
-  7%, 45.9% { opacity: 1; top: 0.7em; height: 1.2em; }
-  46%, 52.9% { opacity: 0; top: 1.12em; height: 0.78em; }
-  53%, 95.9% { opacity: 1; top: 1.12em; height: 0.78em; }
-  96%, 100% { opacity: 0; top: 0.7em; height: 1.2em; }
+@keyframes pm-literal-usernames-on-in {
+  0%, 45.9% { opacity: 1; }
+  46%, 73.9% { opacity: 0; }
+  74%, 94% { opacity: 1; }
+  96%, 96.1% { opacity: 0; }
+  96.2%, 100% { opacity: 1; }
 }
 /* Go corrects the word: the d goes, and the letters after it close up. */
 @keyframes pm-literal-usernames-c2 {
-  0%, 10.9% { opacity: 0; transform: none; }
-  11%, 27.9% { opacity: 1; transform: none; }
-  29.5%, 56.9% { opacity: 0; transform: scale(0.2); }
-  57%, 95.9% { opacity: 1; transform: none; }
-  96%, 100% { opacity: 0; transform: none; }
+  0%, 27.9% { opacity: 1; transform: none; }
+  29.5%, 46% { opacity: 0; transform: scale(0.2); }
+  46.1%, 100% { opacity: 1; transform: none; }
 }
-@keyframes pm-literal-usernames-c3 {
-  0%, 14.9% { opacity: 0; transform: none; }
-  15%, 27.9% { opacity: 1; transform: none; }
-  29.5%, 45.9% { opacity: 1; transform: translateX(-0.9em); }
-  46%, 60.9% { opacity: 0; transform: none; }
-  61%, 95.9% { opacity: 1; transform: none; }
-  96%, 100% { opacity: 0; transform: none; }
+@keyframes pm-literal-usernames-end {
+  0%, 27.9% { transform: none; }
+  29.5%, 46% { transform: translateX(-0.9em); }
+  46.1%, 100% { transform: none; }
 }
-@keyframes pm-literal-usernames-c4 {
-  0%, 18.9% { opacity: 0; transform: none; }
-  19%, 27.9% { opacity: 1; transform: none; }
-  29.5%, 45.9% { opacity: 1; transform: translateX(-0.9em); }
-  46%, 64.9% { opacity: 0; transform: none; }
-  65%, 95.9% { opacity: 1; transform: none; }
-  96%, 100% { opacity: 0; transform: none; }
-}
-@keyframes pm-literal-usernames-caret {
-  0%, 6.9% { opacity: 1; transform: none; }
-  7%, 10.9% { opacity: 1; transform: translateX(0.9em); }
-  11%, 14.9% { opacity: 1; transform: translateX(1.8em); }
-  15%, 18.9% { opacity: 1; transform: translateX(2.7em); }
-  19%, 26.9% { opacity: 1; transform: translateX(3.6em); }
-  27%, 45.9% { opacity: 0; transform: translateX(3.6em); }
-  46%, 52.9% { opacity: 1; transform: none; }
-  53%, 56.9% { opacity: 1; transform: translateX(0.9em); }
-  57%, 60.9% { opacity: 1; transform: translateX(1.8em); }
-  61%, 64.9% { opacity: 1; transform: translateX(2.7em); }
-  65%, 72.9% { opacity: 1; transform: translateX(3.6em); }
-  73%, 95.9% { opacity: 0; transform: translateX(3.6em); }
-  96%, 100% { opacity: 1; transform: none; }
+@keyframes pm-literal-usernames-cover {
+  0%, 6.9% { transform: none; }
+  7%, 10.9% { transform: translateX(0.9em); }
+  11%, 14.9% { transform: translateX(1.8em); }
+  15%, 18.9% { transform: translateX(2.7em); }
+  19%, 26.9% { transform: translateX(3.6em); }
+  27%, 45.9% { transform: translateX(20em); }
+  46%, 52.9% { transform: none; }
+  53%, 56.9% { transform: translateX(0.9em); }
+  57%, 60.9% { transform: translateX(1.8em); }
+  61%, 64.9% { transform: translateX(2.7em); }
+  65%, 72.9% { transform: translateX(3.6em); }
+  73%, 95.9% { transform: translateX(20em); }
+  96%, 100% { transform: none; }
 }
 @keyframes pm-literal-usernames-go {
   0%, 26% { transform: none; }
@@ -190,18 +195,11 @@
   73% { transform: scale(0.88); }
   74.5%, 100% { transform: none; }
 }
-@keyframes pm-literal-usernames-no {
-  0%, 30% { opacity: 0; transform: scale(0.4); }
-  33%, 44% { opacity: 1; transform: scale(1); }
-  46%, 100% { opacity: 0; transform: scale(0.4); }
-}
-@keyframes pm-literal-usernames-ok {
-  0%, 74% { opacity: 0; transform: scale(0.4); }
-  77%, 93% { opacity: 1; transform: scale(1); }
-  95.5%, 100% { opacity: 0; transform: scale(0.4); }
-}
-@keyframes pm-literal-usernames-ring {
-  0%, 73.9% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
-  74%, 94% { box-shadow: 0 0 0 0.14em var(--card-c), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
-  96%, 100% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+@keyframes pm-literal-usernames-badge {
+  0%, 30% { opacity: 0; transform: scale(0.4) translateX(0); }
+  33%, 44% { opacity: 1; transform: scale(1) translateX(0); }
+  46% { opacity: 0; transform: scale(0.4) translateX(0); }
+  46.1%, 74% { opacity: 0; transform: scale(0.4) translateX(20em); }
+  77%, 93% { opacity: 1; transform: scale(1) translateX(20em); }
+  95.5%, 100% { opacity: 0; transform: scale(0.4) translateX(20em); }
 }

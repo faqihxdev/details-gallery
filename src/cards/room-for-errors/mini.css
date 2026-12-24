@@ -8,9 +8,18 @@
   width: 14.2em;
   height: 2.8em;
   border-radius: 0.55em;
-  animation: pm-room-for-errors-fld var(--dur) linear infinite;
 }
-/* Nine password dots, one 0.85 em cell at a time. */
+/* The message's red ring. */
+.pm-mini.mini-room-for-errors .bad {
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0.14em var(--bad);
+  animation: pm-room-for-errors-bad var(--dur) linear infinite;
+}
+/* Nine password dots are all there. A cover steps along them, one 0.85 em cell at a time, with the
+   caret at its edge. Without focus the caret is outside the window. */
+.pm-mini.mini-room-for-errors .in { left: 0.8em; top: 0.7em; width: 8.5em; height: 1.4em; overflow: hidden; }
+.pm-mini.mini-room-for-errors .cover { left: 0.05em; top: 0; width: 9em; height: 1.4em; background: #fff; animation: pm-room-for-errors-cover var(--dur) steps(1, end) infinite; }
 .pm-mini.mini-room-for-errors .tx {
   left: 1em;
   top: 1.1em;
@@ -19,16 +28,16 @@
   background: var(--mini-ink);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 85 60'%3E%3Ccircle cx='42.5' cy='30' r='28'/%3E%3C/svg%3E") 0 0 / 0.85em 100% repeat-x;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 85 60'%3E%3Ccircle cx='42.5' cy='30' r='28'/%3E%3C/svg%3E") 0 0 / 0.85em 100% repeat-x;
-  animation: pm-room-for-errors-tx var(--dur) linear infinite;
 }
-.pm-mini.mini-room-for-errors .caret {
-  left: 0.85em;
-  top: 0.78em;
+.pm-mini.mini-room-for-errors .cover::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.08em;
   width: 0.14em;
   height: 1.24em;
   border-radius: 999px;
   background: var(--card-c);
-  animation: pm-room-for-errors-caret var(--dur) linear infinite;
 }
 /* The room kept for the message, drawn as a dashed outline with round dashes. */
 .pm-mini.mini-room-for-errors .room {
@@ -41,15 +50,15 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 142 36' preserveAspectRatio='none'%3E%3Crect x='1.2' y='1.2' width='139.6' height='33.6' rx='6' fill='none' stroke='%23000' stroke-width='1.6' stroke-dasharray='0.1 4.4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
   animation: pm-room-for-errors-room var(--dur) linear infinite;
 }
+.pm-mini.mini-room-for-errors .msg { left: 2.4em; top: 8.1em; animation: pm-room-for-errors-msg var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite; }
 .pm-mini.mini-room-for-errors .r {
-  left: 2.4em;
+  left: 0;
   width: 13em;
   height: 1.2em;
   color: var(--bad);
-  animation: pm-room-for-errors-msg var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
-.pm-mini.mini-room-for-errors .r1 { top: 8.1em; }
-.pm-mini.mini-room-for-errors .r2 { top: 9.7em; }
+.pm-mini.mini-room-for-errors .r1 { top: 0; }
+.pm-mini.mini-room-for-errors .r2 { top: 1.6em; }
 .pm-mini.mini-room-for-errors .r svg {
   position: absolute;
   left: 0;
@@ -96,34 +105,42 @@
   box-shadow: 0 0 0 0.16em var(--mini-ink);
   animation: pm-room-for-errors-dot var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
 }
-/* The click lands: a ring spreads from the press. */
+/* The click lands: a ring spreads from the press. The same layer is the field's focus ring until
+   then, and the click's waits past the card's edge. */
 .pm-mini.mini-room-for-errors .ring {
-  left: 3.6em;
-  top: 12em;
-  width: 2.8em;
+  left: 1.8em;
+  top: 4.2em;
+  width: 14.2em;
   height: 2.8em;
   z-index: 3;
+  transform-origin: 3.2em 9.2em;
+  animation:
+    pm-room-for-errors-ring var(--dur) ease-out infinite,
+    pm-room-for-errors-ring-in var(--dur) linear infinite;
+}
+.pm-mini.mini-room-for-errors .ring::before,
+.pm-mini.mini-room-for-errors .ring::after { content: ""; position: absolute; }
+.pm-mini.mini-room-for-errors .ring::before { inset: 0; border-radius: 0.55em; box-shadow: 0 0 0 0.14em var(--card-c); }
+.pm-mini.mini-room-for-errors .ring::after {
+  left: 27.08em;
+  top: 8.08em;
+  width: 2.24em;
+  height: 2.24em;
   border-radius: 50%;
-  box-shadow: 0 0 0 0.22em var(--card-c);
-  animation: pm-room-for-errors-ring var(--dur) ease-out infinite;
+  box-shadow: 0 0 0 0.176em var(--card-c);
 }
 .pm-mini.mini-room-for-errors .cur { animation: pm-room-for-errors-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
-@keyframes pm-room-for-errors-fld {
-  0%, 6% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
-  8%, 49% { box-shadow: 0 0 0 0.14em var(--card-c), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
-  50%, 89% { box-shadow: 0 0 0 0.14em var(--bad), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
-  91%, 100% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+@keyframes pm-room-for-errors-bad {
+  0%, 49% { opacity: 0; }
+  50%, 89.9% { opacity: 1; }
+  91%, 100% { opacity: 0; }
 }
-@keyframes pm-room-for-errors-tx {
-  0%, 10% { clip-path: inset(0 7.65em 0 0); animation-timing-function: steps(9, end); }
-  36%, 89.9% { clip-path: inset(0 0 0 0); }
-  90%, 100% { clip-path: inset(0 7.65em 0 0); }
-}
-@keyframes pm-room-for-errors-caret {
-  0%, 7.9% { opacity: 0; transform: none; }
-  8%, 10% { opacity: 1; transform: none; animation-timing-function: steps(9, end); }
-  36%, 49.9% { opacity: 1; transform: translateX(7.65em); }
-  50%, 100% { opacity: 0; transform: translateX(7.65em); }
+@keyframes pm-room-for-errors-cover {
+  0%, 7.9% { transform: translateX(-0.3em); }
+  8%, 10% { transform: none; animation-timing-function: steps(9, end); }
+  36%, 49.9% { transform: translateX(7.65em); }
+  50%, 89.9% { transform: translateX(10em); }
+  90%, 100% { transform: translateX(-0.3em); }
 }
 @keyframes pm-room-for-errors-room {
   0%, 49% { opacity: 1; }
@@ -147,10 +164,17 @@
   90%, 100% { transform: scale(0.6); opacity: 0; }
 }
 @keyframes pm-room-for-errors-ring {
-  0%, 53% { transform: scale(0.3); opacity: 0; }
-  54% { transform: scale(0.3); opacity: 1; }
-  60% { opacity: 0.8; }
-  70%, 100% { transform: scale(1.6); opacity: 0; }
+  0%, 50% { transform: scale(1) translateX(0); }
+  50.1%, 54% { transform: scale(0.375) translateX(-25em); }
+  70%, 100% { transform: scale(2) translateX(-25em); }
+}
+@keyframes pm-room-for-errors-ring-in {
+  0%, 6% { opacity: 0; }
+  8%, 49% { opacity: 1; }
+  50%, 53% { opacity: 0; }
+  54% { opacity: 1; animation-timing-function: ease-out; }
+  60% { opacity: 0.8; animation-timing-function: ease-out; }
+  70%, 100% { opacity: 0; }
 }
 @keyframes pm-room-for-errors-cur {
   0%, 36% { transform: translate(14.4em, 17.6em); }
