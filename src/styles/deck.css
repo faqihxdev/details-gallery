@@ -118,8 +118,7 @@
   border-radius: inherit;
 }
 
-/* The bookmark button rides in a box the size of its card, which the deck moves with the
-   card (deck.ts), so the button stays on the ribbon while the card is raised or turned. */
+/* A card-sized target gives the bookmark the same centre of rotation as its ribbon. */
 .pm-mark-box {
   position: absolute;
   left: 0;

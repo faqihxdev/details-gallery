@@ -72,8 +72,6 @@ interface CardBody {
    *  of tilt restyles five leaves instead of the card and its animated miniature. */
   light: HTMLElement[];
   shadow: HTMLElement;
-  /** Carries the bookmark button over the card's ribbon, wherever the card is. */
-  box: HTMLElement | null;
   w: number;
   h: number;
   x: Spring;
@@ -107,7 +105,6 @@ interface CardBody {
   lastC: string;
   lastS: string;
   lastF: string;
-  lastB: string;
   lastO: number;
   drawn: Drawn;
   lastCrisp: boolean;
@@ -141,6 +138,8 @@ interface CardItem {
   index: number;
   slot: HTMLElement;
   hit: HTMLAnchorElement;
+  markBox: HTMLElement | null;
+  lastTarget: string;
   /** The bookmark button of the full deck, and the one inside the card on a phone. */
   mark: HTMLButtonElement | null;
   phoneMark: HTMLButtonElement | null;
@@ -227,13 +226,12 @@ export function mountDeck(): void {
 
   const bodies: CardBody[] = [];
 
-  function mkBody(el: HTMLElement, card: HTMLElement, shadow: HTMLElement, box: HTMLElement | null): CardBody {
+  function mkBody(el: HTMLElement, card: HTMLElement, shadow: HTMLElement): CardBody {
     const b: CardBody = {
       el,
       card,
       light: Array.from(card.querySelectorAll<HTMLElement>('.pm-foil-base, .pm-foil-tex, .pm-foil-glare, .pm-art-sheen, .pm-art-glint, .pm-lit')),
       shadow,
-      box,
       w: 0,
       h: 0,
       x: new Spring(0, 230, 25, 0.05),
@@ -266,7 +264,6 @@ export function mountDeck(): void {
       lastC: '',
       lastS: '',
       lastF: '',
-      lastB: '',
       lastO: -1,
       drawn: el.dataset.drawn as Drawn,
       lastCrisp: false,
@@ -336,9 +333,11 @@ export function mountDeck(): void {
       slot,
       hit,
       mark,
+      markBox: mark?.parentElement ?? null,
+      lastTarget: '',
       phoneMark: slot.querySelector<HTMLButtonElement>('.pm-mobile-mark'),
       marked: false,
-      body: mkBody(slot, card, shadow, mark?.parentElement ?? null),
+      body: mkBody(slot, card, shadow),
       vis: true,
       pose: null,
       k: index,
@@ -468,13 +467,6 @@ export function mountDeck(): void {
     if (c !== b.lastC) {
       b.card.style.transform = c;
       b.lastC = c;
-    }
-    if (b.box) {
-      const m = c ? `${t} translate3d(0,${(-L).toFixed(2)}px,0) scale(${(1 + P).toFixed(4)})` : t;
-      if (m !== b.lastB) {
-        b.box.style.transform = m;
-        b.lastB = m;
-      }
     }
 
     const sh = `${(L * 0.25).toFixed(1)},${(L * 0.95).toFixed(1)},${(1 + L * 0.003).toFixed(3)},${clamp(1 - L * 0.022, 0.4, 1).toFixed(2)}`;
@@ -775,7 +767,7 @@ export function mountDeck(): void {
       b.w = L.cw;
       b.h = L.ch;
       b.hold = false;
-      if (b.box) b.box.hidden = !p;
+      if (c.markBox) c.markBox.hidden = !p;
       if (!p) {
         c.hit.hidden = true;
         b.q = null;
@@ -799,7 +791,6 @@ export function mountDeck(): void {
       window.clearTimeout(c.zt);
       c.slot.style.zIndex = c === hovered ? '999' : String(k + 1);
       c.slot.style.setProperty('--i', String(k));
-      c.hit.style.transform = `translate(${Math.round(p.x - L.cw / 2)}px,${Math.round(p.y - L.ch / 2)}px) rotate(${p.r.toFixed(2)}deg)`;
       const T = { x: p.x, y: p.y, r: p.r, s: 1, o: 1 };
       // A card that is out of sight now and will be out of sight after is put straight in its
       // place. Moving it would cost the frames of the cards that can be seen.
@@ -1104,7 +1095,12 @@ export function mountDeck(): void {
       // The hit target goes where the card is going, so a parted card's neighbour does not
       // keep the place it slid out of.
       if (c.pose) {
-        c.hit.style.transform = `translate(${Math.round(c.pose.x + ox - L.cw / 2)}px,${Math.round(c.pose.y + oy - L.ch / 2)}px) rotate(${(c.pose.r + or).toFixed(2)}deg)`;
+        const target = `translate(${Math.round(c.pose.x + ox - L.cw / 2)}px,${Math.round(c.pose.y + oy - L.ch / 2)}px) rotate(${(c.pose.r + or).toFixed(2)}deg)`;
+        const ribbon = b.hover ? `${target} translate3d(0,${-b.lift.t}px,0) scale(${1 + b.pop.t})` : target;
+        if (ribbon === c.lastTarget) continue;
+        c.lastTarget = ribbon;
+        c.hit.style.transform = target;
+        if (c.markBox) c.markBox.style.transform = ribbon;
       }
     }
   }
