@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Put overscroll-behavior: contain on the element that scrolls inside every menu, drawer, popover and chat box over a page. Behind a modal, also stop the page scrolling, since the shade has nothing to scroll.',
   dontRule:
     'Let a scroll that reaches the end of an open menu or drawer move the page behind it, or cancel wheel and touchmove events in script to stop it.',
+  principles: [
+    {
+      slug: 'error-prevention',
+      how: 'A list gives no warning that it is about to end, so one turn of the wheel too many is a slip nobody can avoid, and here it costs nothing.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Tab goes through the months, and the list scrolls to keep the focused one in view. The arrow keys and Page Down scroll the list from there. At its end, in Without, they move the article. In With they stop, as they do in Chrome since version 144, which made contain cover the keyboard too.',

@@ -1,3 +1,5 @@
+import type { PrincipleSlug } from '@/docs/principles';
+
 export type CardCategory =
   | 'Navigation'
   | 'Feedback'
@@ -33,6 +35,12 @@ interface CardA11yNotes {
   motion?: string;
 }
 
+interface CardPrinciple {
+  slug: PrincipleSlug;
+  /** One sentence on how this card shows it, which the description does not say and no other card could. */
+  how: string;
+}
+
 export interface CardMeta {
   title: string;
   category: CardCategory;
@@ -48,6 +56,8 @@ export interface CardMeta {
   keywords: string[];
   doRule: string;
   dontRule: string;
+  /** The one or two principles it is an example of, or none when no principle truly explains it. */
+  principles: CardPrinciple[];
   a11y: CardA11yNotes;
   publishedAt: string;
   updatedAt: string;

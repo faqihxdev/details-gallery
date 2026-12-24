@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Prefetch a same-site page once the pointer or focus has rested on its link for about 65 ms, and at once on pointerdown. Use your framework’s hover prefetch, or speculation rules with eagerness “moderate”, before writing your own.',
   dontRule:
     'Wait for the click to start loading, fetch every link the pointer crosses, or prefetch when navigator.connection?.saveData is true. Never prefetch a URL that acts, such as sign out or add to cart: make it a POST button.',
+  principles: [
+    {
+      slug: 'occupied-time',
+      how: 'The load moves into the moment when the hand is still busy aiming and pressing, which nobody counts as waiting.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Tab moves through the menu and Enter opens a page. In With, focus that rests on a link for 65 ms starts its load, as the pointer does, so holding Tab to pass through the menu loads little or nothing.',

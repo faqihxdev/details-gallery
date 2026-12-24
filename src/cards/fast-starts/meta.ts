@@ -24,6 +24,12 @@ export const meta: CardMeta = {
     'Give whatever arrives or answers a press an ease-out that starts at full speed, such as cubic-bezier(0.22, 1, 0.36, 1). A panel opens in about 300 ms and closes in 200. Keep ease-in-out for things that move between two places on screen.',
   dontRule:
     'Use ease-in, or one ease-in-out for everything: the first moments then show almost nothing. Tailwind’s transition classes start slowly too unless you add ease-out. Don’t stretch the time to show off the curve.',
+  principles: [
+    {
+      slug: 'response-time-limits',
+      how: 'What has moved by the first tenth of a second decides whether the press felt answered, and that is the part of the curve that differs here.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Each Cart is a button: Enter or Space opens its cart and closes it again, at any moment. Escape closes it while focus is on the button, and focus stays there.',

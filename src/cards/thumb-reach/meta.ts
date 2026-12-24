@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Put a phone screen’s main action low, within the thumb’s easy reach: a bottom bar or a floating button near the bottom edge. Keep it reachable by either thumb, or mirror it when a person says which hand they use.',
   dontRule:
     'Put the action people press most in the top bar of a phone screen, where one hand can reach it only by shifting its grip.',
+  principles: [
+    {
+      slug: 'fitts-law',
+      how: 'The law counts only distance and size, and a top corner costs more than that: past the thumb’s reach, the hand has to change its grip before it can start to move.',
+    },
+  ],
   a11y: {
     keyboard: [
       'New is a button in each phone. Tab reaches it, and Enter or Space presses it and plays the thumb, as a click would.',

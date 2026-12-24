@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Close a dialog from its shade only when the press began on the shade and ended there: note the target of pointerdown and of pointerup, and on click close only if both were the shade itself.',
   dontRule:
     'Close on any click whose target is the shade. A drag that starts in the dialog and ends outside it sends that click too.',
+  principles: [
+    {
+      slug: 'error-prevention',
+      how: 'Overshooting is part of how a hand selects text, so the trap to take away is the shade that treats the overshoot as an answer.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Tab reaches Done in either dialog, and Escape closes it, so nobody depends on the shade to get out. Show code opens the dialog again and moves focus into it, and closing sends focus back to Show code.',

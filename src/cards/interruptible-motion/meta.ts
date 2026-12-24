@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Animate from the element’s current position and velocity toward the newest target, so input is accepted at any moment and the motion never restarts or jumps.',
   dontRule:
     'Block input until a transition finishes, or restart it from one end. Don’t reverse a fixed-duration tween by snapping its velocity to zero either, which shows as a hitch.',
+  principles: [
+    {
+      slug: 'fluid-interfaces',
+      how: 'Apple’s designers compare it to walking across a stage: when you remember something you left behind, you turn round where you are, as this panel does.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Each Toggle is a button: Space or Enter works at any moment, including while the panel is moving.',

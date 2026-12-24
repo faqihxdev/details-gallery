@@ -5,6 +5,7 @@ import { getCardTheme } from '@/cards/card-theme';
 import BackChip from '@/components/BackChip.astro';
 import SoundChip from '@/components/SoundChip.astro';
 import { BOOKMARK_PATH } from '@/lib/bookmarks';
+import { PRINCIPLES, principleId } from '@/docs/principles';
 import { AUTHOR } from '@/docs/site';
 import '@/styles/pair.css';
 import '@/styles/kit.css';
@@ -18,6 +19,12 @@ const card = getCard(slug);
 if (!card) {
   throw new Error(`"${slug}" is not in the deck. Place it in RANKING in src/cards/deck.ts.`);
 }
+
+const principles = card.principles.map(({ slug, how }) => ({
+  name: PRINCIPLES.find((principle) => principle.slug === slug)?.name,
+  href: `/docs#${principleId(slug)}`,
+  how,
+}));
 
 const cardTheme = getCardTheme(card);
 const { prev, next } = getAdjacentCards(card.slug);
@@ -183,24 +190,42 @@ const jsonLd = [
       <dd>{card.dontRule}</dd>
     </dl>
 
-    <div class="pm-notes-a11y">
+    {
+      principles.length > 0 && (
+        <div class="pm-notes-part">
+          <h2 class="pm-eyebrow">{principles.length > 1 ? 'Principles' : 'Principle'}</h2>
+          <div class="pm-notes-part-grid">
+            {principles.map(({ name, href, how }) => (
+              <div class="pm-notes-part-col">
+                <h3>
+                  <a href={href}>{name}</a>
+                </h3>
+                <p>{how}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )
+    }
+
+    <div class="pm-notes-part">
       <h2 class="pm-eyebrow">Accessibility</h2>
-      <div class="pm-notes-a11y-grid">
-        <div class="pm-notes-a11y-col">
+      <div class="pm-notes-part-grid">
+        <div class="pm-notes-part-col">
           <h3>Keyboard</h3>
           <ul>
             {card.a11y.keyboard.map((item) => <li>{item}</li>)}
           </ul>
         </div>
 
-        <div class="pm-notes-a11y-col">
+        <div class="pm-notes-part-col">
           <h3>Pointer and touch</h3>
           <ul>
             {card.a11y.pointerAndTouch.map((item) => <li>{item}</li>)}
           </ul>
         </div>
 
-        <div class="pm-notes-a11y-col">
+        <div class="pm-notes-part-col">
           <h3>Screen readers</h3>
           <ul>
             {card.a11y.screenReader.map((item) => <li>{item}</li>)}
@@ -209,7 +234,7 @@ const jsonLd = [
 
         {
           card.a11y.motion && (
-            <div class="pm-notes-a11y-col">
+            <div class="pm-notes-part-col">
               <h3>Motion</h3>
               <p>{card.a11y.motion}</p>
             </div>

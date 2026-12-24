@@ -22,6 +22,12 @@ export const meta: CardMeta = {
     'Carry out reversible actions at once and offer Undo for a few seconds. Pause the countdown while the bar is hovered or focused, and support the platform’s undo shortcut.',
   dontRule:
     'Put a dialog in front of every delete. Keep confirmation for actions that truly can’t be reversed, and say exactly what will be lost.',
+  principles: [
+    {
+      slug: 'easy-reversal',
+      how: 'A dialog asks before anyone has seen the result, and Undo waits until they have, which is when a mistake shows.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Ctrl+Z or ⌘Z restores the most recent deletion while the Undo bar is showing.',

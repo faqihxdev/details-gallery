@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Leave the submit button enabled. When it is pressed with something missing, list each problem at the top as a link to its field, move focus to that list, and show the same message beside each field until it is fixed.',
   dontRule:
     'Grey out the submit button until every field is valid. It cannot say what is missing, its faint label is hard to read, and Tab skips straight past it.',
+  principles: [
+    {
+      slug: 'error-recovery',
+      how: 'A grey button knows that something is missing and keeps it to itself, while the list names the field and takes you there.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Tab skips the Without button while it is disabled, and Enter in its email field does nothing; both count as presses that did nothing. The With button is always in the Tab order.',

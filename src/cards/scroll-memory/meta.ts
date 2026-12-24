@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Put the list back at the offset it had, mark the row that was opened for a moment, and return focus to it.',
   dontRule:
     'Rebuild the list from the top on every return, or restore the offset before the rows it points to have loaded.',
+  principles: [
+    {
+      slug: 'restored-state',
+      how: 'The row you opened is where you were in the list, so a list that comes back at its top is not the one you left.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Each list is one tab stop: Up and Down Arrow move between rows, Home and End jump to the ends, and Enter or Space opens the focused row.',

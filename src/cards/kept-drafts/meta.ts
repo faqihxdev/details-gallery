@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Save what is typed on the device as it is typed, one draft for each thread or record. Put it back with the caret at the end when the person returns, and delete it once the message is sent.',
   dontRule:
     'Keep unsent text only in the page, so a reload, Back or a switch to another thread throws it away, or keep a draft after its message has been sent.',
+  principles: [
+    {
+      slug: 'restored-state',
+      how: 'Half a reply is as much a part of the thread you left as its messages are, so it should be there when you come back.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Each card’s threads are a tab list: Left and Right Arrow switch thread, and Home and End jump to the first and last. Tab moves on to the reply field and Send.',

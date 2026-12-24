@@ -22,6 +22,12 @@ export const meta: CardMeta = {
     'Extend the clickable area of small controls to at least 44 by 44 px with padding or a pseudo-element, and space neighbours so their areas don’t overlap.',
   dontRule:
     'Make the hit area the size of the glyph. Don’t enlarge the icon to compensate either, which only adds visual weight.',
+  principles: [
+    {
+      slug: 'fitts-law',
+      how: 'Size is the half of the law a toolbar can change for free: the eye still gets a 16 px icon, and the hand gets a target almost three times as wide.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Every icon is a real button: Tab reaches it, and Space or Enter toggles it.',

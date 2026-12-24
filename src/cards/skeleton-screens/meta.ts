@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Reserve the final size of each element while it loads, and match the placeholder’s shapes to the real content. Fade the content in without moving anything.',
   dontRule:
     'Swap a region for a small spinner and let the layout collapse around it. Don’t show a skeleton that doesn’t match what arrives either, which shifts the layout anyway.',
+  principles: [
+    {
+      slug: 'visual-stability',
+      how: 'The page jumps because it does not know how tall the content will be, and the skeleton settles that before any of it has loaded.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Load time is a native range input: arrow keys move it one 200 ms step at a time, and Home and End jump to the limits.',

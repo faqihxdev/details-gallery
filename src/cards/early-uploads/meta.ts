@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Start the upload when the file is picked, dropped or pasted. Show progress, Remove and Try again on the file. At Post, send only the uploaded file’s id, or say you are waiting for the rest and post when it lands.',
   dontRule:
     'Leave strays: Remove must abort the request and delete the server’s copy, and a scheduled job must clear files never posted. Don’t send early when the file is private, such as an ID, or when navigator.connection?.saveData is true.',
+  principles: [
+    {
+      slug: 'occupied-time',
+      how: 'The upload takes just as long in both cards, but in With most of it passes while there is a caption to write.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Everything is a button or a text box, in reading order. Adding the video moves focus to the caption, removing it moves focus back to Add a video, and Try again moves focus to the caption, or to Post when the post is already waiting.',

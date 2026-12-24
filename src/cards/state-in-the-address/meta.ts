@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Write filters, sort and tab to the query string with URLSearchParams, leaving out defaults: history.replaceState for small changes, once typing or dragging pauses, and pushState where Back should undo one. On load and popstate, read the view back, taking unknown values as defaults.',
   dontRule:
     'Keep filters, sort or tab only in component state, so Reload and a shared link open the default view, or put private data such as names, emails or tokens in the address.',
+  principles: [
+    {
+      slug: 'restored-state',
+      how: 'Reload is leaving and coming back in one press, and a shared link is the same return made by someone else.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Tab goes through the two browsers’ names, Reload, the three levels and the sort. Enter or Space presses a button, and the arrow keys change the sort.',

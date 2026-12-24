@@ -7,7 +7,7 @@ export const meta: CardMeta = {
   colour: '#9c2f7a',
   cardSummary: 'A spinner waits a moment before it appears, and once it appears it stays long enough to be seen.',
   description:
-    'A spinner that appears the moment a load starts flashes on screen for a split second when the load is quick, and a flicker makes a fast app feel unsure of itself. Nielsen’s response-time limits put about 0.1 s as instant and about 1 s as the edge of an unbroken train of thought, and NN/g finds a looped animation on a wait under a second distracting, because people cannot tell what flashed. So leave the old content in place for the first few hundred milliseconds, and show a spinner only if the load is still going. Once it is up, keep it up for a minimum time, so it never blinks on and off.',
+    'A spinner that appears the moment a load starts flashes on screen for a split second when the load is quick, and a flicker makes a fast app feel unsure of itself. NN/g finds a looped animation on a wait under a second distracting, because people cannot tell what flashed. So leave the old content in place for the first few hundred milliseconds, and show a spinner only if the load is still going. Once it is up, keep it up for a minimum time, so it never blinks on and off.',
   seoDescription:
     'Refresh a team list with a spinner that shows at once, then with one that waits 400 ms and stays 600 ms. Pick load times from 150 ms to 3 s and count flashes.',
   keywords: [
@@ -24,6 +24,16 @@ export const meta: CardMeta = {
     'Wait a few hundred milliseconds before showing a spinner, and keep the old content on screen meanwhile. Once the spinner is shown, keep it up for a minimum time, even if the data arrives sooner.',
   dontRule:
     'Swap the content for a spinner the instant a load starts and take it away the instant the data lands. On a quick load that is a flash, not feedback.',
+  principles: [
+    {
+      slug: 'response-time-limits',
+      how: 'A load of a few hundred milliseconds is noticed but does not break a train of thought, so the old list can cover it with nothing added.',
+    },
+    {
+      slug: 'feedback',
+      how: 'A flash too short to read is the poor kind of feedback: it asks for a glance and has nothing to tell.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Each card’s Refresh and the tray’s Load both are ordinary buttons. While a load runs they are marked aria-disabled and ignore presses, so they keep focus from start to finish.',

@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Close an untouched dialog at once on Escape, a click outside or Cancel. Once its fields differ from how they opened, ask before throwing them away, with Keep editing as the default answer and the caret back where it was.',
   dontRule:
     'Let Escape or a stray click on the shade close a dialog that holds typed work, or ask “Are you sure?” even when nothing was typed.',
+  principles: [
+    {
+      slug: 'error-prevention',
+      how: 'It asks only when there is something to lose, so the question stays rare enough to be read.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Tab to Add comment and press Enter. Focus goes to the comment field, Tab and Shift+Tab stay inside the dialog, and Ctrl+Enter, or Cmd+Enter on a Mac, posts.',

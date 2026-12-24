@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'When a sort, filter or new data reorders a list, key rows by id and move each from its old place to its new one with transform (FLIP), about 300 ms, ease-in-out, all together, and a little quicker when sorts follow each other. Fade rows that enter or leave. If pressed again midway, start from where the rows are on screen.',
   dontRule:
     'Swap in the new order in one frame, key rows by index, or stagger a long list. Don’t let a list reorder itself under someone’s pointer: hold the order until they leave, or offer a button.',
+  principles: [
+    {
+      slug: 'object-constancy',
+      how: 'Rows of one shape give the eye little to hold on to except where each one is, and the slide never lets go of that.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Today, Week and Month are buttons in each list, and focus stays on the one pressed. They work while the rows are still moving.',

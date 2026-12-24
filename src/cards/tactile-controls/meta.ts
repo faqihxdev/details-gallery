@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'On pointerdown, not click, scale a layer inside the control to about 0.97 in 60 ms, so its hit area stays still, then spring back on release. Lean on hover inside @media (hover: hover), pop in what turns on, and make quick repeats smaller and faster.',
   dontRule:
     'Change state on click with no sign before it. Don’t replay the full bounce on every press of a control people use again and again, or make them wait for it to finish.',
+  principles: [
+    {
+      slug: 'response-time-limits',
+      how: 'A press state waits for no server, so it can always arrive inside the tenth of a second in which a movement still feels like your own.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Tab moves through Like, the checkbox, the switch and Next step in each window. Space presses all four, and Enter presses the two buttons. A key press sinks and springs like a click.',

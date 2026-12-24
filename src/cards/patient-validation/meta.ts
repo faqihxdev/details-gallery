@@ -22,6 +22,12 @@ export const meta: CardMeta = {
     'Check a field when the person leaves it or presses Enter. Once it has an error, check on every keystroke so that the error goes the moment it is fixed.',
   dontRule:
     'Show an error while someone is still typing their first attempt, or keep one on screen after the value has become valid.',
+  principles: [
+    {
+      slug: 'feedback',
+      how: 'An error after the first letter is the poor kind of feedback: it is true, it is early, and nobody can use it.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Tab or Shift+Tab out of the With field checks it, and Enter checks it without moving focus. The Without field checks on every key.',

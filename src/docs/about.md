@@ -9,7 +9,7 @@ A card page shows the same small interface twice, side by side.
 
 Use both and feel the difference. A good detail usually goes unnoticed until it is missing, so the Without card is where you find out what it does.
 
-Settings that change both cards, such as slowing the motion down, sit in the **tray** under the pair. **Notes** give the rule, what to do and not to do, and how the detail works with a keyboard, a screen reader and touch.
+Settings that change both cards, such as slowing the motion down, sit in the **tray** under the pair. **Notes** give the rule, what to do and not to do, the [design principles](/docs#principles) behind it, and how the detail works with a keyboard, a screen reader and touch.
 
 ## The deck
 

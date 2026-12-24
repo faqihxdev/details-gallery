@@ -24,6 +24,12 @@ export const meta: CardMeta = {
     'Give every status, alert and chart series a cue besides its colour: a shape or icon that differs, and a word where there is room. Name chart lines where they end rather than in a legend.',
   dontRule:
     'Tell states or series apart by colour alone, such as red and green dots, rows tinted by status, or a legend of coloured swatches.',
+  principles: [
+    {
+      slug: 'solve-for-one',
+      how: 'The check and the word Up are there for someone who cannot tell the dots apart, and they also hold on a screen in the sun and on a page printed in grey.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Tab moves through the five checkboxes, then Restart, in each window. Space ticks a box, and Enter restarts what is ticked, from Restart or from a box.',
