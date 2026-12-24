@@ -38,8 +38,14 @@ const TYPED = 'input:not([type="checkbox"], [type="radio"], [type="range"], [typ
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const chain = (el: Element | null): Element[] => (el ? [el, ...chain(el.parentElement)] : []);
 
-/** Scripted events never match :hover, :active or :focus-visible, so those rules also answer to these attributes. */
+/** Scripted events never match :hover, :active or :focus-visible, so those selectors also answer to these attributes. */
 const STATES = { hover: 'data-hand-over', active: 'data-hand-down', 'focus-visible': 'data-hand-focus' } as const;
+
+const taught = (selector: string) =>
+  selector.replace(
+    /:(hover|active|focus-visible)(?![\w-])/g,
+    (pseudo, name: keyof typeof STATES) => `:is(${pseudo}, [${STATES[name]}])`,
+  );
 
 function* rulesIn(list: CSSRuleList): Generator<CSSRule> {
   for (const rule of list) {
@@ -61,11 +67,8 @@ function* allRules(): Generator<CSSRule> {
 function teachStyles(): void {
   for (const rule of allRules()) {
     if (!(rule instanceof CSSStyleRule) || rule.selectorText.includes('data-hand-')) continue;
-    const taught = rule.selectorText.replace(
-      /:(hover|active|focus-visible)(?![\w-])/g,
-      (pseudo, name: keyof typeof STATES) => `:is(${pseudo}, [${STATES[name]}])`,
-    );
-    if (taught !== rule.selectorText) rule.selectorText = taught;
+    const selector = taught(rule.selectorText);
+    if (selector !== rule.selectorText) rule.selectorText = selector;
   }
 }
 
@@ -95,6 +98,8 @@ export class Hand {
   #over: Element | null = null;
   #pressed: Element | null = null;
   #held: Element | null = null;
+  /** Whether a key was the last thing used, which is when focus shows its ring. */
+  #keyed = false;
   #fields = new Map<HTMLElement, string>();
   #undo: (() => void)[] = [];
 
@@ -107,6 +112,8 @@ export class Hand {
     teachStyles();
     if (!this.touch && noHover) this.#undo.push(lendHover());
     this.#lendCapture();
+    this.#lendStates();
+    this.#followFocus();
   }
 
   // ---------- For the player ----------
@@ -448,6 +455,7 @@ export class Hand {
   }
 
   #mouseDown(target: Element): void {
+    this.#keyed = false;
     if (target.closest(':disabled')) return;
     if (this.#mouse('mousedown', target, { buttons: 1, detail: 1 })) this.#focusFrom(target);
   }
@@ -488,7 +496,38 @@ export class Hand {
     this.#undo.push(() => Object.assign(own, { setPointerCapture, releasePointerCapture, hasPointerCapture }));
   }
 
+  /** A card that asks an element whether it is hovered, or focused by a key, hears about the hand too. */
+  #lendStates(): void {
+    const own = Element.prototype;
+    const { matches } = own;
+    Object.assign(own, {
+      matches(this: Element, selector: string) {
+        return matches.call(this, taught(selector));
+      },
+    });
+    this.#undo.push(() => Object.assign(own, { matches }));
+  }
+
   // ---------- Focus and keys ----------
+
+  /** Hears of focus before the card does, whether the hand or the card moved it. */
+  #followFocus(): void {
+    const follow = ({ target }: FocusEvent) => {
+      if (!(target instanceof HTMLElement)) return;
+      this.#hush(target);
+      this.#mark('focus-visible', null);
+      if (this.#keyed) target.setAttribute(STATES['focus-visible'], '');
+    };
+    document.addEventListener('focus', follow, true);
+    this.#undo.push(() => document.removeEventListener('focus', follow, true));
+  }
+
+  /** The hand types, so a phone's own keyboard stays down. */
+  #hush(el: HTMLElement): void {
+    if (!el.matches(TYPED) || this.#fields.has(el)) return;
+    this.#fields.set(el, el.inputMode);
+    el.inputMode = 'none';
+  }
 
   #focused(): Element {
     return document.activeElement ?? document.body;
@@ -503,11 +542,7 @@ export class Hand {
 
   #focus(el: HTMLElement): void {
     if (document.activeElement === el) return;
-    if (el.matches(TYPED) && !this.#fields.has(el)) {
-      // The hand types, so a phone's own keyboard stays down.
-      this.#fields.set(el, el.inputMode);
-      el.inputMode = 'none';
-    }
+    this.#hush(el);
     el.focus({ preventScroll: true });
     if (el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && el.selectionEnd !== null)) {
       el.setSelectionRange(el.value.length, el.value.length);
@@ -515,6 +550,7 @@ export class Hand {
   }
 
   #keyEvent(type: string, el: Element, key: string, init: KeyboardEventInit = {}): boolean {
+    this.#keyed = true;
     const code = /^[a-z]$/i.test(key) ? `Key${key.toUpperCase()}` : key === ' ' ? 'Space' : key;
     return el.dispatchEvent(new KeyboardEvent(type, { bubbles: true, cancelable: true, composed: true, key, code, ...init }));
   }
@@ -541,10 +577,7 @@ export class Hand {
     if (key === 'Tab') {
       const stops = [...this.root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((one) => one.tabIndex >= 0 && one.checkVisibility());
       const next = stops[stops.indexOf(el as HTMLElement) + (shiftKey ? -1 : 1)];
-      if (!next) return;
-      this.#focus(next);
-      this.#mark('focus-visible', null);
-      next.setAttribute(STATES['focus-visible'], '');
+      if (next) this.#focus(next);
     } else if (key === 'Backspace') {
       this.#edit(el, 'deleteContentBackward', '');
     } else if (key === 'Enter' && el instanceof HTMLElement) {
