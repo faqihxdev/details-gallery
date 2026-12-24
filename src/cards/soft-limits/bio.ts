@@ -2,10 +2,6 @@ export type Mode = 'cut' | 'keep';
 
 export const LIMIT = 100;
 
-/** What Paste for me pastes: 132 characters, so a hard limit cuts it mid-word. */
-export const SAMPLE =
-  'Map maker in Leeds. I draw walking routes, teach lettering on Tuesday nights, and reply to every email that starts with a kind word.';
-
 /** How long typing has to pause before the count is read out, as in the GOV.UK character count. */
 export const SAY_MS = 1000;
 
@@ -28,16 +24,6 @@ export function splitAt(text: string, n: number): [string, string] {
     seen += 1;
   }
   return [text.slice(0, units), text.slice(units)];
-}
-
-/** What a field with maxlength keeps of a paste: code points, up to its limit in string units, so Chrome can split an emoji made of several. */
-export function fitUnits(text: string, units: number): string {
-  let kept = 0;
-  for (const point of text) {
-    if (kept + point.length > units) break;
-    kept += point.length;
-  }
-  return text.slice(0, kept);
 }
 
 export const characters = (n: number): string => `${n} ${n === 1 ? 'character' : 'characters'}`;

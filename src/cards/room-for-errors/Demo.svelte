@@ -1,108 +1,46 @@
 <script lang="ts">
-  import { onDestroy, tick } from 'svelte';
+  import { onDestroy } from 'svelte';
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
   import PasswordForm from './PasswordForm.svelte';
-  import { PACE, SAMPLE } from './password';
+  import { play } from './demo';
 
   let showRoom = $state(true);
-  let pairEl: HTMLDivElement | undefined = $state();
-  let pushForm: PasswordForm | undefined = $state();
-  let keepForm: PasswordForm | undefined = $state();
-  let runStatus = $state('');
+  let run = $state(0);
+  let trayNote = $state('');
+  let noteTimer = 0;
 
-  let timer = 0;
-  let running = false;
-
-  function both(run: (form: PasswordForm) => void) {
-    if (pushForm) run(pushForm);
-    if (keepForm) run(keepForm);
+  function reset() {
+    run += 1;
+    trayNote = 'Both forms cleared.';
+    clearTimeout(noteTimer);
+    noteTimer = window.setTimeout(() => (trayNote = ''), 2000);
   }
 
-  function halt() {
-    clearTimeout(timer);
-    running = false;
-  }
-
-  function handOver() {
-    if (!running) return;
-    halt();
-    both((f) => f.letGo());
-  }
-
-  function bringPairIntoView() {
-    if (!pairEl) return;
-    const box = pairEl.getBoundingClientRect();
-    if (box.top >= 0 && box.bottom <= window.innerHeight) return;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    pairEl.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
-  }
-
-  function play() {
-    halt();
-    both((f) => f.clear());
-    const active = document.activeElement;
-    if (active instanceof HTMLElement && pairEl?.contains(active)) active.blur();
-    bringPairIntoView();
-
-    const steps: { wait: number; run: (form: PasswordForm) => void }[] = [];
-    for (const char of SAMPLE) steps.push({ wait: PACE.key, run: (f) => f.typeChar(char) });
-    steps[0].wait = PACE.start;
-    steps.push({ wait: PACE.aim, run: (f) => f.pressSave() });
-    steps.push({ wait: PACE.hold, run: (f) => f.releaseSave() });
-
-    let index = 0;
-    running = true;
-    runStatus = '';
-    void tick().then(() => (runStatus = `Typing ${SAMPLE} into both forms, then clicking Save.`));
-
-    const next = () => {
-      const step = steps[index++];
-      if (!step) {
-        running = false;
-        return;
-      }
-      timer = window.setTimeout(() => {
-        both(step.run);
-        next();
-      }, step.wait);
-    };
-    next();
-  }
-
-  function clearBoth() {
-    halt();
-    both((f) => f.clear());
-    runStatus = '';
-    void tick().then(() => (runStatus = 'Both forms cleared.'));
-  }
-
-  onDestroy(() => clearTimeout(timer));
+  onDestroy(() => clearTimeout(noteTimer));
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair" bind:this={pairEl}>
+  <div class="pm-pair">
     <PairCard side="without">
-      <PasswordForm mode="push" ontakeover={handOver} bind:this={pushForm} />
+      {#key run}
+        <PasswordForm mode="push" />
+      {/key}
     </PairCard>
     <PairCard side="with" toggle="Show the room" bind:on={showRoom}>
-      <PasswordForm mode="reserve" showState={showRoom} ontakeover={handOver} bind:this={keepForm} />
+      {#key run}
+        <PasswordForm mode="reserve" showState={showRoom} />
+      {/key}
     </PairCard>
   </div>
 
-  <div class="pm-tray pm-panel" role="group" aria-label="Both forms">
-    <button type="button" class="pm-chip" onclick={play}>Type and click Save</button>
-    <button type="button" class="pm-chip" onclick={clearBoth}>
+  <Tray {play} label="Both forms">
+    <button type="button" class="pm-chip" onclick={reset}>
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.6v2.8h-2.8" />
       </svg>
       Clear both
     </button>
-    <p class="vh" role="status">{runStatus}</p>
-  </div>
+    <p class="vh" role="status">{trayNote}</p>
+  </Tray>
 </div>
-
-<style>
-  .pm-pair {
-    scroll-margin-top: var(--s-3);
-  }
-</style>

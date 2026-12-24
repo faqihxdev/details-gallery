@@ -10,8 +10,6 @@ export const FIELDS: FieldId[] = ['email', 'terms'];
 
 export const LABEL: Record<FieldId, string> = { email: 'Email address', terms: 'Terms' };
 
-export const SAMPLE_EMAIL = 'ada@example.com';
-
 const isEmail = (value: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
 
 /** What is wrong with a field, worded the same in the summary and beside the field. */

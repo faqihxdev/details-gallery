@@ -1,131 +1,46 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
   import EmailField from './EmailField.svelte';
-  import { PACE, RUNS, SAMPLE, type RunId } from './email';
-
-  type Action = { wait: number; run: (field: EmailField) => void };
+  import { play } from './demo';
 
   let showTiming = $state(true);
-  let pairEl: HTMLDivElement | undefined = $state();
-  let eagerField: EmailField | undefined = $state();
-  let patientField: EmailField | undefined = $state();
-  let runStatus = $state('');
+  let run = $state(0);
+  let trayNote = $state('');
+  let noteTimer = 0;
 
-  let timer = 0;
-  let running = false;
-
-  function both(run: (field: EmailField) => void) {
-    if (eagerField) run(eagerField);
-    if (patientField) run(patientField);
+  function reset() {
+    run += 1;
+    trayNote = 'Both fields cleared.';
+    clearTimeout(noteTimer);
+    noteTimer = window.setTimeout(() => (trayNote = ''), 2000);
   }
 
-  function actionsOf(id: RunId): Action[] {
-    const actions: Action[] = [];
-    for (const step of RUNS[id]) {
-      if (step.act === 'type') {
-        for (const char of step.text) actions.push({ wait: PACE.key, run: (f) => f.typeChar(char) });
-      } else if (step.act === 'leave') {
-        actions.push({ wait: PACE.leave, run: (f) => f.leave() });
-      } else {
-        actions.push({ wait: PACE.return, run: (f) => f.arrive() });
-      }
-    }
-    actions[0].wait = PACE.start;
-    return actions;
-  }
-
-  function halt() {
-    clearTimeout(timer);
-    running = false;
-  }
-
-  function handOver() {
-    if (!running) return;
-    halt();
-    both((f) => f.release());
-  }
-
-  function bringPairIntoView() {
-    if (!pairEl) return;
-    const box = pairEl.getBoundingClientRect();
-    if (box.top >= 0 && box.bottom <= window.innerHeight) return;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    pairEl.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
-  }
-
-  function play(id: RunId) {
-    halt();
-    both((f) => f.clear());
-    const active = document.activeElement;
-    if (active instanceof HTMLInputElement && active.type === 'email' && pairEl?.contains(active)) active.blur();
-    bringPairIntoView();
-
-    const actions = actionsOf(id);
-    let index = 0;
-    running = true;
-    runStatus = `Typing ${SAMPLE} into both fields.`;
-
-    const next = () => {
-      const action = actions[index++];
-      if (!action) {
-        running = false;
-        runStatus = 'Typed into both fields, and both were left.';
-        return;
-      }
-      timer = window.setTimeout(() => {
-        both(action.run);
-        next();
-      }, action.wait);
-    };
-    next();
-  }
-
-  function clearBoth() {
-    halt();
-    both((f) => f.clear());
-    runStatus = 'Both fields cleared.';
-  }
-
-  onDestroy(() => clearTimeout(timer));
+  onDestroy(() => clearTimeout(noteTimer));
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair" bind:this={pairEl}>
+  <div class="pm-pair">
     <PairCard side="without">
-      <EmailField mode="eager" ontakeover={handOver} bind:this={eagerField} />
+      {#key run}
+        <EmailField mode="eager" />
+      {/key}
     </PairCard>
     <PairCard side="with" toggle="Show timing" bind:on={showTiming}>
-      <EmailField mode="patient" showState={showTiming} ontakeover={handOver} bind:this={patientField} />
+      {#key run}
+        <EmailField mode="patient" showState={showTiming} />
+      {/key}
     </PairCard>
   </div>
 
-  <div class="pm-tray pm-panel">
-    <p class="pm-tray-label" id="pv-runs-label">Type it for me</p>
-    <ul class="pm-tray-list" aria-labelledby="pv-runs-label">
-      <li>
-        <button type="button" class="pm-chip" aria-label="Type it for me in one go" onclick={() => play('once')}>
-          In one go
-        </button>
-      </li>
-      <li>
-        <button type="button" class="pm-chip" aria-label="Type it for me in two goes" onclick={() => play('twice')}>
-          In two goes
-        </button>
-      </li>
-    </ul>
-    <button type="button" class="pm-chip" onclick={clearBoth}>
+  <Tray {play} label="Both fields">
+    <button type="button" class="pm-chip" onclick={reset}>
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.6v2.8h-2.8" />
       </svg>
       Clear both
     </button>
-    <p class="vh" role="status">{runStatus}</p>
-  </div>
+    <p class="vh" role="status">{trayNote}</p>
+  </Tray>
 </div>
-
-<style>
-  .pm-pair {
-    scroll-margin-top: var(--s-3);
-  }
-</style>

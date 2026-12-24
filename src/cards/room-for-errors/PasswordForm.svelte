@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tick } from 'svelte';
+  import { onDestroy, tick } from 'svelte';
   import { playTactile } from '../../lib/tactile-audio';
   import { RULES, isStrong } from './password';
 
@@ -7,8 +7,6 @@
     /** `push`: the message takes its room when it appears. `reserve`: the room is kept from the start. */
     mode: 'push' | 'reserve';
     showState?: boolean;
-    /** Called when the visitor steps in while the tray is driving the form. */
-    ontakeover?: () => void;
   }
 
   type How = 'pointer' | 'keyboard';
@@ -33,7 +31,7 @@
     on: boolean | null;
   }
 
-  let { mode, showState = false, ontakeover }: Props = $props();
+  let { mode, showState = false }: Props = $props();
 
   const steady = $derived(mode === 'reserve');
   const prefix = $derived(`ssb-${mode}`);
@@ -48,7 +46,6 @@
   let presses = $state(0);
   let lost = $state(0);
   let marks = $state<Marks | null>(null);
-  let driven = $state(false);
   let said = $state('');
   let statusText = $state('');
 
@@ -114,7 +111,7 @@
   }
 
   /** What a form that checks on leaving does when the field loses focus. */
-  function leave() {
+  function onBlur() {
     if (value === '' || shown === !isStrong(value)) return;
     shown = !isStrong(value);
     if (shown) said = `Password needs ${missing.join(' and ')}.`;
@@ -129,14 +126,6 @@
     }
   }
 
-  function onFocus() {
-    if (driven) ontakeover?.();
-  }
-
-  function onBlur() {
-    if (!driven) leave();
-  }
-
   function press(id: number, at: Point) {
     if (!saveEl) return;
     const was = rect(saveEl);
@@ -149,20 +138,18 @@
     marks = { from: at, to: null, was, moved: 0, on: null };
   }
 
-  /** Settles a press: `on` is whether the click went to Save. Without `on`, it is worked out from where Save is now. */
-  function release(at: Point, on?: boolean): boolean {
+  /** Settles a press: `on` is whether the click went to Save. */
+  function release(at: Point, on: boolean) {
     clearTimeout(noClickTimer);
-    if (!down || !saveEl || !marks) return false;
-    const now = rect(saveEl);
-    on ??= at.x >= now.x && at.x <= now.x + now.w && at.y >= now.y && at.y <= now.y + now.h;
-    const moved = Math.round(now.y - down.top);
+    if (!down || !saveEl || !marks) return;
+    const moved = Math.round(rect(saveEl).y - down.top);
     marks = { ...marks, to: at, moved, on };
     lastMoved = moved;
     down = null;
     lifted = null;
     if (on) {
       pointerClick = true;
-      return true;
+      return;
     }
     if (moved !== 0) {
       lost += 1;
@@ -172,7 +159,6 @@
       outcome = { kind: 'off' };
     }
     say(hint?.text ?? '');
-    return false;
   }
 
   /** A right or middle button opens a menu or scrolls; neither presses Save. */
@@ -180,7 +166,6 @@
 
   function onSavePointerDown(e: PointerEvent) {
     if (!e.isPrimary || otherButton(e)) return;
-    if (driven) ontakeover?.();
     press(e.pointerId, stagePoint(e.clientX, e.clientY));
   }
 
@@ -219,7 +204,7 @@
     outcome = strong ? { kind: 'saved', how } : { kind: 'checked', how, moved, before };
     if (stageEl) playTactile(stageEl, strong ? 'select' : 'miss', strong ? 1 : 0.5);
     say(strong ? (hint?.text ?? 'Saved.') : `Not saved: password needs ${missing.join(' and ')}.`);
-    if (!strong && !driven) inputEl?.focus();
+    if (!strong) inputEl?.focus();
   }
 
   function onSubmit(e: SubmitEvent) {
@@ -230,55 +215,7 @@
     settle(how);
   }
 
-  export function typeChar(char: string) {
-    driven = true;
-    value += char;
-    onInput();
-  }
-
-  /** Presses the middle of Save, which takes focus from the field as a real press does. */
-  export function pressSave() {
-    if (!saveEl) return;
-    driven = true;
-    const box = rect(saveEl);
-    press(-1, { x: box.x + box.w / 2, y: box.y + box.h / 2 });
-    leave();
-  }
-
-  /** Lets go where the press began, and clicks Save only if it is still under that point. */
-  export function releaseSave() {
-    if (!down) return;
-    const landed = release(down.at);
-    if (landed) {
-      pointerClick = false;
-      settle('pointer');
-    }
-    driven = false;
-  }
-
-  /** Ends a run part way, leaving whatever the visitor does next to the visitor. */
-  export function letGo() {
-    driven = false;
-    if (down?.id === -1) {
-      down = null;
-      marks = null;
-    }
-  }
-
-  export function clear() {
-    clearTimeout(noClickTimer);
-    lifted = null;
-    driven = false;
-    value = '';
-    shown = false;
-    outcome = null;
-    presses = 0;
-    lost = 0;
-    marks = null;
-    down = null;
-    said = '';
-    statusText = '';
-  }
+  onDestroy(() => clearTimeout(noClickTimer));
 </script>
 
 <svelte:window onpointerup={onWindowPointerUp} onclick={onWindowClick} onpointercancel={onWindowPointerCancel} />
@@ -289,7 +226,6 @@
       <label class="ui-label" for={`${prefix}-field`}>New password</label>
       <input
         class="ui-field ssb-field"
-        class:is-driven={driven}
         id={`${prefix}-field`}
         type="password"
         autocomplete="off"
@@ -301,7 +237,6 @@
         bind:this={inputEl}
         bind:value
         oninput={onInput}
-        onfocus={onFocus}
         onblur={onBlur}
       />
       <div
@@ -332,7 +267,6 @@
         class="ui-btn ui-btn-primary ssb-save"
         bind:this={saveEl}
         onpointerdown={onSavePointerDown}
-        onfocus={onFocus}
       >
         Save password
       </button>
@@ -412,18 +346,6 @@
 
   .ssb-field {
     margin-top: var(--s-2);
-  }
-
-  .ssb-field.is-driven {
-    box-shadow:
-      inset 0 0 0 2px var(--ui-accent),
-      0 0 0 4px var(--ui-accent-soft);
-  }
-
-  .ssb-field.is-driven[aria-invalid='true'] {
-    outline: 2px solid var(--ui-accent);
-    outline-offset: 3px;
-    box-shadow: inset 0 0 0 2px var(--ui-error);
   }
 
   .ssb-message {

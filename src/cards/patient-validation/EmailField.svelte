@@ -5,8 +5,6 @@
   interface Props {
     mode: 'eager' | 'patient';
     showState?: boolean;
-    /** Called when the visitor steps into the field while the tray is typing into it. */
-    ontakeover?: () => void;
   }
 
   type Status = 'quiet' | 'error' | 'ok';
@@ -20,7 +18,7 @@
     fixed: 'Cleared as soon as fixed',
   };
 
-  let { mode, showState = false, ontakeover }: Props = $props();
+  let { mode, showState = false }: Props = $props();
 
   let inputEl: HTMLInputElement | undefined = $state();
   let value = $state('');
@@ -28,7 +26,6 @@
   let activity = $state<Activity>('waiting');
   let keys = $state(0);
   let flagged = $state(0);
-  let driven = $state(false);
   let said = $state('');
 
   const patient = $derived(mode === 'patient');
@@ -85,7 +82,7 @@
     }
   }
 
-  function onArrive() {
+  function onFocus() {
     if (patient) activity = status === 'error' ? 'fixing' : 'waiting';
   }
 
@@ -100,51 +97,9 @@
     activity = how;
   }
 
-  function onFocus() {
-    if (driven) ontakeover?.();
-    onArrive();
-  }
-
-  function onBlur() {
-    if (!driven) settle('left');
-  }
-
   function onSubmit(e: SubmitEvent) {
     e.preventDefault();
     settle('entered');
-  }
-
-  export function typeChar(char: string) {
-    driven = true;
-    value += char;
-    onType();
-  }
-
-  export function arrive() {
-    driven = true;
-    onArrive();
-  }
-
-  export function leave() {
-    driven = false;
-    settle('left');
-  }
-
-  /** Ends a run part way: a field the visitor is not in counts as left. */
-  export function release() {
-    if (!driven) return;
-    driven = false;
-    if (document.activeElement !== inputEl) settle('left');
-  }
-
-  export function clear() {
-    driven = false;
-    value = '';
-    status = 'quiet';
-    activity = 'waiting';
-    keys = 0;
-    flagged = 0;
-    said = '';
   }
 </script>
 
@@ -152,7 +107,6 @@
   <label class="ui-label" for={fieldId}>Email address</label>
   <input
     class="ui-field field"
-    class:is-driven={driven}
     id={fieldId}
     type="email"
     inputmode="email"
@@ -166,7 +120,7 @@
     bind:value
     oninput={onType}
     onfocus={onFocus}
-    onblur={onBlur}
+    onblur={() => settle('left')}
   />
   <p class="ui-help message" class:is-error={status === 'error'} class:is-ok={status === 'ok'} id={messageId}>
     {#if status === 'error'}
@@ -207,8 +161,7 @@
   {#if hint.text}
     {hint.text}
   {:else}
-    <span class="ui-hint-pointer">Type an email address, slowly.</span>
-    <span class="ui-hint-touch">Type an email address, or tap Type it for me.</span>
+    Type an email address, slowly.
   {/if}
 </p>
 
@@ -223,18 +176,6 @@
 
   .field {
     margin-top: var(--s-2);
-  }
-
-  .field.is-driven {
-    box-shadow:
-      inset 0 0 0 2px var(--ui-accent),
-      0 0 0 4px var(--ui-accent-soft);
-  }
-
-  .field.is-driven[aria-invalid='true'] {
-    outline: 2px solid var(--ui-accent);
-    outline-offset: 3px;
-    box-shadow: inset 0 0 0 2px var(--ui-error);
   }
 
   .message {
