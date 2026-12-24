@@ -269,6 +269,7 @@ export function mountScroll(): void {
     // Remember where each history entry was scrolled to.
     const store = readStore();
     const path = location.pathname;
+    const deck = main.querySelector('[data-pm-field]');
     let saveTimer = 0;
     const save = () => {
       window.clearTimeout(saveTimer);
@@ -280,7 +281,8 @@ export function mountScroll(): void {
       () => {
         // On the way back the address changes first, while this page may still be gliding.
         if (!framed() || location.pathname !== path) return;
-        store[entryKey()] = Math.round(main.scrollTop);
+        // The deck comes back whole, where a place among fewer cards means nothing.
+        store[entryKey()] = deck?.classList.contains('is-narrowed') ? 0 : Math.round(main.scrollTop);
         window.clearTimeout(saveTimer);
         saveTimer = window.setTimeout(save, 160);
       },
@@ -296,7 +298,7 @@ export function mountScroll(): void {
     const saved = store[entryKey()];
     if (returning) {
       if (framed() && saved) {
-        if (main.querySelector('[data-pm-field]')) savedDeckTop = saved;
+        if (deck) savedDeckTop = saved;
         else main.scrollTop = saved;
       }
     } else {

@@ -1768,6 +1768,7 @@ export function mountDeck(): void {
       const dealt = filter === 'All' || (filter === 'Bookmarked' ? c.marked : c.category === filter);
       c.vis = dealt && c.rank > 0;
     }
+    field!.classList.toggle('is-narrowed', cards.some((c) => !c.vis));
   }
 
   function searchPoint() {
