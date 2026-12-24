@@ -2037,7 +2037,8 @@ export function mountDeck(): void {
     filter = reqCat;
     filterButtons.forEach((p) => p.setAttribute('aria-pressed', p.dataset.cat === reqCat ? 'true' : 'false'));
   }
-  const reqQuery = params.get('q');
+  // The field shows before this runs, so what has been typed in it by now comes before the address.
+  const reqQuery = searchInput?.value || params.get('q');
   if (reqQuery && searchInput) {
     searchInput.value = reqQuery;
     tokens = normalise(reqQuery).split(' ').filter(Boolean);
@@ -2055,7 +2056,7 @@ export function mountDeck(): void {
     for (const b of bodies) render(b, true);
   }
   const quietBoot =
-    reduce || savedDeckTop || params.has('mode') || params.has('hover') || params.has('cat') || params.has('q') || isMobile();
+    reduce || savedDeckTop || params.has('mode') || params.has('hover') || params.has('cat') || tokens.length > 0 || isMobile();
   if (quietBoot) {
     // The phone deck deals itself in with CSS; this is the sound of it.
     if (isMobile() && !reduce) {

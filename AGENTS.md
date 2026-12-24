@@ -14,7 +14,7 @@ A gallery of small interface details, each shown without and with, for people an
 
 `pnpm prove [slug or page ...]` opens the built pages in headless Chrome at 1440 and 390 wide, and fails on errors, sideways overflow, a demo that never starts, a dead link, a filtered deck that scrolls past its last card, or a card missing from the home page, `/SKILL.md` or `/llms.txt`. `--shots <folder>` saves a screenshot of each. It does not work the demos: for a new or changed card, also use its Without and With pair as a visitor would, and look at its miniature.
 
-`pnpm perf` measures loading, the running deck, and opening a card, on a simulated phone and a desktop. To prove a speed change, keep a copy of the old `dist`, build the new one, and run `pnpm perf --against <old dist>` on a quiet machine. Two copies of one build differ by up to about 7%.
+`pnpm perf` measures loading, the running deck, and opening a card, on a simulated phone and a desktop. To prove a speed change, keep a copy of the old `dist`, build the new one, and run `pnpm perf --against <old dist>` on a quiet machine. Two copies of one build differ by up to about 7%, and blocked time by more, so trust only a difference it marks with `*`.
 
 ## Ship
 
