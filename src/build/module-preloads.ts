@@ -2,9 +2,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import type { AstroIntegration } from 'astro';
 
 /**
- * Names every script a page with a demo needs in its head, so the browser asks for them
- * together. Without the links it learns of the Svelte runtime only once the demo that imports
- * it has arrived. The names come from the client build's own graph.
+ * Name each page's imports in its head so the browser can fetch them alongside the scripts
+ * that import them. The names come from the client build's own graph.
  */
 export function modulePreloads(): AstroIntegration {
   /** Each client chunk, and the chunks it imports. */
@@ -46,11 +45,11 @@ export function modulePreloads(): AstroIntegration {
           pages.map(async (file) => {
             const html = await readFile(file, 'utf8');
             const islands = [...html.matchAll(/ (?:component|renderer)-url="\/([^"]+)"/g)].map((match) => match[1]!);
-            if (!islands.length) return;
             const scripts = [...html.matchAll(/<script\b(?=[^>]*\btype="module")[^>]*\bsrc="\/([^"]+)"/g)].map((match) => match[1]!);
             const modules = new Set<string>();
             for (const name of [...islands, ...scripts]) collect(name, modules);
             for (const name of scripts) modules.delete(name);
+            if (!modules.size) return;
             const links = [...modules].map((name) => `<link rel="modulepreload" href="/${name}">`).join('');
             await writeFile(file, html.replace('</head>', () => `${links}</head>`));
           }),
