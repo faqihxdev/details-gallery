@@ -5,10 +5,10 @@
 A detail gets a card only if it passes all seven tests, the same ones as `/docs#choosing`. The deck is for the people and agents who build screens, so they get a detail right the first time without being told.
 1. **You get it at a glance.** Without and With look or feel different on screen, and anyone can tell why, whether or not they have the problem themselves. A difference that shows only when working from the keyboard fails. A stand-in is fine: a drawn hand for reach, a shown keyboard, a sound. A difference only in the code, a screen reader, or after a setting changes fails.
 2. **Builders miss it unless told.** Asked for the screen in plain words, without the detail named, a capable developer or agent would usually leave it out or get it wrong. It fails when the browser gives it for free (a focus ring, a `<label>`) or when anyone would build it anyway (a date field you can type in).
-3. **It makes a real difference.** People feel it: a slip avoided, work kept, less waiting, less hunting. A difference only developers notice fails.
+3. **It makes a real difference.** People feel it: a slip avoided, work kept, less waiting, less hunting, or an app that answers the hand and feels alive (owner, 2026-12-24). A difference only developers notice fails.
 4. **It fits in a card.** One screen and one person, with nothing to change behind the screen and no long setup.
 5. **It is in the interface, not the content.** Both cards hold the same information, and what differs is how the screen reads input, responds, moves or is laid out. It fails when the difference is which facts are shown (a price per 100 ml) or how they are worded (the text of an error or a button). A feature passes when it makes something people already try work (pasting a screenshot, Shift-clicking a range) and fails when it adds a control of its own (a Show password button).
-6. **The idea travels.** What the card teaches holds beyond that one control. It fails when only shops, only chats, only media players or only drag lists would use it, however good it is.
+6. **The idea travels.** The card is the idea, and its demo is the best example of it. What it teaches holds beyond that one control. It fails when only shops, only chats, only media players or only drag lists would use it, however good it is.
 7. **You would build the With version.** It fails when With repairs a design that was a poor choice to begin with (six boxes for a code).
 
 A detail that is right and often missed, but fails 1, 6 or 7, is a rule without a card in `src/docs/rules.ts`. The scores below say how much an agent needs the rule, and order the skill. They do not say how good the card is.
@@ -18,6 +18,7 @@ Good products having a detail counts for it, not against it. Sources back a scor
 Any other kind passes: intent, feedback, layout, polish, motion, speed, touch, sound. Contested details pass, with the disagreement in the notes. Most of the deck is one of these:
 - **Intent**: the same input could mean two things, and the app acts on the one the person meant. Safe triangle is the model: a pointer crossing another item could mean "open that" or "I am passing through to the submenu".
 - **Feedback**: the app shows what it is doing, honestly and at the moment it helps.
+- **Motion**: things move because someone did something. The same thing moves to its new place, while different content may cut. Motion fades with repetition: full the first time, then quicker, then gone.
 - **Layout**: controls sit where hands and eyes can reach them, and stay there. Thumb reach is the model: a main action the thumb holding the phone cannot reach costs a shift of grip on every press.
 
 The floor (`ACCESS` in `src/docs/site.ts`) is checked on every card, and a floor item can still get a card of its own when it passes.
@@ -94,7 +95,18 @@ Scores are the middle of the three models' scores (2026-12-20). `RANKING` in `sr
 
 One queue, in the order to build. Every entry passed tests 1 to 4 with Opus 5.5, Gemini 4 Neon and Astra 6.3 (2026-12-20), each voting on its own and then answering the others' reasons where they split, or is the owner's call ("owner"). Tests 5 and 6 are the owner's, applied to the whole queue on 2026-12-22. Scores are Cost·Miss, the middle of the three models' scores. Reach is how many apps have that kind of screen, 2 (several kinds of app) or 3 (most), and breaks ties. One kind of app fails test 6.
 
-The queue is empty.
+These eight are the owner's calls (2026-12-24), picked from sketches. Their scores are one model's judgement.
+
+1. **Room for content** (3·4; Layout; owner): tall headers, boxes in boxes and stacked lines leave one item of ten in view on a phone where six would fit. Cut the space that does no work and keep the space that does: gaps between groups, room to tap, readable lines.
+2. **Danger apart** (3·3; Intent; owner): Delete beside a button pressed all day is one near miss from a loss. Actions are grouped by kind, and the dangerous one stands apart and looks different.
+3. **Feedback in place** (3·3; Feedback; owner): a message in the far corner is missed, and does not say which of ten buttons it answers. The answer appears where the person is already looking, on the control they pressed.
+4. **Tactile controls** (2·4; Motion; owner): a control that gives nothing back on hover or press feels dead, and people wonder if it heard them. Lean, press, spring and pop, as lively as the app calls for, and quicker each time when repeated.
+5. **No hard cuts** (2·4; Motion; owner): a picture that opens into its page by cutting to it makes people find their place again. The same thing moves and grows into its new place, and goes back the same way; only different content may cut.
+6. **Sliding rows** (2·4; Motion; owner): rows that jump to a new order cannot be followed. They slide, so the eye keeps hold of the one it was on.
+7. **Fast starts** (2·3; Motion; owner): of two panels that take the same time, the one that sets off at full speed and then slows feels quicker than the one that creeps away.
+8. **Stretchy edges** (1·4; Motion; owner): a drag past the last photo that stops dead reads as stuck. It follows with growing resistance and springs back: that is the end, and it heard you.
+
+In reserve: **It follows your hand** (the result changes while the slider moves; most sliders already do) and **Show what just changed** (a changed row glows for a moment). The owner dropped **Zoom where you point** (only maps need it) and **Labels hug their field** (obvious).
 
 ## Trimmed
 

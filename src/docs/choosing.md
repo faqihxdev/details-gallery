@@ -2,10 +2,10 @@ The deck is written for the people and agents who build screens, so that they ge
 
 1. **You get it at a glance.** Side by side, Without and With look or feel different on screen, and anyone can tell why, whether or not the problem is one they have themselves. In a list where red and green dots look the same, everyone sees what is wrong. A difference that shows only once you work the page from the keyboard is not enough. A stand-in is fine where the screen cannot show it alone: a drawn hand for reach on a phone, a shown keyboard, a sound. A difference that lives only in the code, only in a screen reader, or only after a setting changes is not enough.
 2. **Builders miss it unless told.** Ask for the screen in plain words, without naming the detail, and a capable developer or agent would usually leave it out or get it wrong. A detail fails when the browser gives it for free, such as a focus ring or a label that ticks its checkbox, or when anyone would build it anyway, such as a date field you can type in.
-3. **It makes a real difference.** People feel it: a slip avoided, work kept, less waiting, less hunting. A difference only developers would notice is not enough.
+3. **It makes a real difference.** People feel it: a slip avoided, work kept, less waiting, less hunting, or an app that answers the hand and feels alive. A difference only developers would notice is not enough.
 4. **It fits in a card.** One screen and one person, with nothing to change behind the screen and no long setup.
 5. **It is in the interface, not the content.** Both cards hold the same information. What differs is how the screen reads input, responds, moves or is laid out. Which facts a product shows and how it words them are decisions about the product, such as a price per 100 ml or the text of an error. A feature counts only when it makes something people already try work, such as pasting a screenshot into a message, and not when it adds a control of its own.
-6. **The idea travels.** The card shows one control, but what it teaches holds for others: a change of colour needs a second sign wherever it appears. A detail that only a shop, only a chat or only a drag list needs is not enough.
+6. **The idea travels.** The card is the idea, and its demo is the best example of it. It shows one control, but what it teaches holds for others: a change of colour needs a second sign wherever it appears. A detail that only a shop, only a chat or only a drag list needs is not enough.
 7. **You would build the With version.** It is a design to copy as it stands, not a repair to one that was a poor choice to begin with.
 
 A detail that is right and often missed, but does not make a card, is still a rule in the [skill for agents](#agents).
@@ -31,6 +31,12 @@ The app shows what it is doing, honestly and at the moment it helps.
 Controls sit where hands and eyes can reach them, and stay there.
 
 [Thumb reach](/details/thumb-reach) is the model. Most people hold a phone in one hand at least some of the time, and the thumb of that hand reaches the bottom of the screen easily and the top only with a shift of grip. A main action at the bottom is one press; the same action at the top is a shuffle of the phone first, every time.
+
+### Motion
+
+Things move because someone did something, and what is still there does not vanish and come back.
+
+[Anchored motion](/details/anchored-motion) is the model. A menu grows out of the button that opened it, so the motion says where it came from and where it will go. The rest follows from three rules. Motion answers an action, and is never decoration. The same thing moves to its new place, while different content may simply replace what was there. And it fades with repetition: full the first time, quicker after that, then gone, the way [Tooltip warmup](/details/tooltip-warmup) waits only once. How lively it is depends on the app. A bank stays calm where a game can bounce.
 
 ### Input
 

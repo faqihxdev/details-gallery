@@ -111,8 +111,22 @@ export const RULES: readonly Rule[] = [
     title: 'Calm frequent actions',
     group: 'Motion',
     doRule:
-      'Show and hide a menu people use many times in a row, or open with a key, with no transition or animation. If closing needs softening, fade it for about 100 ms with pointer-events: none. Animate rare moments, such as a finished list.',
+      'Let motion fade with repetition: full the first time, quicker when it comes again soon, then none. Show a menu people use many times in a row, or open with a key, with no animation. If closing needs softening, fade it for about 100 ms with pointer-events: none.',
     dontRule:
       'Keep a library’s default enter and exit animation, such as animate-in and animate-out, on a menu used all day. At 300 ms in and 200 ms out, 200 uses cost 100 seconds.',
+  },
+  {
+    title: 'Why it matched',
+    group: 'Pages, lists and search',
+    doRule:
+      'In search results and suggestions, mark the letters that matched what was typed with <mark> or a heavier weight, wherever they stand in the name.',
+    dontRule: 'List the results plain, so people hunt for their own letters to see why each one is there.',
+  },
+  {
+    title: 'Numbers in groups',
+    group: 'Pages, lists and search',
+    doRule:
+      'Show a long reference, card or account number in groups of three or four, spaced with CSS margins so that a copy has no spaces in it. Accept the spaces when someone types it back.',
+    dontRule: 'Print twelve digits in one run, which people lose their place in when they read it out or check it.',
   },
 ];
