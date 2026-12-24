@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
 import sitemap from '@astrojs/sitemap';
+import { firstPaint } from './src/build/first-paint.ts';
 import { modulePreloads } from './src/build/module-preloads.ts';
 import { warmCards } from './src/build/warm-cards.ts';
 
@@ -19,6 +20,7 @@ export default defineConfig({
   integrations: [
     svelte(),
     modulePreloads(),
+    firstPaint(),
     warmCards(),
     sitemap({
       filter: (page) => !page.endsWith('/404') && !page.endsWith('/404/'),
