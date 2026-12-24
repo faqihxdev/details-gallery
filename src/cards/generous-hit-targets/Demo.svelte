@@ -1,5 +1,7 @@
 <script lang="ts">
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
+  import { play } from './demo';
   import IconBar from './IconBar.svelte';
 
   let showPads = $state(true);
@@ -14,4 +16,6 @@
       <IconBar mode="padded" {showPads} />
     </PairCard>
   </div>
+
+  <Tray {play} label="Both toolbars" />
 </div>

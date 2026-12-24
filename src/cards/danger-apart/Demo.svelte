@@ -1,6 +1,8 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
+  import { play } from './demo';
   import { REACH } from './mail';
   import OpenMessage from './OpenMessage.svelte';
 
@@ -8,6 +10,11 @@
   let hurried = $state(true);
   let run = $state(0);
   let trayNote = $state('');
+
+  /** The demo is of a hand in a hurry, so it needs the setting on. */
+  function hurry() {
+    hurried = true;
+  }
 
   async function reset() {
     run += 1;
@@ -31,7 +38,7 @@
     </PairCard>
   </div>
 
-  <div class="pm-tray pm-panel" role="group" aria-label="Both cards">
+  <Tray {play} before={hurry}>
     <label class="pm-tray-field pm-tray-check">
       <input type="checkbox" aria-describedby="apart-aim" bind:checked={hurried} />
       Hurried aim
@@ -48,7 +55,7 @@
       Reset both
     </button>
     <p class="vh" role="status">{trayNote}</p>
-  </div>
+  </Tray>
 </div>
 
 <style>
