@@ -11,12 +11,13 @@ const HELP = `Opens every built page in headless Chrome, wide and narrow, and fa
   pnpm prove                      every page in dist
   pnpm prove thumb-reach docs     only these: a card's slug, or a page
   pnpm prove --shots <folder>     also save a screenshot of each page at each width
+  pnpm prove --play               also play every demo to its end, which takes some minutes
 
 Run pnpm build first. Set CHROME_PATH to use a browser other than the installed Chrome.`;
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { shots: { type: 'string' }, help: { type: 'boolean', short: 'h' } },
+  options: { shots: { type: 'string' }, play: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } },
 });
 if (values.help) {
   console.log(HELP);
@@ -35,6 +36,7 @@ const VIEWS = [
   { name: '390', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
 ];
 const AT_ONCE = 6;
+const LONGEST_DEMO = 24_000;
 
 const built = readdirSync(dist, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile() && entry.name.endsWith('.html'))
@@ -121,6 +123,22 @@ function inspect() {
   return { found, targets };
 }
 
+/** Plays a card's demo as a visitor would. Whatever it logs or throws is reported like any other error. */
+async function playDemo(page, where, { isMobile }) {
+  const button = page.locator('[data-pm-play]');
+  const sides = new Set();
+  const from = Date.now();
+  await (isMobile ? button.tap() : button.click());
+  for (;;) {
+    const state = await button.getAttribute('data-state');
+    if (state === 'idle') break;
+    sides.add(state);
+    if (Date.now() - from > LONGEST_DEMO) return report(where, `has a demo longer than ${LONGEST_DEMO / 1000} seconds`);
+    await page.waitForTimeout(100);
+  }
+  if (!sides.has('with')) report(where, 'has a demo that stops before the With card');
+}
+
 /** Runs in the page: scrolls the deck to its end, then deals only one category. */
 async function filterFromEnd() {
   const field = document.querySelector('.pm-field');
@@ -169,6 +187,7 @@ async function visit(context, path, view) {
       const name = path === '/' ? 'home' : path.slice(1).replaceAll('/', '-');
       await page.screenshot({ path: join(values.shots, `${name}-${view.name}.png`) });
     }
+    if (values.play && path.startsWith('/details/')) await playDemo(page, where, view);
     if (path === '/') {
       await page.evaluate(filterFromEnd);
       await page.waitForFunction(endsWithCards, null, { timeout: 8_000 }).catch(() => report(where, 'scrolls past the last card, or starts below the first, after a filter'));
@@ -186,7 +205,7 @@ try {
     const queue = [...pages];
     await Promise.all(
       Array.from({ length: AT_ONCE }, async () => {
-        for (let path = queue.shift(); path; path = queue.shift()) await visit(context, path, { name });
+        for (let path = queue.shift(); path; path = queue.shift()) await visit(context, path, { name, isMobile: rest.isMobile });
       }),
     );
     await context.close();

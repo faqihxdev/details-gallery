@@ -1,5 +1,7 @@
 <script lang="ts">
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
+  import { play } from './demo';
   import Toolbar from './Toolbar.svelte';
 
   let showWarmup = $state(true);
@@ -14,4 +16,6 @@
       <Toolbar mode="warmup" showState={showWarmup} />
     </PairCard>
   </div>
+
+  <Tray {play} pointer="mouse" label="Both toolbars" />
 </div>

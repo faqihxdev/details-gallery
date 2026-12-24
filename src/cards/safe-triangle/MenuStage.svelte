@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import { prefersReducedMotion } from 'svelte/motion';
   import { playTactile } from '../../lib/tactile-audio';
   import { GROCERIES, REST_MS, TARGET, inTriangle, type Point, type Triangle } from './data';
 
@@ -24,12 +23,8 @@
   let heldIndex = $state(-1);
   let statusText = $state('');
   let statusState = $state<'hit' | 'miss' | null>(null);
-  let ghost = $state<Point | null>(null);
-  let replaying = $state(false);
 
   let restTimer: ReturnType<typeof setTimeout> | undefined;
-  let cleanupTimer: ReturnType<typeof setTimeout> | undefined;
-  let replayFrame = 0;
 
   const isAim = $derived(mode === 'aim');
   const currentGroup = $derived(GROCERIES[active]);
@@ -68,19 +63,6 @@
       clearTimeout(restTimer);
       restTimer = undefined;
     }
-  }
-
-  function stopReplay() {
-    if (replayFrame) {
-      cancelAnimationFrame(replayFrame);
-      replayFrame = 0;
-    }
-    if (cleanupTimer !== undefined) {
-      clearTimeout(cleanupTimer);
-      cleanupTimer = undefined;
-    }
-    replaying = false;
-    ghost = null;
   }
 
   function endGrace() {
@@ -130,7 +112,6 @@
 
   function onPointerMove(e: PointerEvent) {
     if (e.pointerType === 'touch' || !stageEl || !subEl) return;
-    if (replaying) stopReplay();
     const target = e.target as HTMLElement | null;
     const trigger = target?.closest<HTMLElement>('.menu-item');
     const index = trigger ? Number(trigger.dataset.index) : -1;
@@ -139,130 +120,9 @@
   }
 
   function onPointerLeave() {
-    if (replaying) return;
     endGrace();
     zone = null;
     lastPoint = null;
-  }
-
-  function replaySweep() {
-    if (!stageEl || !subEl) return;
-    stopReplay();
-    endGrace();
-    active = 0;
-    zone = null;
-    lastPoint = null;
-    statusText = '';
-    statusState = null;
-
-    const sRect = stageEl.getBoundingClientRect();
-    const fruitRect = triggerEls[0]?.getBoundingClientRect();
-    const subRect = subEl.getBoundingClientRect();
-    if (!fruitRect) return;
-
-    const triggerBoxes = triggerEls.map((el) => {
-      const tr = el?.getBoundingClientRect();
-      return tr
-        ? {
-            left: tr.left - sRect.left,
-            right: tr.right - sRect.left,
-            top: tr.top - sRect.top,
-            bottom: tr.bottom - sRect.top,
-          }
-        : null;
-    });
-    const subBox = {
-      left: subRect.left - sRect.left,
-      right: subRect.right - sRect.left,
-      top: subRect.top - sRect.top,
-      bottom: subRect.bottom - sRect.top,
-    };
-
-    const start: Point = {
-      x: fruitRect.left - sRect.left + fruitRect.width * 0.42,
-      y: fruitRect.top - sRect.top + fruitRect.height * 0.5,
-    };
-    const end: Point = {
-      x: subBox.left + (subBox.right - subBox.left) * 0.42,
-      y: subBox.bottom - 22,
-    };
-
-    if (prefersReducedMotion.current) {
-      if (isAim) {
-        active = 0;
-        lastPoint = start;
-        grace = triangleFrom(start);
-        heldIndex = 1;
-        statusText = `Picked ${TARGET}.`;
-        statusState = 'hit';
-        if (stageEl) playTactile(stageEl, 'select', 1.2);
-      } else {
-        active = 3;
-        statusText = `Swapped to ${GROCERIES[3].name} before reaching ${TARGET}.`;
-        statusState = 'miss';
-        if (stageEl) playTactile(stageEl, 'miss', 1);
-      }
-      return;
-    }
-
-    const duration = 900;
-    const startAt = performance.now();
-    replaying = true;
-    ghost = start;
-    processPoint(start, 0, false);
-
-    const step = (now: number) => {
-      const t = Math.min(1, (now - startAt) / duration);
-      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      const p: Point = {
-        x: start.x + (end.x - start.x) * eased,
-        y: start.y + (end.y - start.y) * eased,
-      };
-      ghost = p;
-
-      let hitIndex = -1;
-      for (let i = 0; i < triggerBoxes.length; i++) {
-        const tr = triggerBoxes[i];
-        if (!tr) continue;
-        if (p.x >= tr.left && p.x <= tr.right && p.y >= tr.top && p.y <= tr.bottom) {
-          hitIndex = i;
-          break;
-        }
-      }
-      const overSub =
-        p.x >= subBox.left && p.x <= subBox.right && p.y >= subBox.top && p.y <= subBox.bottom;
-
-      processPoint(p, hitIndex, overSub);
-
-      if (t < 1) {
-        replayFrame = requestAnimationFrame(step);
-        return;
-      }
-
-      replayFrame = 0;
-      replaying = false;
-      const landed = GROCERIES[active].items.at(-1) ?? TARGET;
-      if (landed === TARGET) {
-        statusText = `Picked ${TARGET}.`;
-        statusState = 'hit';
-        if (stageEl) playTactile(stageEl, 'select', 1.2);
-      } else {
-        statusText = `Swapped to ${GROCERIES[active].name} before reaching ${TARGET}.`;
-        statusState = 'miss';
-        if (stageEl) playTactile(stageEl, 'miss', 1);
-      }
-      cleanupTimer = setTimeout(() => {
-        cleanupTimer = undefined;
-        if (!replaying) {
-          ghost = null;
-          endGrace();
-          zone = null;
-          lastPoint = null;
-        }
-      }, 650);
-    };
-
-    replayFrame = requestAnimationFrame(step);
   }
 
   function onTriggerKeydown(e: KeyboardEvent, index: number) {
@@ -294,11 +154,11 @@
     const hit = name === TARGET;
     statusText = hit ? `Picked ${name}.` : `Picked ${name} instead of ${TARGET}.`;
     statusState = hit ? 'hit' : 'miss';
+    if (stageEl) playTactile(stageEl, hit ? 'select' : 'miss');
   }
 
   onDestroy(() => {
     clearRestTimer();
-    stopReplay();
   });
 </script>
 
@@ -381,29 +241,9 @@
       {/if}
     </svg>
   {/if}
-
-  {#if ghost}
-    <span
-      class="ghost-pointer"
-      style:transform={`translate(${ghost.x.toFixed(1)}px, ${ghost.y.toFixed(1)}px)`}
-      aria-hidden="true"
-    ></span>
-  {/if}
 </div>
 
 <div class="stage-foot">
-  <button
-    type="button"
-    class="ui-btn ui-btn-sm replay-btn"
-    disabled={replaying}
-    onclick={replaySweep}
-  >
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M5 3.5 12.5 8 5 12.5Z" />
-    </svg>
-    Replay path
-  </button>
-
   <p
     class="ui-hint"
     class:is-hit={statusState === 'hit'}
@@ -414,7 +254,7 @@
       {statusText}
     {:else}
       <span class="ui-hint-pointer">Point at Fruit, then move straight to Passionfruit.</span>
-      <span class="ui-hint-touch">Press Replay path to see the diagonal sweep.</span>
+      <span class="ui-hint-touch">Play the demo to see the diagonal sweep.</span>
     {/if}
   </p>
 </div>
@@ -575,35 +415,10 @@
     paint-order: stroke;
   }
 
-  .ghost-pointer {
-    position: absolute;
-    top: -6px;
-    left: -6px;
-    z-index: 3;
-    width: 12px;
-    height: 12px;
-    border: 2px solid #ffffff;
-    border-radius: 50%;
-    background: var(--ui-ink);
-    box-shadow: 0 2px 5px rgb(0 0 0 / 0.35);
-    pointer-events: none;
-  }
-
   .stage-foot {
     display: flex;
     flex-direction: column;
     gap: 10px;
     margin-top: auto;
-  }
-
-  .replay-btn {
-    display: none;
-    align-self: flex-start;
-  }
-
-  @media (hover: none) {
-    .replay-btn {
-      display: inline-flex;
-    }
   }
 </style>

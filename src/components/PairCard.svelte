@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
+  import { runs } from '../lib/demo-runs.svelte';
 
   interface Props extends HTMLAttributes<HTMLElement> {
     side: 'without' | 'with';
@@ -34,6 +35,8 @@
     {/if}
   </figcaption>
   <div class="pm-window">
-    {@render children?.()}
+    {#key runs.count}
+      {@render children?.()}
+    {/key}
   </div>
 </figure>

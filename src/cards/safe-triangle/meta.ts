@@ -29,7 +29,7 @@ export const meta: CardMeta = {
       'ArrowLeft or Escape returns focus from the submenu to its parent category.',
     ],
     pointerAndTouch: [
-      'Touch pointers skip aim geometry on direct taps and show a Replay path button so coarse-pointer visitors can see the diagonal sweep.',
+      'Touch pointers skip the triangle and open a submenu on a tap, since a finger has no path to follow.',
       'Resting inside the triangle for 350 ms releases the hold so deliberate pauses on a sibling item still switch.',
     ],
     screenReader: [

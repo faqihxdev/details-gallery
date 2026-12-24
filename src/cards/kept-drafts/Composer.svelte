@@ -8,11 +8,9 @@
     showState?: boolean;
     /** True when the card was taken down and put back by Reload both. */
     reloaded?: boolean;
-    /** Called when the visitor steps into the field while the tray is typing into it. */
-    ontakeover?: () => void;
   }
 
-  let { mode, showState = false, reloaded = false, ontakeover }: Props = $props();
+  let { mode, showState = false, reloaded = false }: Props = $props();
 
   // The mode and the memory belong to the card for its whole life; a new card is a new mount.
   // svelte-ignore state_referenced_locally
@@ -33,7 +31,6 @@
   let stored = $state<Record<string, number>>({});
   let note = $state<'' | 'saved' | 'restored' | 'cleared'>('');
   let statusText = $state('');
-  let driven = $state(false);
   let arrived = $state(false);
 
   let noteTimer = 0;
@@ -191,21 +188,6 @@
     }
   }
 
-  function onFocus() {
-    if (driven) ontakeover?.();
-  }
-
-  export function typeChar(char: string) {
-    driven = true;
-    text += char;
-    onInput();
-    caretToEnd();
-  }
-
-  export function release() {
-    driven = false;
-  }
-
   onMount(() => {
     readStored();
     const unsent = mem.unsent;
@@ -274,7 +256,6 @@
       <label class="vh" for={`${uid}-field`}>Reply to {current.name}</label>
       <textarea
         class="kd-field"
-        class:is-driven={driven}
         id={`${uid}-field`}
         rows="2"
         placeholder={`Reply to ${current.name}`}
@@ -284,7 +265,6 @@
         bind:value={text}
         oninput={onInput}
         onkeydown={onFieldKeydown}
-        onfocus={onFocus}
       ></textarea>
       <div class="kd-foot">
         <span class="kd-note" aria-hidden="true">
@@ -505,8 +485,7 @@
     color: var(--ui-muted);
   }
 
-  .pm-window .kd-field:focus-visible,
-  .kd-field.is-driven {
+  .pm-window .kd-field:focus-visible {
     outline: none;
     box-shadow:
       inset 0 0 0 2px var(--ui-accent),

@@ -11,11 +11,6 @@ export const THREADS: Thread[] = [
   { id: 'sam', name: 'Sam', from: 'Sam', message: 'Lunch on Friday still on?' },
 ];
 
-/** What the tray types into both composers for anyone who would rather watch. */
-export const SAMPLE = 'Running late, start without me';
-
-export const TYPE_MS = 55;
-
 export type Mode = 'forget' | 'keep';
 
 export type Outcome =

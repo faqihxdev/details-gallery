@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { cubicInOut } from 'svelte/easing';
   import { prefersReducedMotion } from 'svelte/motion';
   import { playTactile } from '../../lib/tactile-audio';
   import { kickFor, outside, pullFor, SLOP, SPRING_MS, speedAt, springAt, stretch, type Sample } from './edges';
@@ -14,7 +13,6 @@
   }
 
   interface Drag {
-    by: 'pointer' | 'finger';
     /** Where the strip would be if it had no ends, when it was pressed. */
     from: number;
     /** 0 until the press has moved far enough to be a drag, then which way it set off. */
@@ -55,7 +53,6 @@
   let held = $state(false);
   let moving = $state(false);
   let size = $state(0);
-  let finger = $state<{ x: number; down: boolean } | null>(null);
   /** Which end answered with a bar, for people who asked for less motion. */
   let lit = $state<'start' | 'end' | null>(null);
 
@@ -70,7 +67,6 @@
   let pace = 0;
   /** A nudge asked for while the strip is still on its way to that end, in px. */
   let owed = 0;
-  let playRun = 0;
   let litTimer = 0;
   let nudgedAt = -Infinity;
   let nudgeSize = 1;
@@ -86,9 +82,8 @@
   const lines = $derived(past === 0 ? 0 : Math.floor(pullFor(Math.abs(past), size) / LINE_EVERY));
   const px = (value: number) => Math.round(Math.abs(value));
 
-  function say(text: string, tone?: 'hit' | 'miss', speak = true) {
+  function say(text: string, tone?: 'hit' | 'miss') {
     result = { text, tone };
-    if (!speak) return;
     spoken = '';
     void tick().then(() => (spoken = text));
   }
@@ -149,7 +144,6 @@
 
   function go(way: 1 | -1, repeat = false) {
     if (press) return;
-    stopPlay();
     const to = index + way;
     if (to >= 0 && to <= LAST) {
       settle(to);
@@ -174,14 +168,14 @@
     go(event.key === 'ArrowRight' ? 1 : -1, event.repeat);
   }
 
-  // ---------- The drag, whatever moves it ----------
+  // ---------- The drag ----------
 
-  function begin(by: Drag['by'], t: number) {
+  function begin(t: number) {
     const now = restingAt();
     const past = outside(now, end());
     // Caught while it is stretched, it stays under the finger, as far out as that pull would hold it.
     const from = now - past + Math.sign(past) * pullFor(Math.abs(past), size);
-    drag = { by, from, way: 0, caught: moving, pull: 0, samples: [{ t, at: now }], inside: [{ t, at: bounded(now) }] };
+    drag = { from, way: 0, caught: moving, pull: 0, samples: [{ t, at: now }], inside: [{ t, at: bounded(now) }] };
     if (!moving) return;
     halt();
     at = now;
@@ -219,7 +213,7 @@
     if (held) settle(index, at, 0);
   }
 
-  function finish(t: number, speak = true) {
+  function finish(t: number) {
     const d = drag;
     if (!d) return;
     drag = null;
@@ -236,12 +230,12 @@
 
     const where = d.pull > 0 ? 'the last photo' : 'the first photo';
     if (Math.abs(d.pull) < LEAST_PULL) {
-      say(`Photo ${to + 1} of ${PHOTOS.length}: ${PHOTOS[to].name}.`, undefined, speak);
+      say(`Photo ${to + 1} of ${PHOTOS.length}: ${PHOTOS[to].name}.`);
     } else if (gives) {
       const back = prefersReducedMotion.current ? 'went back' : 'sprang back';
-      say(`Pulled ${pulled} px past ${where}. It gave ${moved} px and ${back}.`, 'hit', speak);
+      say(`Pulled ${pulled} px past ${where}. It gave ${moved} px and ${back}.`, 'hit');
     } else {
-      say(`Pulled ${pulled} px past ${where}. Nothing moved.`, 'miss', speak);
+      say(`Pulled ${pulled} px past ${where}. Nothing moved.`, 'miss');
     }
   }
 
@@ -249,11 +243,10 @@
 
   function onPointerDown(event: PointerEvent) {
     if (event.button !== 0 || !event.isPrimary) return;
-    stopPlay();
     press = { id: event.pointerId, x: event.clientX };
     // The strip keeps the pointer from here on, even once it has left the window.
     stageEl?.setPointerCapture(event.pointerId);
-    begin('pointer', event.timeStamp);
+    begin(event.timeStamp);
   }
 
   function onPointerMove(event: PointerEvent) {
@@ -272,79 +265,12 @@
     abort();
   }
 
-  // ---------- The finger that plays by itself ----------
-
-  /** Calls `draw` with the ms gone, up to `time`. Resolves false when something else took over. */
-  function during(time: number, run: number, draw?: (ms: number) => void): Promise<boolean> {
-    return new Promise((done) => {
-      const start = performance.now();
-      const next = (now: number) => {
-        if (run !== playRun) {
-          done(false);
-          return;
-        }
-        const ms = Math.min(time, Math.max(0, now - start));
-        draw?.(ms);
-        if (ms < time) requestAnimationFrame(next);
-        else done(true);
-      };
-      requestAnimationFrame(next);
-    });
-  }
-
-  function stopPlay() {
-    playRun += 1;
-    finger = null;
-    if (drag?.by === 'finger') abort();
-  }
-
-  export const isHeld = () => press !== null;
-
-  /** Brings the strip to where the drag starts. Resolves false when the visitor took over. */
-  export async function ready(): Promise<boolean> {
-    stopPlay();
-    result = null;
-    if (index === OPENING && !moving) return true;
-    settle(OPENING);
-    return during(prefersReducedMotion.current ? 0 : SPRING_MS + 60, playRun);
-  }
-
-  /** Drags the strip past its end through the same code a real drag uses, and gives back the result line. */
-  export async function play(): Promise<string> {
-    if (press) return '';
-    stopPlay();
-    const run = playRun;
-    const still = prefersReducedMotion.current;
-    const from = EDGE + size * 0.88;
-    const length = end() - stop(OPENING) + size * 0.42 + SLOP;
-
-    finger = { x: from, down: false };
-    if (!(await during(still ? 0 : 320, run))) return '';
-    const start = performance.now();
-    begin('finger', start);
-    const reach = (share: number, ms: number) => {
-      follow(-length * share, start + ms);
-      finger = { x: from - length * share, down: true };
-    };
-    if (still) reach(1, 0);
-    else if (!(await during(1100, run, (ms) => reach(cubicInOut(ms / 1100), ms)))) return '';
-    // Held for a moment, so the end can be seen.
-    if (!(await during(still ? 1200 : 450, run))) return '';
-    finish(performance.now(), false);
-    finger = { x: from - length, down: false };
-    const text = result?.text ?? '';
-    if (!(await during(still ? 0 : 260, run))) return '';
-    finger = null;
-    return text;
-  }
-
   onMount(() => {
     const fit = new ResizeObserver(([entry]) => {
       const width = entry.contentRect.width - EDGE * 2;
       if (width === size) return;
       // Every place was measured at the old width, so whatever is moving lands on its photo at once.
-      stopPlay();
-      press = null;
+        press = null;
       drag = null;
       held = false;
       halt();
@@ -353,7 +279,6 @@
     if (stageEl) fit.observe(stageEl);
     return () => {
       fit.disconnect();
-      playRun += 1;
       cancelAnimationFrame(frame);
       clearTimeout(litTimer);
     };
@@ -406,11 +331,7 @@
     {#if gives}
       <i class="se-lit" class:is-on={lit === 'start'} aria-hidden="true"></i>
       <i class="se-lit is-end" class:is-on={lit === 'end'} aria-hidden="true"></i>
-    {/if}
-    {#if finger}
-      <i class="se-finger" class:is-down={finger.down} style:translate={`${finger.x}px 0`} aria-hidden="true"></i>
-    {/if}
-  </div>
+    {/if}  </div>
 </section>
 
 {#if gives}
@@ -571,28 +492,6 @@
   }
 
   /* The flat skin and outline of the hand on Thumb reach. */
-  .se-finger {
-    position: absolute;
-    left: -17px;
-    top: calc(58% - 17px);
-    width: 34px;
-    height: 34px;
-    border: 1px solid #a27d68;
-    border-radius: 50%;
-    background: rgb(237 203 179 / 72%);
-    transform: scale(1.25);
-    opacity: 0.5;
-    pointer-events: none;
-    transition:
-      transform var(--t-quick) var(--ease-press),
-      opacity var(--t-quick) ease;
-  }
-
-  .se-finger.is-down {
-    transform: none;
-    opacity: 1;
-  }
-
   .se-px {
     min-width: 5em;
   }
