@@ -548,9 +548,8 @@
     }
 
     .new:hover {
-      background: var(--ui-accent);
+      background: color-mix(in oklab, var(--ui-accent) 90%, #000000);
       box-shadow: none;
-      filter: brightness(1.1);
     }
   }
 

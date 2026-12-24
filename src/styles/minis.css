@@ -85,6 +85,7 @@
   .pm-mini *::before,
   .pm-mini *::after {
     animation-duration: var(--dur) !important;
+    animation-iteration-count: infinite !important;
     animation-play-state: paused !important;
     animation-delay: calc(var(--dur) * var(--still, 0.62) * -1) !important;
   }

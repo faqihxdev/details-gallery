@@ -1,0 +1,166 @@
+/* Tactile controls */
+.pm-mini.mini-tactile-controls { --dur: 6.6s; }
+.pm-mini.mini-tactile-controls .sc { left: 1.4em; top: 1.6em; width: 15em; height: 17em; }
+.pm-mini.mini-tactile-controls .t1 { left: 1.2em; top: 1.8em; width: 5.6em; height: 0.55em; border-radius: 0.28em; background: var(--mini-ink); }
+.pm-mini.mini-tactile-controls .t2 { left: 1.2em; top: 3.1em; width: 3.6em; height: 0.45em; border-radius: 0.23em; background: var(--mini-muted); }
+.pm-mini.mini-tactile-controls .ln { left: 1.2em; height: 0.45em; border-radius: 0.23em; background: var(--mini-muted); }
+.pm-mini.mini-tactile-controls .l1 { top: 6.9em; width: 6.2em; }
+.pm-mini.mini-tactile-controls .l2 { top: 9.8em; width: 5em; }
+
+/* The heart */
+.pm-mini.mini-tactile-controls .like {
+  left: 10.6em;
+  top: 0.9em;
+  width: 3.4em;
+  height: 3.4em;
+  border-radius: 50%;
+  background: #eef2f6;
+  animation: pm-tactile-controls-like var(--dur) ease-out infinite;
+}
+.pm-mini.mini-tactile-controls .like .ico { left: 0.65em; top: 0.7em; width: 2.1em; height: 2.1em; color: var(--mini-ink); stroke-width: 2; }
+.pm-mini.mini-tactile-controls .like .on {
+  color: var(--card-c);
+  fill: var(--card-c);
+  animation: pm-tactile-controls-heart var(--dur) ease-out infinite;
+}
+.pm-mini.mini-tactile-controls .burst {
+  left: 9.3em;
+  top: -0.4em;
+  width: 6em;
+  height: 6em;
+  color: var(--card-c);
+  stroke-width: 4.4;
+  animation: pm-tactile-controls-burst var(--dur) ease-out infinite;
+}
+
+/* The checkbox */
+.pm-mini.mini-tactile-controls .box {
+  left: 11.3em;
+  top: 6.1em;
+  width: 2em;
+  height: 2em;
+  border-radius: 0.5em;
+  background: #fff;
+  box-shadow: inset 0 0 0 0.14em #9aa5b2;
+  animation: pm-tactile-controls-box var(--dur) ease-out infinite;
+}
+.pm-mini.mini-tactile-controls .box .on {
+  inset: 0;
+  border-radius: inherit;
+  background: var(--card-c);
+  animation: pm-tactile-controls-tick var(--dur) ease-out infinite;
+}
+.pm-mini.mini-tactile-controls .box .ico { left: 0.25em; top: 0.25em; width: 1.5em; height: 1.5em; color: #fff; stroke-width: 3.4; }
+
+/* The switch */
+.pm-mini.mini-tactile-controls .track {
+  left: 10.6em;
+  top: 9em;
+  width: 3.4em;
+  height: 2em;
+  border-radius: 999px;
+  background: #aeb8c4;
+}
+.pm-mini.mini-tactile-controls .track .on {
+  inset: 0;
+  border-radius: inherit;
+  background: var(--card-c);
+  animation: pm-tactile-controls-track var(--dur) linear infinite;
+}
+.pm-mini.mini-tactile-controls .thumb {
+  left: 0.25em;
+  top: 0.25em;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: #fff;
+  animation: pm-tactile-controls-thumb var(--dur) ease-out infinite;
+}
+
+/* The button */
+.pm-mini.mini-tactile-controls .btn {
+  left: 1.1em;
+  top: 12.6em;
+  width: 12.8em;
+  height: 3.2em;
+  border-radius: 0.6em;
+  background: var(--card-c);
+  animation: pm-tactile-controls-btn var(--dur) ease-out infinite;
+}
+.pm-mini.mini-tactile-controls .btn i { left: 3.3em; top: 1.35em; width: 4em; height: 0.5em; border-radius: 0.25em; background: #fff; }
+.pm-mini.mini-tactile-controls .btn .ico {
+  left: 7.9em;
+  top: 0.85em;
+  width: 1.5em;
+  height: 1.5em;
+  color: #fff;
+  stroke-width: 3;
+  animation: pm-tactile-controls-arrow var(--dur) ease-out infinite;
+}
+
+.pm-mini.mini-tactile-controls .cur { animation: pm-tactile-controls-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+
+@keyframes pm-tactile-controls-cur {
+  0%, 2% { transform: translate(5em, 17.6em); }
+  9%, 20% { transform: translate(9em, 15.8em); }
+  28%, 35% { transform: translate(13.6em, 11.7em); }
+  42%, 49% { transform: translate(13.1em, 8.9em); }
+  56%, 78% { transform: translate(14.1em, 5.2em); }
+  96%, 100% { transform: translate(5em, 17.6em); }
+}
+@keyframes pm-tactile-controls-btn {
+  0%, 13% { transform: none; }
+  14.5% { transform: scale(0.92); }
+  18% { transform: scale(1.03); }
+  21%, 100% { transform: none; }
+}
+@keyframes pm-tactile-controls-arrow {
+  0%, 7% { transform: none; }
+  10%, 13% { transform: translateX(0.7em); }
+  14.5% { transform: translateX(1.4em); }
+  18%, 21% { transform: translateX(0.7em); }
+  25%, 100% { transform: none; }
+}
+@keyframes pm-tactile-controls-track {
+  0%, 30% { opacity: 0; }
+  32%, 92% { opacity: 1; }
+  95%, 100% { opacity: 0; }
+}
+@keyframes pm-tactile-controls-thumb {
+  0%, 28.5% { transform: none; }
+  30% { transform: scale(1.12, 0.92); }
+  33% { transform: translateX(1.62em); }
+  36%, 92% { transform: translateX(1.4em); }
+  95%, 100% { transform: none; }
+}
+@keyframes pm-tactile-controls-box {
+  0%, 42.5% { transform: none; }
+  44% { transform: scale(0.8); }
+  47.5% { transform: scale(1.16); }
+  51%, 100% { transform: none; }
+}
+@keyframes pm-tactile-controls-tick {
+  0%, 44% { transform: scale(0.3); opacity: 0; }
+  45% { transform: scale(0.5); opacity: 1; }
+  47.5%, 92% { transform: none; opacity: 1; }
+  95%, 100% { transform: none; opacity: 0; }
+}
+@keyframes pm-tactile-controls-like {
+  0%, 56.5% { transform: none; }
+  58% { transform: scale(0.8); }
+  61.5% { transform: scale(1.12); }
+  65%, 100% { transform: none; }
+}
+@keyframes pm-tactile-controls-heart {
+  0%, 58% { transform: scale(0.3); opacity: 0; }
+  59% { transform: scale(0.6); opacity: 1; }
+  61.5%, 62.5% { transform: scale(1.22); opacity: 1; }
+  66%, 92% { transform: none; opacity: 1; }
+  95%, 100% { transform: none; opacity: 0; }
+}
+@keyframes pm-tactile-controls-burst {
+  0%, 58.5% { transform: scale(0.5); opacity: 0; }
+  59.5% { transform: scale(0.65); opacity: 1; }
+  62%, 63.5% { transform: scale(1); opacity: 1; }
+  68%, 100% { transform: scale(1.12); opacity: 0; }
+}

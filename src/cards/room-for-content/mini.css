@@ -1,0 +1,105 @@
+/* Room for content: the boxes round each payment go, their lines move up beside the name, and the
+   rows close up, so one payment on the screen becomes five. The strip lights the ones in view. */
+.pm-mini.mini-room-for-content { --dur: 6.6s; --ease: cubic-bezier(0.4, 0, 0.2, 1); }
+.pm-mini.mini-room-for-content .ph { left: 1.7em; top: 1.6em; width: 10.6em; height: 17em; border-radius: 1.3em; overflow: hidden; }
+.pm-mini.mini-room-for-content .ph b { border-radius: 999px; }
+.pm-mini.mini-room-for-content .nt { left: 4em; top: 0.35em; width: 2.6em; height: 0.36em; background: var(--mini-muted); }
+.pm-mini.mini-room-for-content .tt {
+  left: 1em;
+  top: 1.05em;
+  width: 3.4em;
+  height: 0.55em;
+  background: var(--mini-ink);
+  transform-origin: 0 0;
+  animation: pm-room-for-content-title var(--dur) var(--ease) infinite;
+}
+.pm-mini.mini-room-for-content .ph .wide,
+.pm-mini.mini-room-for-content .ph .add { background: var(--card-c); border-radius: 0.5em; }
+.pm-mini.mini-room-for-content .wide { left: 0.8em; top: 2.7em; width: 9em; height: 1.8em; animation: pm-room-for-content-loose var(--dur) linear infinite; }
+.pm-mini.mini-room-for-content .add { right: 0.8em; top: 0.65em; width: 2.4em; height: 1.35em; animation: pm-room-for-content-plain var(--dur) linear infinite; }
+.pm-mini.mini-room-for-content .ln { left: 0; top: 2.5em; width: 10.6em; height: 0.07em; background: var(--mini-line); animation: pm-room-for-content-plain var(--dur) linear infinite; }
+.pm-mini.mini-room-for-content .dy { left: 1em; width: 1.8em; height: 0.35em; background: var(--mini-muted); animation: pm-room-for-content-plain var(--dur) linear infinite; }
+.pm-mini.mini-room-for-content .d1 { top: 3.2em; }
+.pm-mini.mini-room-for-content .d2 { top: 11.2em; }
+.pm-mini.mini-room-for-content .ls { inset: 0; }
+/* Each payment lies in its row, and --far is how much lower its box starts. */
+.pm-mini.mini-room-for-content .pay {
+  left: 0.8em;
+  top: var(--y);
+  width: 9em;
+  height: 2.2em;
+  animation: pm-room-for-content-pay var(--dur) var(--ease) infinite;
+}
+.pm-mini.mini-room-for-content .pay:nth-child(1) { --y: 3.75em; --far: 1.65em; }
+.pm-mini.mini-room-for-content .pay:nth-child(2) { --y: 5.95em; --far: 6.25em; }
+.pm-mini.mini-room-for-content .pay:nth-child(3) { --y: 8.15em; --far: 10.85em; }
+.pm-mini.mini-room-for-content .pay:nth-child(4) { --y: 11.75em; --far: 14.05em; }
+.pm-mini.mini-room-for-content .pay:nth-child(5) { --y: 13.95em; --far: 18.65em; }
+.pm-mini.mini-room-for-content .bx {
+  left: 0;
+  top: 0;
+  width: 9em;
+  height: 6em;
+  border-radius: 0.7em;
+  box-shadow: inset 0 0 0 0.1em var(--mini-muted);
+  animation: pm-room-for-content-loose var(--dur) linear infinite;
+}
+.pm-mini.mini-room-for-content .pay b { top: 0.87em; height: 0.46em; }
+.pm-mini.mini-room-for-content .nm { left: 0.2em; width: 3em; background: #5d6a79; animation: pm-room-for-content-name var(--dur) var(--ease) infinite; }
+.pm-mini.mini-room-for-content .wh { left: 3.7em; width: 1.9em; background: var(--mini-muted); animation: pm-room-for-content-when var(--dur) var(--ease) infinite; }
+.pm-mini.mini-room-for-content .am { left: 7em; width: 1.8em; background: #5d6a79; animation: pm-room-for-content-amount var(--dur) var(--ease) infinite; }
+.pm-mini.mini-room-for-content .pay:nth-child(even) .nm { width: 2.4em; }
+.pm-mini.mini-room-for-content .st { left: 13.8em; top: 3em; width: 2.3em; height: 14em; }
+.pm-mini.mini-room-for-content .st b { left: 0; width: 2.3em; height: 0.8em; border-radius: 999px; background: var(--mini-muted); }
+.pm-mini.mini-room-for-content .st b:nth-child(2) { top: 1.45em; }
+.pm-mini.mini-room-for-content .st b:nth-child(3) { top: 2.9em; }
+.pm-mini.mini-room-for-content .st b:nth-child(4) { top: 4.35em; }
+.pm-mini.mini-room-for-content .st b:nth-child(5) { top: 5.8em; }
+.pm-mini.mini-room-for-content .st b:nth-child(6) { top: 7.25em; }
+.pm-mini.mini-room-for-content .st b:nth-child(7) { top: 8.7em; }
+.pm-mini.mini-room-for-content .st b:nth-child(8) { top: 10.15em; }
+.pm-mini.mini-room-for-content .st b:nth-child(9) { top: 11.6em; }
+.pm-mini.mini-room-for-content .st b:nth-child(10) { top: 13.05em; }
+.pm-mini.mini-room-for-content .st b:nth-child(-n + 5)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--card-c);
+}
+.pm-mini.mini-room-for-content .st b:nth-child(n + 2):nth-child(-n + 5)::before { animation: pm-room-for-content-plain var(--dur) linear infinite; }
+@keyframes pm-room-for-content-pay {
+  0%, 28% { transform: translateY(var(--far)); }
+  42%, 88% { transform: none; }
+  98%, 100% { transform: translateY(var(--far)); }
+}
+@keyframes pm-room-for-content-title {
+  0%, 28% { transform: translateY(0.15em) scale(1.45); }
+  42%, 88% { transform: none; }
+  98%, 100% { transform: translateY(0.15em) scale(1.45); }
+}
+@keyframes pm-room-for-content-name {
+  0%, 28% { transform: translate(0.7em, 0.5em); }
+  42%, 88% { transform: none; }
+  98%, 100% { transform: translate(0.7em, 0.5em); }
+}
+@keyframes pm-room-for-content-when {
+  0%, 28% { transform: translate(-2.8em, 2.05em); }
+  42%, 88% { transform: none; }
+  98%, 100% { transform: translate(-2.8em, 2.05em); }
+}
+@keyframes pm-room-for-content-amount {
+  0%, 28% { transform: translate(-6.1em, 3.6em); }
+  42%, 88% { transform: none; }
+  98%, 100% { transform: translate(-6.1em, 3.6em); }
+}
+@keyframes pm-room-for-content-loose {
+  0%, 28% { opacity: 1; }
+  34%, 92% { opacity: 0; }
+  98%, 100% { opacity: 1; }
+}
+@keyframes pm-room-for-content-plain {
+  0%, 35% { opacity: 0; }
+  42%, 88% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}

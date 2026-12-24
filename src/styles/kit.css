@@ -70,6 +70,13 @@
   transition: transform var(--t-press) var(--ease-press);
 }
 
+/* A button that shrinks under the pointer still reaches as far as it did, so a press at its edge is not lost. */
+:where(.ui-btn:active)::after {
+  content: '';
+  position: absolute;
+  inset: -2%;
+}
+
 .ui-btn[aria-pressed="true"] {
   background: var(--ui-accent-soft);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 45%, transparent);
@@ -95,15 +102,13 @@
 
 @media (hover: hover) and (pointer: fine) {
   .ui-btn-primary:hover {
-    background: var(--ui-accent);
+    background: color-mix(in oklab, var(--ui-accent) 90%, #000000);
     box-shadow: none;
-    filter: brightness(1.1);
   }
 
   .ui-btn-danger:hover {
-    background: var(--ui-error);
+    background: color-mix(in oklab, var(--ui-error) 90%, #000000);
     box-shadow: none;
-    filter: brightness(1.1);
   }
 }
 

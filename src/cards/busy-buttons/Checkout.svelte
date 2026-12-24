@@ -127,21 +127,22 @@
   <button
     type="button"
     class="ui-btn ui-btn-primary place"
+    class:is-guarded={guarded}
     class:is-busy={busy}
     aria-disabled={busy ? 'true' : undefined}
     bind:this={buttonEl}
     onclick={press}
   >
-    <span class="face" class:is-on={!busy}>
+    <span class="face" class:is-on={!busy} aria-hidden={busy}>
       {guarded && orders.length > 0 ? 'Order again' : 'Place order'}
     </span>
     {#if guarded}
-      <span class="face" class:is-on={phase === 'sending'}>
+      <span class="face" class:is-on={phase === 'sending'} aria-hidden={phase !== 'sending'}>
         <span class="spinner" aria-hidden="true"></span>
         Placing order…
       </span>
-      <span class="face" class:is-on={phase === 'placed'}>
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4 6.6 11.4 12.5 5" /></svg>
+      <span class="face" class:is-on={phase === 'placed'} aria-hidden={phase !== 'placed'}>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path class="tick" d="M3.5 8.4 6.6 11.4 12.5 5" pathLength="1" /></svg>
         Order placed
       </span>
     {/if}
@@ -292,13 +293,47 @@
     align-items: center;
     gap: var(--s-2);
     visibility: hidden;
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 110ms ease,
+      transform 0s 110ms,
+      visibility 0s 110ms;
   }
 
+  /* The old label is on its way out before the new one rises into its place. */
   .face.is-on {
     visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--t-quick) 30ms ease,
+      transform var(--t-spring) 30ms var(--ease-spring),
+      visibility 0s;
   }
 
-  .place.is-busy {
+  .place.is-guarded {
+    transition:
+      background-color var(--t-settle) ease,
+      box-shadow var(--t-settle) ease,
+      color var(--t-quick) ease,
+      filter var(--t-quick) ease,
+      transform var(--t-spring) var(--ease-pop);
+  }
+
+  .place.is-guarded:active {
+    transform: scale(0.95);
+    transition: transform var(--t-press) var(--ease-press);
+  }
+
+  /* While it is down, the button still reaches as far as it did, so a press at its edge is not lost. */
+  .place.is-guarded:active::after {
+    content: '';
+    position: absolute;
+    inset: -4px -12px;
+  }
+
+  .place.is-guarded.is-busy {
     background: var(--ui-accent-soft);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 45%, transparent);
     color: var(--ui-accent-ink);
@@ -314,10 +349,25 @@
     border: 2px solid color-mix(in srgb, currentColor 26%, transparent);
     border-top-color: currentColor;
     border-radius: 50%;
+    scale: 0.3;
+    transition: scale 0s 110ms;
   }
 
   .face.is-on .spinner {
+    scale: 1;
+    transition: scale var(--t-spring) 30ms var(--ease-pop);
     animation: spin 760ms linear infinite;
+  }
+
+  .tick {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0s 110ms;
+  }
+
+  .face.is-on .tick {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset var(--t-settle) 80ms var(--ease-settle);
   }
 
   .received {
@@ -429,6 +479,17 @@
   @media (prefers-reduced-motion: reduce) {
     .spinner {
       display: none;
+    }
+
+    .place.is-guarded:active {
+      transform: none;
+    }
+
+    .face,
+    .face.is-on,
+    .tick,
+    .face.is-on .tick {
+      transition: none;
     }
 
     .order,

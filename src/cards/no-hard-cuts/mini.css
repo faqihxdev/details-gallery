@@ -1,0 +1,79 @@
+/* No hard cuts */
+.pm-mini.mini-no-hard-cuts { --dur: 6.4s; --still: 0.2; }
+.pm-mini.mini-no-hard-cuts .scr { left: 1.5em; top: 1.9em; width: 14.8em; height: 16.4em; overflow: hidden; }
+.pm-mini.mini-no-hard-cuts .hd { left: 4.9em; top: 1.05em; width: 5em; height: 0.55em; border-radius: 999px; background: #5d6a79; }
+.pm-mini.mini-no-hard-cuts .tl {
+  width: 6.1em;
+  height: 4.27em;
+  overflow: hidden;
+  border-radius: 0.5em;
+  color: #b4becb;
+  background: #e9edf2;
+}
+.pm-mini.mini-no-hard-cuts .a1,
+.pm-mini.mini-no-hard-cuts .a2,
+.pm-mini.mini-no-hard-cuts .a3 { left: 1em; }
+.pm-mini.mini-no-hard-cuts .b1,
+.pm-mini.mini-no-hard-cuts .b2,
+.pm-mini.mini-no-hard-cuts .b3 { left: 7.7em; }
+.pm-mini.mini-no-hard-cuts .a1,
+.pm-mini.mini-no-hard-cuts .b1 { top: 2.5em; }
+.pm-mini.mini-no-hard-cuts .a2,
+.pm-mini.mini-no-hard-cuts .b2 { top: 7.37em; }
+.pm-mini.mini-no-hard-cuts .a3,
+.pm-mini.mini-no-hard-cuts .b3 { top: 12.24em; }
+.pm-mini.mini-no-hard-cuts .gap { background: #f4f6f9; }
+.pm-mini.mini-no-hard-cuts .tl .ico { left: 1.4em; top: 0.7em; width: 3.3em; height: 3.3em; fill: currentColor; }
+.pm-mini.mini-no-hard-cuts .page {
+  inset: 0;
+  background: #fff;
+  animation: pm-no-hard-cuts-page var(--dur) linear infinite;
+}
+.pm-mini.mini-no-hard-cuts .bk { left: 0.7em; top: 0.45em; width: 1.7em; height: 1.7em; color: var(--mini-ink); }
+.pm-mini.mini-no-hard-cuts .bk .ico { left: 0; top: 0; width: 1.7em; height: 1.7em; stroke-width: 2.8; }
+.pm-mini.mini-no-hard-cuts .words { inset: 0; animation: pm-no-hard-cuts-words var(--dur) linear infinite; }
+.pm-mini.mini-no-hard-cuts .words u { left: 1em; height: 0.45em; border-radius: 999px; background: var(--mini-muted); }
+.pm-mini.mini-no-hard-cuts .words .w1 { top: 12.4em; width: 6em; height: 0.55em; background: #5d6a79; }
+.pm-mini.mini-no-hard-cuts .words .w2 { top: 13.7em; width: 12.4em; }
+.pm-mini.mini-no-hard-cuts .words .w3 { top: 14.8em; width: 9.2em; }
+/* Laid out at its size on the page, and scaled down to a tile's: 12.8em by 8.96em, 2.098 times 6.1 by 4.27. */
+.pm-mini.mini-no-hard-cuts .pic {
+  left: 1em;
+  top: 2.5em;
+  width: 12.8em;
+  height: 8.96em;
+  overflow: hidden;
+  border-radius: 0.9em;
+  color: #fff;
+  background: var(--card-c);
+  transform-origin: 0 0;
+  animation: pm-no-hard-cuts-pic var(--dur) cubic-bezier(0.3, 0, 0.15, 1) infinite;
+}
+.pm-mini.mini-no-hard-cuts .pic .ico { left: 2.9em; top: 1.5em; width: 7em; height: 7em; fill: currentColor; }
+.pm-mini.mini-no-hard-cuts .pic .sun { left: 9.4em; top: 1.3em; width: 1.7em; height: 1.7em; border-radius: 50%; background: #fff; }
+.pm-mini.mini-no-hard-cuts .cur { animation: pm-no-hard-cuts-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+@keyframes pm-no-hard-cuts-pic {
+  0%, 15% { transform: translate(6.7em, 4.87em) scale(0.4766); }
+  29%, 60% { transform: none; }
+  74%, 100% { transform: translate(6.7em, 4.87em) scale(0.4766); }
+}
+@keyframes pm-no-hard-cuts-page {
+  0%, 17% { opacity: 0; }
+  29%, 60% { opacity: 1; }
+  71%, 100% { opacity: 0; }
+}
+@keyframes pm-no-hard-cuts-words {
+  0%, 25% { opacity: 0; }
+  32%, 60% { opacity: 1; }
+  64%, 100% { opacity: 0; }
+}
+@keyframes pm-no-hard-cuts-cur {
+  0% { transform: translate(15em, 17.4em); }
+  11%, 12.5% { transform: translate(12.4em, 11.6em); }
+  14% { transform: translate(12.4em, 11.6em) scale(0.86); }
+  16%, 40% { transform: translate(12.4em, 11.6em); }
+  54%, 57.5% { transform: translate(3em, 3em); }
+  59% { transform: translate(3em, 3em) scale(0.86); }
+  61%, 74% { transform: translate(3em, 3em); }
+  100% { transform: translate(15em, 17.4em); }
+}

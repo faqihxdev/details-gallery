@@ -1,0 +1,87 @@
+/* Danger apart: Delete moves away from the everyday buttons to the far end of the bar. Then a press
+   aimed at the button beside it lands a little off, in the space Delete left, and nothing happens. */
+.pm-mini.mini-danger-apart { --dur: 6.4s; }
+.pm-mini.mini-danger-apart .msg { left: 1.4em; top: 1.6em; width: 15em; height: 10.4em; }
+.pm-mini.mini-danger-apart .face { left: 1.2em; top: 1.2em; width: 2em; height: 2em; border-radius: 50%; background: #dfe5ec; }
+.pm-mini.mini-danger-apart .ln { left: 1.2em; height: 0.45em; border-radius: 999px; background: var(--mini-muted); }
+.pm-mini.mini-danger-apart .who { left: 3.9em; top: 1.98em; width: 4.4em; }
+.pm-mini.mini-danger-apart .sub { top: 4.6em; width: 7.6em; height: 0.6em; background: var(--mini-ink); }
+.pm-mini.mini-danger-apart .a { top: 6.5em; width: 12.4em; }
+.pm-mini.mini-danger-apart .b { top: 7.9em; width: 9.2em; }
+.pm-mini.mini-danger-apart .bar { left: 1.4em; top: 13.2em; width: 15em; height: 4.6em; }
+.pm-mini.mini-danger-apart .t { top: 0.7em; width: 3.2em; height: 3.2em; border-radius: 0.5em; background: #eef2f6; color: #5d6a79; }
+.pm-mini.mini-danger-apart .t .ico { left: 0.7em; top: 0.7em; width: 1.8em; height: 1.8em; stroke-width: 2.2; }
+.pm-mini.mini-danger-apart .t1 { left: 0.7em; }
+.pm-mini.mini-danger-apart .t2 { left: 4.2em; }
+.pm-mini.mini-danger-apart .t3 {
+  left: 11.1em;
+  background: var(--card-c);
+  color: #fff;
+  animation: pm-danger-apart-bin var(--dur) cubic-bezier(0.3, 0, 0.2, 1) infinite;
+}
+.pm-mini.mini-danger-apart .rule {
+  left: 10.35em;
+  top: 1em;
+  width: 0.12em;
+  height: 2.6em;
+  border-radius: 999px;
+  background: #b4bec9;
+  animation: pm-danger-apart-rule var(--dur) linear infinite;
+}
+.pm-mini.mini-danger-apart .aim,
+.pm-mini.mini-danger-apart .land {
+  top: 15em;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  z-index: 4;
+}
+.pm-mini.mini-danger-apart .aim {
+  left: 6.7em;
+  background: #fff;
+  box-shadow: inset 0 0 0 0.2em var(--mini-ink), 0 0 0 0.18em #fff;
+  animation: pm-danger-apart-mark var(--dur) linear infinite;
+}
+.pm-mini.mini-danger-apart .land {
+  left: 9.6em;
+  background: var(--mini-ink);
+  box-shadow: 0 0 0 0.18em #fff;
+  animation: pm-danger-apart-land var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+}
+.pm-mini.mini-danger-apart .path {
+  left: 7.75em;
+  top: 15.42em;
+  width: 1.8em;
+  border-top: 0.16em dashed var(--mini-ink);
+  z-index: 3;
+  animation: pm-danger-apart-mark var(--dur) linear infinite;
+}
+.pm-mini.mini-danger-apart .cur { animation: pm-danger-apart-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+@keyframes pm-danger-apart-bin {
+  0%, 8% { transform: translateX(-3.4em); }
+  20%, 90% { transform: none; }
+  100% { transform: translateX(-3.4em); }
+}
+@keyframes pm-danger-apart-rule {
+  0%, 16% { opacity: 0; }
+  22%, 88% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes pm-danger-apart-cur {
+  0%, 22% { transform: translate(12.6em, 8.4em); }
+  40% { transform: translate(9.83em, 15.36em); }
+  42% { transform: translate(9.83em, 15.36em) scale(0.86); }
+  45%, 54% { transform: translate(9.83em, 15.36em); }
+  66%, 84% { transform: translate(11.2em, 17.4em); }
+  100% { transform: translate(12.6em, 8.4em); }
+}
+@keyframes pm-danger-apart-mark {
+  0%, 42% { opacity: 0; }
+  45%, 82% { opacity: 1; }
+  87%, 100% { opacity: 0; }
+}
+@keyframes pm-danger-apart-land {
+  0%, 41% { opacity: 0; transform: scale(0); }
+  46%, 82% { opacity: 1; transform: none; }
+  87%, 100% { opacity: 0; transform: none; }
+}

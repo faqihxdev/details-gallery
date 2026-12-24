@@ -1,0 +1,60 @@
+/* Fast starts: two carts set off together and land together. The coloured one is ahead all the way.
+   Under reduced motion both are held a third of the way through the time. */
+.pm-mini.mini-fast-starts { --dur: 5s; --still: 0.24; }
+.pm-mini.mini-fast-starts .scr { left: 1.5em; width: 14.8em; height: 7.7em; overflow: hidden; }
+.pm-mini.mini-fast-starts .slow { top: 2em; }
+.pm-mini.mini-fast-starts .fast { top: 10.5em; }
+.pm-mini.mini-fast-starts .scr > i { left: 1em; height: 0.45em; border-radius: 0.23em; background: var(--mini-line); }
+.pm-mini.mini-fast-starts .scr > .l1 { top: 1em; width: 3.4em; background: var(--mini-ink); }
+.pm-mini.mini-fast-starts .scr > .l2 { top: 3.4em; width: 9.6em; }
+.pm-mini.mini-fast-starts .scr > .l3 { top: 4.7em; width: 7.2em; }
+.pm-mini.mini-fast-starts .scr > .l4 { top: 6em; width: 8.6em; }
+.pm-mini.mini-fast-starts .btn {
+  top: 0.6em;
+  right: 0.7em;
+  width: 2.7em;
+  height: 1.3em;
+  border-radius: 0.4em;
+  background: #8a939b;
+  animation: pm-fast-starts-btn var(--dur) linear infinite;
+}
+.pm-mini.mini-fast-starts .btn::after {
+  content: "";
+  position: absolute;
+  inset: 0.47em 0.7em;
+  border-radius: 0.18em;
+  background: #fff;
+}
+.pm-mini.mini-fast-starts .pan {
+  position: absolute;
+  right: 0;
+  top: 2.4em;
+  bottom: 0;
+  width: 11em;
+  border-radius: 0.5em 0 0 0;
+  background: #8a939b;
+  animation: pm-fast-starts-slow var(--dur) linear infinite;
+}
+.pm-mini.mini-fast-starts .pan i { left: 1em; height: 0.45em; border-radius: 0.23em; background: rgba(255, 255, 255, 0.75); }
+.pm-mini.mini-fast-starts .pan i:nth-child(1) { top: 1em; width: 3.6em; background: #fff; }
+.pm-mini.mini-fast-starts .pan i:nth-child(2) { top: 2.3em; width: 7.6em; }
+.pm-mini.mini-fast-starts .pan i:nth-child(3) { top: 3.6em; width: 5.8em; }
+.pm-mini.mini-fast-starts .fast .btn { background: var(--card-c); }
+.pm-mini.mini-fast-starts .fast .pan { background: var(--card-c); animation-name: pm-fast-starts-fast; }
+@keyframes pm-fast-starts-btn {
+  0%, 13% { transform: none; }
+  15% { transform: scale(0.86); }
+  18%, 69% { transform: none; }
+  71% { transform: scale(0.86); }
+  74%, 100% { transform: none; }
+}
+@keyframes pm-fast-starts-slow {
+  0%, 16% { transform: translateX(104%); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  40%, 72% { transform: none; animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  88%, 100% { transform: translateX(104%); }
+}
+@keyframes pm-fast-starts-fast {
+  0%, 16% { transform: translateX(104%); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  40%, 72% { transform: none; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  88%, 100% { transform: translateX(104%); }
+}
