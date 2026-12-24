@@ -46,7 +46,9 @@ export function deckStyles(): AstroIntegration {
         // Astro waits for head stylesheets before swapping bodies. A disabled copy lets the
         // router see the dependency without blocking the bar on a direct visit.
         const head = `<link rel="preload" as="style" href="${href}"><link rel="stylesheet" disabled href="${href}">`;
-        await writeFile(home, html.replace(link, head).replace(field, (main) => main + link));
+        // The bar's stylesheet hides the field until this one is in. Without it, plain links are better than none.
+        const sheet = link.replace('>', ` onerror="this.parentNode.style.display='block'">`);
+        await writeFile(home, html.replace(link, head).replace(field, (main) => main + sheet));
       },
     },
   };
