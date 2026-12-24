@@ -747,6 +747,7 @@ export function mountDeck(): void {
     const order = new Map(visible().map((c, i) => [c, i] as const));
     const { instant = false, stagger = 0, delay0 = 0, from = null, hide = null, flick = false } = opts;
     if (isMobile()) {
+      field!.removeEventListener('wheel', wheelHand);
       dealPhone(order, instant || reduce);
       return;
     }
@@ -850,6 +851,8 @@ export function mountDeck(): void {
 
   function drawPager(L: ReturnType<typeof computeLayout>) {
     const paged = L.pagerY !== null;
+    if (paged) field!.addEventListener('wheel', wheelHand, { passive: false });
+    else field!.removeEventListener('wheel', wheelHand);
     field!.classList.toggle('is-paged', paged);
     if (!pagerEl) return;
     pagerEl.hidden = !paged;
@@ -1557,32 +1560,27 @@ export function mountDeck(): void {
   // A wheel turns the hand a card at a time. Up and down only do so when the mat has
   // nowhere to scroll, so the page is never held back.
   let wheelRun = 0;
-  on(
-    field,
-    'wheel',
-    (e) => {
-      const we = e as WheelEvent;
-      if (!gal?.useHand || gal.pagerY === null || we.ctrlKey) return;
-      const unit = we.deltaMode === 1 ? 32 : 1;
-      const tall = scroller ? scroller.scrollHeight - scroller.clientHeight > 1 : false;
-      const across = Math.abs(we.deltaX) > Math.abs(we.deltaY) ? we.deltaX : we.shiftKey || !tall ? we.deltaY : 0;
-      if (!across) return;
-      const by = Math.sign(across);
-      if ((by < 0 && handAt === 0) || (by > 0 && handAt + gal.shown >= gal.n)) {
-        wheelRun = 0;
-        return;
-      }
-      we.preventDefault();
-      pointerAt = { x: we.clientX, y: we.clientY };
-      if (wheelRun * across < 0) wheelRun = 0;
-      wheelRun += across * unit;
-      const steps = Math.trunc(wheelRun / 90);
-      if (!steps) return;
-      wheelRun -= steps * 90;
-      turnHand(clamp(steps, -2, 2));
-    },
-    { passive: false },
-  );
+  function wheelHand(we: WheelEvent) {
+    if (!gal || we.ctrlKey) return;
+    const unit = we.deltaMode === 1 ? 32 : 1;
+    const tall = scroller ? scroller.scrollHeight - scroller.clientHeight > 1 : false;
+    const across = Math.abs(we.deltaX) > Math.abs(we.deltaY) ? we.deltaX : we.shiftKey || !tall ? we.deltaY : 0;
+    if (!across) return;
+    const by = Math.sign(across);
+    if ((by < 0 && handAt === 0) || (by > 0 && handAt + gal.shown >= gal.n)) {
+      wheelRun = 0;
+      return;
+    }
+    we.preventDefault();
+    pointerAt = { x: we.clientX, y: we.clientY };
+    if (wheelRun * across < 0) wheelRun = 0;
+    wheelRun += across * unit;
+    const steps = Math.trunc(wheelRun / 90);
+    if (!steps) return;
+    wheelRun -= steps * 90;
+    turnHand(clamp(steps, -2, 2));
+  }
+  listeners.push(() => field.removeEventListener('wheel', wheelHand));
 
   // A finger drags the hand sideways. The tap that would follow such a drag opens nothing.
   let swipe: { id: number; x: number; y: number; turned: number; on: boolean } | null = null;
