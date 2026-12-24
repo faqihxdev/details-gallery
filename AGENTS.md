@@ -37,7 +37,6 @@ The queue of cards to build is Candidates in `docs/card-scores.md`. Other backlo
 
 ## Adding a card
 
-2026-12-09
 A detail gets a card only if it passes the six tests in `/docs#choosing`: you can see it, builders miss it unless told, it makes a real difference, it fits in a card, it is in the interface and not the content, and more than one kind of app needs it. `docs/card-scores.md` has the owner's calls on borderline examples; match new candidates against them. Copy the closest existing card and change it. The folder's name is the card's slug. A card is:
 1. `src/cards/<slug>/meta.ts`: title, category, copy, accessibility notes, `colour`, and `group`, its place in the skill by what is being built when the detail matters. The skill shows `doRule` and `dontRule` on one line, so write them for an agent building the screen. Any colour that keeps the colour rules works. Try it in the "Try a colour" field on `/design-language`.
 2. `src/cards/<slug>/Demo.svelte`: the Without and With pair, each in a `PairCard` (`src/components/PairCard.svelte`), which draws the frame and the With card's switch, and the components it uses.
