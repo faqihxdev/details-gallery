@@ -82,9 +82,19 @@ const browser = await chromium.launch(
   process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' },
 );
 
-/** Runs in the page: whether every animation that ends has ended. The cards are dealt in, and miniatures loop for good. */
-const atRest = () =>
-  document.getAnimations().every((animation) => animation.playState !== 'running' || animation.effect?.getComputedTiming().endTime === Infinity);
+/** Runs in the page: whether every animation that ends has ended. The cards are dealt in, and miniatures loop for good.
+ *  One that starts well after the page arrived is a demo at work, such as a timer that runs out and starts again. */
+const atRest = () => {
+  window.proveFrom ??= document.timeline.currentTime;
+  return document
+    .getAnimations()
+    .every(
+      (animation) =>
+        animation.playState !== 'running' ||
+        animation.effect?.getComputedTiming().endTime === Infinity ||
+        animation.startTime > window.proveFrom + 2000,
+    );
+};
 
 /** Runs in the page once it is at rest. */
 function inspect() {
