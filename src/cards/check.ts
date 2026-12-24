@@ -29,11 +29,7 @@ const REPAINTING = [
   'matched-fallback-fonts',
   'delayed-list-removal',
   'middle-truncation',
-  'resting-pointer',
   'roving-focus',
-  'typing-safe-shortcuts',
-  'no-focus-zoom',
-  'early-uploads',
   'enter-key-hints',
   'concentric-corners',
 ];

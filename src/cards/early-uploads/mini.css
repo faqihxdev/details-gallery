@@ -25,6 +25,7 @@
   height: 0.8em;
   border-radius: 999px;
   background: var(--mini-line);
+  overflow: hidden;
 }
 .pm-mini.mini-early-uploads .fill {
   inset: 0;
@@ -47,19 +48,24 @@
 .pm-mini.mini-early-uploads .send svg { fill: none; stroke: #fff; stroke-width: 2.2; }
 .pm-mini.mini-early-uploads .ok svg { inset: 0.15em; width: 1.7em; height: 1.7em; }
 
-/* The words are uncovered one character at a time, so no character is ever cut. */
-.pm-mini.mini-early-uploads .ln { left: 1em; height: 0.9em; overflow: hidden; }
-.pm-mini.mini-early-uploads .l1 { top: 10.6em; width: 11.18em; animation: pm-early-uploads-l1 var(--dur) linear infinite; }
-.pm-mini.mini-early-uploads .l2 { top: 12.4em; width: 6.88em; animation: pm-early-uploads-l2 var(--dur) linear infinite; }
+.pm-mini.mini-early-uploads .words { left: 0; top: 0; animation: pm-early-uploads-words var(--dur) linear infinite; }
+.pm-mini.mini-early-uploads .ln { left: 1em; }
+.pm-mini.mini-early-uploads .l1 { top: 10.6em; }
+.pm-mini.mini-early-uploads .l2 { top: 12.4em; }
 .pm-mini.mini-early-uploads .ln u { top: 0.1em; width: 0.62em; height: 0.7em; border-radius: 0.2em; background: #8a96a4; }
+/* The caret carries white over the rest of its line and over the line below, and uncovers the
+   words one character at a time, so no character is ever cut. */
+.pm-mini.mini-early-uploads .type { left: 0.9em; top: 10.2em; width: 11.6em; height: 3.5em; overflow: hidden; }
+.pm-mini.mini-early-uploads .type u { left: 0.1em; top: 0.1em; animation: pm-early-uploads-type var(--dur) linear infinite; }
+.pm-mini.mini-early-uploads .type b { left: -0.1em; top: 0.2em; width: 11.5em; height: 1.1em; background: #fff; }
+.pm-mini.mini-early-uploads .type b + b { left: -11.4em; top: 2em; width: 22.8em; }
 .pm-mini.mini-early-uploads .caret {
-  left: 1em;
-  top: 10.3em;
+  left: 0;
+  top: 0;
   width: 0.18em;
   height: 1.5em;
   border-radius: 999px;
   background: var(--card-k);
-  animation: pm-early-uploads-caret var(--dur) linear infinite;
 }
 
 .pm-mini.mini-early-uploads .send {
@@ -91,9 +97,9 @@
 
 /* The bar is full at 46%, the last character comes at 62%, and Post is pressed at 76%. */
 @keyframes pm-early-uploads-fill {
-  0%, 5% { clip-path: inset(0 94% 0 0 round 999px); }
-  46%, 96% { clip-path: inset(0 0 0 0 round 999px); }
-  97%, 100% { clip-path: inset(0 94% 0 0 round 999px); }
+  0%, 5% { transform: translateX(-94%); }
+  46%, 96% { transform: none; }
+  97%, 100% { transform: translateX(-94%); }
 }
 @keyframes pm-early-uploads-ok {
   0%, 46% { opacity: 0; transform: scale(0.4); }
@@ -101,19 +107,13 @@
   50%, 94% { opacity: 1; transform: none; }
   96%, 100% { opacity: 0; transform: none; }
 }
-@keyframes pm-early-uploads-l1 {
-  0%, 10% { width: 0; animation-timing-function: steps(13); }
-  40%, 95% { width: 11.18em; opacity: 1; }
-  97%, 98% { width: 11.18em; opacity: 0; }
-  99%, 100% { width: 0; opacity: 0; }
+/* The words stay away until the white over them is back. */
+@keyframes pm-early-uploads-words {
+  0%, 95% { opacity: 1; }
+  97%, 99.9% { opacity: 0; }
+  100% { opacity: 1; }
 }
-@keyframes pm-early-uploads-l2 {
-  0%, 42% { width: 0; animation-timing-function: steps(8); }
-  62%, 95% { width: 6.88em; opacity: 1; }
-  97%, 98% { width: 6.88em; opacity: 0; }
-  99%, 100% { width: 0; opacity: 0; }
-}
-@keyframes pm-early-uploads-caret {
+@keyframes pm-early-uploads-type {
   0%, 10% { transform: none; animation-timing-function: steps(13); }
   40% { transform: translate(11.18em, 0); animation-timing-function: step-end; }
   42% { transform: translate(0, 1.8em); animation-timing-function: steps(8); }

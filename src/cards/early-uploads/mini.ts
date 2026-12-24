@@ -7,4 +7,4 @@ const CLIP =
 
 const TICK = '<svg viewBox="0 0 16 16"><path d="M4 8.4 6.8 11.2 12 5.4"/></svg>';
 
-export const mini = `<div class="sur post">${CLIP}<b class="ok">${TICK}</b><i class="bar"><b class="fill"></b></i><i class="ln l1">${typed('first swim of')}</i><i class="ln l2">${typed('the year')}</i><i class="caret"></i><b class="send"><u class="lb"></u>${TICK}</b></div><div class="cur"></div>`;
+export const mini = `<div class="sur post">${CLIP}<b class="ok">${TICK}</b><i class="bar"><b class="fill"></b></i><u class="words"><i class="ln l1">${typed('first swim of')}</i><i class="ln l2">${typed('the year')}</i></u><i class="type"><u><b></b><b></b><i class="caret"></i></u></i><b class="send"><u class="lb"></u>${TICK}</b></div><div class="cur"></div>`;
