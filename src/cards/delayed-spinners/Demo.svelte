@@ -1,43 +1,30 @@
 <script lang="ts">
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
+  import { play } from './demo';
   import Panel from './Panel.svelte';
   import { LOAD_CHOICES, loadMs, type LoadChoice } from './team';
 
   let showTiming = $state(true);
   let choice = $state<LoadChoice>('150');
-  let instantPanel: Panel | undefined = $state();
-  let delayedPanel: Panel | undefined = $state();
-  let instantBusy = $state(false);
-  let delayedBusy = $state(false);
 
-  const anyBusy = $derived(instantBusy || delayedBusy);
-  const nextLoad = () => loadMs(choice);
+  let drawn: number[] = [];
 
-  function loadBoth() {
-    if (anyBusy) return;
-    const ms = nextLoad();
-    instantPanel?.load(ms);
-    delayedPanel?.load(ms);
-  }
+  /** A card's first random load takes as long as the other card's first, and so on, so the two compare. */
+  const nextLoad = (nth: number) => (choice === 'random' ? (drawn[nth] ??= loadMs(choice)) : loadMs(choice));
 </script>
 
 <div class="pm-set">
   <div class="pm-pair">
     <PairCard side="without">
-      <Panel mode="instant" {nextLoad} bind:busy={instantBusy} bind:this={instantPanel} />
+      <Panel mode="instant" {nextLoad} />
     </PairCard>
     <PairCard side="with" toggle="Show timing" bind:on={showTiming}>
-      <Panel
-        mode="delayed"
-        showState={showTiming}
-        {nextLoad}
-        bind:busy={delayedBusy}
-        bind:this={delayedPanel}
-      />
+      <Panel mode="delayed" showState={showTiming} {nextLoad} />
     </PairCard>
   </div>
 
-  <div class="pm-tray pm-panel" role="group" aria-label="Simulated loading">
+  <Tray {play} before={() => void (drawn = [])} label="Simulated loading">
     <fieldset class="ds-choices">
       <legend class="pm-tray-label">Load time</legend>
       <div class="pm-tray-list">
@@ -49,19 +36,7 @@
         {/each}
       </div>
     </fieldset>
-
-    <button
-      type="button"
-      class="pm-chip ds-both"
-      aria-disabled={anyBusy ? 'true' : undefined}
-      onclick={loadBoth}
-    >
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.6v2.8h-2.8" />
-      </svg>
-      Load both
-    </button>
-  </div>
+  </Tray>
 </div>
 
 <style>
@@ -107,14 +82,6 @@
     outline-offset: 2px;
   }
 
-  .ds-both[aria-disabled='true'] {
-    cursor: progress;
-  }
-
-  .ds-both[aria-disabled='true']:active {
-    transform: none;
-  }
-
   @media (max-width: 520px) {
     .ds-choices {
       flex-direction: column;
@@ -129,10 +96,6 @@
 
     .ds-choice {
       flex: 1 1 auto;
-      justify-content: center;
-    }
-
-    .ds-both {
       justify-content: center;
     }
   }

@@ -1,16 +1,14 @@
 <script lang="ts">
-  import { onDestroy, tick, untrack } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { playTactile } from '../../lib/tactile-audio';
   import Entry from './Entry.svelte';
 
   interface Props {
     mode: 'spinner' | 'skeleton';
     delay: number;
-    /** Incremented by the shared Reload key to restart this card. */
-    run: number;
   }
 
-  let { mode, delay, run }: Props = $props();
+  let { mode, delay }: Props = $props();
 
   let stageEl: HTMLDivElement | undefined = $state();
   let cardEl: HTMLElement | undefined = $state();
@@ -44,7 +42,7 @@
     return Math.abs(footOffset() - before);
   }
 
-  async function load(userTriggered = true) {
+  async function load(userTriggered: boolean) {
     const id = ++latest;
     clearTimeout(timer);
     announcement = '';
@@ -70,13 +68,9 @@
     }, delay);
   }
 
-  $effect(() => {
-    const currentRun = run;
-    untrack(() => void load(currentRun > 0));
-  });
-
-  onDestroy(() => {
-    clearTimeout(timer);
+  onMount(() => {
+    void load(false);
+    return () => clearTimeout(timer);
   });
 </script>
 

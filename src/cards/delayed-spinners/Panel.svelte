@@ -6,9 +6,8 @@
   interface Props {
     mode: 'instant' | 'delayed';
     showState?: boolean;
-    /** How long the next load takes, asked for when Refresh is pressed. */
-    nextLoad: () => number;
-    busy?: boolean;
+    /** How long this card's nth load takes, asked for when Refresh is pressed. */
+    nextLoad: (nth: number) => number;
   }
 
   /** waiting: loading, spinner not yet shown. holding: data in, spinner kept up to its minimum. */
@@ -34,10 +33,11 @@
     holding: 'Holding',
   };
 
-  let { mode, showState = false, nextLoad, busy = $bindable(false) }: Props = $props();
+  let { mode, showState = false, nextLoad }: Props = $props();
 
   let panelEl: HTMLElement | undefined = $state();
   let phase = $state<Phase>('idle');
+  let busy = $state(false);
   let version = $state(0);
   let updated = $state('');
   let loads = $state(0);
@@ -83,8 +83,9 @@
     shownAt = performance.now();
   }
 
-  export function load(ms: number) {
+  function load() {
     if (busy) return;
+    const ms = nextLoad(loads);
     busy = true;
     // Equal timeouts fire in the order they were set, so a load of exactly DELAY_MS shows the spinner.
     const spins = !delayed || ms >= DELAY_MS;
@@ -157,7 +158,7 @@
       class="ui-btn ui-btn-sm ds-refresh"
       class:is-pending={delayed && busy}
       aria-disabled={busy ? 'true' : undefined}
-      onclick={() => load(nextLoad())}
+      onclick={load}
     >
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.6v2.8h-2.8" />

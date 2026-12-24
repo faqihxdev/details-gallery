@@ -26,7 +26,7 @@ export const meta: CardMeta = {
     'Swap the content for a spinner the instant a load starts and take it away the instant the data lands. On a quick load that is a flash, not feedback.',
   a11y: {
     keyboard: [
-      'Each card’s Refresh and the tray’s Load both are ordinary buttons. While a load runs they are marked aria-disabled and ignore presses, so they keep focus from start to finish.',
+      'Each card’s Refresh is an ordinary button. While a load runs it is marked aria-disabled and ignores presses, so it keeps focus from start to finish.',
       'Load time is a native radio group: Tab moves into it and the arrow keys choose a time. The Show timing switch is a checkbox with role="switch".',
     ],
     pointerAndTouch: [

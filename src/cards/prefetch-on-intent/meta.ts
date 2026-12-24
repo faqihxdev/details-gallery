@@ -31,7 +31,7 @@ export const meta: CardMeta = {
     pointerAndTouch: [
       'In With, a mouse or pen that rests on a link for 65 ms starts its load, and a press starts it at once. Leaving sooner loads nothing.',
       'A tap starts the load as the finger lands. A scroll that begins on a link does too, which is the price of a head start on touch.',
-      'Links are 44 px tall. Play it in both runs both menus with a drawn pointer, so a touch screen can see the difference.',
+      'Links are 44 px tall. Play demo uses both menus with a drawn mouse pointer, so a touch screen can show the difference too.',
     ],
     screenReader: [
       'An early load is never announced: nothing has happened yet that the person asked for. The page that opened and how long it took are announced once, politely.',
@@ -39,7 +39,7 @@ export const meta: CardMeta = {
       'Sign out is a button, not a link, because it does something.',
     ],
     motion:
-      'Under prefers-reduced-motion the tab’s spinner goes and the word Loading stays, the bars appear once a page is in instead of filling, and the drawn pointer appears on its link without travelling.',
+      'Under prefers-reduced-motion the tab’s spinner goes and the word Loading stays, and the bars appear once a page is in instead of filling.',
   },
   publishedAt: '2026-12-23',
   updatedAt: '2026-12-23',
