@@ -11,7 +11,7 @@ const HELP = `Measures the built site in headless Chrome, as a mid-range phone o
   pnpm perf                          every case, medians and spread
   pnpm perf load deck                only these cases: load, deck, open
   pnpm perf --against <other dist>   both builds, turn about, with the difference and its 95% interval
-  pnpm perf --profile phone          one profile: phone or desktop
+  pnpm perf --profile phone          one profile: phone, desktop, or sharp, a desktop at 2x that runs only when named
   pnpm perf --page docs              one page of the load case, home for the deck
   pnpm perf open --card skip-link    the card to open and come back from
   pnpm perf --runs 15                more runs (default 9)
@@ -57,6 +57,8 @@ const PROFILES = {
     network: { latency: 40, downloadThroughput: (40 * 1e6) / 8, uploadThroughput: (10 * 1e6) / 8 },
   },
 };
+// Chrome scrolls the mat on the compositor only on a sharp screen, so the same change can cost differently there.
+PROFILES.sharp = { ...PROFILES.desktop, context: { ...PROFILES.desktop.context, deviceScaleFactor: 2 } };
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -378,7 +380,7 @@ const CASES = {
   open: { pages: [`/details/${CARD}`], run: flight },
 };
 const wanted = positionals.length ? positionals : Object.keys(CASES);
-const profiles = values.profile ? [values.profile] : Object.keys(PROFILES);
+const profiles = values.profile ? [values.profile] : ['phone', 'desktop'];
 const unknown = [...wanted.filter((name) => !CASES[name]), ...profiles.filter((name) => !PROFILES[name])];
 if (unknown.length || !(RUNS > 0)) {
   console.error(unknown.length ? `Unknown: ${unknown.join(', ')}` : '--runs needs a number');
