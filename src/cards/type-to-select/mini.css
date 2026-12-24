@@ -19,51 +19,21 @@
   overflow: hidden;
   animation: pm-type-to-select-pop var(--dur) linear infinite;
 }
+/* The list as it stands at rest and after each key, one page under another. */
+.pm-mini.mini-type-to-select .strip { inset: 0; animation: pm-type-to-select-strip var(--dur) step-end infinite; }
+.pm-mini.mini-type-to-select .pg { left: 0; right: 0; }
 .pm-mini.mini-type-to-select .hl {
   left: 0.3em;
   right: 0.3em;
-  top: 0.35em;
   height: 1.7em;
   border-radius: 0.45em;
   background: color-mix(in srgb, var(--card-c) 15%, #fff);
   box-shadow: inset 0 0 0 0.07em color-mix(in srgb, var(--card-c) 45%, #fff);
-  animation: pm-type-to-select-hl var(--dur) linear infinite;
 }
-.pm-mini.mini-type-to-select .rows {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0.25em;
-  animation: pm-type-to-select-rows var(--dur) linear infinite;
-}
-.pm-mini.mini-type-to-select .rows i { position: relative; height: 1.9em; }
-.pm-mini.mini-type-to-select .rows i::before {
-  content: "";
-  position: absolute;
-  left: 1em;
-  top: 0.74em;
-  width: var(--w, 5.6em);
-  height: 0.42em;
-  border-radius: 999px;
-  background: var(--mini-muted);
-}
-.pm-mini.mini-type-to-select .rows i:nth-child(3n + 1) { --w: 6.2em; }
-.pm-mini.mini-type-to-select .rows i:nth-child(3n + 2) { --w: 4.6em; }
-.pm-mini.mini-type-to-select .rows i:nth-child(4n) { --w: 7.4em; }
-.pm-mini.mini-type-to-select .rows i.on { --w: 5.4em; }
-.pm-mini.mini-type-to-select .rows i.on::before { animation: pm-type-to-select-line var(--dur) linear infinite; }
-.pm-mini.mini-type-to-select .rows i b {
-  left: 1em;
-  top: 0.74em;
-  width: 2.2em;
-  height: 0.42em;
-  border-radius: 999px;
-  background: var(--card-c);
-  opacity: 0;
-}
-.pm-mini.mini-type-to-select .rows i.p1 b { width: 0.9em; animation: pm-type-to-select-p1 var(--dur) linear infinite; }
-.pm-mini.mini-type-to-select .rows i.p2 b { width: 1.55em; animation: pm-type-to-select-p2 var(--dur) linear infinite; }
-.pm-mini.mini-type-to-select .rows i.on b { animation: pm-type-to-select-pre var(--dur) linear infinite; }
+.pm-mini.mini-type-to-select .nm,
+.pm-mini.mini-type-to-select .nm u { left: 1em; height: 0.42em; border-radius: 999px; background: var(--mini-muted); }
+.pm-mini.mini-type-to-select .nm.on { background: var(--mini-ink); }
+.pm-mini.mini-type-to-select .nm u { left: 0; top: 0; background: var(--card-c); }
 .pm-mini.mini-type-to-select .k {
   top: 16.8em;
   width: 2.5em;
@@ -75,7 +45,10 @@
     0 0.2em 0 #c9d1db,
     0 0.36em 0.7em rgba(24, 39, 62, 0.12);
 }
-.pm-mini.mini-type-to-select .k::before {
+/* The key as it looks pressed, over itself. */
+.pm-mini.mini-type-to-select .k u { inset: 0; border-radius: inherit; background: var(--card-c); color: #fff; }
+.pm-mini.mini-type-to-select .k::before,
+.pm-mini.mini-type-to-select .k u::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -101,52 +74,42 @@
   --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 8v9M9.5 12.5a4.5 4.5 0 0 1 6-4.2'/%3E%3C/svg%3E");
   animation: pm-type-to-select-k3 var(--dur) linear infinite;
 }
+.pm-mini.mini-type-to-select .k1 u { animation: pm-type-to-select-k1-lit var(--dur) linear infinite; }
+.pm-mini.mini-type-to-select .k2 u { animation: pm-type-to-select-k2-lit var(--dur) linear infinite; }
+.pm-mini.mini-type-to-select .k3 u { animation: pm-type-to-select-k3-lit var(--dur) linear infinite; }
 @keyframes pm-type-to-select-pop {
   0%, 88% { opacity: 1; }
   92%, 96% { opacity: 0; }
   100% { opacity: 1; }
 }
-@keyframes pm-type-to-select-hl {
-  0%, 14.9% { transform: none; }
-  15%, 93.9% { transform: translateY(3.8em); }
+@keyframes pm-type-to-select-strip {
+  0% { transform: none; }
+  15% { transform: translateY(-10em); }
+  25% { transform: translateY(-20em); }
+  35% { transform: translateY(-30em); }
   94%, 100% { transform: none; }
-}
-@keyframes pm-type-to-select-rows {
-  0%, 14.9% { transform: none; }
-  15%, 24.9% { transform: translateY(-11.4em); }
-  25%, 34.9% { transform: translateY(-15.2em); }
-  35%, 93.9% { transform: translateY(-17.1em); }
-  94%, 100% { transform: none; }
-}
-@keyframes pm-type-to-select-line {
-  0%, 34.9% { background-color: var(--mini-muted); }
-  35%, 93.9% { background-color: var(--mini-ink); }
-  94%, 100% { background-color: var(--mini-muted); }
-}
-@keyframes pm-type-to-select-p1 {
-  0%, 14.9% { opacity: 0; }
-  15%, 24.9% { opacity: 1; }
-  25%, 100% { opacity: 0; }
-}
-@keyframes pm-type-to-select-p2 {
-  0%, 24.9% { opacity: 0; }
-  25%, 34.9% { opacity: 1; }
-  35%, 100% { opacity: 0; }
-}
-@keyframes pm-type-to-select-pre {
-  0%, 34.9% { opacity: 0; }
-  35%, 93.9% { opacity: 1; }
-  94%, 100% { opacity: 0; }
 }
 @keyframes pm-type-to-select-k1 {
-  0%, 13%, 19%, 100% { transform: none; background-color: #fff; color: var(--mini-ink); }
-  14%, 18% { transform: translateY(0.16em); background-color: var(--card-c); color: #fff; }
+  0%, 13%, 19%, 100% { transform: none; }
+  14%, 18% { transform: translateY(0.16em); }
+}
+@keyframes pm-type-to-select-k1-lit {
+  0%, 13%, 19%, 100% { opacity: 0; }
+  14%, 18% { opacity: 1; }
 }
 @keyframes pm-type-to-select-k2 {
-  0%, 23%, 29%, 100% { transform: none; background-color: #fff; color: var(--mini-ink); }
-  24%, 28% { transform: translateY(0.16em); background-color: var(--card-c); color: #fff; }
+  0%, 23%, 29%, 100% { transform: none; }
+  24%, 28% { transform: translateY(0.16em); }
+}
+@keyframes pm-type-to-select-k2-lit {
+  0%, 23%, 29%, 100% { opacity: 0; }
+  24%, 28% { opacity: 1; }
 }
 @keyframes pm-type-to-select-k3 {
-  0%, 33%, 39%, 100% { transform: none; background-color: #fff; color: var(--mini-ink); }
-  34%, 38% { transform: translateY(0.16em); background-color: var(--card-c); color: #fff; }
+  0%, 33%, 39%, 100% { transform: none; }
+  34%, 38% { transform: translateY(0.16em); }
+}
+@keyframes pm-type-to-select-k3-lit {
+  0%, 33%, 39%, 100% { opacity: 0; }
+  34%, 38% { opacity: 1; }
 }

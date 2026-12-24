@@ -24,8 +24,9 @@
 .pm-mini.mini-instant-cached-views .nm { left: 1em; top: 1.05em; height: 0.46em; border-radius: 999px; background: #8a96a4; }
 .pm-mini.mini-instant-cached-views .st { right: 0.9em; top: 0.6em; width: 3.4em; height: 1.4em; border-radius: 0.4em; background: #e9edf2; }
 .pm-mini.mini-instant-cached-views .st u { left: 0.75em; top: 0.49em; width: 1.9em; height: 0.42em; border-radius: 999px; background: #b4bdc8; }
-.pm-mini.mini-instant-cached-views .nw { animation: pm-instant-cached-views-nw var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-.pm-mini.mini-instant-cached-views .nw u { animation: pm-instant-cached-views-tx var(--dur) linear infinite; }
+/* The third order's new status, over its old one, and after the other rows so that they share a layer. */
+.pm-mini.mini-instant-cached-views .nw { z-index: 1; background: var(--card-c); animation: pm-instant-cached-views-nw var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.pm-mini.mini-instant-cached-views .nw u { background: #fff; }
 
 /* The open order leaves the list's top edge in view, so the list is seen to be still there. */
 .pm-mini.mini-instant-cached-views .od {
@@ -79,13 +80,8 @@
   76%, 100% { opacity: 0; transform: rotate(740deg); }
 }
 @keyframes pm-instant-cached-views-nw {
-  0%, 67% { background: #e9edf2; transform: none; }
-  70% { background: var(--card-c); transform: scale(1.16); }
-  74%, 95% { background: var(--card-c); transform: none; }
-  98%, 100% { background: #e9edf2; transform: none; }
-}
-@keyframes pm-instant-cached-views-tx {
-  0%, 67% { background: #b4bdc8; }
-  69%, 95% { background: #fff; }
-  98%, 100% { background: #b4bdc8; }
+  0%, 67% { opacity: 0; transform: none; }
+  70% { opacity: 1; transform: scale(1.16); }
+  74%, 95% { opacity: 1; transform: none; }
+  98%, 100% { opacity: 0; transform: none; }
 }
