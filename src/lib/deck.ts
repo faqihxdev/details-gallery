@@ -964,7 +964,6 @@ export function mountDeck(): void {
     },
     { rootMargin: `${AHEAD * 100}% 0px` },
   );
-  for (const b of bodies) drawObserver.observe(b.el);
   field.dataset.watched = '';
 
   function dealPhone(order: Map<CardItem, number>, instant: boolean) {
@@ -1974,6 +1973,7 @@ export function mountDeck(): void {
   };
   const phoneObserver = new IntersectionObserver(
     (entries) => {
+      if (!isMobile()) return;
       for (const entry of entries) {
         const c = cards.find((item) => item.slot === entry.target);
         if (!c) continue;
@@ -1984,13 +1984,30 @@ export function mountDeck(): void {
     },
     { rootMargin: '48px 0px' },
   );
-  for (const c of cards) phoneObserver.observe(c.slot);
+  let watchingPhone = false;
+  const watchPhone = () => {
+    if (watchingPhone === isMobile()) return;
+    watchingPhone = isMobile();
+    if (watchingPhone) {
+      for (const c of cards) {
+        drawObserver.observe(c.slot);
+        phoneObserver.observe(c.slot);
+      }
+    } else {
+      drawObserver.disconnect();
+      phoneObserver.disconnect();
+      inView.clear();
+      lit.clear();
+    }
+  };
+  watchPhone();
   on(window, 'scroll', wakePhone, { passive: true });
   const stopTilt = onTilt(() => {
     leaned = true;
     wakePhone();
   });
   const ro = new ResizeObserver(() => {
+    watchPhone();
     const before = seen;
     seen = look();
     // A mat that stops or starts scrolling inside its frame moves without a scroll event.
