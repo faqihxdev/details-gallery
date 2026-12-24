@@ -36,6 +36,7 @@ const FOCUSABLE =
 const TYPED = 'input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"]), textarea';
 
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+const isRange = (el: Element | null): el is HTMLInputElement => el instanceof HTMLInputElement && el.type === 'range';
 const chain = (el: Element | null): Element[] => (el ? [el, ...chain(el.parentElement)] : []);
 
 /** Scripted events never match :hover, :active or :focus-visible, so those rules also answer to these attributes. */
@@ -95,6 +96,8 @@ export class Hand {
   #over: Element | null = null;
   #pressed: Element | null = null;
   #held: Element | null = null;
+  /** The value of the slider being held when it was pressed. */
+  #slidFrom = '';
   #fields = new Map<HTMLElement, string>();
   #undo: (() => void)[] = [];
 
@@ -118,18 +121,7 @@ export class Hand {
     const card = root.closest<HTMLElement>('.pm-pair-card') ?? root;
     const box = card.getBoundingClientRect();
     if (box.top < 0 || box.bottom > innerHeight) {
-      this.#leave();
-      this.#draw.shown = false;
-      card.scrollIntoView({ block: 'center', behavior: still() ? 'instant' : 'smooth' });
-      let last = NaN;
-      await this.until(() => {
-        const top = card.getBoundingClientRect().top;
-        const settled = top === last;
-        last = top;
-        return settled;
-      }, 1500).catch((error: unknown) => {
-        if (error instanceof Stopped) throw error;
-      });
+      await this.#reveal(card, 'center');
       const now = card.getBoundingClientRect();
       from = { x: now.left + now.width / 2, y: Math.min(now.bottom, innerHeight) - 40 };
     }
@@ -211,9 +203,17 @@ export class Hand {
    * `at` is the spot inside it, from 0 to 1 each way. `by` moves on from there, in px.
    */
   async move(target?: Target, { at = [0.5, 0.5], by = [0, 0], ms }: { at?: [number, number]; by?: [number, number]; ms?: number } = {}): Promise<void> {
-    const box = target ? this.find(target).getBoundingClientRect() : { left: this.#x, top: this.#y, width: 0, height: 0 };
+    const el = target && this.find(target);
+    const aim = () => {
+      const box = el ? el.getBoundingClientRect() : { left: this.#x, top: this.#y, width: 0, height: 0 };
+      return { x: box.left + box.width * at[0] + by[0], y: box.top + box.height * at[1] + by[1] };
+    };
     const from = { x: this.#x, y: this.#y };
-    const to = { x: box.left + box.width * at[0] + by[0], y: box.top + box.height * at[1] + by[1] };
+    let to = aim();
+    if (el && !this.#pressed && (to.y < 0 || to.y > innerHeight)) {
+      await this.#reveal(el, 'nearest');
+      to = aim();
+    }
     this.#draw.shown = true;
     const time = ms ?? Math.min(900, 260 + Math.hypot(to.x - from.x, to.y - from.y) * 0.9);
     // A finger in the air touches nothing, so nothing hears of it until it lands.
@@ -238,6 +238,10 @@ export class Hand {
     this.#send('pointerdown', target, { buttons: 1 });
     if (this.touch && !this.#held) this.#setCapture(target);
     if (!this.touch) this.#mouseDown(target);
+    if (isRange(target)) {
+      this.#slidFrom = target.value;
+      this.#slideAlong(target);
+    }
     await this.wait(90);
   }
 
@@ -249,6 +253,7 @@ export class Hand {
     this.#draw.down = false;
     this.#mark('active', null);
     this.#send('pointerup', this.#held ?? up ?? down, { buttons: 0 });
+    if (isRange(down) && down.value !== this.#slidFrom) down.dispatchEvent(new Event('change', { bubbles: true }));
     this.#pressed = null;
     this.#setCapture(null);
     if (this.touch) {
@@ -276,6 +281,19 @@ export class Hand {
     await this.press();
     await this.move(undefined, { by, ms });
     if (hold) await this.wait(hold);
+    await this.release();
+  }
+
+  /** Takes a slider by its thumb and carries it to `value`. */
+  async slide(target: Target, value: number, ms = 700): Promise<void> {
+    const slider = this.find(target);
+    if (!isRange(slider)) throw new Error(`${String(target)} is not a slider`);
+    const { min, width, left } = this.#trackOf(slider);
+    const spot = (at: number) => left + (at - min) * width;
+    await this.move(slider, { at: [0, 0.5], by: [spot(slider.valueAsNumber) - slider.getBoundingClientRect().left, 0] });
+    await this.wait(110);
+    await this.press();
+    await this.move(undefined, { by: [spot(value) - this.#x, 0], ms });
     await this.release();
   }
 
@@ -357,6 +375,27 @@ export class Hand {
     return { x: this.#x, y: this.#y };
   }
 
+  // ---------- Bringing things into view ----------
+
+  /** Scrolls the page to an element, with the pointer out of the way, and waits for the scroll to end. */
+  async #reveal(el: Element, block: ScrollLogicalPosition): Promise<void> {
+    this.#leave();
+    this.#draw.shown = false;
+    el.scrollIntoView({ block, behavior: still() ? 'instant' : 'smooth' });
+    let last = NaN;
+    let since = 0;
+    await this.until(() => {
+      const { top } = el.getBoundingClientRect();
+      const now = performance.now();
+      // A smooth scroll may take a few frames to set off, so one still frame does not mean it is over.
+      if (top !== last) since = now;
+      last = top;
+      return now - since > 100;
+    }, 1500).catch((error: unknown) => {
+      if (error instanceof Stopped) throw error;
+    });
+  }
+
   // ---------- Time ----------
 
   #frame(): Promise<number> {
@@ -414,6 +453,7 @@ export class Hand {
     this.#enter(target);
     if (!target) return;
     this.#send('pointermove', target);
+    if (isRange(this.#pressed)) this.#slideAlong(this.#pressed);
     if (!this.touch) this.#mouse('mousemove', target, { buttons: this.#pressed ? 1 : 0 });
   }
 
@@ -457,6 +497,23 @@ export class Hand {
     const now = chain(target);
     for (const el of document.querySelectorAll(`[${name}]`)) if (!now.includes(el)) el.removeAttribute(name);
     for (const el of now) el.setAttribute(name, '');
+  }
+
+  // ---------- Sliders, which the browser moves only for a real pointer ----------
+
+  /** Where a slider's lowest value is, in px from the window's edge, and how wide one step of 1 is. */
+  #trackOf(slider: HTMLInputElement): { min: number; left: number; width: number } {
+    const box = slider.getBoundingClientRect();
+    const thumb = parseFloat(getComputedStyle(slider).getPropertyValue('--thumb-w')) || 16;
+    const min = Number(slider.min || 0);
+    return { min, left: box.left + thumb / 2, width: (box.width - thumb) / (Number(slider.max || 100) - min) };
+  }
+
+  #slideAlong(slider: HTMLInputElement): void {
+    const { min, left, width } = this.#trackOf(slider);
+    const was = slider.value;
+    slider.valueAsNumber = min + (this.#x - left) / width;
+    if (slider.value !== was) slider.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
   // ---------- Pointer capture, which the browser refuses for a pointer it does not know ----------
