@@ -10,7 +10,6 @@ const SMOOTH = ['transform', 'translate', 'rotate', 'scale', 'opacity', 'filter'
 
 /** Miniatures that still animate something else. Convert one and take it off. Never add one. */
 const REPAINTING = [
-  'thumb-reach',
   'dirty-dialog-guard',
   'literal-usernames',
   'skip-link',
