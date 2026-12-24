@@ -50,9 +50,22 @@
 .pm-mini.mini-whole-characters .k:nth-child(n + 4) { top: 4.75em; }
 .pm-mini.mini-whole-characters .k svg { position: absolute; left: 50%; top: 50%; width: 2.9em; height: 2.4em; transform: translate(-50%, -50%); fill: #5d6a79; }
 .pm-mini.mini-whole-characters .k .ln { width: 2.1em; height: 2.1em; fill: none; stroke: #8a96a4; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.pm-mini.mini-whole-characters .k6 .ln { stroke: #5d6a79; }
+.pm-mini.mini-whole-characters .k6 .ln,
+.pm-mini.mini-whole-characters .lit .ln { stroke: #5d6a79; }
 .pm-mini.mini-whole-characters .k1 { animation: pm-whole-characters-k1 var(--dur) linear infinite; }
-.pm-mini.mini-whole-characters .k6 { animation: pm-whole-characters-k6 var(--dur) linear infinite; }
+.pm-mini.mini-whole-characters .k.k6 { left: 10.3em; top: 4.75em; animation: pm-whole-characters-k6 var(--dur) linear infinite; }
+/* A pressed key, over the family's place and then over the delete key's. */
+.pm-mini.mini-whole-characters .lit {
+  left: 0.7em;
+  top: 0.7em;
+  width: 4.4em;
+  height: 3.65em;
+  border-radius: 0.5em;
+  overflow: hidden;
+  animation: pm-whole-characters-lit var(--dur) linear infinite;
+}
+.pm-mini.mini-whole-characters .lit u { left: -0.7em; top: -0.7em; animation: pm-whole-characters-key var(--dur) step-end infinite; }
+.pm-mini.mini-whole-characters .lit .k { background: color-mix(in srgb, var(--card-c) 32%, #fff); }
 .pm-mini.mini-whole-characters .cur { animation: pm-whole-characters-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
 
 /* The family is pressed at 19%, the delete key at 68%. */
@@ -67,14 +80,26 @@
   100% { transform: translate(9.2em, 17.6em); }
 }
 @keyframes pm-whole-characters-k1 {
-  0%, 16.5% { background: #f1f4f8; transform: none; }
-  19%, 20.5% { background: color-mix(in srgb, var(--card-c) 32%, #fff); transform: scale(0.95); }
-  26%, 100% { background: #f1f4f8; transform: none; }
+  0%, 16.5% { transform: none; }
+  19%, 20.5% { transform: scale(0.95); }
+  26%, 100% { transform: none; }
 }
 @keyframes pm-whole-characters-k6 {
-  0%, 65.5% { background: #f1f4f8; transform: none; }
-  68%, 69.5% { background: color-mix(in srgb, var(--card-c) 32%, #fff); transform: scale(0.95); }
-  75%, 100% { background: #f1f4f8; transform: none; }
+  0%, 65.5% { transform: none; }
+  68%, 69.5% { transform: scale(0.95); }
+  75%, 100% { transform: none; }
+}
+@keyframes pm-whole-characters-lit {
+  0%, 16.5% { opacity: 0; transform: none; }
+  19%, 20.5% { opacity: 1; transform: scale(0.95); }
+  26% { opacity: 0; transform: none; }
+  40%, 65.5% { opacity: 0; transform: translate(9.6em, 4.05em); }
+  68%, 69.5% { opacity: 1; transform: translate(9.6em, 4.05em) scale(0.95); }
+  75%, 100% { opacity: 0; transform: translate(9.6em, 4.05em); }
+}
+@keyframes pm-whole-characters-key {
+  0% { transform: none; }
+  40% { transform: translateX(-4.8em); }
 }
 @keyframes pm-whole-characters-fam {
   0%, 19.4% { opacity: 0; transform: scale(0.5); }

@@ -16,4 +16,4 @@ const ERASE = icon('M8.6 5.5h11.4v13H8.6L3.4 12Z M11.8 9.4l5.2 5.2M17 9.4l-5.2 5
 const letters = '<u class="ch"><b></b><b></b></u>'.repeat(5);
 const slots = '<b></b>'.repeat(8);
 
-export const mini = `<div class="sur fld">${letters}<u class="ch fam">${FAMILY}<b></b></u><i class="caret"></i></div><i class="slots">${slots}<b class="on"></b></i><div class="sur keys"><b class="k k1">${FAMILY}</b><b class="k">${SMILE}</b><b class="k">${HEART}</b><b class="k">${FLAG}</b><b class="k">${SUN}</b><b class="k k6">${ERASE}</b></div><div class="cur"></div>`;
+export const mini = `<div class="sur fld">${letters}</div><i class="slots">${slots}</i><div class="sur keys"><u></u><b class="k">${SMILE}</b><b class="k">${HEART}</b><b class="k">${FLAG}</b><b class="k">${SUN}</b></div><i class="fld"><u class="ch fam">${FAMILY}<b></b></u><i class="caret"></i></i><i class="slots"><b class="on"></b></i><i class="keys"><b class="k k1">${FAMILY}</b><b class="k k6">${ERASE}</b><i class="lit"><u><b class="k">${FAMILY}</b><b class="k">${ERASE}</b></u></i></i><div class="cur"></div>`;

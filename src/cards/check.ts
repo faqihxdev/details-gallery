@@ -26,21 +26,16 @@ const REPAINTING = [
   'edit-in-place',
   'one-time-codes',
   'still-carousels',
-  'selectable-cards',
   'matched-fallback-fonts',
   'delayed-list-removal',
   'middle-truncation',
   'resting-pointer',
   'roving-focus',
-  'whole-characters',
   'typing-safe-shortcuts',
-  'no-click-through',
   'no-focus-zoom',
-  'no-sticky-hover',
   'early-uploads',
   'enter-key-hints',
   'concentric-corners',
-  'optical-alignment',
 ];
 
 /** The properties a miniature's keyframes animate, apart from the smooth ones. */

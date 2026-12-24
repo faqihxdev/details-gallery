@@ -10,22 +10,25 @@
   height: 9.6em;
   border-radius: 50%;
   background: #7c8794;
-  animation: pm-optical-alignment-btn var(--dur) linear infinite;
 }
-.pm-mini.mini-optical-alignment .btn svg {
-  left: 1.8em;
-  top: 1.2em;
+.pm-mini.mini-optical-alignment .on { background: var(--card-c); animation: pm-optical-alignment-on var(--dur) linear infinite; }
+.pm-mini.mini-optical-alignment .move { left: 0; top: 0; animation: pm-optical-alignment-move var(--dur) cubic-bezier(0.3, 0, 0.2, 1) infinite; }
+.pm-mini.mini-optical-alignment .move svg {
+  left: 5.9em;
+  top: 4.6em;
   width: 7.2em;
   height: 7.2em;
   fill: #fff;
-  animation: pm-optical-alignment-move var(--dur) cubic-bezier(0.3, 0, 0.2, 1) infinite;
 }
+/* The line runs over the triangle and under the dot, which move as one. So it is drawn in two parts. */
 .pm-mini.mini-optical-alignment .mid {
   left: 8.83em;
   top: 2.6em;
   height: 11.9em;
   border-left: 0.14em dashed color-mix(in srgb, var(--card-c) 60%, #fff);
+  clip-path: inset(0 -1em 1.1em);
 }
+.pm-mini.mini-optical-alignment .low { clip-path: inset(10.8em -1em 0); }
 .pm-mini.mini-optical-alignment .dot {
   left: 8.4em;
   top: 13.7em;
@@ -33,7 +36,6 @@
   height: 1em;
   border-radius: 50%;
   background: var(--card-c);
-  animation: pm-optical-alignment-move var(--dur) cubic-bezier(0.3, 0, 0.2, 1) infinite;
 }
 .pm-mini.mini-optical-alignment .add {
   left: 4.5em;
@@ -60,8 +62,8 @@
   42%, 88% { transform: none; }
   98%, 100% { transform: translateX(-0.6em); }
 }
-@keyframes pm-optical-alignment-btn {
-  0%, 32% { background: #7c8794; }
-  42%, 88% { background: var(--card-c); }
-  98%, 100% { background: #7c8794; }
+@keyframes pm-optical-alignment-on {
+  0%, 32% { opacity: 0; }
+  42%, 88% { opacity: 1; }
+  98%, 100% { opacity: 0; }
 }

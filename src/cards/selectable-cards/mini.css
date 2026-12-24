@@ -2,7 +2,7 @@
    A plain click on the same card then opens its page. */
 .pm-mini.mini-selectable-cards { --dur: 6.4s; --still: 0.45; }
 .pm-mini.mini-selectable-cards .card { left: 1.2em; width: 15.4em; height: 5.2em; }
-.pm-mini.mini-selectable-cards .one { top: 1.4em; animation: pm-selectable-cards-one var(--dur) linear infinite; }
+.pm-mini.mini-selectable-cards .one { top: 1.4em; }
 .pm-mini.mini-selectable-cards .two { top: 7.4em; }
 .pm-mini.mini-selectable-cards .three { top: 13.4em; }
 .pm-mini.mini-selectable-cards .tile {
@@ -18,6 +18,14 @@
 .pm-mini.mini-selectable-cards .r b { border-radius: 999px; }
 .pm-mini.mini-selectable-cards .t { left: 3.9em; top: 1.75em; height: 0.55em; background: var(--mini-ink); }
 .pm-mini.mini-selectable-cards .w { left: 3.9em; top: 3em; height: 0.45em; background: var(--mini-muted); }
+
+/* The first card again, as it is while its page is open. */
+.pm-mini.mini-selectable-cards .lit {
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--card-c) 14%, #fff);
+  animation: pm-selectable-cards-lit var(--dur) linear infinite;
+}
 
 /* The booking code: six characters. */
 .pm-mini.mini-selectable-cards .code { right: 0.9em; top: 2.05em; width: 4.7em; height: 1.1em; }
@@ -76,10 +84,10 @@
   64% { transform: none; opacity: 0; }
   65%, 100% { transform: scaleX(0); opacity: 0; }
 }
-@keyframes pm-selectable-cards-one {
-  0%, 61% { background: #fff; }
-  63%, 90% { background: color-mix(in srgb, var(--card-c) 14%, #fff); }
-  92%, 100% { background: #fff; }
+@keyframes pm-selectable-cards-lit {
+  0%, 61% { opacity: 0; }
+  63%, 90% { opacity: 1; }
+  92%, 100% { opacity: 0; }
 }
 @keyframes pm-selectable-cards-page {
   0%, 64% { opacity: 0; transform: translateX(1.4em); }

@@ -31,8 +31,7 @@
 .pm-mini.mini-no-sticky-hover .stuck,
 .pm-mini.mini-no-sticky-hover .press { inset: 0; border-radius: 50%; opacity: 0; }
 .pm-mini.mini-no-sticky-hover .stuck { background: #c3cbd5; animation: pm-no-sticky-hover-stuck var(--dur) linear infinite; }
-.pm-mini.mini-no-sticky-hover .press { background: var(--card-c); animation: pm-no-sticky-hover-press var(--dur) linear infinite; }
-.pm-mini.mini-no-sticky-hover .b2 { animation: pm-no-sticky-hover-ink var(--dur) linear infinite; }
+.pm-mini.mini-no-sticky-hover .press { background: var(--card-c); color: #fff; animation: pm-no-sticky-hover-press var(--dur) linear infinite; }
 .pm-mini.mini-no-sticky-hover .ln { left: 1.3em; top: 18em; width: 7em; height: 0.5em; border-radius: 999px; background: var(--mini-muted); }
 /* A finger from below, in the flat skin and outline of the hand on Thumb reach. */
 .pm-mini.mini-no-sticky-hover .tip {
@@ -77,9 +76,4 @@
   0%, 63% { opacity: 0; }
   64%, 73% { opacity: 1; }
   76%, 100% { opacity: 0; }
-}
-@keyframes pm-no-sticky-hover-ink {
-  0%, 63% { color: #5d6a79; }
-  64%, 73% { color: #fff; }
-  76%, 100% { color: #5d6a79; }
 }
