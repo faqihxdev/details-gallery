@@ -195,6 +195,20 @@ document.addEventListener('astro:after-swap', () => {
   });
 });
 
+// The server sends the same home page whatever the filter, so the copy the browser holds will do.
+document.addEventListener('astro:before-preparation', (event) => {
+  const { to, loader } = event;
+  if (to.pathname !== '/' || !to.search) return;
+  event.loader = async () => {
+    event.to = new URL('/', to);
+    try {
+      await loader();
+    } finally {
+      event.to = to;
+    }
+  };
+});
+
 let activeCleanup: (() => void) | null = null;
 
 export function mountDeck(): void {
@@ -350,6 +364,7 @@ export function mountDeck(): void {
   for (const c of cards) for (const w of new Set(c.hay.keywords)) keywordUse.set(w, (keywordUse.get(w) ?? 0) + 1);
   for (const c of cards) c.hay.keywords = c.hay.keywords.filter((w) => (keywordUse.get(w) ?? 0) <= cards.length / 2);
 
+  const path = window.location.pathname;
   const params = new URLSearchParams(window.location.search);
   let savedMode: string | null = null;
   try {
@@ -929,6 +944,17 @@ export function mountDeck(): void {
   function finishDeal() {
     for (const b of firstDeal) b.el.removeAttribute('data-deal');
     firstDeal.length = 0;
+  }
+  /** The page marks its cards to be dealt in before it knows the filter and the search. */
+  function dealShown() {
+    const vh = window.innerHeight;
+    const dealt = visible().filter((c) => inSight(c.slot.getBoundingClientRect(), vh));
+    finishDeal();
+    dealt.forEach((c, turn) => {
+      c.slot.setAttribute('data-deal', '');
+      c.slot.style.setProperty('--i', String(turn));
+      firstDeal.push(c.body);
+    });
   }
   const easeOf = (name: string, fallback: string) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
 
@@ -1682,6 +1708,20 @@ export function mountDeck(): void {
 
   const deckPoint = () => see().deck;
 
+  /** Keeps the filter and the search in the address, where going back and reloading find them. */
+  function noteView() {
+    // On the way to another page the address changes first, while this deck is still up.
+    if (window.location.pathname !== path) return;
+    const url = new URL(window.location.href);
+    const note = (key: string, value: string) => {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    };
+    note('cat', filter === 'All' ? '' : filter);
+    note('q', tokens.length ? searchInput!.value.trim() : '');
+    if (url.search !== window.location.search) history.replaceState(history.state, '', url);
+  }
+
   /** A new set of cards is read from its first. The cards in sight keep their place on the screen, and are dealt from there. */
   function toTop() {
     const by = scrolledY;
@@ -1701,6 +1741,7 @@ export function mountDeck(): void {
   function refilter(cat: string, quiet = false) {
     if (cat === filter) return;
     filter = cat;
+    noteView();
     toTop();
     // Measured before anything changes, while the page is still clean to measure.
     const pill = filterButtons.find((p) => p.dataset.cat === cat);
@@ -1715,6 +1756,15 @@ export function mountDeck(): void {
     if (!quiet) playTactile(filtersEl!, 'card-riffle', 1, panOfX(pt.x));
     applyLayout({ stagger: 32, from: pt, hide: pt, flick: !quiet });
     announce();
+  }
+
+  // Astro does not hear of a changed address, and would load the page again to jump within it.
+  const skipLink = document.querySelector<HTMLElement>('a[href="#main"]');
+  if (skipLink) {
+    on(skipLink, 'click', (e) => {
+      e.preventDefault();
+      field.focus();
+    });
   }
 
   for (const btn of filterButtons) {
@@ -1815,6 +1865,7 @@ export function mountDeck(): void {
     const next = normalise(value).split(' ').filter(Boolean);
     const before = visible().map((c) => c.slug).join(',');
     tokens = next;
+    noteView();
     recompute();
     const list = visible();
     const after = list.map((c) => c.slug).join(',');
@@ -2049,6 +2100,15 @@ export function mountDeck(): void {
 
   if (!isMobile() || reduce) finishDeal();
   applyLayout({ instant: true });
+  if (isMobile() && !reduce && field.classList.contains('is-narrowed')) dealShown();
+  // The row of pills starts at All, which can leave the chosen one out of sight.
+  const row = filtersEl.closest<HTMLElement>('[data-pm-scroll]');
+  const chosen = filterButtons.find((p) => p.dataset.cat === filter);
+  if (row && chosen && filter !== 'All') {
+    const at = row.getBoundingClientRect();
+    const pill = chosen.getBoundingClientRect();
+    row.scrollLeft += pill.left + pill.width / 2 - at.left - at.width / 2;
+  }
   if (scroller && savedDeckTop) {
     scroller.scrollTop = savedDeckTop;
     scrolledY = scroller.scrollTop;

@@ -321,8 +321,7 @@ export function mountScroll(): void {
       () => {
         // On the way back the address changes first, while this page may still be gliding.
         if (!framed() || location.pathname !== path) return;
-        // The deck comes back whole, where a place among fewer cards means nothing.
-        store[entryKey()] = deck?.classList.contains('is-narrowed') ? 0 : Math.round(main.scrollTop);
+        store[entryKey()] = Math.round(main.scrollTop);
         window.clearTimeout(saveTimer);
         saveTimer = window.setTimeout(save, 160);
       },
