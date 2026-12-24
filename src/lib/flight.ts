@@ -93,12 +93,20 @@ export function initFlight(): void {
   if (started || !canFly()) return;
   started = true;
 
-  document.addEventListener('astro:before-swap', (e) => {
+  document.addEventListener('astro:before-swap', ({ newDocument, viewTransition }) => {
     leaving = toDeck();
     if (!kind && document.querySelector(CARDS.with)) kind = 'deal';
-    const transition = (e as Event & { viewTransition?: { finished: Promise<unknown> } }).viewTransition;
-    landed = kind && transition ? transition.finished : Promise.resolve();
-    delete document.documentElement.dataset.flight;
+    landed = kind && viewTransition ? viewTransition.finished : Promise.resolve();
+    if (!kind || !viewTransition) return;
+
+    // Astro copies the root attributes before restoring scroll. Keep the cards out of
+    // that first layout, even on a return deep into the phone deck.
+    newDocument.documentElement.dataset.air = '';
+    const flight = landed;
+    const land = () => {
+      if (landed === flight) delete document.documentElement.dataset.air;
+    };
+    void flight.then(land, land);
   });
 
   // The mark stays for the life of the page. It is what keeps the cards' own deal-in
@@ -106,17 +114,7 @@ export function initFlight(): void {
   document.addEventListener('astro:after-swap', () => {
     if (!kind) return;
     chart({ ...leaving, ...toDeck() });
-    const root = document.documentElement;
-    root.dataset.flight = kind;
+    document.documentElement.dataset.flight = kind;
     kind = null;
-
-    // While cards are in the air the page says so, and whatever is costly to draw for the
-    // first time waits (see deck.css). Drawn under the flight, it takes the flight's frames.
-    root.dataset.air = '';
-    const flight = landed;
-    const land = () => {
-      if (landed === flight) delete root.dataset.air;
-    };
-    void flight.then(land, land);
   });
 }
