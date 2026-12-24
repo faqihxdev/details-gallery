@@ -268,6 +268,7 @@ export function mountScroll(): void {
   if (main) {
     // Remember where each history entry was scrolled to.
     const store = readStore();
+    const path = location.pathname;
     let saveTimer = 0;
     const save = () => {
       window.clearTimeout(saveTimer);
@@ -277,7 +278,8 @@ export function mountScroll(): void {
     main.addEventListener(
       'scroll',
       () => {
-        if (!framed()) return;
+        // On the way back the address changes first, while this page may still be gliding.
+        if (!framed() || location.pathname !== path) return;
         store[entryKey()] = Math.round(main.scrollTop);
         window.clearTimeout(saveTimer);
         saveTimer = window.setTimeout(save, 160);
