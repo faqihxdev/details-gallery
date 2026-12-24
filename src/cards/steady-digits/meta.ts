@@ -25,6 +25,12 @@ export const meta: CardMeta = {
     'Set font-variant-numeric: tabular-nums on numbers that change or line up. If the font’s digits differ in width and it has no tnum feature, use another font for them. Right-align the number over a hidden copy of its longest value in the same grid cell, sign included.',
   dontRule:
     'Let a changing number size its own box beside a button or text, reserve the room in ch, which measures the font’s ordinary 0, trust tabular-nums in Poppins or DM Sans, which lack it, or set it on numbers in a sentence.',
+  principles: [
+    {
+      slug: 'visual-stability',
+      how: 'No single change here is big enough to look like a jump, but a timer can make ten a second, and the button beside it never rests.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Start and Stop are one button, so focus stays on it and Enter or Space starts and stops the time.',

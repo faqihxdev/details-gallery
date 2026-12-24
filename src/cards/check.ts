@@ -1,3 +1,4 @@
+import { PRINCIPLES } from '@/docs/principles';
 import PARTS_CSS from '@/styles/minis.css?raw';
 import { colourProblems, paletteOf, tooAlike } from './card-theme';
 import { DECK, FOLDERS, RANKED } from './deck';
@@ -61,6 +62,19 @@ export function checkDeck(): void {
 
   for (const card of DECK) {
     if (!SKILL_GROUPS.includes(card.group)) problems.push(`"${card.slug}" has the group "${card.group}", which is not in SKILL_GROUPS in src/cards/types.ts.`);
+  }
+
+  const principles: string[] = PRINCIPLES.map((principle) => principle.slug);
+  for (const card of DECK) {
+    for (const { slug } of card.principles) {
+      if (!principles.includes(slug)) problems.push(`"${card.slug}" names the principle "${slug}", which is not in src/docs/principles.ts.`);
+    }
+    if (card.principles.length > 2) problems.push(`"${card.slug}" names ${card.principles.length} principles. Keep the one or two that explain it best.`);
+  }
+  for (const slug of principles) {
+    if (!DECK.some((card) => card.principles.some((principle) => principle.slug === slug))) {
+      problems.push(`No card shows the principle "${slug}". Name it on a card, or take it out of src/docs/principles.ts.`);
+    }
   }
 
   // A card chooses its own colour. It has to be one a card can wear, and its own.

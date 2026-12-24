@@ -150,6 +150,52 @@
   border-radius: 4px;
 }
 
+/* ---------- /docs: one principle ---------- */
+.tx-principle {
+  display: grid;
+  gap: var(--s-2);
+  scroll-margin-top: 56px;
+}
+
+.tx-principle dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 4px var(--s-3);
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  color: var(--mat-ink-2);
+}
+
+.tx-principle dt {
+  color: var(--mat-ink-3);
+}
+
+.tx-principle dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tx-principle ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--s-4);
+  padding: 0;
+  list-style: none;
+}
+
+.tx-principle li {
+  font-size: inherit;
+}
+
+/* A finger gets 44 px for each card. */
+@media (pointer: coarse) {
+  .tx-principle li a {
+    display: block;
+    padding-block: 11px;
+  }
+}
+
 /* ---------- /skill: the file's head ---------- */
 .sk-file {
   display: grid;

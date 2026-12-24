@@ -7,7 +7,7 @@ export const meta: CardMeta = {
   colour: '#712afe',
   cardSummary: 'Pulled past its end, a strip of photos follows a little and springs back, so the end never feels stuck.',
   description:
-    'A strip that stops dead under a finger says nothing: it could be the end, or the app could have frozen. Let it follow past the end instead, less and less the further it is pulled, and spring back when it is let go. That says two things at once: this is the end, and it heard you. Apple’s designers gave the same reason at WWDC 2018: without it, a frozen phone and the top of a page feel alike. The idea holds for anything a hand moves up to a limit: a sheet pulled above its top, a map zoomed past its closest view, a slider’s thumb, a picture panned to its border. Often it is free. Native scrolling bounces on an iPhone and stretches from Android 12, and Chrome 145 brought the effect to scrollers inside a page, so use a native scroller where you can and don’t turn it off with overscroll-behavior: none. You have to build it where your own code moves the thing from pointer events, as many carousels and sliders do. The formula here is moved = pull × 0.55 × width ÷ (width + 0.55 × pull). Apple has not published it: a developer, @chpwn, described it in 2012 as what iPhone scrolling uses, and the gesture library @use-gesture credits the same post. Teams disagree on how much to give. @use-gesture leaves it off, and starts at 0.15 when it is switched on. Swiper has it on. react-slick moves by a flat 35% of the pull, so its resistance never grows. A calm app can give less, but some.',
+    'A strip that stops dead under a finger says nothing: it could be the end, or the app could have frozen. Let it follow past the end instead, less and less the further it is pulled, and spring back when it is let go. That says two things at once: this is the end, and it heard you. The idea holds for anything a hand moves up to a limit: a sheet pulled above its top, a map zoomed past its closest view, a slider’s thumb, a picture panned to its border. Often it is free. Native scrolling bounces on an iPhone and stretches from Android 12, and Chrome 145 brought the effect to scrollers inside a page, so use a native scroller where you can and don’t turn it off with overscroll-behavior: none. You have to build it where your own code moves the thing from pointer events, as many carousels and sliders do. The formula here is moved = pull × 0.55 × width ÷ (width + 0.55 × pull). Apple has not published it: a developer, @chpwn, described it in 2012 as what iPhone scrolling uses, and the gesture library @use-gesture credits the same post. Teams disagree on how much to give. @use-gesture leaves it off, and starts at 0.15 when it is switched on. Swiper has it on. react-slick moves by a flat 35% of the pull, so its resistance never grows. A calm app can give less, but some.',
   seoDescription:
     'Drag two photo strips past their last photo. One stops dead under the finger; the other follows with growing resistance and springs back.',
   keywords: [
@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'When pointer events move a carousel, sheet or map past its limit, keep following with growing resistance: moved = pull × 0.55 × size ÷ (size + 0.55 × pull). On pointerup spring back from there. Native scrolling does this itself on phones.',
   dontRule:
     'Clamp the position so it stops dead under the finger, or let it slide away freely. Don’t set overscroll-behavior: none on a native scroller only to tidy it, and don’t leave an arrow key at the end unanswered.',
+  principles: [
+    {
+      slug: 'fluid-interfaces',
+      how: 'Apple’s designers point out that without the give you could not tell a frozen phone from one that is at the top of its page.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Tab reaches Previous, Next and the strip. Left and Right Arrow move one photo from any of them.',

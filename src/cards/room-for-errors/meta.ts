@@ -22,6 +22,12 @@ export const meta: CardMeta = {
     'Reserve the error message’s full height under each field that validates on blur, for example min-height on the message element, so the submit button below stays put between pointerdown and click.',
   dontRule:
     'Insert an error message on blur that pushes the submit button down. The blur fires on the button’s mousedown, the button moves, the mouseup lands off it, and no click is sent.',
+  principles: [
+    {
+      slug: 'visual-stability',
+      how: 'Save moves in the instant between pressing the mouse button and letting it go, when a person can no longer do anything about it.',
+    },
+  ],
   a11y: {
     keyboard: [
       'From the keyboard the detail does not arise: Tab out of either field shows its message, and Enter or Space on Save follows focus wherever Save has moved. Enter in the field submits too.',

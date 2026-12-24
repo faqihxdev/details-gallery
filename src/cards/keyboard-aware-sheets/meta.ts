@@ -24,6 +24,12 @@ export const meta: CardMeta = {
     'Keep a bottom sheet’s field and buttons above the phone keyboard: on window.visualViewport resize and scroll, lift the sheet by innerHeight − visualViewport.height − visualViewport.offsetTop, or set interactive-widget=resizes-content in the viewport meta where it is supported.',
   dontRule:
     'Pin a sheet that holds a text field to bottom: 0 and leave it there, so the keyboard covers its Post or Save button and the page jumps up to show the field.',
+  principles: [
+    {
+      slug: 'recognition',
+      how: 'A Post button behind the keyboard has to be remembered, and so does the way to get it back.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Tab to the comment field in either phone and the drawn keyboard rises. In Without it covers Post and the page slides up to show the field; in With the sheet rises above it. Enter types a new line.',

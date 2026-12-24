@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Keep a hover popup open while the pointer is over its trigger, the gap or the popup itself, and close it a moment after the pointer has left all three. Open it on keyboard focus too, and let Escape close it without moving focus.',
   dontRule:
     'Close a popup the moment the pointer leaves its trigger, or leave it with no way to dismiss it short of moving the pointer away.',
+  principles: [
+    {
+      slug: 'solve-for-one',
+      how: 'WCAG asks for this so that people who magnify the screen can move across a popup to read it, and the same grace lets anyone with a mouse reach Follow.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Tab to Juno Reyes and both cards open at once. In the With card, Tab moves on into the card and Follow; in the Without card the card closes as focus leaves the name, and focus falls to the page.',

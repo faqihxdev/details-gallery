@@ -24,6 +24,12 @@ export const meta: CardMeta = {
     'On paste, if clipboardData.files holds an image and getData("text/plain") is empty, call preventDefault(), run the file picker’s type and size checks, and attach it with a thumbnail and Remove. Keep the Attach button.',
   dontRule:
     'Leave a pasted image ignored, or attach every image a paste holds: cells copied from Excel bring a picture of themselves, so the person’s text would arrive as a screenshot.',
+  principles: [
+    {
+      slug: 'consistency',
+      how: 'Ctrl+V already takes a picture in email, documents and chat apps, so a message box that ignores it seems broken, not simple.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Paste is a keyboard action already: Ctrl+V, or Cmd+V on a Mac. In With it works from the box and from the buttons round it, and focus stays where it was.',

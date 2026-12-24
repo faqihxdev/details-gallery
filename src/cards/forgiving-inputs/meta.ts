@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Accept common formats and tidy them up. Show an error when the person leaves the field, then clear it as soon as the number is fixed.',
   dontRule:
     'Reject spaces, cut pasted text short with a hard length limit, or flag an error on the first keystroke.',
+  principles: [
+    {
+      slug: 'postels-law',
+      how: 'With spaces, with dashes or with +65 in front it is still the same number, so the field takes any of them and passes on one tidy version.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Tabbing out of the forgiving field triggers blur validation without interrupting typing mid-entry.',

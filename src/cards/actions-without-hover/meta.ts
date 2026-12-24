@@ -24,6 +24,16 @@ export const meta: CardMeta = {
     'Show a row’s buttons on :focus-within as well as :hover, and keep them in view on devices that cannot hover, which @media (hover: none) finds.',
   dontRule:
     'Hide a row’s buttons with opacity until the mouse is over the row. Keyboard focus lands on buttons nobody can see, and a touch screen never shows them.',
+  principles: [
+    {
+      slug: 'signifiers',
+      how: 'Nothing on the row says it can be pinned or deleted until a mouse is over it, so someone with a finger has no reason to look for either.',
+    },
+    {
+      slug: 'solve-for-one',
+      how: 'Asking how someone without a mouse reaches Delete is what puts the buttons on every phone as well.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Tab moves from a message to its Pin and Delete buttons. In With the row lights up and its buttons appear as focus enters it. In Without focus moves onto buttons that stay invisible, and the line under the inbox says so.',

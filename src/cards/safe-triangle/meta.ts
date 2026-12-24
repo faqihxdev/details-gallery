@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Hold the submenu open while the pointer travels inside the triangle. Let go once it leaves the triangle or rests for a moment.',
   dontRule:
     'Make people trace an L-shaped path around other items. Don’t add a fixed delay to every hover either, which makes the whole menu feel slow.',
+  principles: [
+    {
+      slug: 'fitts-law',
+      how: 'Distance costs time, so a menu that only allows the long way round, by the corner, makes every trip to a submenu slower.',
+    },
+  ],
   a11y: {
     keyboard: [
       'The category list is one tab stop: ArrowUp and ArrowDown switch categories, and Tab or ArrowRight enters the open submenu.',

@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Turn the button busy on the first press: change its label, show progress, keep its size and its focus, and ignore presses until the work is done.',
   dontRule:
     'Leave the button looking idle while the request runs. Don’t reach for the disabled attribute either: a disabled button cannot hold focus, so keyboard users lose their place.',
+  principles: [
+    {
+      slug: 'feedback',
+      how: 'The press lands long before the order does, and “Placing order…” reports the first, so nobody takes the silence for a press that missed.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Enter and Space press both buttons. The With button keeps focus from idle to busy to done, because it is marked aria-disabled and ignores the press itself. Setting disabled on a focused button moves focus to the page body.',

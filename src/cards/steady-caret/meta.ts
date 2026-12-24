@@ -22,6 +22,12 @@ export const meta: CardMeta = {
     'Count the digits before the caret, reformat, then put the caret after the same number of digits. Let Backspace and Delete next to a separator remove the digit beyond it.',
   dontRule:
     'Write the reformatted value back and leave the caret wherever the browser puts it, which is the end, or let Backspace delete a separator that formatting puts straight back.',
+  principles: [
+    {
+      slug: 'real-world-match',
+      how: 'To the person an amount is its digits and the commas are the field’s own business, so the caret keeps its place among the digits.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Arrow keys, Home and End move the caret as in any field, and the With card’s Caret after line follows it. Backspace and Delete over a comma take the digit beyond it.',

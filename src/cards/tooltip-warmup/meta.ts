@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Share one delay across a group of tooltips. Wait before the first, show the rest at once while the group is warm, and let it cool about a third of a second after the pointer leaves.',
   dontRule:
     'Charge the full delay on every icon. Don’t drop the delay altogether either, which makes tooltips flash under every passing pointer.',
+  principles: [
+    {
+      slug: 'response-time-limits',
+      how: 'Half a second is long enough to notice, so paid again at every icon it breaks one look along the toolbar into a row of waits.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Each toolbar is one tab stop: Left and Right Arrow move between tools, and Home and End jump to the ends.',

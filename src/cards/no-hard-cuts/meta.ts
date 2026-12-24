@@ -23,6 +23,16 @@ export const meta: CardMeta = {
     'When a thumbnail or card opens its own view, move that same element there and back: one view-transition-name on both views, or FLIP with transforms if Back must reverse it midway. Let new content fade in or cut.',
   dontRule:
     'Swap views so a picture that is in both vanishes and reappears elsewhere, fade or slide the whole page over it, or animate content that has nothing in common.',
+  principles: [
+    {
+      slug: 'object-constancy',
+      how: 'The picture that travels is the one you pressed, and Next does not slide, because moving smoothly into a different picture would say the two were the same.',
+    },
+    {
+      slug: 'fluid-interfaces',
+      how: 'A picture that goes home by the way it came shows that the album was there all along, and where in it you are.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Each album is one tab stop: the arrow keys move between pictures, Home and End jump to the ends, and Enter or Space opens the focused one.',

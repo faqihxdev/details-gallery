@@ -23,6 +23,7 @@ export const meta: CardMeta = {
     'Centre a play triangle by its centre of mass: shift the SVG’s viewBox, here from 0 0 24 24 to -2 0 24 24, so every use is right. On a button with an icon before its label, make padding-inline-start about 4 px less.',
   dontRule:
     'Trust flexbox to centre a lopsided icon, nudge it with a fixed margin that is wrong at other sizes, move an icon its set has already moved, or cut the padding on both sides of a button because it has an icon.',
+  principles: [],
   a11y: {
     keyboard: [
       'Both buttons are real buttons, so Tab reaches them and Enter or Space presses them. The arrow keys, Home and End change the size of the play button.',

@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Set a popover’s transform-origin to the point on its edge nearest the control that opened it, so it grows out of that control and shrinks back into it.',
   dontRule:
     'Leave transform-origin at the centre, or pin it to one corner, whatever opened the popover.',
+  principles: [
+    {
+      slug: 'fluid-interfaces',
+      how: 'A menu that goes back the way it came has a place where it lives, so you know where to press to see it again.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Each trigger is a button in the tab order. Enter or Space opens its menu and moves focus to the first item; Down Arrow and Up Arrow open it on the first or last item.',

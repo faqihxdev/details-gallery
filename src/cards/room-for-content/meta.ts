@@ -7,7 +7,7 @@ export const meta: CardMeta = {
   colour: '#0d41d6',
   cardSummary: 'A list gives the screen to its items, not to tall headers and boxes in boxes, so more of them are in view at once.',
   description:
-    'People open a list to find one thing in it, or to compare a few. A tall title, a full-width button on a line of its own, a box around every item and each fact on its own line all look tidy, and together they leave one payment of ten on a phone’s screen. Everything else is a scroll away, and has to be remembered while it is out of view. So ask what each piece of space does. A border inside a border, a second line for a price that fits beside the name, a header three rows tall: cut them. The gap that shows where one day ends and the next begins, and the 44 px that a finger needs, do a job: keep them. The same holds for tables, menus, settings, search results and dashboards. It is a rule for screens people scan. A landing page, an article or a single decision reads better with more air, and photos need their size. How dense is a matter of taste and of screen, which is why Gmail offers Default, Comfortable and Compact. In 13 usability tests by Nielsen Norman Group, on large screens rather than phones, pages stretched out this way took more scrolling and more remembering than condensed ones.',
+    'People open a list to find one thing in it, or to compare a few. A tall title, a full-width button on a line of its own, a box around every item and each fact on its own line all look tidy, and together they leave one payment of ten on a phone’s screen. Everything else is a scroll away. So ask what each piece of space does. A border inside a border, a second line for a price that fits beside the name, a header three rows tall: cut them. The gap that shows where one day ends and the next begins, and the 44 px that a finger needs, do a job: keep them. The same holds for tables, menus, settings, search results and dashboards. It is a rule for screens people scan. A landing page, an article or a single decision reads better with more air, and photos need their size. How dense is a matter of taste and of screen, which is why Gmail offers Default, Comfortable and Compact. In 13 usability tests by Nielsen Norman Group, on large screens rather than phones, pages stretched out this way took more scrolling and more remembering than condensed ones.',
   seoDescription:
     'The same ten payments on two phones. Tall headers and boxes in boxes leave one in view; one bar and plain rows show five, with room to tap. Count them live.',
   keywords: [
@@ -23,6 +23,16 @@ export const meta: CardMeta = {
     'In a list people scan, put the title and main button in one bar, use plain rows, and set the key value beside the name. Keep rows at least 44 px tall and a clear gap between groups.',
   dontRule:
     'Give a list a tall header, a full-width button on its own line, or a padded, bordered card per item with every fact stacked. Don’t shrink text or press targets to fit more, either.',
+  principles: [
+    {
+      slug: 'recognition',
+      how: 'Two payments on screen together can be compared by looking, but once one has scrolled away it has to be held in the head.',
+    },
+    {
+      slug: 'proximity',
+      how: 'The payments of one day stand closer to each other than to the next day’s, and that alone groups them, with no box drawn.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Tab reaches Add, then the list, which is one stop. Up and Down Arrow move between payments and scroll the list to keep up, Home and End jump to its ends, and Enter or Space presses a payment.',

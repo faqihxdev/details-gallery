@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'While a drag carries files (dataTransfer.types includes "Files"), call preventDefault() on dragover and drop for the whole window. Attach a drop anywhere on the form to its zone, or set dropEffect to "none" outside it.',
   dontRule:
     'Cancel dragover and drop on the drop zone alone. A file let go a few pixels outside it makes the browser open the file in place of the page, or download it.',
+  principles: [
+    {
+      slug: 'error-prevention',
+      how: 'Missing a box by a few pixels is the smallest slip anyone can make on this form, and left alone it has the highest price.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Tab to Choose file in either card and press Enter or Space to open the file picker. A picked file is attached the same way in both, so nobody has to drag.',

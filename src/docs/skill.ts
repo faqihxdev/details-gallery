@@ -59,7 +59,7 @@ export function llmsText(site: URL): string {
     '## Pages',
     '',
     ...PAGES.map((page) => `- [${page.title}](${url(page.href)}): ${page.summary}`),
-    ...DOC_SECTIONS.map((section) => `- [${section.title}](${url(`/docs#${section.id}`)}): ${section.summary}`),
+    ...DOC_SECTIONS.filter((section) => 'summary' in section).map((section) => `- [${section.title}](${url(`/docs#${section.id}`)}): ${section.summary}`),
     '',
     '## Cards',
     '',

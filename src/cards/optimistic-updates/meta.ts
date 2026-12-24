@@ -23,6 +23,16 @@ export const meta: CardMeta = {
     'Update instantly for actions that nearly always succeed and are easy to take back. When one fails, say so and offer a retry.',
   dontRule:
     'Use it for payments, sending messages or anything people can’t undo. Never roll back without telling them.',
+  principles: [
+    {
+      slug: 'response-time-limits',
+      how: 'A heart that fills within a tenth of a second seems to be filled by your finger, and one that waits seems to be filled by the server.',
+    },
+    {
+      slug: 'easy-reversal',
+      how: 'Showing success early is safe only because a like can be taken back, by you with a second tap or by the app when the server says no.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Space or Enter toggles the like button immediately without losing focus while the request is in flight.',

@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'When a full-screen photo or overlay opens, history.pushState an entry for it and close it on popstate. When Close or Escape shuts it, call history.back() if your page pushed that entry, or replaceState the photo out of the URL if it came from a link.',
   dontRule:
     'Open a full-screen photo or lightbox with no history entry, so Back leaves the page under it, or leave its entry behind after Close, so Back must be pressed twice.',
+  principles: [
+    {
+      slug: 'consistency',
+      how: 'Back has meant “the screen before this one” in every browser and app people used before yours, and a photo that fills the screen is a screen.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Tab to a photo and press Enter to open it. Focus goes to Close, and Close or Escape shuts the photo on both phones and puts focus back on its tile.',

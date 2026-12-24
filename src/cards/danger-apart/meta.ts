@@ -24,6 +24,16 @@ export const meta: CardMeta = {
     'Put Delete, and any action that is hard to take back, at the far end of the bar or last in the menu: past a separator, in a bar at least a button’s width from its neighbour, with an outline or icon of its own as well as red.',
   dontRule:
     'Line Delete up beside Archive, Reply or Save in the same style because they act on the same thing. A press that lands one button over should reach something harmless.',
+  principles: [
+    {
+      slug: 'error-prevention',
+      how: 'People stop reading a button they press all day, so a warning in its label goes unseen, while distance works even on a hand that is not looking.',
+    },
+    {
+      slug: 'proximity',
+      how: 'Side by side, Archive and Delete read as two of a kind, and the gap says they are not before the red or the icon does.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Tab moves through the buttons in the order they stand, so in With Delete comes last, after both everyday ones. Enter or Space presses.',

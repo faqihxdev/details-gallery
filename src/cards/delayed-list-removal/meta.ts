@@ -23,6 +23,16 @@ export const meta: CardMeta = {
     'When a change takes a row out of a filtered list, update the count at once but keep the row in place; changing it back cancels. Remove held rows together, 600 ms after the mouse or keyboard focus leaves, or 2 s after the last pointermove, keydown or tap. Ignore a touch’s pointerleave.',
   dontRule:
     'Filter the row out in the same render as the change, or give each row its own timer: rows then move between two clicks. Never let focus fall to the body when the focused row goes; move it to the next row.',
+  principles: [
+    {
+      slug: 'visual-stability',
+      how: 'Google’s score would not count this shift, because it follows a click by less than half a second, and yet it moves the very row the next click is aimed at.',
+    },
+    {
+      slug: 'easy-reversal',
+      how: 'While a ticked row stays, the way back from a wrong tick is the same box, still under the pointer.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Each task is a checkbox. In the With card, Space ticks it and focus stays on it, so Space again takes it back. The rows wait 2 s after the last key while focus is in the list.',

@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Sort names that contain numbers with one collator made once: new Intl.Collator(undefined, { numeric: true }), then list.sort(collator.compare). Lesson 2 then comes before Lesson 10, and accents and capitals sit with their letters.',
   dontRule:
     'Sort names with sort() or a.localeCompare(b) without numeric: true, so Lesson 10 lands between Lesson 1 and Lesson 2, and do not make a new collator inside the compare function.',
+  principles: [
+    {
+      slug: 'real-world-match',
+      how: 'To the computer “Lesson 10” is a row of characters and to a person it is the tenth lesson, and people look for it where the tenth one goes.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Sort A to Z is a button in each list, and Add to both is a form: Enter in its field adds the lesson, as the Add button does. Reset both puts both lists back in the order the lessons were added.',

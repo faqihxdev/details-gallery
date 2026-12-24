@@ -23,6 +23,16 @@ export const meta: CardMeta = {
     'Let a field take more than its limit, mark the characters over it, and show how many are left or too many. Read the count out once typing pauses, and refuse to save only while the text is over.',
   dontRule:
     'Rely on maxlength alone, so a paste over the limit loses its end without a word and is saved cut short.',
+  principles: [
+    {
+      slug: 'postels-law',
+      how: 'The field is liberal about what it holds and strict about what it saves, so the limit is kept and nothing is thrown away.',
+    },
+    {
+      slug: 'error-recovery',
+      how: 'Marking the words that are over turns “too long” into something you can see and cut.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Each field is a textarea with Save after it. Saving the With field while it is over the limit keeps the text, marks the field invalid and puts focus back in it with the caret at the end, so you can trim it there.',

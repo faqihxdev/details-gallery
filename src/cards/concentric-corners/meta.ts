@@ -24,6 +24,7 @@ export const meta: CardMeta = {
     'Give a box that sits in the corner of a rounded box the radius calc(var(--radius) - var(--gap)), where the gap is the outer box’s border plus its padding. At 0 or less, leave it square or give it 2 to 4 px.',
   dontRule:
     'Use one radius for a card and for the picture, button or field set against its edge: the gap between them is then 1.4 times as wide at the corner. An inner radius larger than the outer one is worse.',
+  principles: [],
   a11y: {
     keyboard: [
       'Gap is an ordinary slider. The arrow keys change it by 2 px, and Home and End go to 4 px and 28 px.',

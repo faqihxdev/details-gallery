@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Let sections stay open. If opening one must close another, save the pressed header’s getBoundingClientRect().top, then in each animation frame until the motion ends add its new top minus the saved one to the scroller’s scrollTop.',
   dontRule:
     'Close a long section above the pressed one, with <details name> or a single-open accordion, and trust scroll anchoring to hold the header: it anchors to the answer that is closing.',
+  principles: [
+    {
+      slug: 'visual-stability',
+      how: 'The jump is as tall as the answer that closed, so the more there was to read, the further away the next question goes.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Each question is a summary element: Tab moves between them, and Enter or Space opens and closes one. The arrow keys scroll the page they are in.',

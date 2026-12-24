@@ -44,9 +44,10 @@ export const PAGES: readonly DocLink[] = [
   },
 ];
 
-/** The sections of /docs, in reading order. */
+/** The sections of /docs, in reading order. llms.txt lists the ones with a summary: agents need the rules, not the reasons. */
 export const DOC_SECTIONS = [
   { id: 'choosing', title: 'How details are chosen', summary: 'The tests a detail passes to become a card.' },
+  { id: 'principles', title: 'Principles' },
   { id: 'agents', title: 'For agents', summary: 'Every detail, and the accessibility floor, as a skill for coding agents.' },
 ] as const;
 

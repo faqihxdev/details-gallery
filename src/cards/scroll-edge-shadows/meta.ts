@@ -24,6 +24,12 @@ export const meta: CardMeta = {
     'Shade each edge of a sideways-scrolling row or table while more lies past it, and drop the shade at that end: use animation-timeline: scroll(), or on scroll and resize compare scrollLeft, clientWidth and scrollWidth.',
   dontRule:
     'Hide the scrollbar on a chip row, carousel or wide table and leave nothing at its edges, so a row that ends in the gap between two items looks complete.',
+  principles: [
+    {
+      slug: 'signifiers',
+      how: 'Both rows scroll equally well, and only one of them says so.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Each row is one Tab stop, at the filter that last had focus, and the arrow keys, Home and End move focus along it. Each filter scrolls into view as it takes focus. In With, scroll-padding stops it clear of the shadow; in Without, it stops at the very edge.',

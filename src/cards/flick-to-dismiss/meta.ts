@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'When a dragged sheet is let go, measure its speed over the 100 ms before pointerup, so a drag that stopped has none. Above about 400 px/s follow its direction: down closes, up keeps it open. Below that, close past half way. Start the animation at the release speed.',
   dontRule:
     'Decide by distance alone, average the speed over the whole drag, or animate out from a standstill. Don’t leave dragging as the only way to close: keep a Close button and Escape.',
+  principles: [
+    {
+      slug: 'fluid-interfaces',
+      how: 'A flick is a small movement that stands for a large one, so the sheet finishes what the hand began instead of measuring how far it got.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Tab reaches the pin and then the sheet’s Close button. Enter or Space on Close, or Escape anywhere in the phone, closes the sheet, and focus moves to the pin that opens it again.',

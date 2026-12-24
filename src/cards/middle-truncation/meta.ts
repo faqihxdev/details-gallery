@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'Keep a long file name whole in a span with text-overflow: ellipsis, inside a flex box. When the span’s scrollWidth passes the box’s clientWidth, show the last whole word or two in the box’s ::after: flex: none, content: attr(data-end) / "".',
   dontRule:
     'Cut file names with an end ellipsis alone, which hides the version and the extension, or put a shortened string or two halves in the page, which breaks copying, searching and reading aloud.',
+  principles: [
+    {
+      slug: 'recognition',
+      how: 'With their ends cut off, the signed lease and the unsigned one can be told apart only by opening them or by remembering which came first.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Tab goes through the Attach buttons in order, and Enter or Space attaches that file. Attaching another replaces it.',

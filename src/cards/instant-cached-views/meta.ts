@@ -23,6 +23,12 @@ export const meta: CardMeta = {
     'On a return visit, render the cached list at once and refetch behind it with a small “Updating”. Update rows in place and hold new ones behind a button. If the refetch fails, keep the list and say how old it is.',
   dontRule:
     'Swap a list already seen for a spinner or skeleton while it refetches: show those only when there is no data. Don’t show cached balances or permissions as current, or keep the cache after sign-out.',
+  principles: [
+    {
+      slug: 'response-time-limits',
+      how: 'From memory the list is back within the tenth of a second that feels instant, so going through ten orders feels like staying on one page.',
+    },
+  ],
   a11y: {
     keyboard: [
       'Each order is a button. Enter or Space opens it and moves focus to Back. Back, or Escape while focus is in the order, returns to the list.',
