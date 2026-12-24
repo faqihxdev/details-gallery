@@ -13,6 +13,7 @@ const HELP = `Measures the built site in headless Chrome, as a mid-range phone o
   pnpm perf --against <other dist>   both builds, turn about, with the difference and its 95% interval
   pnpm perf --profile phone          one profile: phone or desktop
   pnpm perf --page docs              one page of the load case, home for the deck
+  pnpm perf open --card skip-link    the card to open and come back from
   pnpm perf --runs 15                more runs (default 9)
   pnpm perf --json <file>            also save every run
 
@@ -26,6 +27,8 @@ const { values, positionals } = parseArgs({
     against: { type: 'string' },
     profile: { type: 'string' },
     page: { type: 'string', multiple: true },
+    // Not the deck's first card: the site warms that one for every visitor.
+    card: { type: 'string', default: 'skeleton-screens' },
     runs: { type: 'string', default: '9' },
     json: { type: 'string' },
     help: { type: 'boolean', short: 'h' },
@@ -39,8 +42,7 @@ if (values.help) {
 const root = fileURLToPath(new URL('..', import.meta.url));
 const RUNS = Number(values.runs);
 const PAGES = (values.page ?? ['home', 'details/skeleton-screens', 'docs', 'skill', 'design-language']).map((name) => (name === 'home' ? '/' : `/${name}`));
-/** Not the deck's first card: the site warms that one for every visitor. */
-const CARD = 'skeleton-screens';
+const CARD = values.card;
 
 const PROFILES = {
   phone: {
