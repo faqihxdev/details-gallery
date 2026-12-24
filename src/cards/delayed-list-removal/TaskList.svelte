@@ -10,11 +10,9 @@
     /** at-once: a row goes the moment it stops matching the filter. held: it waits until the visitor is out of the way. */
     mode: 'at-once' | 'held';
     showState?: boolean;
-    /** Runs when a visitor acts in this window. */
-    ontake: () => void;
   }
 
-  let { mode, showState = false, ontake }: Props = $props();
+  let { mode, showState = false }: Props = $props();
 
   const careful = $derived(mode === 'held');
 
@@ -31,7 +29,6 @@
   let wrong = $state(0);
   let note = $state<{ text: string; tone?: 'hit' | 'miss' }>({ text: '' });
   let said = $state('');
-  let ghost = $state<{ x: number; y: number; down: boolean } | null>(null);
 
   const matches = (task: Task) => task.done === (view === 'done');
   const rows = $derived(tasks.filter((task) => matches(task) || held.includes(task.id)));
@@ -56,16 +53,10 @@
   let frame = 0;
   let lastFrameAt = 0;
 
-  /** Each play of the tray's clicks has a number, so a newer one or a reset ends it. */
-  let plays = 0;
-  let playing = false;
-  let ghostInside = false;
-
-  /** The tray reads both results out itself, so a window it plays stays quiet. */
   async function tell(text: string, tone?: 'hit' | 'miss') {
     note = { text, tone };
     said = '';
-    if (playing || !text) return;
+    if (!text) return;
     await tick();
     said = `${text} ${openCount} open.`;
   }
@@ -81,7 +72,7 @@
     lastFrameAt = now;
     quiet = pressed ? 0 : quiet + elapsed;
     // A finger is never over the list between two taps, so touch always gets the longer wait.
-    limit = inside || ghostInside || touch || keyboardInside() ? REST_MS : LEAVE_MS;
+    limit = inside || touch || keyboardInside() ? REST_MS : LEAVE_MS;
     left = Math.max(0, limit - quiet);
     if (left > 0) frame = requestAnimationFrame(step);
     else void release();
@@ -214,88 +205,18 @@
     if (!byPointer && !stageEl?.contains(e.relatedTarget as Node | null)) quiet = 0;
   }
 
-  /** Ends the tray's clicks where they are. */
-  export function stop() {
-    plays += 1;
-    playing = false;
-    ghostInside = false;
-    ghost = null;
-  }
-
-  const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
-
-  /** The tray's two clicks: both places are picked before the first one, as a hand in a hurry does. */
-  export async function play(): Promise<string> {
-    stop();
-    const run = plays;
-    const boxes = [...(stageEl?.querySelectorAll('.box') ?? [])].slice(1, 3);
-    if (!stageEl || boxes.length < 2) return '';
-    playing = true;
-    ghostInside = true;
-    const still = prefersReducedMotion.current;
-    const origin = stageEl.getBoundingClientRect();
-    const [first, second] = boxes.map((box) => {
-      const rect = box.getBoundingClientRect();
-      return { x: rect.left - origin.left + rect.width / 2, y: rect.top - origin.top + rect.height / 2 };
-    });
-
-    const glide = async (from: { x: number; y: number }, to: { x: number; y: number }, ms: number) => {
-      const start = performance.now();
-      for (let t = 0; t < 1 && run === plays; ) {
-        await new Promise(requestAnimationFrame);
-        t = still ? 1 : Math.min(1, (performance.now() - start) / ms);
-        const eased = cubicOut(t);
-        if (run === plays) ghost = { x: from.x + (to.x - from.x) * eased, y: from.y + (to.y - from.y) * eased, down: false };
-      }
-    };
-    const click = async (point: { x: number; y: number }) => {
-      if (run !== plays || !stageEl) return;
-      const y = stageEl.getBoundingClientRect().top + point.y;
-      const row = [...stageEl.querySelectorAll('li')].find((li) => {
-        const rect = li.getBoundingClientRect();
-        return y >= rect.top && y < rect.bottom;
-      });
-      ghost = { ...point, down: true };
-      byPointer = true;
-      touch = false;
-      row?.querySelector('input')?.click();
-      await pause(110);
-      if (run === plays) ghost = { ...point, down: false };
-    };
-
-    const away = { x: first.x + 90, y: second.y + 120 };
-    await glide(away, first, 560);
-    await click(first);
-    await glide(first, second, 260);
-    await click(second);
-    if (run !== plays) return '';
-    const result = note.text;
-    await pause(700);
-    if (run !== plays) return '';
-    ghostInside = false;
-    quiet = 0;
-    await glide(second, away, 420);
-    if (run !== plays) return '';
-    ghost = null;
-    while (held.length && run === plays) await new Promise(requestAnimationFrame);
-    if (run !== plays) return '';
-    playing = false;
-    return note.text === result ? result : `${result} ${note.text}`;
-  }
-
   /** Rows with no wait go in the same frame; held ones close the gap in one short move. */
   const leave = (node: Element) =>
     slide(node, { duration: untrack(() => careful) && !prefersReducedMotion.current ? 200 : 0, easing: cubicOut });
 
   onDestroy(() => {
-    plays += 1;
     if (frame) cancelAnimationFrame(frame);
   });
 </script>
 
 <svelte:window onpointerup={() => (pressed = false)} onpointercancel={() => (pressed = false)} />
 
-<div class="root" role="presentation" onkeydown={ontake} onpointerdowncapture={(e) => e.isTrusted && ontake()}>
+<div class="root">
   <div class="head">
     <h2 class="heading">To do</h2>
     <div class="views" role="group" aria-label="Show tasks" bind:this={viewsEl}>
@@ -333,12 +254,6 @@
     {/key}
     {#if rows.length === 0}
       <p class="empty">{view === 'open' ? 'Nothing left to do.' : 'Nothing done yet.'}</p>
-    {/if}
-
-    {#if ghost}
-      <svg class="ghost" class:is-down={ghost.down} viewBox="0 0 24 24" aria-hidden="true" style:left={`${ghost.x}px`} style:top={`${ghost.y}px`}>
-        <path d="M4 2v16.6l4.3-4 2.9 6.4 3-1.3-2.9-6.3h6.1z" />
-      </svg>
     {/if}
   </div>
 </div>
@@ -486,26 +401,6 @@
     display: grid;
     place-items: center;
     color: var(--ui-muted);
-  }
-
-  .ghost {
-    position: absolute;
-    z-index: 3;
-    width: 24px;
-    height: 24px;
-    margin: -2px 0 0 -4px;
-    fill: #111922;
-    stroke: #fff;
-    stroke-width: 1.8;
-    stroke-linejoin: round;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
-    pointer-events: none;
-    transform-origin: 4px 2px;
-    transition: transform var(--t-press) var(--ease-press);
-  }
-
-  .ghost.is-down {
-    transform: scale(0.86);
   }
 
   .ui-meter-label {

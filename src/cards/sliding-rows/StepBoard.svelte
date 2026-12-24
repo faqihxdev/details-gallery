@@ -28,8 +28,6 @@
 
   const people = $derived(boardFor(period));
 
-  export const shown = (): Period => period;
-
   let lastAt = -Infinity;
 
   // Reduced motion can be turned on halfway through a slide.
@@ -37,10 +35,9 @@
     if (still && listEl) stopRows(listEl);
   });
 
-  /** Sorts the list and returns the result. Quiet leaves saying it to whoever asked. */
-  export async function show(next: Period, quiet = false): Promise<string> {
+  async function show(next: Period) {
     const row = listEl?.querySelector<HTMLElement>('.is-me');
-    if (!listEl || !row || next === period) return '';
+    if (!listEl || !row || next === period) return;
 
     const midway = row.getAnimations().length > 0;
     const before = whereRowsAre(listEl);
@@ -57,8 +54,7 @@
           })
         : [],
     );
-    const result = report(was, now, midway);
-    said = quiet ? '' : result;
+    said = report(was, now, midway);
 
     await tick();
     if (slides && !still) slideRows(before, listEl, ms);
@@ -66,7 +62,6 @@
     if (second instanceof HTMLElement) {
       path = { from: (before.get(row)?.top ?? row.offsetTop) / second.offsetTop, to: row.offsetTop / second.offsetTop, ms };
     }
-    return result;
   }
 
   function report(was: string[], now: string[], midway: boolean): string {

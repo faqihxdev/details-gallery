@@ -2,6 +2,8 @@
   import { onMount, tick } from 'svelte';
   import { playTactile } from '../../lib/tactile-audio';
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
+  import { play } from './demo';
   import LessonList from './LessonList.svelte';
   import { MOST, SUGGESTIONS, UPLOADED } from './lessons';
 
@@ -60,12 +62,16 @@
     tell(`Without: ${without} With: ${withText}`);
   }
 
-  function reset() {
+  function clear() {
     names = [...UPLOADED];
     fresh = '';
     refusal = '';
     offered = 0;
     draft = SUGGESTIONS[0];
+  }
+
+  function reset() {
+    clear();
     plainList?.reset();
     naturalList?.reset();
     tell('Both lists reset to the order the lessons were added.');
@@ -84,7 +90,7 @@
     </PairCard>
   </div>
 
-  <div class="pm-tray pm-panel" role="group" aria-label="Both lists">
+  <Tray {play} before={clear} label="Both lists">
     <form class="ns-add" onsubmit={add}>
       <label class="pm-tray-label" for="ns-new">Add to both</label>
       <input
@@ -114,7 +120,7 @@
       <p class="ns-refusal" aria-hidden="true">{refusal}</p>
     {/if}
     <p class="vh" role="status">{trayNote}</p>
-  </div>
+  </Tray>
 </div>
 
 <style>

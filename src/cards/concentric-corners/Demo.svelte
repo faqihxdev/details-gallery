@@ -1,18 +1,26 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
+  import { play } from './demo';
   import FramedPicture from './FramedPicture.svelte';
 
   const LEAST = 4;
   /** The outer corner's radius. A gap this wide leaves the inner corner square. */
   const RADIUS = 28;
+  const START = 12;
 
-  let gap = $state(12);
+  let gap = $state(START);
   let moved = $state(false);
   let showCentre = $state(true);
   let trayNote = $state('');
   let same: FramedPicture | undefined = $state();
   let nested: FramedPicture | undefined = $state();
+
+  function reset() {
+    gap = START;
+    moved = false;
+  }
 
   /** Emptied first, so the same words said twice are read out twice. */
   async function onGap() {
@@ -32,7 +40,7 @@
     </PairCard>
   </div>
 
-  <div class="pm-tray pm-panel" role="group" aria-label="Both pictures">
+  <Tray {play} before={reset} label="Both pictures">
     <label class="pm-tray-field" for="cc-gap">
       Gap
       <input
@@ -50,5 +58,5 @@
       <output for="cc-gap" aria-hidden="true">{gap} px</output>
     </label>
     <p class="vh" role="status">{trayNote}</p>
-  </div>
+  </Tray>
 </div>

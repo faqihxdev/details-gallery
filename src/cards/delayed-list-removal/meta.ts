@@ -43,14 +43,14 @@ export const meta: CardMeta = {
       'The whole row is the target, 44 px tall.',
       'A finger is never over the list between two taps, so after a tap the rows always wait the full 2 s.',
       'A finished task is under Done, where it can be unticked at any time, so nobody has to beat the timer.',
-      'Tick two in both plays the same two clicks in each window, for anyone who cannot click quickly.',
+      'Play demo makes the same two quick clicks in each list, for anyone who cannot click that fast.',
     ],
     screenReader: [
       'Each change is announced politely with the new count, such as “Ticked Pay the rent. It keeps its place until you pause or move away. 4 open.” A second message says when the row has left.',
       'The timer shown by Show state is hidden from screen readers.',
     ],
     motion:
-      'Held rows close up over 200 ms. Under prefers-reduced-motion they go at once, after the same wait, and the timer counts in whole seconds. In Tick two in both, the drawn pointer goes straight to each checkbox.',
+      'Held rows close up over 200 ms. Under prefers-reduced-motion they go at once, after the same wait, and the timer counts in whole seconds.',
   },
   publishedAt: '2026-12-23',
   updatedAt: '2026-12-23',
