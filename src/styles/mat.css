@@ -1260,6 +1260,11 @@ body :where(:not(.pm-art *))::selection {
 
 /* ---------- Scrolling: no scrollbars. Edges fade where there is more, and a thin
    indicator shows only while the content is moving (see lib/scroll.ts). ---------- */
+@property --fade-mask {
+  syntax: "*";
+  inherits: false;
+}
+
 @property --fade-top {
   syntax: "<number>";
   inherits: false;
