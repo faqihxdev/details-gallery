@@ -117,6 +117,12 @@ function watch() {
     requestAnimationFrame(alive);
   };
   requestAnimationFrame(alive);
+  // The page's script adds the rail in the same turn as it sets up everything else, whichever event it waits for.
+  new MutationObserver((_, self) => {
+    if (!document.querySelector('.pm-rail')) return;
+    mark('ready');
+    self.disconnect();
+  }).observe(document, { childList: true, subtree: true });
   document.addEventListener('astro:page-load', () => mark('booted'));
 }
 
@@ -177,7 +183,7 @@ async function open(profile, origin) {
 
 async function load({ page, session, traffic, origin }, { path }) {
   await page.goto(origin + path, { waitUntil: 'load' });
-  await page.waitForFunction(() => window.perfSeen.marks.alive && window.perfSeen.marks.booted, null, { timeout: 30_000 });
+  await page.waitForFunction(() => window.perfSeen.marks.alive && window.perfSeen.marks.ready && window.perfSeen.marks.booted, null, { timeout: 30_000 });
   const first = { ...traffic };
   await page.waitForTimeout(1500);
   const main = await mainThread(session);
@@ -190,7 +196,7 @@ async function load({ page, session, traffic, origin }, { path }) {
     'requests to start': first.requests,
     'first paint ms': seen.fcp,
     'largest paint ms': seen.lcp,
-    'usable ms': Math.max(seen.marks.alive, seen.marks.booted),
+    'usable ms': Math.max(seen.marks.alive, seen.marks.ready),
     'blocked ms': blocked(seen.long),
     'main thread ms': main.TaskDuration * 1000,
     'style and layout ms': (main.RecalcStyleDuration + main.LayoutDuration) * 1000,
