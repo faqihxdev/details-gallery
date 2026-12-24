@@ -121,12 +121,14 @@ export class Hand {
       this.#leave();
       this.#draw.shown = false;
       card.scrollIntoView({ block: 'center', behavior: still() ? 'instant' : 'smooth' });
+      // A smooth scroll can take a few frames to set off, so one frame without movement is not its end.
       let last = NaN;
+      let movedAt = 0;
       await this.until(() => {
         const top = card.getBoundingClientRect().top;
-        const settled = top === last;
+        if (top !== last) movedAt = performance.now();
         last = top;
-        return settled;
+        return performance.now() - movedAt > 100;
       }, 1500).catch((error: unknown) => {
         if (error instanceof Stopped) throw error;
       });
