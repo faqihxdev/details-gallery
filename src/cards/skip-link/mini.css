@@ -75,15 +75,40 @@
   border-radius: 999px;
   background: #fff;
 }
+/* The ring is drawn at the size of each of its three stops, so its line keeps its width there:
+   round the link and round Start in the first drawing, round the heading in the second. On the way
+   one stretches to the next one's size, and the other takes over halfway. */
 .pm-mini.mini-skip-link .rg {
+  left: 0.2em;
+  top: 0.15em;
   z-index: 3;
+  transform-origin: 0 0;
+  animation:
+    pm-skip-link-ring var(--dur) cubic-bezier(0.2, 0, 0, 1) infinite,
+    pm-skip-link-ring-in var(--dur) cubic-bezier(0.2, 0, 0, 1) infinite;
+}
+.pm-mini.mini-skip-link .h2 { left: 5.6em; top: 3.45em; animation-name: pm-skip-link-ring2, pm-skip-link-ring2-in; }
+.pm-mini.mini-skip-link .rg::before,
+.pm-mini.mini-skip-link .rg::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 7.8em;
+  height: 2.3em;
   border: 0.2em solid var(--card-c);
   border-radius: 0.6em;
-  animation: pm-skip-link-ring var(--dur) cubic-bezier(0.2, 0, 0, 1) infinite;
 }
-.pm-mini.mini-skip-link .k { top: 17.1em; height: 1.9em; border-radius: 0.5em; animation: pm-skip-link-key var(--dur) linear infinite; }
+.pm-mini.mini-skip-link .rg::after { left: 25.4em; top: 6.95em; width: 6.2em; height: 2.7em; }
+.pm-mini.mini-skip-link .h2::before { width: 5.2em; height: 1.46em; }
+.pm-mini.mini-skip-link .h2::after { content: none; }
+/* A key goes down over its shadow, which stays. */
+.pm-mini.mini-skip-link .k1,
+.pm-mini.mini-skip-link .k2 { top: 17.1em; height: 1.9em; border-radius: 0.5em; box-shadow: 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+.pm-mini.mini-skip-link .k { background: #fff; box-shadow: 0 0 0 0.07em var(--mini-line); animation: pm-skip-link-key var(--dur) linear infinite; }
 .pm-mini.mini-skip-link .k1 { left: 4.4em; width: 4.4em; }
-.pm-mini.mini-skip-link .k2 { left: 9.4em; width: 4em; animation-name: pm-skip-link-enter; }
+.pm-mini.mini-skip-link .k2 { left: 9.4em; width: 4em; }
+.pm-mini.mini-skip-link .k.k2 { animation-name: pm-skip-link-enter; }
 .pm-mini.mini-skip-link .k svg {
   position: absolute;
   left: 0.6em;
@@ -104,17 +129,33 @@
   45%, 100% { transform: translateY(-2.6em); }
 }
 @keyframes pm-skip-link-ring {
-  0%, 13% { left: 0.2em; top: 0.15em; width: 7.8em; height: 2.3em; opacity: 0; }
-  16%, 42% { left: 0.2em; top: 0.15em; width: 7.8em; height: 2.3em; opacity: 1; }
-  46%, 62% { left: 5.6em; top: 3.45em; width: 5.2em; height: 1.46em; opacity: 1; }
-  66%, 90% { left: 5.6em; top: 7.1em; width: 6.2em; height: 2.7em; opacity: 1; }
-  94%, 100% { left: 5.6em; top: 7.1em; width: 6.2em; height: 2.7em; opacity: 0; }
+  0%, 42% { transform: translate(0, 0) scale(1, 1); }
+  46% { transform: translate(5.4em, 3.3em) scale(0.667, 0.635); }
+  62% { transform: translate(-15.91em, -0.46em) scale(0.839, 0.541); }
+  66%, 100% { transform: translate(-20em, 0) scale(1, 1); }
 }
 @keyframes pm-skip-link-key {
-  0%, 12%, 15%, 61%, 64%, 100% { transform: none; box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
-  13.5%, 62.5% { transform: translateY(0.14em); box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.1em 0.2em rgba(24, 39, 62, 0.1); }
+  0%, 12%, 15%, 61%, 64%, 100% { transform: none; }
+  13.5%, 62.5% { transform: translateY(0.14em); }
 }
 @keyframes pm-skip-link-enter {
-  0%, 41%, 44%, 100% { transform: none; box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
-  42.5% { transform: translateY(0.14em); box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.1em 0.2em rgba(24, 39, 62, 0.1); }
+  0%, 41%, 44%, 100% { transform: none; }
+  42.5% { transform: translateY(0.14em); }
+}
+@keyframes pm-skip-link-ring-in {
+  0%, 13% { opacity: 0; }
+  16%, 42.9% { opacity: 1; }
+  42.91%, 62.89% { opacity: 0; }
+  62.9%, 90% { opacity: 1; }
+  94%, 100% { opacity: 0; }
+}
+@keyframes pm-skip-link-ring2 {
+  0%, 42% { transform: translate(-5.4em, -3.3em) scale(1.5, 1.575); }
+  46%, 62% { transform: translate(0, 0) scale(1, 1); }
+  66%, 100% { transform: translate(0, 3.65em) scale(1.192, 1.849); }
+}
+@keyframes pm-skip-link-ring2-in {
+  0%, 42.9% { opacity: 0; }
+  42.91%, 62.89% { opacity: 1; }
+  62.9%, 100% { opacity: 0; }
 }

@@ -75,6 +75,6 @@
   60%, 100% { transform: translateY(1.4em); opacity: 0; }
 }
 @keyframes pm-undo-over-confirm-bar {
-  0%, 24% { clip-path: inset(0 0 0 0 round 999px); }
-  54%, 100% { clip-path: inset(0 62% 0 0 round 999px); }
+  0%, 24% { transform: none; }
+  54%, 100% { transform: translateX(-62%); }
 }

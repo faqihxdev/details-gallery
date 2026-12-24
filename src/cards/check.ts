@@ -10,10 +10,6 @@ const SMOOTH = ['transform', 'translate', 'rotate', 'scale', 'opacity', 'filter'
 
 /** Miniatures that still animate something else. Convert one and take it off. Never add one. */
 const REPAINTING = [
-  'skip-link',
-  'slider-precision',
-  'natural-sorting',
-  'undo-over-confirm',
 ];
 
 /** The properties a miniature's keyframes animate, apart from the smooth ones. */

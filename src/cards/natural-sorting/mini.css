@@ -43,8 +43,8 @@
   border-radius: 0.45em;
   background: #fff;
   box-shadow: inset 0 0 0 0.08em var(--mini-line), 0 0.08em 0.2em rgba(24, 39, 62, 0.12);
-  animation: pm-natural-sorting-bt var(--dur) linear infinite;
 }
+.pm-mini.mini-natural-sorting .on { background: color-mix(in srgb, var(--card-c) 22%, #fff); animation: pm-natural-sorting-bt var(--dur) linear infinite; }
 .pm-mini.mini-natural-sorting .bt svg {
   position: absolute;
   left: 0.38em;
@@ -104,12 +104,13 @@
 .pm-mini.mini-natural-sorting .n11 .ti { left: 5.3em; }
 
 /* Out of order: the row tinted and a red tag at its end, until the sort puts it in place. */
+.pm-mini.mini-natural-sorting .flags { inset: 0; animation: pm-natural-sorting-flag var(--dur) linear infinite; }
 .pm-mini.mini-natural-sorting .flag {
-  inset: 0;
+  inset: 0 0 auto;
+  height: 1.7em;
   border-radius: 0.4em;
   background: rgba(217, 54, 62, 0.1);
   box-shadow: inset 0 0 0 0.08em rgba(217, 54, 62, 0.45);
-  animation: pm-natural-sorting-flag var(--dur) linear infinite;
 }
 .pm-mini.mini-natural-sorting .flag b {
   right: 0.5em;
@@ -132,11 +133,15 @@
 
 /* Rows go down in steps of 2.05em. Sorted digit by digit: 1, 10, 11, 2, 3, 4. Sorted as
    numbers: 1, 2, 3, 4, 10, 11. */
-.pm-mini.mini-natural-sorting .n2 { animation: pm-natural-sorting-n2 var(--dur) linear infinite; }
-.pm-mini.mini-natural-sorting .n3 { animation: pm-natural-sorting-n3 var(--dur) linear infinite; }
-.pm-mini.mini-natural-sorting .n4 { animation: pm-natural-sorting-n4 var(--dur) linear infinite; }
-.pm-mini.mini-natural-sorting .n10 { z-index: 1; animation: pm-natural-sorting-n10 var(--dur) linear infinite; }
-.pm-mini.mini-natural-sorting .n11 { z-index: 1; animation: pm-natural-sorting-n11 var(--dur) linear infinite; }
+.pm-mini.mini-natural-sorting .low,
+.pm-mini.mini-natural-sorting .high { left: 0.9em; top: 3.4em; width: 12.8em; height: 1.7em; animation: pm-natural-sorting-low var(--dur) linear infinite; }
+.pm-mini.mini-natural-sorting .high { z-index: 1; animation-name: pm-natural-sorting-high; }
+.pm-mini.mini-natural-sorting .low .row,
+.pm-mini.mini-natural-sorting .high .row { left: 0; top: 0; }
+.pm-mini.mini-natural-sorting .low .n3,
+.pm-mini.mini-natural-sorting .high .n11,
+.pm-mini.mini-natural-sorting .flag + .flag { top: 2.05em; }
+.pm-mini.mini-natural-sorting .low .n4 { top: 4.1em; }
 .pm-mini.mini-natural-sorting .cur { animation: pm-natural-sorting-cur var(--dur) linear infinite; }
 
 /* The press lands at 15%; the rows move from 20% to 33% and move back from 88% to 96%. */
@@ -149,39 +154,24 @@
   98%, 100% { transform: translate(13.4em, 18.4em); }
 }
 @keyframes pm-natural-sorting-bt {
-  0%, 14% { background: #fff; }
-  15%, 18% { background: color-mix(in srgb, var(--card-c) 22%, #fff); }
-  22%, 100% { background: #fff; }
+  0%, 14% { opacity: 0; }
+  15%, 18% { opacity: 1; }
+  22%, 100% { opacity: 0; }
 }
 @keyframes pm-natural-sorting-flag {
   0%, 19% { opacity: 1; }
   23%, 88% { opacity: 0; }
   94%, 100% { opacity: 1; }
 }
-@keyframes pm-natural-sorting-n2 {
+@keyframes pm-natural-sorting-low {
   0%, 20% { transform: translateY(6.15em); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
   33%, 88% { transform: translateY(2.05em); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
   96%, 100% { transform: translateY(6.15em); }
 }
-@keyframes pm-natural-sorting-n3 {
-  0%, 20% { transform: translateY(8.2em); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
-  33%, 88% { transform: translateY(4.1em); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
-  96%, 100% { transform: translateY(8.2em); }
-}
-@keyframes pm-natural-sorting-n4 {
-  0%, 20% { transform: translateY(10.25em); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
-  33%, 88% { transform: translateY(6.15em); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
-  96%, 100% { transform: translateY(10.25em); }
-}
-@keyframes pm-natural-sorting-n10 {
+@keyframes pm-natural-sorting-high {
   0%, 20% { transform: translateY(2.05em); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
   33%, 88% { transform: translateY(8.2em); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
   96%, 100% { transform: translateY(2.05em); }
-}
-@keyframes pm-natural-sorting-n11 {
-  0%, 20% { transform: translateY(4.1em); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
-  33%, 88% { transform: translateY(10.25em); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
-  96%, 100% { transform: translateY(4.1em); }
 }
 @keyframes pm-natural-sorting-ok {
   0%, 34% { opacity: 0; transform: scale(0.4); }
