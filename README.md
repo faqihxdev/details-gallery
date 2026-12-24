@@ -7,7 +7,7 @@ Live at [details.gallery](https://details.gallery) as static files, with no serv
 
 <a id="demo"></a>
 
-<img alt="The deck of cards opens on Safe triangle. In the Without card, moving straight from Fruit to Passionfruit opens other menus on the way and picks Focaccia. In the With card the same path picks Passionfruit. Next, Natural sorting puts Lesson 10 after Lesson 1 in one card and Lessons 1 to 12 in order in the other. Last, the skill page for coding agents." src="docs/images/demo.webp" />
+<img alt="The deck of cards opens on Safe triangle. In the Without card, moving straight from Fruit to Passionfruit opens other menus on the way and picks Focaccia. In the With card the same path picks Passionfruit. Next, in Feedback in place, Add on a grocery list answers in a far corner in one card and on the button itself in the other. Last, the skill page for coding agents." src="docs/images/demo.webp" />
 
 ## Architecture
 
