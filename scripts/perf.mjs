@@ -13,7 +13,7 @@ const HELP = `Measures the built site in headless Chrome, as a mid-range phone o
   pnpm perf --against <other dist>   both builds, turn about, with the difference and its 95% interval
   pnpm perf --profile phone          one profile: phone, desktop, or sharp, a desktop at 2x that runs only when named
   pnpm perf --page docs              one page of the load case, home for the deck
-  pnpm perf open --card skip-link    the card to open and come back from
+  pnpm perf open --card thumb-reach  the card to open and come back from
   pnpm perf --runs 15                more runs (default 9)
   pnpm perf --json <file>            also save every run
 
