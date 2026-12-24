@@ -37,7 +37,6 @@ export const meta: CardMeta = {
     pointerAndTouch: [
       'With a mouse, some browsers keep a scroll on the list until the wheel has rested for a moment, so pause at the end before you scroll on. The article still scrolls in both when the pointer is over it, since this list has no shade.',
       'On a touch screen, swipe to the end of the list, lift the finger and swipe again. Each month is a 44 px tall target.',
-      'Scroll for me plays the same scroll in both. A page cannot turn a real wheel, so it reads overscroll-behavior from each list and moves the article only where the browser would.',
       'Show the edge outlines where the scroll stops in the With card, and shows how much of the list is left.',
     ],
     screenReader: [
@@ -45,7 +44,7 @@ export const meta: CardMeta = {
       'What the scroll did is announced once, after it stops, such as “The list stopped at its end, and the article stayed at April.”',
     ],
     motion:
-      'Choosing a month glides the article to it, and Scroll for me scrolls smoothly. Under prefers-reduced-motion both jump.',
+      'Choosing a month glides the article to it. Under prefers-reduced-motion it jumps there.',
   },
   publishedAt: '2026-12-23',
   updatedAt: '2026-12-23',

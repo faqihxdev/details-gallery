@@ -44,5 +44,5 @@ export const QUESTIONS: readonly Question[] = [
   { title: 'What if I need to cancel?', answer: ['Up to 7 days before, we refund all of it. After that, we move your stay to another date.'] },
 ];
 
-/** The question the hint and the tray ask for. */
+/** The question the hint and the demo ask for. */
 export const ASKED = 2;

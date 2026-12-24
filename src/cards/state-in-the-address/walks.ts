@@ -20,9 +20,6 @@ export interface View {
 /** What the page shows when its address says nothing. */
 export const START: View = { level: 'all', sort: 'near' };
 
-/** The view the tray sets on both cards. */
-export const SAMPLE: View = { level: 'easy', sort: 'short' };
-
 const WALKS = [
   { name: 'Fern Hollow', level: 'easy', km: 5, away: 8 },
   { name: 'Mill Pond', level: 'easy', km: 3, away: 12 },

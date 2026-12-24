@@ -1,5 +1,7 @@
 <script lang="ts">
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
+  import { play } from './demo';
   import Inbox from './Inbox.svelte';
 
   let showMemory = $state(true);
@@ -14,4 +16,6 @@
       <Inbox mode="remember" showState={showMemory} />
     </PairCard>
   </div>
+
+  <Tray {play} label="Both inboxes" />
 </div>

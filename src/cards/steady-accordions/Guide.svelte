@@ -7,11 +7,9 @@
     /** native: the browser's own exclusive details. steady: the page scrolls with the header just pressed. */
     mode: 'native' | 'steady';
     showHold?: boolean;
-    /** Someone has pressed, scrolled or tabbed into the page. */
-    onuse?: () => void;
   }
 
-  let { mode, showHold = true, onuse }: Props = $props();
+  let { mode, showHold = true }: Props = $props();
 
   const steady = $derived(mode === 'steady');
   const name = $props.id();
@@ -103,7 +101,6 @@
 
   function use() {
     touched = true;
-    onuse?.();
   }
 
   /** The page is the reader's to scroll. Their own scroll is not the accordion's doing, so nothing is measured. */
@@ -120,10 +117,6 @@
   /** Any scroll after the page has come to rest leaves the box marking the wrong place. */
   function onScroll() {
     if (!moving && pageEl && Math.abs(pageEl.scrollTop - rest) > 1) spot = undefined;
-  }
-
-  export function press(index: number) {
-    listEl?.children[index].querySelector('summary')?.click();
   }
 
   onDestroy(() => {
