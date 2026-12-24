@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
+  import { play } from './demo';
   import StatusBoard from './StatusBoard.svelte';
   import { FIRST_DOWN, freshOutage, type Mode, type Service } from './services';
 
@@ -66,7 +68,7 @@
     </PairCard>
   </div>
 
-  <div class="pm-tray pm-panel" role="group" aria-label="Both windows">
+  <Tray {play} before={() => void (outages = { ...FIRST_DOWN })} label="Both windows">
     <label class="pm-tray-field pm-tray-check">
       <input type="checkbox" bind:checked={simulate} onchange={onSimulate} />
       See it with deuteranopia
@@ -78,7 +80,7 @@
       Reset both
     </button>
     <p class="vh" role="status">{trayNote}</p>
-  </div>
+  </Tray>
 </div>
 
 <style>

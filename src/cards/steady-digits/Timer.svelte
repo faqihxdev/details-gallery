@@ -1,14 +1,15 @@
 <script lang="ts">
-  import { flushSync, onDestroy, tick } from 'svelte';
+  import { flushSync, onDestroy, tick, untrack } from 'svelte';
 
   interface Props {
     /** plain: the font's own digits. steady: digits of one width, in a box with room for the longest time. */
     mode: 'plain' | 'steady';
+    /** What the clock shows at the start, in ms. */
+    from: number;
     showWidths?: boolean;
-    running?: boolean;
   }
 
-  let { mode, showWidths = false, running = $bindable(false) }: Props = $props();
+  let { mode, from, showWidths = false }: Props = $props();
 
   const steady = $derived(mode === 'steady');
 
@@ -22,9 +23,10 @@
   const STILL = 0.5;
 
   let traceEl: SVGSVGElement | undefined = $state();
-  let buttonEl: HTMLButtonElement | undefined = $state();
+  let spotEl: HTMLSpanElement | undefined = $state();
 
-  let tenths = $state(0);
+  let running = $state(false);
+  let tenths = $state(untrack(() => Math.floor(from / 100)));
   /** Where the button's left edge was at each tenth, newest first. */
   let edges = $state.raw<number[]>([]);
   let moves = $state(0);
@@ -36,7 +38,6 @@
 
   let frame = 0;
   let startedAt = 0;
-  let from = 0;
   let width = 0;
   /** The tenth the counts below the time start from. */
   let since = 0;
@@ -54,9 +55,10 @@
   }
 
   function measure() {
-    if (!traceEl || !buttonEl) return;
+    if (!traceEl || !spotEl) return;
     const box = traceEl.getBoundingClientRect();
-    const edge = buttonEl.getBoundingClientRect().left - box.left;
+    // The button shrinks under a press, so its place is measured and not the button.
+    const edge = spotEl.getBoundingClientRect().left - box.left;
     // A window that changes size moves the button too, and that is not the digits' doing.
     if (box.width !== width) {
       width = box.width;
@@ -93,12 +95,11 @@
     else frame = requestAnimationFrame(run);
   }
 
-  export function start(at = 0, now = performance.now()) {
+  function start() {
     cancelAnimationFrame(frame);
     calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    from = at;
-    startedAt = now;
-    tenths = Math.floor(at / 100);
+    startedAt = performance.now();
+    tenths = Math.floor(from / 100);
     forget();
     result = undefined;
     said = '';
@@ -108,7 +109,7 @@
     frame = requestAnimationFrame(run);
   }
 
-  export function stop(): string {
+  function stop(): string {
     cancelAnimationFrame(frame);
     running = false;
     const ran = tenths - since;
@@ -147,12 +148,14 @@
         >
       {/if}
     </div>
-    <button type="button" class="ui-btn ui-btn-primary go" bind:this={buttonEl} onclick={onPress}>
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path d={running ? 'M4.5 4.5h7v7h-7Z' : 'M5.5 3.5 12 8l-6.5 4.5Z'} />
-      </svg>
-      {running ? 'Stop' : 'Start'}
-    </button>
+    <span class="spot" bind:this={spotEl}>
+      <button type="button" class="ui-btn ui-btn-primary go" onclick={onPress}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d={running ? 'M4.5 4.5h7v7h-7Z' : 'M5.5 3.5 12 8l-6.5 4.5Z'} />
+        </svg>
+        {running ? 'Stop' : 'Start'}
+      </button>
+    </span>
   </div>
 
   <div class="trace">
@@ -241,6 +244,10 @@
     border-radius: 4px;
     outline: 1px dashed color-mix(in srgb, var(--ui-accent-vivid) 60%, transparent);
     outline-offset: -1px;
+  }
+
+  .spot {
+    display: flex;
   }
 
   .go {

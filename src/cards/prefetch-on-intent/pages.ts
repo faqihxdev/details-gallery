@@ -20,12 +20,6 @@ export const INSTANT_MS = 100;
 /** Less than this is the press and the click arriving together, not a head start. */
 export const HEAD_START_MS = 10;
 
-/** The tray's drawn pointer: how fast it travels, and how long it lies on a link before it presses. */
-export const PACE = { perPx: 1.1, rest: 240, press: 70, leave: 700 } as const;
-
-/** Where the drawn pointer goes, in turn. It passes the links above on the way. */
-export const STOPS = ['events', 'tides', 'boats'] as const;
-
 export const PAGES: readonly Page[] = [
   {
     id: 'sessions',

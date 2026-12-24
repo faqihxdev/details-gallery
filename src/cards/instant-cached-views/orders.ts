@@ -10,9 +10,6 @@ export interface Order {
 
 export const LOAD_TIME = { min: 400, max: 3000, step: 100, initial: 1200 };
 
-/** How long the tray leaves an order open before it presses Back. */
-export const READ_MS = 900;
-
 const START: readonly Order[] = [
   { id: 1048, name: 'Mei Tan', items: 'Two enamel mugs, blue', note: 'Leave with reception on the ground floor.', status: 'Paid' },
   { id: 1047, name: 'Omar Reyes', items: 'Oak serving board', note: 'It is a present. No receipt in the box, please.', status: 'Paid' },

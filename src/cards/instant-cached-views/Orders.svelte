@@ -8,6 +8,7 @@
     /** clear: Back empties the list and loads it again. keep: Back shows the copy in memory and refreshes it. */
     mode: 'clear' | 'keep';
     delay: number;
+    /** Every load after the first one fails, so there is always a list to go back to. */
     fails: boolean;
   }
 
@@ -41,7 +42,6 @@
   /** The list has been on screen before, so any wait for it now is a wait for something already seen. */
   let seen = false;
   let controller = new AbortController();
-  let request: Promise<void> = Promise.resolve();
 
   const opened = $derived(copy?.find((order) => order.id === openId));
   const rows = $derived(copy?.filter((order) => placed.includes(order.id)) ?? []);
@@ -72,7 +72,7 @@
   }
 
   /** Asks the server for the list. The wait counts only if the list was seen before and is not on screen now. */
-  async function load(from: number, quiet: boolean, shownIn = 0) {
+  async function load(from: number, shownIn = 0) {
     controller.abort();
     controller = new AbortController();
     const { signal } = controller;
@@ -85,7 +85,7 @@
 
     let answer: Order[] | null = null;
     try {
-      answer = await fetchOrders(step, delay, fails, signal);
+      answer = await fetchOrders(step, delay, fails && seen, signal);
     } catch {
       // The failure is shown and said below.
     }
@@ -108,7 +108,7 @@
       note = answer
         ? { text: `${opening}${change || 'Nothing had changed.'}`, tone: 'hit' }
         : { text: `The update failed. The list stays, and says it is from ${asOf}.` };
-      if (!quiet && (change || !answer) && openId === null) void say(note.text);
+      if ((change || !answer) && openId === null) void say(note.text);
     } else if (counts) {
       const wait = performance.now() - from;
       waited += wait;
@@ -116,28 +116,22 @@
         text: answer ? `Waited ${span(wait)} for a list already seen.` : `Waited ${span(wait)}, and the list did not load.`,
         tone: 'miss',
       };
-      if (!quiet) {
-        void say(note.text);
-        sound('miss', 0.7);
-      }
-    } else {
-      note = { text: answer ? '' : 'The orders did not load. Press Try again.' };
-      if (!quiet) void say(note.text || 'Orders loaded.');
+      void say(note.text);
+      sound('miss', 0.7);
     }
     if (answer) seen = true;
   }
 
-  async function open(id: number, quiet = false) {
+  async function open(id: number) {
     openId = id;
     step += 1;
     said = '';
-    if (quiet) return;
     await tick();
     backEl?.focus();
     sound('panel-open', 0.45);
   }
 
-  async function back(quiet = false) {
+  async function back() {
     if (openId === null) return;
     const from = performance.now();
     const id = openId;
@@ -147,8 +141,7 @@
     if (!keeps) {
       copy = null;
       note = { text: 'The list is gone while it loads again.' };
-      request = load(from, quiet);
-      if (quiet) return;
+      void load(from);
       void say('Loading orders.');
       await tick();
       titleEl?.focus({ preventScroll: true });
@@ -161,15 +154,15 @@
     const shownIn = performance.now() - from;
     waited += shownIn;
     note = { text: `On screen in ${span(shownIn)}, from the copy in memory.`, tone: 'hit' };
-    request = load(from, quiet, shownIn);
-    if (quiet || openId !== null) return;
+    void load(from, shownIn);
+    if (openId !== null) return;
     inWindow(`[data-id="${id}"]`)?.focus({ preventScroll: true });
     sound('select', 0.7);
   }
 
   function retry() {
     note = { text: '' };
-    request = load(performance.now(), false);
+    void load(performance.now());
     titleEl?.focus({ preventScroll: true });
   }
 
@@ -181,20 +174,6 @@
     inWindow('.row')?.focus({ preventScroll: true });
     sound('select', 0.7);
   }
-
-  /** The tray's walk: it opens a row and goes back. The tray reads out both results, so this card does not. */
-  export function openRow(index: number) {
-    if (rows.length > 0) void open(rows[index % rows.length].id, true);
-  }
-
-  export async function goBack(): Promise<string> {
-    if (openId !== null) await back(true);
-    else if (copy === null && trip === 'failed') request = load(performance.now(), true);
-    await request;
-    return note.text || 'Orders loaded.';
-  }
-
-  export const settled = () => request;
 
   // Opening moves focus to Back and going back moves it to a row, so a held Enter
   // would otherwise flip between the two views for as long as it repeats.
@@ -214,7 +193,7 @@
     const update = () => (still = query.matches);
     update();
     query.addEventListener('change', update);
-    request = load(performance.now(), true);
+    void load(performance.now());
     return () => {
       query.removeEventListener('change', update);
       controller.abort();
@@ -234,7 +213,7 @@
           aria-keyshortcuts="Escape"
           bind:this={backEl}
           onkeydown={blockHeldEnter}
-          onclick={() => back()}
+          onclick={back}
         >
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.75 3.5 5.25 8l4.5 4.5" /></svg>
           Back

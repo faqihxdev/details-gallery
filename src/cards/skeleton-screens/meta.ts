@@ -9,7 +9,7 @@ export const meta: CardMeta = {
   description:
     'A spinner says something is happening, but not what or where. When the content lands, everything below it lurches and the button you were about to press is somewhere else. A skeleton draws the shape of what’s coming at its real size, so the page stays still and the content simply fills in.',
   seoDescription:
-    'Reload a post behind a spinner and behind a skeleton screen at any load time. Measure the layout shift each one causes and feel why reserved space wins.',
+    'Refresh a post behind a spinner and behind a skeleton screen at any load time. Measure the layout shift each one causes and feel why reserved space wins.',
   keywords: [
     'skeleton screens',
     'skeleton loader',
@@ -32,7 +32,7 @@ export const meta: CardMeta = {
   a11y: {
     keyboard: [
       'Load time is a native range input: arrow keys move it one 200 ms step at a time, and Home and End jump to the limits.',
-      'Reload both and each post’s Refresh are ordinary buttons that keep focus while content loads.',
+      'Each post’s Refresh is an ordinary button that keeps focus while content loads.',
     ],
     pointerAndTouch: [
       'With the skeleton, Refresh stays exactly where it was, so repeated taps land. With the spinner it moves twice per load.',

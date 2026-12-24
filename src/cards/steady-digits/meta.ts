@@ -38,7 +38,7 @@ export const meta: CardMeta = {
     ],
     pointerAndTouch: [
       'Each button is 44 px tall. In the Without card it moves under the pointer up to ten times a second, which is hardest on anyone who aims slowly.',
-      'Start both at 9:57 shows the minutes gain a digit three seconds later. In the With card the room for it is already there, drawn as an empty box while Show widths is on.',
+      'Start at 9:57 sets both timers to gain a digit three seconds in. In the With card the room for it is already there, drawn as an empty box while Show widths is on.',
     ],
     screenReader: [
       'The time has role="timer", which screen readers do not read out on each change. Stopping announces how far the button moved.',

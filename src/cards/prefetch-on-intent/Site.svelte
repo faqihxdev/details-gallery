@@ -2,7 +2,7 @@
   import { onMount, tick } from 'svelte';
   import { prefersReducedMotion } from 'svelte/motion';
   import { playTactile } from '../../lib/tactile-audio';
-  import { HEAD_START_MS, INSTANT_MS, PACE, PAGES, REST_MS, span, titleOf, type Page } from './pages';
+  import { HEAD_START_MS, INSTANT_MS, PAGES, REST_MS, span, titleOf, type Page } from './pages';
 
   interface Props {
     /** click: a page is asked for when its link is clicked. intent: when the pointer or focus rests on the link. */
@@ -10,8 +10,6 @@
     delay: number;
     saving: boolean;
     showLoads?: boolean;
-    /** Runs when a visitor acts in this window while the tray is playing. */
-    ontake: () => void;
   }
 
   interface Load {
@@ -31,7 +29,7 @@
     click: number | null;
   }
 
-  let { mode, delay, saving, showLoads = false, ontake }: Props = $props();
+  let { mode, delay, saving, showLoads = false }: Props = $props();
 
   const early = $derived(mode === 'intent');
   const uid = $derived(`poi-${mode}`);
@@ -42,23 +40,18 @@
   let going = $state.raw<Page | null>(null);
   /** Pages asked for and not shown yet, by id. A page leaves when it opens, so each is used once. */
   let loads = $state.raw<Record<string, Load>>({});
-  let over = $state<string | null>(null);
   let resting = $state.raw<Page | null>(null);
   let last = $state.raw<Line | null>(null);
   let waited = $state<number | null>(null);
   let note = $state.raw<{ text: string; tone?: 'hit' | 'miss' } | null>(null);
   let said = $state('');
   let now = $state(0);
-  let ghost = $state<{ x: number; y: number } | null>(null);
-  let pressing = $state(false);
-  let driven = $state(false);
 
   let timer = 0;
   let frame = 0;
   let trip = 0;
   /** The bar of the page on screen, to go back to when a load is given up. */
   let opened: Line | null = null;
-  let plays = 0;
 
   const unused = $derived(Object.values(loads).filter((load) => load.ready && load.page !== going).length);
 
@@ -131,7 +124,6 @@
   function leave() {
     clearTimeout(timer);
     resting = null;
-    over = null;
     watch();
   }
 
@@ -148,7 +140,7 @@
     return { text: `Waited ${span(wait)}. ${why}`, tone: wait > INSTANT_MS ? 'miss' : undefined };
   }
 
-  async function go(page: Page, quiet = false) {
+  async function go(page: Page) {
     clearTimeout(timer);
     resting = null;
     said = '';
@@ -182,7 +174,6 @@
     if (mine !== trip) return;
     waited = wait;
     note = resultOf(page, wait, head, ms);
-    if (quiet) return;
     sound(note?.tone === 'miss' ? 'miss' : 'select', 0.6);
     said = `${page.title ?? `${page.name} opened`}. ${note?.text}`;
   }
@@ -206,82 +197,9 @@
     if (e.repeat && e.key === 'Enter') e.preventDefault();
   }
 
-  const pointed = (e: PointerEvent) => !driven && e.pointerType !== 'touch';
-
-  const pause = (ms: number) => new Promise((next) => setTimeout(next, ms));
-
-  export const shows = (id: string): boolean => open.id === id;
-
-  export function stop() {
-    plays += 1;
-    ghost = null;
-    if (!driven) return;
-    driven = false;
-    pressing = false;
-    stay();
-    leave();
-  }
-
-  /** The tray's run: a drawn pointer comes down the menu, rests on a link and clicks it. */
-  export async function play(id: string): Promise<string> {
-    stop();
-    const mine = plays;
-    const gone = () => mine !== plays;
-    const page = PAGES.find((item) => item.id === id);
-    const rows = [...(stageEl?.querySelectorAll<HTMLElement>('[data-id]') ?? [])];
-    const target = rows.find((row) => row.dataset.id === id);
-    if (!page || !target || !stageEl) return '';
-
-    if (going) stay();
-    drop(page);
-    driven = true;
-    said = '';
-    const home = stageEl.getBoundingClientRect();
-    const spots = rows.map((row) => {
-      const box = row.getBoundingClientRect();
-      return { id: row.dataset.id, top: box.top - home.top, bottom: box.bottom - home.top, right: box.right - home.left };
-    });
-    const goal = spots[rows.indexOf(target)];
-    const x = goal.right - 26;
-    const y = (goal.top + goal.bottom) / 2;
-    const way = y - spots[0].top;
-
-    const start = performance.now();
-    for (let t = 0; t < 1; ) {
-      t = prefersReducedMotion.current ? 1 : Math.min(1, (performance.now() - start) / (way * PACE.perPx));
-      const at = y - way * (1 - t) ** 1.3;
-      ghost = { x, y: at };
-      const under = spots.find((spot) => at >= spot.top && at < spot.bottom)?.id ?? null;
-      if (under !== over) {
-        leave();
-        over = under;
-        const passed = PAGES.find((item) => item.id === under);
-        if (passed) consider(passed);
-      }
-      await new Promise(requestAnimationFrame);
-      if (gone()) return '';
-    }
-    await pause(PACE.rest);
-    if (gone()) return '';
-    pressing = true;
-    press(page);
-    await pause(PACE.press);
-    if (gone()) return '';
-    pressing = false;
-    await go(page, true);
-    if (gone()) return '';
-    // The run is over, so a visitor's own pointer counts again while the drawn one lingers.
-    driven = false;
-    void pause(PACE.leave).then(() => {
-      if (gone()) return;
-      ghost = null;
-      if (over === id) over = null;
-    });
-    return note?.text ?? '';
-  }
+  const pointed = (e: PointerEvent) => e.pointerType !== 'touch';
 
   onMount(() => () => {
-    plays += 1;
     trip += 1;
     clearTimeout(timer);
     cancelAnimationFrame(frame);
@@ -295,14 +213,7 @@
   {/if}
 {/snippet}
 
-<div
-  class="stage ui-well"
-  role="presentation"
-  bind:this={stageEl}
-  onpointerdowncapture={(e) => e.isTrusted && driven && ontake()}
-  onkeydowncapture={(e) => e.isTrusted && driven && ontake()}
-  onfocusincapture={() => driven && ontake()}
->
+<div class="stage ui-well" bind:this={stageEl}>
   <div class="tabs" aria-hidden="true">
     <span class="tab">
       {#if going}
@@ -325,19 +236,13 @@
               type={page.acts ? 'button' : undefined}
               href={page.acts ? undefined : `#${uid}-${page.id}`}
               class="link"
-              class:is-over={over === page.id}
               data-id={page.id}
               aria-current={page === open ? 'page' : undefined}
-              onpointerenter={(e: PointerEvent) => {
-                if (!pointed(e)) return;
-                ghost = null;
-                over = page.id;
-                consider(page);
-              }}
+              onpointerenter={(e: PointerEvent) => pointed(e) && consider(page)}
               onpointerleave={(e: PointerEvent) => pointed(e) && leave()}
               onpointerdown={(e: PointerEvent) => e.button === 0 && press(page)}
-              onfocus={() => !driven && consider(page)}
-              onblur={() => !driven && leave()}
+              onfocus={() => consider(page)}
+              onblur={leave}
               onkeydown={blockHeldEnter}
               onclick={(e: MouseEvent) => onClick(e, page)}
             >
@@ -364,18 +269,6 @@
     </article>
   </div>
 
-  {#if ghost}
-    <svg
-      class="ghost"
-      class:is-pressing={pressing}
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      style:left={`${ghost.x}px`}
-      style:top={`${ghost.y}px`}
-    >
-      <path d="M4 2v16.6l4.3-4 2.9 6.4 3-1.3-2.9-6.3h6.1z" />
-    </svg>
-  {/if}
 </div>
 
 <div class="ui-meter">
@@ -422,7 +315,7 @@
     <span>{hint.text}</span>
   {:else}
     <span class="ui-hint-pointer">Go to a page in the menu and click it.</span>
-    <span class="ui-hint-touch">Tap a page. Then press Play it in both to see a pointer do it.</span>
+    <span class="ui-hint-touch">Tap a page in the menu.</span>
   {/if}
 </p>
 <p class="vh" role="status">{said}</p>
@@ -535,8 +428,10 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  .link.is-over {
-    background: var(--ui-sunken);
+  @media (hover: hover) {
+    .link:hover {
+      background: var(--ui-sunken);
+    }
   }
 
   .link[aria-current='page'] {
@@ -671,26 +566,6 @@
 
   .ui-stats {
     gap: var(--s-2) 14px;
-  }
-
-  .ghost {
-    position: absolute;
-    z-index: 3;
-    width: 24px;
-    height: 24px;
-    margin: -2px 0 0 -4px;
-    fill: #111922;
-    stroke: #fff;
-    stroke-width: 1.8;
-    stroke-linejoin: round;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
-    transform-origin: 4px 2px;
-    transition: transform var(--t-press) var(--ease-press);
-    pointer-events: none;
-  }
-
-  .ghost.is-pressing {
-    transform: scale(0.84);
   }
 
   @keyframes poi-fill {
