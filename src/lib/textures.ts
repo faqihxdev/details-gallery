@@ -1,10 +1,12 @@
 /**
  * Generates deterministic procedural textures (woven neoprene felt + faceted
  * foil masks for diamond, cosmos, and cracked-ice shards) once per session and
- * binds them as CSS custom properties on `:root`. Zero network requests.
+ * binds them as CSS custom properties on the elements that draw them. Zero network requests.
  *
- * The properties live in a stylesheet adopted by the document, not on the root element:
- * a page change replaces that element's attributes, and would take the textures with it.
+ * The properties live in a stylesheet adopted by the document, which outlasts a page change.
+ * Setting them restyles those elements alone: the felt is not inherited (see mat.css), and
+ * the foil layers are empty. The masks stay unregistered, because Chrome copies the whole
+ * image into every element that sets a registered property, each time it is styled.
  */
 
 let generated = false;
@@ -13,18 +15,23 @@ let generated = false;
  *  read is immediate; drawn on the GPU, it waits for the GPU to hand the pixels back. */
 const READ_BACK: CanvasRenderingContext2DSettings = { willReadFrequently: true };
 
-/** Makes the properties available to the whole document for as long as it lives. */
+/** What draws the felt, and what draws the foil masks. */
+const FELT = '.pm-mat,.pm-card-grain';
+const FOIL = '.pm-foil-tex';
+
+/** Gives the properties to every page of this document, for as long as it lives. */
 function publish(vars: Map<string, string>): void {
-  const css = `:root{${[...vars].map(([name, value]) => `${name}:${value}`).join(';')}}`;
+  const css = [...vars].map(([name, value]) => `${name === '--felt-tile' ? FELT : FOIL}{${name}:${value}}`).join('');
   if ('adoptedStyleSheets' in document && 'replaceSync' in CSSStyleSheet.prototype) {
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(css);
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
     return;
   }
-  const apply = () => {
-    for (const [name, value] of vars) document.documentElement.style.setProperty(name, value);
-  };
+  // A browser can support non-inherited properties before it supports adopted stylesheets.
+  const style = document.createElement('style');
+  style.textContent = css;
+  const apply = () => document.head.append(style);
   apply();
   document.addEventListener('astro:after-swap', apply);
 }

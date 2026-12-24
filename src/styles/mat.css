@@ -39,6 +39,12 @@ body :where(:not(.pm-art *))::selection {
   background: color-mix(in srgb, var(--card-c) 32%, transparent);
 }
 
+/* The felt of lib/textures.ts. Inherited, it would restyle everything inside the mat. */
+@property --felt-tile {
+  syntax: "*";
+  inherits: false;
+}
+
 /* ---------- Surface ---------- */
 .pm-mat {
   position: relative;
