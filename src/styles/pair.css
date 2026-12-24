@@ -397,10 +397,15 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 10px var(--s-3);
+  gap: 10px var(--s-5);
   max-width: 100%;
   font-size: var(--fs-label);
   font-weight: 600;
+}
+
+/* Buttons stand together. A setting stands apart, so its label is not read with its neighbour. */
+.pm-tray > .pm-chip + .pm-chip {
+  margin-left: calc(var(--s-3) - var(--s-5));
 }
 
 .pm-play {
@@ -709,6 +714,7 @@
   .pm-tray > .pm-chip {
     flex: 1 1 auto;
     justify-content: center;
+    margin-left: 0;
   }
 }
 

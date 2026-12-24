@@ -7,9 +7,9 @@ A card page shows the same small interface twice, side by side.
 - **Without**, the grey card, is built the common way.
 - **With**, the foil card, has the detail.
 
-Use both and feel the difference. A good detail usually goes unnoticed until it is missing, so the Without card is where you find out what it does.
+**Play demo**, under the pair, shows it to you: a hand uses the Without card, then does the same on the With card. Move over a card, press or type, and it stops and the card is yours. Or skip it, use both and feel the difference. A good detail usually goes unnoticed until it is missing, so the Without card is where you find out what it does.
 
-Settings that change both cards, such as slowing the motion down, sit in the **tray** under the pair. **Notes** give the rule, what to do and not to do, and how the detail works with a keyboard, a screen reader and touch.
+Settings that change both cards, such as slowing the motion down, sit beside Play demo. **Notes** give the rule, what to do and not to do, and how the detail works with a keyboard, a screen reader and touch.
 
 ## The deck
 

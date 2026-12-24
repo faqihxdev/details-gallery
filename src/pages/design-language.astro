@@ -99,7 +99,7 @@ const TERMS = [
   ['Spread, Hand', 'The two ways to lay out the deck. A hand holds eleven cards and always shows one raised: the one you point at, or else the middle one.'],
   ['Pair', 'The Without card and the With card, side by side.'],
   ['Window', 'The light area of a card, where the demo runs.'],
-  ['Tray', 'Settings that change both cards of a pair.'],
+  ['Tray', 'Play demo, then settings that change both cards of a pair.'],
   ['Notes', 'The rule, the do and don’t, and the accessibility notes for a card.'],
   ['Finish', 'The foil on a With card. One finish per category.'],
   ['Bookmark', 'A ribbon on a card you want to come back to. It is kept in your browser.'],
@@ -196,7 +196,7 @@ const ANATOMY = [
   ['Name', 'Only ever Without or With.'],
   ['Pip', 'A ring on the plain card, a star on the foil card.'],
   ['Switch', 'Shows or hides the overlay that explains the detail. On by default.'],
-  ['Tray', 'Settings that change both cards sit under the pair, never inside one card.'],
+  ['Tray', 'Play demo comes first, in the same place on every card. Settings that change both cards follow it, never inside one card. The space above the pair, above the tray and under it is shared out evenly.'],
   ['Hint', 'The last line of every window: what to try, then what happened.'],
 ];
 
@@ -573,7 +573,7 @@ const jsonLd = {
             <button type="button" class="pm-chip">Glass</button>
           </div>
           <h3>Glass</h3>
-          <p>Chips, the tray and Notes are translucent. They rest on the mat and let it show through.</p>
+          <p>Chips and Notes are translucent. They rest on the mat and let it show through.</p>
         </div>
         <div class="pm-panel dl-panel">
           <div class="dl-depth">
@@ -599,6 +599,7 @@ const jsonLd = {
           <li>Tracks, fills and countdowns have round ends. Nothing in a miniature has a square corner.</li>
           <li>An icon is one drawn path with round caps and joins, so its parts cannot drift apart.</li>
           <li>Only position, scale, rotation, opacity and filters move, because anything else redraws the deck on every frame. A colour or a shadow changes by fading a second layer in over the first. A bar that grows slides out from inside a clip, so its end stays round, and typed characters are a row of equal blocks that steps along in one.</li>
+          <li>A demo plays only when asked, on the Without card and then the same way on the With card, in 3 to 10 seconds each. The hand is an arrow, or a ring for a finger, and shows the cap of a key it presses. It stops the moment the visitor steps in, and under reduced motion it hops instead of gliding.</li>
           <li>Where a pointer appears it is the same arrow on every card. A loop runs about 5 to 7 seconds, and under reduced motion it holds the frame that shows the detail.</li>
         </ul>
       </div>
@@ -732,7 +733,12 @@ const jsonLd = {
           }
         </div>
 
-        <div class="pm-tray pm-panel" role="group" aria-label="Sample tray">
+        <div class="pm-tray-gap" aria-hidden="true"></div>
+        <div class="pm-tray" role="group" aria-label="Sample tray">
+          <button type="button" class="pm-chip pm-play">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.8 8Z" /></svg>
+            Play demo
+          </button>
           <label class="pm-tray-field" for="dl-speed">
             Speed
             <input
