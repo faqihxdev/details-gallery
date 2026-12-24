@@ -92,13 +92,7 @@
     0 0.7em 1.5em 0.2em rgba(24, 39, 62, 0.3);
   animation: pm-calm-frequent-actions-ok var(--dur) linear infinite;
 }
-.pm-mini.mini-calm-frequent-actions .ok i {
-  inset: 1.2em;
-  background: #fff;
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 12.5 5 5 10-11'/%3E%3C/svg%3E");
-  -webkit-mask: var(--glyph) center / contain no-repeat;
-  mask: var(--glyph) center / contain no-repeat;
-}
+.pm-mini.mini-calm-frequent-actions .ok .ico { inset: 1.2em; width: 4em; height: 4em; color: #fff; stroke-width: 3.4; }
 .pm-mini.mini-calm-frequent-actions .cur { animation: pm-calm-frequent-actions-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
 
 /* Each row: a press on its button, the menu, a press on a category. The menu has no steps in between. */

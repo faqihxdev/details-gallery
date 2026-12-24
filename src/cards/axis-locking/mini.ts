@@ -1,4 +1,6 @@
-const row = (cls = '') => `<i class="row ${cls}">${cls === 'sw' ? '<u></u>' : ''}<i class="face"><b class="pic"></b><b class="nm"></b><b class="ln"></b></i></i>`;
+import { icon } from '../mini-parts';
+
+const row = (cls = '') => `<i class="row ${cls}">${cls === 'sw' ? `<u>${icon('M2.5 3h11v3h-11ZM3.5 6v7h9V6M6.5 8.75h3', '', '0 0 16 16')}</u>` : ''}<i class="face"><b class="pic"></b><b class="nm"></b><b class="ln"></b></i></i>`;
 
 export const mini =
   `<div class="sur lst"><i class="strip">${row('a')}${row('b')}${row('a')}${row('b')}${row('sw')}${row('b')}${row('a')}${row('b')}</i></div>` +

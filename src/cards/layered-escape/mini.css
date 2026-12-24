@@ -38,8 +38,7 @@
 .pm-mini.mini-layered-escape .dlg .f1 { top: 2.2em; }
 .pm-mini.mini-layered-escape .dlg .f2 { top: 4.8em; }
 .pm-mini.mini-layered-escape .dlg .f::before,
-.pm-mini.mini-layered-escape .ok::before,
-.pm-mini.mini-layered-escape .key::before {
+.pm-mini.mini-layered-escape .ok::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -89,15 +88,7 @@
   box-shadow: 0 0 0 0.07em var(--mini-line);
   animation: pm-layered-escape-key var(--dur) linear infinite;
 }
-.pm-mini.mini-layered-escape .key::before {
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h13a6.5 6.5 0 1 0-2.1 4.8M34.6 7.4c-1-1.3-2.6-1.9-4.4-1.9-2.6 0-4.4 1.2-4.4 3.1 0 4.4 9.2 2 9.2 6.6 0 2-2 3.3-4.7 3.3-2.1 0-3.9-.8-5-2.3M54.6 8a6.5 6.5 0 1 0 0 8'/%3E%3C/svg%3E");
-  width: 3em;
-  height: 1.2em;
-  border-radius: 0;
-  background: #5d6a79;
-  -webkit-mask: var(--glyph) center / contain no-repeat;
-  mask: var(--glyph) center / contain no-repeat;
-}
+.pm-mini.mini-layered-escape .key .ico { inset: 0; margin: auto; width: 3em; height: 1.2em; color: #5d6a79; stroke-width: 3; }
 @keyframes pm-layered-escape-menu {
   0%, 10% { opacity: 0; transform: translateY(-0.5em); }
   14%, 36% { opacity: 1; transform: none; }

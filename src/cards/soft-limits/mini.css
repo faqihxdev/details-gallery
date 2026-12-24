@@ -23,12 +23,7 @@
 .pm-mini.mini-soft-limits .txt .caret { left: 1.06em; top: 0.88em; }
 .pm-mini.mini-soft-limits .pg { left: 0; top: 10em; }
 .pm-mini.mini-soft-limits .p2 { top: 20em; }
-.pm-mini.mini-soft-limits .tx {
-  height: 0.6em;
-  background: var(--mini-ink);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' preserveAspectRatio='none'%3E%3Crect width='56' height='60' rx='14'/%3E%3C/svg%3E") 0 0 / 0.9em 100% repeat-x;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' preserveAspectRatio='none'%3E%3Crect width='56' height='60' rx='14'/%3E%3C/svg%3E") 0 0 / 0.9em 100% repeat-x;
-}
+.pm-mini.mini-soft-limits .tx { height: 0.6em; }
 .pm-mini.mini-soft-limits .t1 { left: 1.1em; top: 1.2em; width: 11.66em; }
 .pm-mini.mini-soft-limits .t2 { left: 1.1em; top: 2.65em; width: 10.76em; }
 .pm-mini.mini-soft-limits .t3 { left: 1.1em; top: 4.1em; width: 3.56em; }
@@ -36,7 +31,7 @@
   left: 4.7em;
   top: 4.1em;
   width: 7.76em;
-  background: var(--card-c);
+  color: var(--card-c);
 }
 .pm-mini.mini-soft-limits .over { left: 0; top: 0; animation: pm-soft-limits-mark var(--dur) linear infinite; }
 .pm-mini.mini-soft-limits .mk {
@@ -107,14 +102,7 @@
   border-radius: 50%;
   background: var(--card-c);
 }
-.pm-mini.mini-soft-limits .ok::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #fff;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.2 3.2L17 8.8'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.2 3.2L17 8.8'/%3E%3C/svg%3E") center / contain no-repeat;
-}
+.pm-mini.mini-soft-limits .ok .ico { inset: 0; width: 1.2em; height: 1.2em; color: #fff; stroke-width: 3; }
 .pm-mini.mini-soft-limits .btn {
   left: 12.1em;
   top: 12.55em;

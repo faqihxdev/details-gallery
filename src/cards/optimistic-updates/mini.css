@@ -36,10 +36,11 @@
   width: 1.6em;
   height: 1.6em;
   border-radius: 50%;
-  background: var(--card-c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 12.5l3.6 3.6 7.4-8'/%3E%3C/svg%3E") no-repeat 50% / 1em;
+  background: var(--card-c);
   opacity: 0;
   animation: pm-optimistic-updates-ok var(--dur) cubic-bezier(0.3, 1.4, 0.5, 1) infinite;
 }
+.pm-mini.mini-optimistic-updates .ok .ico { inset: 0; margin: auto; width: 1em; height: 1em; color: #fff; stroke-width: 3.4; }
 .pm-mini.mini-optimistic-updates .cur { animation: pm-optimistic-updates-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
 @keyframes pm-optimistic-updates-cur {
   0%, 4% { transform: translate(11.6em, 17.5em); }

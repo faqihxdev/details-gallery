@@ -2,15 +2,7 @@
 .pm-mini.mini-type-to-select { --dur: 6s; --still: 0.37; }
 .pm-mini.mini-type-to-select .fld { left: 1.9em; top: 2.6em; width: 14em; height: 2.9em; }
 .pm-mini.mini-type-to-select .ph { left: 1em; top: 1.24em; width: 6.4em; height: 0.42em; border-radius: 999px; background: var(--mini-muted); }
-.pm-mini.mini-type-to-select .chev {
-  right: 0.9em;
-  top: 0.85em;
-  width: 1.2em;
-  height: 1.2em;
-  background: #8a96a4;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 15l6-6 6 6'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 15l6-6 6 6'/%3E%3C/svg%3E") center / contain no-repeat;
-}
+.pm-mini.mini-type-to-select .chev { right: 0.9em; top: 0.85em; width: 1.2em; height: 1.2em; color: #8a96a4; stroke-width: 2.6; }
 .pm-mini.mini-type-to-select .pop {
   left: 1.9em;
   top: 6.1em;
@@ -47,33 +39,10 @@
 }
 /* The key as it looks pressed, over itself. */
 .pm-mini.mini-type-to-select .k u { inset: 0; border-radius: inherit; background: var(--card-c); color: #fff; }
-.pm-mini.mini-type-to-select .k::before,
-.pm-mini.mini-type-to-select .k u::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 1.5em;
-  height: 1.5em;
-  background: currentColor;
-  -webkit-mask: var(--glyph) center / contain no-repeat;
-  mask: var(--glyph) center / contain no-repeat;
-}
-.pm-mini.mini-type-to-select .k1 {
-  left: 4.35em;
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 8v13M8 12.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0'/%3E%3C/svg%3E");
-  animation: pm-type-to-select-k1 var(--dur) linear infinite;
-}
-.pm-mini.mini-type-to-select .k2 {
-  left: 7.65em;
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.5 12.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0'/%3E%3C/svg%3E");
-  animation: pm-type-to-select-k2 var(--dur) linear infinite;
-}
-.pm-mini.mini-type-to-select .k3 {
-  left: 10.95em;
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 8v9M9.5 12.5a4.5 4.5 0 0 1 6-4.2'/%3E%3C/svg%3E");
-  animation: pm-type-to-select-k3 var(--dur) linear infinite;
-}
+.pm-mini.mini-type-to-select .k .ico { inset: 0; margin: auto; width: 1.5em; height: 1.5em; }
+.pm-mini.mini-type-to-select .k1 { left: 4.35em; animation: pm-type-to-select-k1 var(--dur) linear infinite; }
+.pm-mini.mini-type-to-select .k2 { left: 7.65em; animation: pm-type-to-select-k2 var(--dur) linear infinite; }
+.pm-mini.mini-type-to-select .k3 { left: 10.95em; animation: pm-type-to-select-k3 var(--dur) linear infinite; }
 .pm-mini.mini-type-to-select .k1 u { animation: pm-type-to-select-k1-lit var(--dur) linear infinite; }
 .pm-mini.mini-type-to-select .k2 u { animation: pm-type-to-select-k2-lit var(--dur) linear infinite; }
 .pm-mini.mini-type-to-select .k3 u { animation: pm-type-to-select-k3-lit var(--dur) linear infinite; }

@@ -1,4 +1,4 @@
-import { CURSOR } from '../mini-parts';
+import { CURSOR, icon } from '../mini-parts';
 
 const line = (top: number, width: number, kind = '') => `<i class="${kind}" style="top:${top}em;width:${width}em"></i>`;
 
@@ -14,4 +14,4 @@ export const mini =
     line(7.8, 12),
     line(9.1, 12.6),
     line(10.4, 6.2),
-  ].join('')}</div></div><div class="sur ls"><div class="rw">${rows}</div><b class="th"></b></div><b class="eg"></b><b class="whl"></b>${CURSOR}`;
+  ].join('')}</div></div><div class="sur ls"><div class="rw">${rows}</div><b class="th"></b></div><b class="eg"></b><b class="whl">${icon('M8 2a5 5 0 0 1 5 5v10a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5zM8 6.2v3.6', '', '0 0 16 24')}</b>${CURSOR}`;

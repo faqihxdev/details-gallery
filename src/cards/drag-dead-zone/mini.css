@@ -17,17 +17,7 @@
   background: var(--mini-muted);
 }
 .pm-mini.mini-drag-dead-zone .r2::after { background: var(--card-c); }
-.pm-mini.mini-drag-dead-zone .row::before {
-  content: "";
-  position: absolute;
-  left: 0.8em;
-  top: 0.68em;
-  width: 0.74em;
-  height: 1.34em;
-  background: #a9b3bf;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 134'%3E%3Cg fill='%23000'%3E%3Ccircle cx='12' cy='12' r='12'/%3E%3Ccircle cx='62' cy='12' r='12'/%3E%3Ccircle cx='12' cy='67' r='12'/%3E%3Ccircle cx='62' cy='67' r='12'/%3E%3Ccircle cx='12' cy='122' r='12'/%3E%3Ccircle cx='62' cy='122' r='12'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 134'%3E%3Cg fill='%23000'%3E%3Ccircle cx='12' cy='12' r='12'/%3E%3Ccircle cx='62' cy='12' r='12'/%3E%3Ccircle cx='12' cy='67' r='12'/%3E%3Ccircle cx='62' cy='67' r='12'/%3E%3Ccircle cx='12' cy='122' r='12'/%3E%3Ccircle cx='62' cy='122' r='12'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-}
+.pm-mini.mini-drag-dead-zone .row .ico { left: 0.8em; top: 0.68em; width: 0.74em; height: 1.34em; color: #a9b3bf; stroke-width: 24; }
 .pm-mini.mini-drag-dead-zone .r1 { top: 3.2em; }
 .pm-mini.mini-drag-dead-zone .r2 { top: 7em; animation: pm-drag-dead-zone-row var(--dur) cubic-bezier(0.3, 0.2, 0.2, 1) infinite; }
 .pm-mini.mini-drag-dead-zone .r3 { top: 10.8em; }

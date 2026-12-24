@@ -1,4 +1,4 @@
-import { CURSOR } from '../mini-parts';
+import { CURSOR, icon } from '../mini-parts';
 
 export const mini = `<div class="sur pg"><div class="ct">
       <i class="t1"></i><i class="t2"></i>
@@ -12,4 +12,4 @@ export const mini = `<div class="sur pg"><div class="ct">
       </svg>
       <i class="h0"></i>
       <i class="d1"></i><i class="v1"></i><i class="d2"></i><i class="v2"></i><i class="d3"></i><i class="v3"></i>
-    </div><b class="tip"><i class="k"></i><i class="w"></i></b></div><b class="whl"></b>${CURSOR}`;
+    </div><b class="tip"><i class="k"></i><i class="w"></i></b></div><b class="whl">${icon('M8 2a5 5 0 0 1 5 5v10a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5zM8 6.2v3.6', '', '0 0 16 24')}</b>${CURSOR}`;

@@ -30,19 +30,7 @@
 .pm-mini.mini-edge-scrolling .r6 { --n: 6; --w: 7.2em; }
 .pm-mini.mini-edge-scrolling .r7 { --n: 7; --w: 4.4em; }
 .pm-mini.mini-edge-scrolling .r8 { --n: 8; --w: 6em; }
-/* The handle: six dots drawn as one path. */
-.pm-mini.mini-edge-scrolling .row::before {
-  content: "";
-  position: absolute;
-  left: 0.42em;
-  top: 0.4em;
-  width: 1.4em;
-  height: 1.4em;
-  background: #a9b3be;
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M9 6h0M15 6h0M9 12h0M15 12h0M9 18h0M15 18h0'/%3E%3C/svg%3E");
-  -webkit-mask: var(--glyph) center / contain no-repeat;
-  mask: var(--glyph) center / contain no-repeat;
-}
+.pm-mini.mini-edge-scrolling .row .ico { left: 0.42em; top: 0.4em; width: 1.4em; height: 1.4em; color: #a9b3be; stroke-width: 3.4; }
 .pm-mini.mini-edge-scrolling .row::after {
   content: "";
   position: absolute;
@@ -59,7 +47,7 @@
   z-index: 2;
   animation: pm-edge-scrolling-held var(--dur) ease-in-out infinite;
 }
-.pm-mini.mini-edge-scrolling .held::before,
+.pm-mini.mini-edge-scrolling .held .ico { color: var(--card-c); }
 .pm-mini.mini-edge-scrolling .held::after { background: var(--card-c); }
 .pm-mini.mini-edge-scrolling .held u {
   inset: 0;
