@@ -77,10 +77,10 @@
     sayTimer = window.setTimeout(() => (said = text), 60);
   }
 
-  function conclude(result: Outcome, quiet = false) {
+  function conclude(result: Outcome) {
     outcome = result;
     if (stageEl) playTactile(stageEl, result.tone === 'miss' ? 'miss' : 'drop', 0.55);
-    if (!quiet) say(result.text);
+    say(result.text);
   }
 
   async function opens(url: string): Promise<boolean> {
@@ -154,7 +154,7 @@
   }
 
   /** What each card makes of files on the clipboard. */
-  async function receive(files: readonly File[], quiet = false, nameWentIn = false): Promise<Outcome | null> {
+  async function receive(files: readonly File[], nameWentIn: boolean) {
     step('pasted');
     if (files.some(isPicture)) {
       clip = files.find(isPicture) ?? null;
@@ -166,8 +166,7 @@
           text: `${nameWentIn ? 'Only the file’s name went in.' : 'The paste did nothing.'} The way in is Attach: save the picture, then find it in the list.`,
           tone: 'miss',
         };
-    if (result) conclude(result, quiet);
-    return result;
+    if (result) conclude(result);
   }
 
   const textWords = (files: readonly File[]): Outcome => ({
@@ -193,25 +192,7 @@
       return;
     }
     if (attaches) e.preventDefault();
-    void receive(files, false, words.trim() !== '' && e.target === boxEl);
-  }
-
-  /** The tray’s paste: the same files and text a real one would bring, with no clipboard touched. */
-  export async function paste(files: readonly File[], text = ''): Promise<string> {
-    closePanel(false);
-    await tick();
-    const isText = holdsText(text, files);
-    held = heldWords(isText, files);
-    if (!isText) return (await receive(files, true))?.text ?? '';
-    if (boxEl) {
-      const at = message.length;
-      boxEl.setRangeText(`${at && !message.endsWith('\n') ? '\n' : ''}${text}`, at, at, 'end');
-      message = boxEl.value;
-      boxEl.scrollTop = boxEl.scrollHeight;
-    }
-    const result = textWords(files);
-    conclude(result, true);
-    return result.text;
+    void receive(files, words.trim() !== '' && e.target === boxEl);
   }
 
   async function openPanel() {
@@ -227,10 +208,10 @@
     moreBelow = listEl ? listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight > 8 : false;
   }
 
-  function closePanel(refocus = true) {
+  function closePanel() {
     if (!choosing) return;
     choosing = false;
-    if (refocus) void tick().then(() => attachEl?.focus());
+    void tick().then(() => attachEl?.focus());
   }
 
   async function saveClip() {
@@ -436,8 +417,8 @@
   {#if outcome}
     <span>{outcome.text}</span>
   {:else}
-    <span class="ui-hint-pointer">Copy a picture and paste it in the box, or press Paste a screenshot.</span>
-    <span class="ui-hint-touch">Tap Paste a screenshot under the cards.</span>
+    <span class="ui-hint-pointer">Copy a picture and paste it in the box.</span>
+    <span class="ui-hint-touch">Paste a copied picture in the box, or tap Attach.</span>
   {/if}
 </p>
 

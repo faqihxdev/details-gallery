@@ -1,6 +1,6 @@
 export type Mode = 'open' | 'catch';
 
-/** A file being attached: one dropped or picked for real, or the drawn one the tray drags in. */
+/** A file being attached. */
 export interface Receipt {
   name: string;
   size: number;
@@ -35,15 +35,9 @@ export interface Draft {
 /** What the visitor has already typed when the card opens: the work a stray drop throws away. */
 export const DRAFT: Draft = { merchant: 'Harbour Café', amount: '42.50' };
 
-/** The file the tray drags in, for people with no receipt to hand. */
-export const DRAWN: Receipt = { name: 'receipt.pdf', size: 86_400, type: 'application/pdf' };
-
-/** How far below the zone's bottom edge the tray's file lands. */
-export const NEAR_MISS_PX = 18;
-
 export const filledFields = (d: Draft): number => [d.merchant, d.amount].filter((v) => v.trim()).length;
 
-export const fieldsWord = (n: number): string => (n === 1 ? '1 typed field' : `${n} typed fields`);
+const fieldsWord = (n: number): string => (n === 1 ? '1 typed field' : `${n} typed fields`);
 
 export function fileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;

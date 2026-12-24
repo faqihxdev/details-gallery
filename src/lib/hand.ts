@@ -23,6 +23,8 @@ export interface Drawing {
   touch: boolean;
   /** The key being pressed, such as "Tab". */
   key: string;
+  /** The name of the file being carried. */
+  file: string;
 }
 
 /** Thrown out of whatever the hand is doing when the visitor takes over. */
@@ -115,6 +117,8 @@ export class Hand {
   #landing = false;
   /** Where a mouse began to drag across text, which the browser selects only for a real one. */
   #anchor: CaretPosition | null = null;
+  /** The file being carried, which the page hears of through drag events in place of pointer events. */
+  #cargo: DataTransfer | null = null;
   #fields = new Map<HTMLElement, string>();
   #undo: (() => void)[] = [];
 
@@ -163,6 +167,7 @@ export class Hand {
     this.#pressed = null;
     this.#anchor = null;
     this.#leave();
+    this.#cargo = null;
     if (visitor?.pointerType === 'mouse') {
       this.#x = visitor.clientX;
       this.#y = visitor.clientY;
@@ -178,7 +183,7 @@ export class Hand {
       if (visitor && visitor.pointerType !== 'mouse') field.blur();
     }
     for (const undo of this.#undo) undo();
-    Object.assign(this.#draw, { shown: false, down: false, key: '' });
+    Object.assign(this.#draw, { shown: false, down: false, key: '', file: '' });
   }
 
   // ---------- For the demos ----------
@@ -238,12 +243,12 @@ export class Hand {
     this.#draw.shown = true;
     const time = ms ?? Math.min(900, 260 + Math.hypot(to.x - from.x, to.y - from.y) * 0.9);
     // A finger in the air touches nothing, so nothing hears of it until it lands.
-    const heard = !this.touch || this.#pressed !== null;
+    const heard = !this.touch || this.#pressed !== null || this.#cargo !== null;
     await this.#during(time, (t) => {
       this.#x = from.x + (to.x - from.x) * ease(t);
       this.#y = from.y + (to.y - from.y) * ease(t);
       // Without motion the pointer hops, unless it is holding something that has to move with it.
-      if (!still() || this.#pressed || t === 1) this.#show();
+      if (!still() || this.#pressed || this.#cargo || t === 1) this.#show();
       if (heard) this.#travel();
     });
   }
@@ -310,6 +315,30 @@ export class Hand {
     await this.release();
   }
 
+  /** Takes hold of a file, as if from outside the page, and carries it with every move until it drops it. */
+  async carry(file: File): Promise<void> {
+    this.#leave();
+    this.#cargo = new DataTransfer();
+    this.#cargo.items.add(file);
+    this.#draw.file = file.name;
+    this.#draw.down = true;
+    await this.wait(300);
+  }
+
+  /** Lets go of the file. What is under it hears of the drop only if it takes files, as in the browser. */
+  async drop(): Promise<void> {
+    const target = document.elementFromPoint(this.#x, this.#y);
+    this.#enter(target);
+    if (target && this.#drag('dragover', target)) this.#leave();
+    else if (target) this.#drag('drop', target);
+    this.#cargo = null;
+    this.#over = null;
+    this.#draw.file = '';
+    this.#draw.down = false;
+    await this.wait(60);
+    if (!this.touch) this.#travel();
+  }
+
   /** Clicks a text field, `at` a spot inside it, and puts the caret, or a selection, where it is asked to. The end is the default. */
   async caret(target: Target, start?: number, end = start, at?: [number, number]): Promise<void> {
     await this.click(target, { at });
@@ -331,19 +360,20 @@ export class Hand {
     }
   }
 
-  /** Pastes into whatever has focus, as if the text had been copied somewhere else. */
-  async paste(text: string): Promise<void> {
+  /** Pastes text or a file into whatever has focus. The visitor's own clipboard is never read or changed. */
+  async paste(what: string | File): Promise<void> {
+    const mac = navigator.platform.startsWith('Mac');
+    const clipboardData = new DataTransfer();
+    if (typeof what === 'string') clipboardData.setData('text/plain', what);
+    else clipboardData.items.add(what);
     this.#draw.shown = true;
-    this.#draw.key = 'Paste';
+    this.#draw.key = this.touch ? 'Paste' : mac ? '⌘ V' : 'Ctrl V';
     await this.wait(still() ? 0 : 400);
     const el = this.#focused();
-    const clipboardData = new DataTransfer();
-    clipboardData.setData('text/plain', text);
     const free = el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, composed: true, clipboardData }));
-    if (free) this.#edit(el, 'insertFromPaste', text);
-    await this.wait(260);
+    if (free && typeof what === 'string') this.#edit(el, 'insertFromPaste', what);
+    await this.wait(400);
     this.#draw.key = '';
-    await this.wait(140);
   }
 
   /** Presses a named key, such as Tab or Escape, and shows its cap by the pointer. */
@@ -501,10 +531,21 @@ export class Hand {
     );
   }
 
+  /** Whether the event was left alone, which for a dragover means that a drop here is not taken. */
+  #drag(type: string, target: Element, init: DragEventInit = {}): boolean {
+    return target.dispatchEvent(
+      new DragEvent(type, { bubbles: true, cancelable: type !== 'dragleave', composed: true, dataTransfer: this.#cargo, ...this.#place(), ...init }),
+    );
+  }
+
   #travel(): void {
     const target = this.#held ?? document.elementFromPoint(this.#x, this.#y);
     this.#enter(target);
     if (!target) return;
+    if (this.#cargo) {
+      this.#drag('dragover', target);
+      return;
+    }
     this.#send('pointermove', target);
     if (!this.touch) this.#mouse('mousemove', target, { buttons: this.#pressed ? 1 : 0 });
     const to = this.#anchor && textAt(this.#x, this.#y);
@@ -514,6 +555,13 @@ export class Hand {
   #enter(next: Element | null): void {
     const last = this.#over?.isConnected ? this.#over : null;
     if (next === last) return;
+    if (this.#cargo) {
+      this.#over = next;
+      // The browser says where a drag has gone before it says what it has left.
+      if (next) this.#drag('dragenter', next, { relatedTarget: last });
+      if (last) this.#drag('dragleave', last, { relatedTarget: next });
+      return;
+    }
     const was = chain(last);
     const now = chain(next);
     this.#over = next;

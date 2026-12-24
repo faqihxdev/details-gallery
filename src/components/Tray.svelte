@@ -28,7 +28,7 @@
   let overlayEl: HTMLDivElement | undefined = $state();
   let playing = $state<Side | null>(null);
   let note = $state('');
-  const drawing: Drawing = $state({ x: 0, y: 0, shown: false, down: false, touch: false, key: '' });
+  const drawing: Drawing = $state({ x: 0, y: 0, shown: false, down: false, touch: false, key: '', file: '' });
 
   let run: { hand: Hand; abort: AbortController } | null = null;
 
@@ -124,6 +124,7 @@
   const LISTENERS: [string, (event: Event) => void][] = [
     ['pointerdown', onPress],
     ['wheel', onPress],
+    ['dragenter', onPress],
     ['keydown', onKey],
     ['visibilitychange', onHide],
     ...HOVERS.map((name): [string, (event: Event) => void] => [name, onHover]),
@@ -170,6 +171,12 @@
     {/if}
     {#if drawing.key}
       <kbd class="pm-hand-key">{drawing.key}</kbd>
+    {/if}
+    {#if drawing.file}
+      <span class="pm-hand-file">
+        <svg viewBox="0 0 16 16"><path d="M4 1.75h5.5L12.5 4.75v9.5H4ZM9.5 1.75v3h3M6.25 8.25h4M6.25 10.75h2.75" /></svg>
+        {drawing.file}
+      </span>
     {/if}
   </div>
 </div>

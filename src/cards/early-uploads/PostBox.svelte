@@ -3,7 +3,7 @@
   import { prefersReducedMotion } from 'svelte/motion';
   import { playTactile } from '../../lib/tactile-audio';
   import Clip from './Clip.svelte';
-  import { CAPTION, CLIP, FAIL_AT, NOTICE_MS, REPLY_MS, SHORT_MS, SPAN_MS, TYPE_MS, seconds, type Try } from './upload';
+  import { CLIP, FAIL_AT, REPLY_MS, SHORT_MS, SPAN_MS, seconds, type Try } from './upload';
 
   interface Props {
     /** at-post: the upload starts when Post is pressed. at-pick: it starts when the video is added. */
@@ -11,11 +11,9 @@
     uploadMs: number;
     /** Whether the first try at each video stops part of the way. */
     failFirst: boolean;
-    /** Runs when a visitor acts in this window. */
-    ontake: () => void;
   }
 
-  let { mode, uploadMs, failFirst, ontake }: Props = $props();
+  let { mode, uploadMs, failFirst }: Props = $props();
 
   const early = $derived(mode === 'at-pick');
 
@@ -41,8 +39,6 @@
   let frame = 0;
   let uploadTimer = 0;
   let postTimer = 0;
-  let plays = 0;
-  let playing = false;
 
   const last = $derived(tries.at(-1));
   /** Under reduced motion the clocks and bars move once a second, until the post is up. */
@@ -74,10 +70,10 @@
     return 'The video is on its way. Write a caption, then press Post.';
   });
 
-  /** Emptied first, so the same words twice are read out twice. The tray reads out what it plays itself. */
+  /** Emptied first, so the same words twice are read out twice. */
   async function say(text: string) {
     said = '';
-    if (playing || !text) return;
+    if (!text) return;
     await tick();
     said = text;
   }
@@ -166,7 +162,7 @@
     if (held) postedEl?.focus({ preventScroll: true });
   }
 
-  function add() {
+  async function onAdd() {
     halt();
     pickedAt = performance.now();
     note = { text: '' };
@@ -174,10 +170,6 @@
     run();
     if (early) send();
     void say(early ? `Added ${CLIP.name}. It uploads while you write.` : `Added ${CLIP.name}.`);
-  }
-
-  async function onAdd() {
-    add();
     await tick();
     captionEl?.focus();
   }
@@ -202,21 +194,17 @@
     void say(`Posting when the video is up, in about ${secondsLeft} s.`);
   }
 
-  /** The button that had focus goes away, so the focus moves to what comes next. */
   async function onRetry() {
-    retry();
-    await tick();
-    (stage === 'posting' ? postEl : captionEl)?.focus();
-  }
-
-  function retry() {
     if (postAt !== null) {
       post();
-      return;
+    } else {
+      note = { text: '' };
+      send();
+      void say(`Uploading ${CLIP.name} again.`);
     }
-    note = { text: '' };
-    send();
-    void say(`Uploading ${CLIP.name} again.`);
+    // The button that had focus goes away, so the focus moves to what comes next.
+    await tick();
+    (stage === 'posting' ? postEl : captionEl)?.focus();
   }
 
   function clear() {
@@ -247,55 +235,10 @@
     addEl?.focus();
   }
 
-  const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
-
-  /** Leaves the typing to the visitor. An upload under way carries on. */
-  export function stop() {
-    plays += 1;
-    playing = false;
-  }
-
-  /** Adds the video, types the caption at a steady pace and presses Post. Null when it was stopped. */
-  export async function play(): Promise<string | null> {
-    stop();
-    const mine = plays;
-    playing = true;
-    add();
-    await pause(500);
-    for (const char of CAPTION) {
-      if (mine !== plays) return null;
-      caption += char;
-      if (upload === 'failed' && last && performance.now() - last.to >= NOTICE_MS) retry();
-      await pause(TYPE_MS);
-    }
-    await pause(400);
-    if (mine !== plays) return null;
-    post();
-    while (stage !== 'posted') {
-      await pause(200);
-      if (mine !== plays) return null;
-      if (upload !== 'failed') continue;
-      await pause(NOTICE_MS);
-      if (mine !== plays) return null;
-      if (upload === 'failed') retry();
-    }
-    playing = false;
-    return note.text;
-  }
-
-  onDestroy(() => {
-    plays += 1;
-    halt();
-  });
+  onDestroy(halt);
 </script>
 
-<div
-  class="stage ui-well"
-  role="presentation"
-  bind:this={stageEl}
-  onkeydown={ontake}
-  onpointerdowncapture={(e) => e.isTrusted && ontake()}
->
+<div class="stage ui-well" bind:this={stageEl}>
   {#if stage === 'posted'}
     <div class="bar">
       <h2 class="title" tabindex="-1" bind:this={postedEl}>Posted</h2>

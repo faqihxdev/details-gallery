@@ -32,22 +32,22 @@ export const meta: CardMeta = {
   a11y: {
     keyboard: [
       'Tab to Choose file in either card and press Enter or Space to open the file picker. A picked file is attached the same way in both, so nobody has to drag.',
-      'Drop a file just outside, under the cards, drags a drawn receipt into both forms and lets go 18 px below each drop zone. Reset both brings back the typed draft.',
+      'Reset both, under the cards, brings back the typed draft.',
       'In the Without card, Back returns from the opened file to the form, with focus on Merchant. Remove takes an attached file off and moves focus to Choose file.',
     ],
     pointerAndTouch: [
       'Drag a file from your computer onto either form. Let go inside the dashed box and both attach it. Let go just outside it and Without shows the file opened in place of the form, while With attaches it.',
       'The card cannot let the browser really leave this page, so both forms cancel the drop and Without draws what the browser would do. A file the browser cannot show, such as a spreadsheet, is downloaded instead, and Without says so.',
-      'Phones rarely drag files from other apps, so on a touch screen Choose file and the tray show the same difference.',
+      'Phones rarely drag files from other apps, so on a touch screen Choose file is the way in, and it works the same in both.',
       'Drags of text or links carry no files, and both forms leave them to the browser.',
     ],
     screenReader: [
       'Each drop zone is a group named Receipt, holding Choose file, or the attached file’s name and size with a Remove button named for the file. The opened file in Without is a region named for the file, and the form behind it is inert.',
-      'What happened is announced once, politely, such as “Caught receipt.pdf 18 px below the box and attached it.” The tray’s drop is announced once for both cards.',
+      'What happened is announced once, politely, such as “Caught receipt.pdf 18 px below the box and attached it.”',
       'The With overlay that reads Drop to attach the receipt is hidden from screen readers, since it shows only during a drag with a pointer.',
     ],
     motion:
-      'The overlay and the opened file fade in, and the tray’s file glides to where it is let go. Under prefers-reduced-motion they appear at once.',
+      'The overlay and the opened file fade in. Under prefers-reduced-motion they appear at once.',
   },
   publishedAt: '2026-12-21',
   updatedAt: '2026-12-21',

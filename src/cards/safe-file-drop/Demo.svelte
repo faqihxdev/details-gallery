@@ -1,48 +1,17 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
+  import { play } from './demo';
   import ExpenseForm from './ExpenseForm.svelte';
-  import { DRAFT, DRAWN, carriesFiles, fieldsWord, filledFields, type Outcome } from './report';
+  import { carriesFiles } from './report';
 
   let showCatch = $state(true);
   let run = $state(0);
-  let busy = $state(false);
-  let pairEl: HTMLDivElement | undefined = $state();
-  let openForm: ExpenseForm | undefined = $state();
-  let catchForm: ExpenseForm | undefined = $state();
   let trayNote = $state('');
-
-  function bringPairIntoView() {
-    if (!pairEl) return;
-    const box = pairEl.getBoundingClientRect();
-    if (box.top >= 0 && box.bottom <= window.innerHeight) return;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    pairEl.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
-  }
-
-  function said(o: Outcome | null | undefined): string {
-    if (!o) return '';
-    if (o.kind === 'opened') return `Without opened ${o.name} in place of the form, and its ${fieldsWord(filledFields(DRAFT))} were lost.`;
-    if (o.kind === 'caught') return `With caught it and attached ${o.name}, with the fields as they were.`;
-    return '';
-  }
-
-  async function dropForMe() {
-    if (busy) return;
-    busy = true;
-    trayNote = '';
-    const started = run;
-    bringPairIntoView();
-    const [without, withCatch] = await Promise.all([openForm?.dropDrawn(), catchForm?.dropDrawn()]);
-    if (run !== started) return;
-    busy = false;
-    await tick();
-    trayNote = `Dropped ${DRAWN.name} just below each drop zone. ${said(without)} ${said(withCatch)}`.trim();
-  }
 
   async function reset() {
     run += 1;
-    busy = false;
     trayNote = '';
     await tick();
     trayNote = 'Both forms reset.';
@@ -68,26 +37,20 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair" bind:this={pairEl}>
+  <div class="pm-pair">
     <PairCard side="without">
       {#key run}
-        <ExpenseForm mode="open" bind:this={openForm} />
+        <ExpenseForm mode="open" />
       {/key}
     </PairCard>
     <PairCard side="with" toggle="Show the catch" bind:on={showCatch}>
       {#key run}
-        <ExpenseForm mode="catch" showState={showCatch} bind:this={catchForm} />
+        <ExpenseForm mode="catch" showState={showCatch} />
       {/key}
     </PairCard>
   </div>
 
-  <div class="pm-tray pm-panel" role="group" aria-label="Both forms">
-    <button type="button" class="pm-chip sfd-drop" aria-disabled={busy ? 'true' : undefined} onclick={dropForMe}>
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M4 1.75h5.5L12.5 4.75v9.5H4ZM9.5 1.75v3h3M8 7v4.5M6 9.5l2 2 2-2" />
-      </svg>
-      Drop a file just outside
-    </button>
+  <Tray {play} pointer="mouse" label="Both forms">
     <button type="button" class="pm-chip" onclick={reset}>
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.6v2.8h-2.8" />
@@ -95,15 +58,5 @@
       Reset both
     </button>
     <p class="vh" role="status">{trayNote}</p>
-  </div>
+  </Tray>
 </div>
-
-<style>
-  .sfd-drop[aria-disabled='true'] {
-    cursor: progress;
-  }
-
-  .sfd-drop[aria-disabled='true']:active {
-    transform: none;
-  }
-</style>

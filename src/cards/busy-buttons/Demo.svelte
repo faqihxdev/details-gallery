@@ -1,7 +1,9 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
   import Checkout from './Checkout.svelte';
+  import { play } from './demo';
 
   let showRequest = $state(true);
   let run = $state(0);
@@ -32,7 +34,7 @@
     </PairCard>
   </div>
 
-  <div class="pm-tray pm-panel" role="group" aria-label="Tallies">
+  <Tray {play} label="Both checkouts">
     <button type="button" class="pm-chip" onclick={reset}>
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.6v2.8h-2.8" />
@@ -40,5 +42,5 @@
       Reset both
     </button>
     <p class="vh" role="status">{resetNote}</p>
-  </div>
+  </Tray>
 </div>
