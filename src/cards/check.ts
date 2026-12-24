@@ -1,9 +1,13 @@
+import PARTS_CSS from '@/styles/minis.css?raw';
 import { colourProblems, paletteOf, tooAlike } from './card-theme';
 import { DECK, FOLDERS, RANKED } from './deck';
 import { hasMini, miniClass } from './minis';
 import { SKILL_GROUPS } from './types';
 
 const MINI_CSS = import.meta.glob<string>('./*/mini.css', { query: '?raw', import: 'default', eager: true });
+
+/** Chrome builds a whole document for a picture like this, before the card's first paint. */
+const PICTURE = 'data:image/svg+xml';
 
 /** What Chrome animates without the main thread. Anything else in a loop repaints the deck on every frame. */
 const SMOOTH = ['transform', 'translate', 'rotate', 'scale', 'opacity', 'filter'];
@@ -35,6 +39,8 @@ export function checkDeck(): void {
     if (!ranked.includes(slug)) problems.push(`"${slug}" is not in RANKING in src/cards/deck.ts. Place it by its scores in docs/card-scores.md.`);
   }
 
+  if (PARTS_CSS.includes(PICTURE)) problems.push(`src/styles/minis.css has a ${PICTURE} picture. Draw it inline, in src/cards/mini-parts.ts.`);
+
   for (const slug of slugs) {
     if (!hasMini(slug)) problems.push(`"${slug}" has no miniature. Export its markup as mini from src/cards/${slug}/mini.ts.`);
     const css = MINI_CSS[`./${slug}/mini.css`];
@@ -46,6 +52,7 @@ export function checkDeck(): void {
     if (repainted.length) {
       problems.push(`src/cards/${slug}/mini.css animates ${repainted.join(', ')}. Animate only ${SMOOTH.join(', ')}: see Miniatures on /design-language.`);
     }
+    if (css?.includes(PICTURE)) problems.push(`src/cards/${slug}/mini.css has a ${PICTURE} picture. Draw it inline in src/cards/${slug}/mini.ts, with icon() or blocks() from src/cards/mini-parts.ts.`);
     if (!PAGES.includes(slug)) problems.push(`"${slug}" has no page at src/pages/details/${slug}.astro.`);
   }
   for (const page of PAGES) {
