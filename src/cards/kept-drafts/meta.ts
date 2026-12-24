@@ -36,7 +36,6 @@ export const meta: CardMeta = {
     ],
     pointerAndTouch: [
       'Thread tabs are 40 px tall with a 44 px hit area, Send keeps a 44 px hit area, and the reply field uses 16 px text, so phones do not zoom in on it.',
-      'Type for me types the same reply into both cards for anyone who would rather watch. Stepping into a field stops it and hands the typing over.',
     ],
     screenReader: [
       'Threads are tabs with aria-selected, and a thread holding a saved draft adds “draft” to its name. The reply field is labelled with the person it replies to.',

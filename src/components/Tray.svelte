@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy, tick, type Snippet } from 'svelte';
   import { runs } from '../lib/demo-runs.svelte';
-  import { Hand, Stopped, type Drawing, type Play, type Pointer, type Side } from '../lib/hand';
+  import type { Drawing, Hand, Play, Pointer, Side } from '../lib/hand';
 
   interface Props {
     /** The demo, played on the Without card and then on the With card. */
@@ -30,7 +30,10 @@
   let note = $state('');
   const drawing: Drawing = $state({ x: 0, y: 0, shown: false, down: false, touch: false, key: '', file: '' });
 
-  let run: { hand: Hand; abort: AbortController } | null = null;
+  let run: { hand?: Hand; abort: AbortController } | null = null;
+
+  /** The hand is fetched when someone is about to use it, so a card's page does not wait for it. */
+  const fetchHand = () => import('../lib/hand');
 
   const pair = () => trayEl?.parentElement?.querySelector<HTMLElement>('.pm-pair');
 
@@ -41,7 +44,7 @@
     abort.abort();
     playing = null;
     for (const [type, listen] of LISTENERS) window.removeEventListener(type, listen, true);
-    hand.end(visitor);
+    hand?.end(visitor);
     overlayEl?.hidePopover();
   }
 
@@ -57,15 +60,19 @@
     }
     const abort = new AbortController();
     const button = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    run = { hand: new Hand(drawing, pointer, abort.signal), abort };
-    const { hand } = run;
+    run = { abort };
     travelled = 0;
     for (const [type, listen] of LISTENERS) window.addEventListener(type, listen, { capture: true, passive: true });
     playing = 'without';
     try {
+      const { Hand } = await fetchHand();
+      if (abort.signal.aborted) return;
+      const hand = new Hand(drawing, pointer, abort.signal);
+      run.hand = hand;
       await before?.();
       runs.count += 1;
       await tick();
+      if (abort.signal.aborted) return;
       overlayEl?.showPopover();
       for (const side of ['without', 'with'] as const) {
         const root = pair()?.querySelector<HTMLElement>(`:scope > .pm-${side} .pm-window`);
@@ -79,7 +86,7 @@
       stop();
       note = 'Demo finished.';
     } catch (error) {
-      if (error instanceof Stopped || abort.signal.aborted) return;
+      if (abort.signal.aborted) return;
       stop();
       note = 'Demo stopped.';
       console.error(error);
@@ -143,7 +150,7 @@
 <!-- Under the pair on every card: the button that plays the demo, then the settings for both cards. -->
 <div class="pm-tray-gap" aria-hidden="true"></div>
 <div class="pm-tray" role="group" aria-label={label} bind:this={trayEl}>
-  <button type="button" class="pm-chip pm-play" data-pm-play data-state={playing ?? 'idle'} onclick={start}>
+  <button type="button" class="pm-chip pm-play" data-pm-play data-state={playing ?? 'idle'} onpointerenter={fetchHand} onfocus={fetchHand} onclick={start}>
     <svg viewBox="0 0 16 16" aria-hidden="true">
       <path d={playing ? 'M4.5 4.5h7v7h-7Z' : 'M5 3.2v9.6L12.8 8Z'} />
     </svg>
