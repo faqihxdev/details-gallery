@@ -58,7 +58,7 @@
   filter: drop-shadow(0 0.1em 0.12em rgba(0, 0, 0, 0.28));
   animation: pm-shift-click-ranges-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite;
 }
-.pm-mini.mini-shift-click-ranges .hand .cur { filter: none; }
+.pm-mini.mini-shift-click-ranges .hand .cur { z-index: auto; filter: none; }
 .pm-mini.mini-shift-click-ranges .key {
   left: 1.35em;
   top: 1.15em;

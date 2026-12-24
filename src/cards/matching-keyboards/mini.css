@@ -71,7 +71,7 @@
 }
 .pm-mini.mini-matching-keyboards .abc { inset: 0; animation: pm-matching-keyboards-abc var(--dur) cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
 .pm-mini.mini-matching-keyboards .pad { inset: 0; animation: pm-matching-keyboards-pad var(--dur) cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
-/* A row of keys: one rounded key per 1.32 em, drawn by a mask. */
+/* A row of keys: one rounded key per 1.32 em. */
 .pm-mini.mini-matching-keyboards .row { height: 1.85em; color: #fff; }
 .pm-mini.mini-matching-keyboards .r1 { left: 0.5em; top: 0.6em; width: 13em; }
 .pm-mini.mini-matching-keyboards .r2 { left: 1.16em; top: 2.78em; width: 11.68em; }

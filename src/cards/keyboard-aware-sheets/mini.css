@@ -89,7 +89,7 @@
   box-shadow: 0 -0.07em 0 var(--mini-line);
   animation: pm-keyboard-aware-sheets-kb var(--dur) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
 }
-/* A row of keys: one rounded key per 0.84 em, drawn by a mask. */
+/* A row of keys: one rounded key per 0.84 em. */
 .pm-mini.mini-keyboard-aware-sheets .row { height: 1.1em; color: #fff; }
 .pm-mini.mini-keyboard-aware-sheets .r1 { left: 0.27em; top: 0.9em; width: 8.4em; }
 .pm-mini.mini-keyboard-aware-sheets .r2 { left: 0.69em; top: 2.3em; width: 7.56em; }

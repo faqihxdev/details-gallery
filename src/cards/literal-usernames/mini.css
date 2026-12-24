@@ -86,7 +86,7 @@
   height: 9.1em;
   background: #e9edf2;
 }
-/* A row of keys: one rounded key per 1.32 em, drawn by a mask. */
+/* A row of keys: one rounded key per 1.32 em. */
 .pm-mini.mini-literal-usernames .row { height: 1.75em; color: #fff; }
 .pm-mini.mini-literal-usernames .r1 { left: 0.5em; top: 0.6em; width: 13em; }
 .pm-mini.mini-literal-usernames .r2 { left: 1.16em; top: 2.65em; width: 11.68em; }
