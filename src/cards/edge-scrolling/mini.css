@@ -61,6 +61,14 @@
 }
 .pm-mini.mini-edge-scrolling .held::before,
 .pm-mini.mini-edge-scrolling .held::after { background: var(--card-c); }
+.pm-mini.mini-edge-scrolling .held u {
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 0.14em var(--card-c),
+    0 0.5em 1em rgba(24, 39, 62, 0.2);
+  animation: pm-edge-scrolling-lift var(--dur) ease-in-out infinite;
+}
 /* The edge: a dashed line, tinted while the list scrolls. */
 .pm-mini.mini-edge-scrolling .band {
   left: 0;
@@ -95,11 +103,16 @@
   98%, 100% { transform: none; }
 }
 @keyframes pm-edge-scrolling-held {
-  0%, 9% { transform: none; box-shadow: 0 0 0 0.07em var(--mini-line); }
-  12% { transform: scale(1.03); box-shadow: 0 0 0 0.14em var(--card-c), 0 0.5em 1em rgba(24, 39, 62, 0.2); }
-  26%, 73% { transform: translateY(7.7em) scale(1.03); box-shadow: 0 0 0 0.14em var(--card-c), 0 0.5em 1em rgba(24, 39, 62, 0.2); }
-  77%, 94% { transform: translateY(7.7em); box-shadow: 0 0 0 0.07em var(--mini-line); }
-  98%, 100% { transform: none; box-shadow: 0 0 0 0.07em var(--mini-line); }
+  0%, 9% { transform: none; }
+  12% { transform: scale(1.03); }
+  26%, 73% { transform: translateY(7.7em) scale(1.03); }
+  77%, 94% { transform: translateY(7.7em); }
+  98%, 100% { transform: none; }
+}
+@keyframes pm-edge-scrolling-lift {
+  0%, 9% { opacity: 0; }
+  12%, 73% { opacity: 1; }
+  77%, 100% { opacity: 0; }
 }
 @keyframes pm-edge-scrolling-band {
   0%, 24% { opacity: 0; }

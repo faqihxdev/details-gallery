@@ -58,27 +58,36 @@
   background: #fff;
 }
 .pm-mini.mini-paste-to-attach .clip::before { background: #8a96a4; }
-.pm-mini.mini-paste-to-attach .key {
-  top: 15.6em;
-  height: 2.6em;
-  border-radius: 0.55em;
-  background: #fff;
-  box-shadow:
-    0 0 0 0.07em var(--mini-line),
-    0 0.22em 0 #cfd6df;
-}
-.pm-mini.mini-paste-to-attach .ctrl { left: 4.2em; width: 5.4em; animation: pm-paste-to-attach-ctrl var(--dur) linear infinite; }
-.pm-mini.mini-paste-to-attach .v { left: 10.3em; width: 3.3em; animation: pm-paste-to-attach-v var(--dur) linear infinite; }
+/* A key's front edge stays where it is while the key goes down over it, and a ring fades in on the key. */
+.pm-mini.mini-paste-to-attach .key,
+.pm-mini.mini-paste-to-attach .edge { top: 15.6em; height: 2.6em; border-radius: 0.55em; }
+.pm-mini.mini-paste-to-attach .edge { top: 15.82em; background: #cfd6df; }
+.pm-mini.mini-paste-to-attach .key { background: #fff; box-shadow: 0 0 0 0.07em var(--mini-line); }
+.pm-mini.mini-paste-to-attach .ctrl { left: 4.2em; width: 5.4em; }
+.pm-mini.mini-paste-to-attach .v { left: 10.3em; width: 3.3em; }
+.pm-mini.mini-paste-to-attach .key.ctrl { animation: pm-paste-to-attach-ctrl var(--dur) linear infinite; }
+.pm-mini.mini-paste-to-attach .key.v { animation: pm-paste-to-attach-v var(--dur) linear infinite; }
+.pm-mini.mini-paste-to-attach .key u { inset: 0; border-radius: inherit; box-shadow: 0 0 0 0.09em var(--card-c); }
+.pm-mini.mini-paste-to-attach .ctrl u { animation: pm-paste-to-attach-ctrl-lit var(--dur) linear infinite; }
+.pm-mini.mini-paste-to-attach .v u { animation: pm-paste-to-attach-v-lit var(--dur) linear infinite; }
 .pm-mini.mini-paste-to-attach .key svg { inset: 0; margin: auto; height: 1.2em; stroke: #3f4b59; stroke-width: 2.6; }
 .pm-mini.mini-paste-to-attach .ctrl svg { width: 3.1em; }
 .pm-mini.mini-paste-to-attach .v svg { width: 1.2em; }
 @keyframes pm-paste-to-attach-ctrl {
-  0%, 20%, 40%, 100% { transform: none; box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.22em 0 #cfd6df; }
-  22%, 37% { transform: translateY(0.18em); box-shadow: 0 0 0 0.09em var(--card-c), 0 0.04em 0 #cfd6df; }
+  0%, 20%, 40%, 100% { transform: none; }
+  22%, 37% { transform: translateY(0.18em); }
+}
+@keyframes pm-paste-to-attach-ctrl-lit {
+  0%, 20%, 40%, 100% { opacity: 0; }
+  22%, 37% { opacity: 1; }
 }
 @keyframes pm-paste-to-attach-v {
-  0%, 27%, 36%, 100% { transform: none; box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.22em 0 #cfd6df; }
-  29%, 33% { transform: translateY(0.18em); box-shadow: 0 0 0 0.09em var(--card-c), 0 0.04em 0 #cfd6df; }
+  0%, 27%, 36%, 100% { transform: none; }
+  29%, 33% { transform: translateY(0.18em); }
+}
+@keyframes pm-paste-to-attach-v-lit {
+  0%, 27%, 36%, 100% { opacity: 0; }
+  29%, 33% { opacity: 1; }
 }
 @keyframes pm-paste-to-attach-att {
   0%, 30% { opacity: 0; transform: translateY(1.2em) scale(0.86); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }

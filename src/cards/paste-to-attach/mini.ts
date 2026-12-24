@@ -9,4 +9,4 @@ const CTRL =
 const V = '<svg viewBox="0 0 24 24"><path d="M6 5.5 12 18.5 18 5.5"/></svg>';
 
 export const mini =
-  `<div class="sur box"><i class="ln l1"></i><i class="ln l2"></i><i class="caret"></i><i class="att">${SHOT}<b class="nm"></b><b class="sz"></b>${CLOSE}</i><i class="clip"></i><b class="send"></b></div><i class="key ctrl">${CTRL}</i><i class="key v">${V}</i>`;
+  `<i class="edge ctrl"></i><i class="edge v"></i><div class="sur box"><i class="ln l1"></i><i class="ln l2"></i><i class="caret"></i><i class="clip"></i><b class="send"></b><i class="att">${SHOT}<b class="nm"></b><b class="sz"></b>${CLOSE}</i></div><i class="key ctrl">${CTRL}<u></u></i><i class="key v">${V}<u></u></i>`;

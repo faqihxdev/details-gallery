@@ -77,6 +77,8 @@
   opacity: 0;
   animation: pm-layered-escape-gone var(--dur) linear infinite;
 }
+/* The key's front edge stays where it is while the key goes down over it. */
+.pm-mini.mini-layered-escape .edge { left: 6.4em; top: 16.52em; width: 5em; height: 2.5em; border-radius: 0.55em; background: #cfd6df; }
 .pm-mini.mini-layered-escape .key {
   left: 6.4em;
   top: 16.3em;
@@ -84,9 +86,7 @@
   height: 2.5em;
   border-radius: 0.55em;
   background: #fff;
-  box-shadow:
-    0 0 0 0.07em var(--mini-line),
-    0 0.22em 0 #cfd6df;
+  box-shadow: 0 0 0 0.07em var(--mini-line);
   animation: pm-layered-escape-key var(--dur) linear infinite;
 }
 .pm-mini.mini-layered-escape .key::before {
@@ -119,6 +119,6 @@
   95%, 100% { opacity: 1; }
 }
 @keyframes pm-layered-escape-key {
-  0%, 34%, 40%, 67%, 73%, 100% { transform: none; box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.22em 0 #cfd6df; }
-  35.5%, 38%, 68.5%, 71% { transform: translateY(0.18em); box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.04em 0 #cfd6df; }
+  0%, 34%, 40%, 67%, 73%, 100% { transform: none; }
+  35.5%, 38%, 68.5%, 71% { transform: translateY(0.18em); }
 }
