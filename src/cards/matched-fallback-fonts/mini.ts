@@ -8,4 +8,4 @@ const glyphs = (cls: string, path: string) =>
   `<b class="aa ${cls}"><svg viewBox="0 -74 128 76"><path d="${path}"/></svg></b>`;
 
 export const mini =
-  `<div class="sur pg">${glyphs('se', SERIF)}${glyphs('sa', SANS)}<i class="w w1"></i><i class="w w2"></i><i class="w w3"></i><i class="w w4"></i><i class="w w5"></i><i class="old"></i><i class="go"><b></b></i></div><div class="cur"></div>`;
+  `<div class="sur pg"><i class="w w1"></i><i class="w w3"></i>${glyphs('se', SERIF)}${glyphs('sa', SANS)}<i class="ln n1"><u><b class="w"></b><b class="w"></b></u></i><i class="ln n2"><u><b class="w"></b><b class="w"></b></u></i><i class="ln n3"><u><b class="w"></b></u></i><i class="old"></i><i class="go"><b></b></i></div><div class="cur"></div>`;
