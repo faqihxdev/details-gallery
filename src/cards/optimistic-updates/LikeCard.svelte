@@ -23,6 +23,8 @@
   let pending = $state(false);
   let popping = $state(false);
   let errorMessage = $state('');
+  /** How long the last change that was saved took, in ms. */
+  let savedIn = $state<number | null>(null);
   let retryTarget = $state<boolean | null>(null);
 
   let latest = 0;
@@ -30,6 +32,13 @@
 
   const isOptimistic = $derived(mode === 'optimistic');
   const likeCount = $derived(POST.likes + (shown ? 1 : 0));
+  const result = $derived.by(() => {
+    if (savedIn === null) return '';
+    if (savedIn === 0) return 'You saw it at once, since the server answered at once.';
+    const took = `${(savedIn / 1000).toFixed(1)} s`;
+    if (isOptimistic) return `You saw it at once. The server took ${took} to save it.`;
+    return `You saw it ${took} after you pressed, once the server had saved it.`;
+  });
 
   function fakeRequest(): Promise<void> {
     const d = delay;
@@ -53,11 +62,14 @@
   function sendOptimistic(want: boolean) {
     errorMessage = '';
     retryTarget = null;
+    savedIn = null;
     const id = ++latest;
+    const took = delay;
 
     fakeRequest().then(
       () => {
         confirmed = want;
+        if (id === latest) savedIn = took;
       },
       () => {
         if (id !== latest) return;
@@ -80,14 +92,17 @@
     if (pending) return;
     pending = true;
     const want = !confirmed;
+    const took = delay;
     errorMessage = '';
     retryTarget = null;
+    savedIn = null;
 
     fakeRequest()
       .then(
         () => {
           confirmed = want;
           shown = want;
+          savedIn = took;
         },
         () => {
           errorMessage = 'That didn’t save. Check your connection and try again.';
@@ -156,10 +171,11 @@
   <div class="post-foot" class:has-retry={retryTarget !== null}>
     <p
       class="ui-hint post-error"
-      class:is-miss={Boolean(errorMessage)}
+      class:is-hit={isOptimistic && Boolean(savedIn)}
+      class:is-miss={Boolean(errorMessage) || (!isOptimistic && Boolean(savedIn))}
       aria-hidden={errorMessage ? 'true' : undefined}
     >
-      {errorMessage || 'Press Like, or turn on failure below to test rollback.'}
+      {errorMessage || result || 'Press Like, or turn on failure below to test rollback.'}
     </p>
     {#if retryTarget !== null}
       <button type="button" class="ui-btn ui-btn-sm retry" onclick={onRetry}>Try again</button>

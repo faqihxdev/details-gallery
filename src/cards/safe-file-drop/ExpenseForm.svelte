@@ -3,8 +3,6 @@
   import { playTactile } from '../../lib/tactile-audio';
   import {
     DRAFT,
-    DRAWN,
-    NEAR_MISS_PX,
     carriesFiles,
     filledFields,
     fileSize,
@@ -40,7 +38,7 @@
   let amount = $state(DRAFT.amount);
   let receipt = $state<Receipt | null>(null);
   /** The file the browser showed in place of the form, in the Without card. */
-  let opened = $state<(Receipt & { drawn: boolean }) | null>(null);
+  let opened = $state<Receipt | null>(null);
   /** Fields that held text when the form was replaced, to be counted lost. */
   let replacedFields = 0;
 
@@ -53,10 +51,6 @@
   let outcome = $state<Outcome | null>(null);
   let statusText = $state('');
 
-  /** The drawn file the tray drags in: where its pointer tip is, inside the stage. */
-  let ghost = $state<{ x: number; y: number; gliding: boolean } | null>(null);
-  let running = false;
-  let alive = true;
   let depth = 0;
   let dragTimer = 0;
 
@@ -66,13 +60,10 @@
     if (stageEl) playTactile(stageEl, voice, gain);
   }
 
-  const wait = (ms: number) => new Promise<void>((done) => window.setTimeout(done, ms));
-  const frame = () => new Promise<void>((done) => requestAnimationFrame(() => done()));
-
-  function say(o: Outcome, quiet: boolean) {
+  function say(o: Outcome) {
     outcome = o;
     statusText = '';
-    if (!quiet) void tick().then(() => (statusText = outcomeText(o).text));
+    void tick().then(() => (statusText = outcomeText(o).text));
   }
 
   function forget() {
@@ -85,27 +76,27 @@
   }
 
   /** Where a file landed decides what happens to it. */
-  async function land(file: Receipt, real: File | null, x: number, y: number, quiet: boolean) {
+  async function land(file: File, x: number, y: number) {
     if (!zoneEl) return;
     const miss = missOf(x, y, zoneEl.getBoundingClientRect());
     if (!miss) {
-      receipt = file;
+      receipt = fromFile(file);
       attached += 1;
-      say({ kind: 'attached', name: file.name, via: 'drop' }, quiet);
+      say({ kind: 'attached', name: file.name, via: 'drop' });
       sound('drop', 0.6);
       return;
     }
     if (catches) {
-      receipt = file;
+      receipt = fromFile(file);
       attached += 1;
       caught += 1;
       lastCatch = miss;
-      say({ kind: 'caught', name: file.name, miss }, quiet);
+      say({ kind: 'caught', name: file.name, miss });
       sound('drop', 0.6);
       return;
     }
     if (!opensInTab(file.type)) {
-      say({ kind: 'downloaded', name: file.name, miss }, quiet);
+      say({ kind: 'downloaded', name: file.name, miss });
       sound('miss', 0.6);
       return;
     }
@@ -113,17 +104,11 @@
     replacedFields = filledFields({ merchant, amount });
     lost += replacedFields;
     forget();
-    opened = {
-      ...file,
-      drawn: real === null,
-      url: real && file.type.startsWith('image/') ? URL.createObjectURL(real) : undefined,
-    };
-    say({ kind: 'opened', name: file.name, miss }, quiet);
+    opened = { ...fromFile(file), url: file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined };
+    say({ kind: 'opened', name: file.name, miss });
     sound('miss', 0.6);
-    if (!quiet) {
-      await tick();
-      backEl?.focus();
-    }
+    await tick();
+    backEl?.focus();
   }
 
   /** Going back loads the form again, as a page that was left does: empty. */
@@ -133,7 +118,7 @@
     merchant = '';
     amount = '';
     receipt = null;
-    say({ kind: 'emptied', fields: replacedFields }, false);
+    say({ kind: 'emptied', fields: replacedFields });
     replacedFields = 0;
     sound('panel-close', 0.45);
     await tick();
@@ -154,7 +139,7 @@
   }
 
   function onDragEnter(e: DragEvent) {
-    if (!carriesFiles(e) || running || opened) return;
+    if (!carriesFiles(e) || opened) return;
     e.preventDefault();
     depth += 1;
     dragging = true;
@@ -162,7 +147,7 @@
   }
 
   function onDragLeave(e: DragEvent) {
-    if (!carriesFiles(e) || running) return;
+    if (!carriesFiles(e)) return;
     depth = Math.max(0, depth - 1);
     if (depth === 0) stopDragging();
   }
@@ -172,7 +157,7 @@
    * really leave this page. Without then draws what the browser would have done.
    */
   function onDragOver(e: DragEvent) {
-    if (!carriesFiles(e) || running || opened) return;
+    if (!carriesFiles(e) || opened) return;
     e.preventDefault();
     if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
     dragging = true;
@@ -183,13 +168,11 @@
   function onDrop(e: DragEvent) {
     if (!carriesFiles(e)) return;
     e.preventDefault();
-    // The tray's file owns the form until it lands.
-    if (running) return;
     stopDragging();
     if (opened) return;
     const files = e.dataTransfer?.files;
     if (!files || files.length === 0) return;
-    void land(fromFile(files[0]), files[0], e.clientX, e.clientY, false);
+    void land(files[0], e.clientX, e.clientY);
   }
 
   function onPick() {
@@ -197,7 +180,7 @@
     if (!file) return;
     receipt = fromFile(file);
     attached += 1;
-    say({ kind: 'attached', name: file.name, via: 'picker' }, false);
+    say({ kind: 'attached', name: file.name, via: 'picker' });
     sound('drop', 0.6);
     if (pickerEl) pickerEl.value = '';
   }
@@ -206,71 +189,17 @@
     if (!receipt) return;
     const name = receipt.name;
     receipt = null;
-    say({ kind: 'removed', name }, false);
+    say({ kind: 'removed', name });
     await tick();
     chooseEl?.focus();
   }
 
   function onSubmit(e: SubmitEvent) {
     e.preventDefault();
-    say(receipt ? { kind: 'sent', name: receipt.name } : { kind: 'unsent' }, false);
-  }
-
-  /** Back to the draft as the card opened, without counting anything. */
-  function restoreDraft() {
-    forget();
-    stopDragging();
-    merchant = DRAFT.merchant;
-    amount = DRAFT.amount;
-    receipt = null;
-    outcome = null;
-    statusText = '';
-  }
-
-  /**
-   * The tray's file: dragged in from the top corner and let go just below the drop zone.
-   * Resolves with what happened, for the tray to announce.
-   */
-  export async function dropDrawn(): Promise<Outcome | null> {
-    if (running || !stageEl) return null;
-    running = true;
-    restoreDraft();
-    await tick();
-    if (!stageEl || !zoneEl) {
-      running = false;
-      return null;
-    }
-    const stage = stageEl.getBoundingClientRect();
-    const zone = zoneEl.getBoundingClientRect();
-    const tx = zone.left + zone.width * 0.42 - stage.left;
-    const ty = zone.bottom + NEAR_MISS_PX - stage.top;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    ghost = still ? { x: tx, y: ty, gliding: false } : { x: stage.width - 40, y: -36, gliding: false };
-    sound('lift', 0.5);
-    if (!still) {
-      await frame();
-      await frame();
-      if (!alive) return null;
-      ghost = { x: tx, y: ty, gliding: true };
-      await wait(240);
-    }
-    if (!alive) return null;
-    dragging = true;
-    await wait(still ? 600 : 760);
-    if (!alive || !stageEl || !zoneEl) return null;
-
-    // Measured again at the drop, in case the page scrolled while the file was moving.
-    const box = stageEl.getBoundingClientRect();
-    stopDragging();
-    ghost = null;
-    await land(DRAWN, null, box.left + tx, box.top + ty, true);
-    running = false;
-    return outcome;
+    say(receipt ? { kind: 'sent', name: receipt.name } : { kind: 'unsent' });
   }
 
   onDestroy(() => {
-    alive = false;
     clearTimeout(dragTimer);
     forget();
   });
@@ -386,37 +315,16 @@
           <img class="sfd-image" src={opened.url} alt={opened.name} />
         {:else}
           <div class="sfd-page" aria-hidden="true">
-            {#if opened.drawn}
-              <span class="sfd-page-title">{DRAFT.merchant}</span>
-              <span class="sfd-page-row"><span>Lunch for 3</span><span>$38.50</span></span>
-              <span class="sfd-page-row"><span>Service</span><span>$4.00</span></span>
-              <span class="sfd-page-row is-total"><span>Total</span><span>${DRAFT.amount}</span></span>
-            {:else}
-              <span class="sfd-page-title">{opened.name}</span>
-              <i class="sfd-page-line"></i>
-              <i class="sfd-page-line"></i>
-              <i class="sfd-page-line is-short"></i>
-            {/if}
+            <span class="sfd-page-title">{opened.name}</span>
+            <i class="sfd-page-line"></i>
+            <i class="sfd-page-line"></i>
+            <i class="sfd-page-line is-short"></i>
           </div>
         {/if}
       </div>
     </section>
   {/if}
 
-  {#if ghost}
-    <div
-      class="sfd-ghost"
-      class:is-gliding={ghost.gliding}
-      style:transform={`translate(${ghost.x}px, ${ghost.y}px)`}
-      aria-hidden="true"
-    >
-      <svg class="sfd-ghost-pointer" viewBox="0 0 24 24"><path d="M4 2v16.6l4.3-4 2.9 6.4 3-1.3-2.9-6.3h6.1z" /></svg>
-      <span class="sfd-ghost-file">
-        <svg viewBox="0 0 16 16"><path d="M4 1.75h5.5L12.5 4.75v9.5H4ZM9.5 1.75v3h3M6.25 8.25h4M6.25 10.75h2.75" /></svg>
-        {DRAWN.name}
-      </span>
-    </div>
-  {/if}
 </div>
 
 {#if catches}
@@ -448,7 +356,7 @@
     {hint.text}
   {:else}
     <span class="ui-hint-pointer">Drag a file from your computer onto the form, just outside the dashed box.</span>
-    <span class="ui-hint-touch">Tap Choose file, or Drop a file just outside under the cards.</span>
+    <span class="ui-hint-touch">Tap Choose file to attach a photo or a PDF. Play demo shows a drop that misses.</span>
   {/if}
 </p>
 
@@ -731,18 +639,6 @@
     text-overflow: ellipsis;
   }
 
-  .sfd-page-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .sfd-page-row.is-total {
-    padding-top: 6px;
-    border-top: 1px dashed #b9c0c8;
-    font-weight: 600;
-  }
-
   .sfd-page-line {
     height: 6px;
     border-radius: 999px;
@@ -751,60 +647,6 @@
 
   .sfd-page-line.is-short {
     width: 60%;
-  }
-
-  /* The tray's file, carried by a pointer whose tip is the drop point. */
-  .sfd-ghost {
-    position: absolute;
-    left: 0;
-    top: 0;
-    z-index: 4;
-    pointer-events: none;
-  }
-
-  .sfd-ghost.is-gliding {
-    transition: transform 900ms var(--ease-settle);
-  }
-
-  .sfd-ghost-pointer {
-    position: absolute;
-    left: -3px;
-    top: -2px;
-    width: 22px;
-    height: 22px;
-    fill: #111922;
-    stroke: #fff;
-    stroke-width: 1.8;
-    stroke-linejoin: round;
-    filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.3));
-  }
-
-  .sfd-ghost-file {
-    position: absolute;
-    left: 14px;
-    top: 16px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 30px;
-    padding: 0 10px 0 8px;
-    border-radius: var(--r-control);
-    background: var(--ui-surface);
-    box-shadow: var(--ui-float);
-    font-size: var(--fs-small);
-    font-weight: 600;
-    white-space: nowrap;
-    opacity: 0.94;
-  }
-
-  .sfd-ghost-file svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: var(--ui-accent);
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
 
   .sfd-meter .ui-meter-label {
@@ -826,10 +668,6 @@
     .sfd-catch,
     .sfd-opened {
       animation: none;
-    }
-
-    .sfd-ghost.is-gliding {
-      transition: none;
     }
   }
 </style>

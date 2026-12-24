@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
+  import { play } from './demo';
   import ProductList from './ProductList.svelte';
 
   let blur = $state(false);
@@ -44,7 +46,7 @@
     </PairCard>
   </div>
 
-  <div class="pm-tray pm-panel" role="group" aria-label="Both windows">
+  <Tray {play} label="Both windows">
     <label class="pm-tray-field pm-tray-check">
       <input type="checkbox" bind:checked={blur} onchange={onBlur} />
       Blur what you are not looking at
@@ -56,5 +58,5 @@
       Reset both
     </button>
     <p class="vh" role="status">{trayNote}</p>
-  </div>
+  </Tray>
 </div>

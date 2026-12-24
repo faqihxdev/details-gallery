@@ -31,7 +31,6 @@ export const meta: CardMeta = {
     pointerAndTouch: [
       'Add a video is 64 px tall. Post, Try again and Remove look smaller but have a 44 px hit area.',
       'The caption is set in 16 px, so phones do not zoom in on it.',
-      'Post in both adds the video, types the same caption and presses Post in each window, for anyone who would rather watch.',
     ],
     screenReader: [
       'Adding, finishing, failing and posting are each announced once, politely. The percentage is not announced as it climbs: it is a progress bar, there to be read when wanted.',

@@ -1,5 +1,7 @@
 <script lang="ts">
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
+  import { play } from './demo';
   import LikeCard from './LikeCard.svelte';
 
   let delay = $state(1200);
@@ -18,7 +20,7 @@
     </PairCard>
   </div>
 
-  <div class="pm-tray pm-panel" role="group" aria-label="Simulated network">
+  <Tray {play} label="Simulated network">
     <label class="pm-tray-field" for="net-delay">
       Network delay
       <input
@@ -38,5 +40,5 @@
       <input type="checkbox" id="net-fail" bind:checked={fail} />
       Make requests fail
     </label>
-  </div>
+  </Tray>
 </div>

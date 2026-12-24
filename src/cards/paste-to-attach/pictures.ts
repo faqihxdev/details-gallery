@@ -1,3 +1,5 @@
+import sampleUrl from './sample.png?url';
+
 export type Mode = 'ignore' | 'attach';
 
 /** A picture on the message: one pasted for real, or a drawn one from the file list. */
@@ -23,9 +25,6 @@ export interface Outcome {
 
 export const DRAFT = 'The total at checkout is wrong. This is what I see:';
 
-/** Cells as a spreadsheet copies them: as text, with a picture of the same cells beside it. */
-export const CELLS = 'Basket\t40.00\nDelivery\t4.00\nTotal\t4.40';
-
 export const MAX_PICTURES = 3;
 const MAX_BYTES = 10 * 1024 * 1024;
 
@@ -41,6 +40,13 @@ const FOLDER: readonly Listed[] = [
   { name: 'Screenshot 121.png', size: 96_000 },
   { name: 'Team lunch.jpg', size: 3_020_000 },
 ];
+
+/** A real PNG file, named as a browser names a pasted screenshot, so it goes the way a real one does. */
+export async function drawnScreenshot(): Promise<File> {
+  const answer = await fetch(sampleUrl);
+  if (!answer.ok) throw new Error('The drawn screenshot did not load');
+  return new File([await answer.blob()], 'image.png', { type: 'image/png' });
+}
 
 /** The name a file is saved under: its own, or numbered when the folder has one like it. */
 export function freeName(name: string): string {

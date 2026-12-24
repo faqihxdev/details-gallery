@@ -31,12 +31,12 @@ export const meta: CardMeta = {
       'Remove moves focus to the next picture’s Remove button, or to Attach when none is left.',
     ],
     pointerAndTouch: [
-      'Paste a screenshot, under the cards, pastes a drawn picture into both without reading or changing your clipboard. A picture you paste yourself is shown from memory, sent nowhere, and let go when you remove it, press Send, reset, or leave the page.',
+      'Play demo pastes a drawn picture, and never reads or changes your clipboard. A picture you paste yourself is shown from memory, sent nowhere, and let go when you remove it, press Send, reset, or leave the page.',
       'A phone’s own Paste command fires the same event. Whether it is offered for a picture is up to the phone and its browser, so keep the Attach button.',
       'SVG is refused. A browser runs no scripts in an SVG shown as an image, but the same file opened by itself can run them, so take it only if your server cleans it.',
     ],
     screenReader: [
-      'What a paste did is announced politely: what was attached and in how many steps, or why nothing was. The tray’s paste is announced once for both cards.',
+      'What a paste did is announced politely: what was attached and in how many steps, or why nothing was.',
       'The pictures are a list named Attached pictures. Each gives its name and size, and its Remove button is named for the file. The thumbnail has no text of its own, so a real app should let people describe the picture.',
       'Browsers call every pasted screenshot image.png, so each gets a number here, and no two Remove buttons sound alike.',
     ],
