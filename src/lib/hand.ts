@@ -35,6 +35,8 @@ const FOCUSABLE =
   'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex], [contenteditable="true"]';
 const TYPED = 'input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"]), textarea';
 
+/** Fastest at its end, where a finger that flicks leaves the screen. */
+const fling = (t: number) => t ** 3;
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const chain = (el: Element | null): Element[] => (el ? [el, ...chain(el.parentElement)] : []);
 
@@ -212,7 +214,10 @@ export class Hand {
    * Moves in a straight line to where the target is when it sets off, as a person aims.
    * `at` is the spot inside it, from 0 to 1 each way. `by` moves on from there, in px.
    */
-  async move(target?: Target, { at = [0.5, 0.5], by = [0, 0], ms }: { at?: [number, number]; by?: [number, number]; ms?: number } = {}): Promise<void> {
+  async move(
+    target?: Target,
+    { at = [0.5, 0.5], by = [0, 0], ms, flick = false }: { at?: [number, number]; by?: [number, number]; ms?: number; flick?: boolean } = {},
+  ): Promise<void> {
     const box = target ? this.find(target).getBoundingClientRect() : { left: this.#x, top: this.#y, width: 0, height: 0 };
     const from = { x: this.#x, y: this.#y };
     const to = { x: box.left + box.width * at[0] + by[0], y: box.top + box.height * at[1] + by[1] };
@@ -220,9 +225,10 @@ export class Hand {
     const time = ms ?? Math.min(900, 260 + Math.hypot(to.x - from.x, to.y - from.y) * 0.9);
     // A finger in the air touches nothing, so nothing hears of it until it lands.
     const heard = !this.touch || this.#pressed !== null;
+    const pace = flick ? fling : ease;
     await this.#during(time, (t) => {
-      this.#x = from.x + (to.x - from.x) * ease(t);
-      this.#y = from.y + (to.y - from.y) * ease(t);
+      this.#x = from.x + (to.x - from.x) * pace(t);
+      this.#y = from.y + (to.y - from.y) * pace(t);
       // Without motion the pointer hops, unless it is holding something that has to move with it.
       if (!still() || this.#pressed || t === 1) this.#show();
       if (heard) this.#travel();
@@ -272,11 +278,15 @@ export class Hand {
     await this.release();
   }
 
-  /** Presses the target, carries it `by` px over `ms`, and lets go after `hold`. */
-  async drag(target: Target, by: [number, number], { at, ms = 700, hold = 0 }: { at?: [number, number]; ms?: number; hold?: number } = {}): Promise<void> {
+  /** Presses the target, carries it `by` px over `ms`, and lets go after `hold`. A `flick` lets go at full speed. */
+  async drag(
+    target: Target,
+    by: [number, number],
+    { at, ms = 700, hold = 0, flick }: { at?: [number, number]; ms?: number; hold?: number; flick?: boolean } = {},
+  ): Promise<void> {
     await this.move(target, { at });
     await this.press();
-    await this.move(undefined, { by, ms });
+    await this.move(undefined, { by, ms, flick });
     if (hold) await this.wait(hold);
     await this.release();
   }
