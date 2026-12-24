@@ -99,7 +99,8 @@
   border-radius: 999px;
   background: var(--card-c);
 }
-/* The ring of each press in one layer: the second stands past the card's edge until it is slid in. */
+/* The ring of each press in one layer: the second stands past the card's edge, at
+   any size, until it is slid in. */
 .pm-mini.mini-busy-buttons .rip,
 .pm-mini.mini-busy-buttons .rip u {
   left: 9em;
@@ -110,7 +111,7 @@
   box-shadow: 0 0 0 0.14em #fff;
 }
 .pm-mini.mini-busy-buttons .rip { z-index: 4; animation: pm-busy-buttons-rip var(--dur) ease-out infinite; }
-.pm-mini.mini-busy-buttons .rip u { left: 20em; top: 0; box-shadow: 0 0 0 0.14em #8a96a4; }
+.pm-mini.mini-busy-buttons .rip u { left: 28em; top: 0; box-shadow: 0 0 0 0.14em #8a96a4; }
 .pm-mini.mini-busy-buttons .cur { animation: pm-busy-buttons-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
 @keyframes pm-busy-buttons-idle {
   0%, 16% { opacity: 1; }
@@ -136,9 +137,9 @@
   0%, 15% { transform: scale(0.4) translateX(0); opacity: 0; }
   16% { transform: scale(0.4) translateX(0); opacity: 0.9; }
   24% { transform: scale(1.9) translateX(0); opacity: 0; }
-  24.1%, 31% { transform: scale(0.4) translateX(-20em); opacity: 0; }
-  32% { transform: scale(0.4) translateX(-20em); opacity: 0.8; }
-  40%, 100% { transform: scale(1.9) translateX(-20em); opacity: 0; }
+  24.1%, 31% { transform: scale(0.4) translateX(-28em); opacity: 0; }
+  32% { transform: scale(0.4) translateX(-28em); opacity: 0.8; }
+  40%, 100% { transform: scale(1.9) translateX(-28em); opacity: 0; }
 }
 @keyframes pm-busy-buttons-cur {
   0%, 4% { transform: translate(4em, 15.4em); }

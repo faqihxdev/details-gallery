@@ -34,7 +34,7 @@
 /* The third row again, pressed. */
 .pm-mini.mini-no-click-through .lit { background: var(--card-c); animation: pm-no-click-through-lit var(--dur) linear infinite; }
 .pm-mini.mini-no-click-through .lit b { background: #fff; }
-.pm-mini.mini-no-click-through .lit .st { box-shadow: inset 0 0 0 0.13em #fff; }
+.pm-mini.mini-no-click-through .lit .st { box-shadow: inset 0 0 0 0.13em #fff; animation: pm-no-click-through-lit var(--dur) linear infinite; }
 
 .pm-mini.mini-no-click-through .menu,
 .pm-mini.mini-no-click-through .gone {

@@ -77,7 +77,8 @@
   stroke-linejoin: round;
 }
 .pm-mini.mini-literal-usernames .no { background: #8a96a4; }
-.pm-mini.mini-literal-usernames .badge .ok { left: -20em; background: var(--card-c); }
+/* Far enough out that the badge's smallest size does not bring it back into the field. */
+.pm-mini.mini-literal-usernames .badge .ok { left: -40em; background: var(--card-c); }
 .pm-mini.mini-literal-usernames .kb {
   left: 1.9em;
   top: 8.1em;
@@ -199,7 +200,7 @@
   0%, 30% { opacity: 0; transform: scale(0.4) translateX(0); }
   33%, 44% { opacity: 1; transform: scale(1) translateX(0); }
   46% { opacity: 0; transform: scale(0.4) translateX(0); }
-  46.1%, 74% { opacity: 0; transform: scale(0.4) translateX(20em); }
-  77%, 93% { opacity: 1; transform: scale(1) translateX(20em); }
-  95.5%, 100% { opacity: 0; transform: scale(0.4) translateX(20em); }
+  46.1%, 74% { opacity: 0; transform: scale(0.4) translateX(40em); }
+  77%, 93% { opacity: 1; transform: scale(1) translateX(40em); }
+  95.5%, 100% { opacity: 0; transform: scale(0.4) translateX(40em); }
 }
