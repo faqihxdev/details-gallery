@@ -23,7 +23,7 @@ A gallery of small interface details, each shown without and with, for people an
 - **Deploy:** without asking, once a batch is merged and proven, then report: `pnpm ship`, which runs the check and then `wrangler deploy`, never with `--force`. Cloudflare Workers static assets serve `dist` (`wrangler.jsonc`), with `public/_headers` applied.
 - **Live check:** changed pages return 200, and `/SKILL.md` and the home page list every card in the deck.
 - **Rollback:** `pnpm dlx wrangler@4 rollback <version-id>`.
-- **Watch:** nothing collects errors or usage.
+- **Watch:** nothing collects errors or usage, by the owner's choice. (2026-12-24)
 
 ## Exceptions
 
