@@ -61,16 +61,12 @@
     sound(gone > 0 ? 'miss' : 'select', 0.7);
   }
 
-  function choose(view: View) {
+  function pick(view: View) {
+    if (changes(view, here.view) === 0) return;
     browsers[who] = { view, search: writes ? toSearch(view) : here.search };
     if (!writes) note = { text: 'The list changed. The address did not.' };
     else if (here.search) note = { text: `The address now ends ${here.search}` };
     else note = { text: 'Back at the starting view, so the address is plain again.' };
-  }
-
-  function pick(view: View) {
-    if (changes(view, here.view) === 0) return;
-    choose(view);
     sound('select', 0.4);
     void say(`${shown.length} walks. ${note.text}`);
   }
@@ -80,7 +76,7 @@
     if (picked) pick({ ...here.view, sort: picked.value });
   }
 
-  function reloadPage() {
+  function onReload() {
     const before = here.view;
     load(who, here.search);
     settle(before, {
@@ -88,10 +84,6 @@
       kept: `Reload kept the view: ${nameOf(before)}.`,
       lost: (count) => `Reload went back to ${nameOf(START)}. ${choices(count)} lost.`,
     });
-  }
-
-  function onReload() {
-    reloadPage();
     void say(note.text);
   }
 
@@ -111,21 +103,6 @@
       });
     }
     void say(note.text);
-  }
-
-  /** The tray's two actions. The tray reads the result out once for both cards, so this card does not. */
-  export function set(view: View) {
-    who = 'you';
-    if (changes(view, here.view) > 0) choose(view);
-    else note = { text: `Already set to ${nameOf(view)}.` };
-    said = '';
-  }
-
-  export function reload(): string {
-    who = 'you';
-    reloadPage();
-    said = '';
-    return note.text;
   }
 
   onMount(() => {

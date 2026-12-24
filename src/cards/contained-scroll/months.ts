@@ -19,8 +19,3 @@ export const START = 3;
 
 /** One notch of a mouse wheel, in most browsers. */
 export const NOTCH = 100;
-
-/** What the tray plays: enough to reach the end of the list, a pause, then the same scroll again. */
-export const RUN = { notches: 4, more: 4, swipes: 3, moreSwipes: 3, swipe: 130 };
-
-export const PACE = { start: 250, point: 500, notch: 380, swipe: 760, pause: 800, end: 900 };

@@ -1,19 +1,17 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { playTactile } from '../../lib/tactile-audio';
-  import { MONTHS, NOTCH, RUN, START } from './months';
+  import { MONTHS, NOTCH, START } from './months';
 
   interface Props {
     /** loose: a scroll past the end of the list goes on to the article. contained: it stops at the list. */
     mode: 'loose' | 'contained';
     showState?: boolean;
-    /** Called when the visitor scrolls or presses in the window while the tray is running. */
-    ontakeover?: () => void;
   }
 
   type Note = { text: string; tone?: 'hit' | 'miss' };
 
-  let { mode, showState = false, ontakeover }: Props = $props();
+  let { mode, showState = false }: Props = $props();
 
   const contained = $derived(mode === 'contained');
 
@@ -54,7 +52,6 @@
   let picked = $state<number | null>(null);
   let touch = $state(false);
   let said = $state('');
-  let ghost = $state<{ x: number; y: number; lift: number; turns: number } | null>(null);
 
   /** Whether the last thing the visitor scrolled, touched or pressed was the list. */
   let fromList = false;
@@ -67,8 +64,6 @@
   let heldTimer = 0;
   let sayTimer = 0;
   let lastSaid = '';
-  /** Where the tray has sent each part, so a notch adds to one still gliding. */
-  let targets = { list: 0, article: 0 };
 
   const monthAt = (index: number) => MONTHS[index][0];
 
@@ -100,7 +95,6 @@
   function settleSoon() {
     clearTimeout(restTimer);
     restTimer = window.setTimeout(() => {
-      if (ghost) return;
       const text = result?.text ?? '';
       if (!text || text === lastSaid) return;
       lastSaid = text;
@@ -199,7 +193,7 @@
   function listen(el: HTMLElement, signal: AbortSignal) {
     const passive = { passive: true, signal };
     // The browser can move the article before its wheel event is heard, so where the pointer is counts too.
-    el.addEventListener('pointerover', (e) => { if (!ghost) fromList = inList(e); }, passive);
+    el.addEventListener('pointerover', (e) => (fromList = inList(e)), passive);
     el.addEventListener(
       'wheel',
       (e) => {
@@ -207,7 +201,6 @@
         // article is one, so the wheel stays here.
         e.stopPropagation();
         if (e.ctrlKey) return;
-        ontakeover?.();
         fromList = inList(e);
         const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? NOTCH * 3 : 1;
         if (fromList) push(e.deltaY * unit);
@@ -241,9 +234,6 @@
       },
       passive,
     );
-    for (const type of ['pointerdown', 'focusin', 'keydown'] as const) {
-      el.addEventListener(type, () => ontakeover?.(), passive);
-    }
     for (const type of ['pointerdown', 'wheel', 'touchstart', 'keydown'] as const) {
       el.addEventListener(type, () => (atPick = false), passive);
     }
@@ -264,11 +254,6 @@
       clearTimeout(sayTimer);
     };
   });
-
-  const glide = (el: HTMLElement | undefined, top: number) => {
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el?.scrollTo({ top, behavior: still ? 'auto' : 'smooth' });
-  };
 
   /** Puts the article at a month with nothing counted as a move. */
   function start() {
@@ -305,74 +290,9 @@
     atPick = true;
     open = false;
     articleEl?.querySelectorAll<HTMLElement>('h3')[index]?.focus({ preventScroll: true });
-    glide(articleEl, topOf(index));
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    articleEl?.scrollTo({ top: topOf(index), behavior: still ? 'auto' : 'smooth' });
     settleSoon();
-  }
-
-  /** The tray's pointer, or finger, comes to rest over the list. */
-  export function point() {
-    if (!frameEl || !listEl) return;
-    const frame = frameEl.getBoundingClientRect();
-    const box = listEl.getBoundingClientRect();
-    ghost = {
-      x: box.left - frame.left + box.width * 0.55,
-      y: box.top - frame.top + box.height * (touch ? 0.75 : 0.45),
-      lift: 0,
-      turns: 0,
-    };
-    fromList = true;
-    targets = { list: listEl.scrollTop, article: lastTop };
-  }
-
-  /**
-   * A page cannot turn a real wheel, so the tray does what the browser would: it scrolls the
-   * list, and past its end it moves the article only if the list's own CSS lets a scroll through.
-   */
-  function scrollOn(by: number) {
-    if (!listEl || !articleEl) return;
-    const max = listEl.scrollHeight - listEl.clientHeight;
-    if (targets.list < max) {
-      targets.list = Math.min(max, targets.list + by);
-      glide(listEl, targets.list);
-      return;
-    }
-    push(by);
-    if (getComputedStyle(listEl).overscrollBehaviorY !== 'auto') return;
-    targets.article = Math.min(articleEl.scrollHeight - articleEl.clientHeight, targets.article + by);
-    glide(articleEl, targets.article);
-  }
-
-  export function notch() {
-    if (!ghost) return;
-    ghost.turns += 1;
-    scrollOn(NOTCH);
-  }
-
-  export function swipe() {
-    if (!ghost) return;
-    ghost.lift = RUN.swipe * 0.7;
-    scrollOn(RUN.swipe);
-  }
-
-  /** The finger leaves the glass and comes back for the next swipe. */
-  export function lift() {
-    if (ghost) ghost.lift = 0;
-  }
-
-  export function release() {
-    ghost = null;
-    settleSoon();
-  }
-
-  export async function reset() {
-    ghost = null;
-    fromList = false;
-    atPick = false;
-    forget();
-    say('');
-    open = true;
-    await tick();
-    start();
   }
 </script>
 
@@ -412,20 +332,6 @@
       {/each}
     </div>
   </div>
-
-  {#if ghost}
-    <span class="ghost" class:is-finger={touch} style={`left:${ghost.x}px;top:${ghost.y}px;--lift:${-ghost.lift}px`} aria-hidden="true">
-      {#if !touch}
-        <svg class="arrow" viewBox="0 0 24 24"><path d="M4 2v16.6l4.3-4 2.9 6.4 3-1.3-2.9-6.3h6.1z" /></svg>
-        <svg class="mouse" viewBox="0 0 16 24">
-          <rect x="1.5" y="1.5" width="13" height="21" rx="6.5" />
-          {#key ghost.turns}
-            <path class:is-turning={ghost.turns > 0} d="M8 6v4" />
-          {/key}
-        </svg>
-      {/if}
-    </span>
-  {/if}
 </div>
 <p class="vh" role="status">{said}</p>
 
@@ -640,65 +546,6 @@
     color: var(--ui-muted);
     font-size: var(--fs-small);
     line-height: 1.5;
-  }
-
-  /* ---------- The tray's pointer ---------- */
-  .ghost {
-    position: absolute;
-    z-index: 2;
-    pointer-events: none;
-  }
-
-  .ghost svg {
-    position: absolute;
-    filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.28));
-  }
-
-  .arrow {
-    left: -4px;
-    top: -2px;
-    width: 24px;
-    height: 24px;
-    fill: #111922;
-    stroke: #ffffff;
-    stroke-width: 1.8;
-    stroke-linejoin: round;
-  }
-
-  .mouse {
-    left: 22px;
-    top: 6px;
-    width: 18px;
-    height: 27px;
-    fill: #ffffff;
-    stroke: #111922;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-  }
-
-  .mouse .is-turning {
-    animation: cs-turn 360ms var(--ease-settle);
-  }
-
-  @keyframes cs-turn {
-    0% {
-      transform: translateY(-2px);
-    }
-
-    45% {
-      transform: translateY(5px);
-    }
-  }
-
-  .ghost.is-finger {
-    width: 40px;
-    height: 40px;
-    margin: -20px 0 0 -20px;
-    border-radius: 50%;
-    background: rgba(17, 25, 34, 0.32);
-    box-shadow: 0 0 0 2px #ffffff;
-    transform: translateY(var(--lift));
-    transition: transform 420ms var(--ease-settle);
   }
 
   /* Room for the longest value from the start, so nothing beside it shifts as it changes. */

@@ -1,6 +1,8 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
+  import { play } from './demo';
   import Gallery from './Gallery.svelte';
 
   let run = $state(0);
@@ -28,7 +30,7 @@
     </PairCard>
   </div>
 
-  <div class="pm-tray pm-panel" role="group" aria-label="Both phones">
+  <Tray {play} pointer="touch" label="Both phones">
     <p class="pm-tray-label">Your browser’s Back still leaves this page. Use the phone’s.</p>
     <button type="button" class="pm-chip" onclick={reset}>
       <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -37,5 +39,5 @@
       Reset both
     </button>
     <p class="vh" role="status">{trayNote}</p>
-  </div>
+  </Tray>
 </div>

@@ -1,6 +1,8 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
+  import { play } from './demo';
   import ShopRow from './ShopRow.svelte';
 
   let showCount = $state(true);
@@ -29,8 +31,7 @@
     </PairCard>
   </div>
 
-  <div class="pm-tray pm-panel" role="group" aria-label="Both rows">
-    <p class="pm-tray-label se-keys">Try it with a wheel, a drag or the arrow keys.</p>
+  <Tray {play} label="Both rows">
     <button type="button" class="pm-chip" onclick={reset}>
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.6v2.8h-2.8" />
@@ -38,13 +39,5 @@
       Reset both
     </button>
     <p class="vh" role="status">{trayNote}</p>
-  </div>
+  </Tray>
 </div>
-
-<style>
-  @media (hover: none) {
-    .se-keys {
-      display: none;
-    }
-  }
-</style>
