@@ -10,6 +10,8 @@
 const IDLE_MS = 900;
 const MIN_THUMB = 28;
 const TRACK_INSET = 6;
+/** An edge fades in over this many pixels of scrolling, so it is never behind what it covers. */
+const FADE_PX = 24;
 const STORE_KEY = 'dg-scroll';
 
 type Axis = 'x' | 'y';
@@ -52,6 +54,7 @@ export function scrollFrame(read: () => void, write: () => void) {
 }
 
 let cleanup: (() => void) | null = null;
+let tracked: Tracked[] = [];
 let lastNavigation: string | null = null;
 let listening = false;
 /** The deck sets the height of its mat only after the scroll controls have mounted. */
@@ -146,8 +149,9 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
     const { pos, view, full, scrollable, top, right, under } = seen;
     max = full - view;
 
-    const start = scrollable && pos > 1 ? '1' : '0';
-    const end = scrollable && pos < max - 1 ? '1' : '0';
+    const fade = (beyond: number) => (scrollable ? Math.min(1, Math.max(0, beyond / FADE_PX)).toFixed(2) : '0');
+    const start = fade(pos);
+    const end = fade(max - pos);
     if (start !== shownStart) {
       startEl?.style.setProperty(startVar, start);
       shownStart = start;
@@ -262,6 +266,12 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
   };
 }
 
+/** Measures every edge and rail now. The deck calls it once its cards are placed, before they are first seen. */
+export function measureScroll(): void {
+  for (const item of tracked) item.read();
+  for (const item of tracked) item.write();
+}
+
 export function mountScroll(): void {
   unmountScroll();
 
@@ -274,7 +284,6 @@ export function mountScroll(): void {
 
   const controller = new AbortController();
   const { signal } = controller;
-  const tracked: Tracked[] = [];
 
   const mat = document.querySelector<HTMLElement>('.pm-mat');
   const main = document.querySelector<HTMLElement>('.pm-scroll');
@@ -302,8 +311,7 @@ export function mountScroll(): void {
     const host = el === main ? mat : el.parentElement;
     tracked.push(track(el, axis, host, signal));
   });
-  for (const item of tracked) item.read();
-  for (const item of tracked) item.write();
+  if (!main?.querySelector('[data-pm-field]')) measureScroll();
 
   if (main) {
     // Remember where each history entry was scrolled to.
@@ -316,17 +324,16 @@ export function mountScroll(): void {
       saveTimer = 0;
       writeStore(store);
     };
-    main.addEventListener(
-      'scroll',
-      () => {
-        // On the way back the address changes first, while this page may still be gliding.
-        if (!framed() || location.pathname !== path) return;
-        store[entryKey()] = Math.round(main.scrollTop);
-        window.clearTimeout(saveTimer);
-        saveTimer = window.setTimeout(save, 160);
-      },
-      { passive: true, signal },
-    );
+    const note = () => {
+      // On the way back the address changes first, while this page may still be gliding.
+      if (location.pathname !== path) return;
+      store[entryKey()] = Math.round(framed() ? main.scrollTop : window.scrollY);
+      window.clearTimeout(saveTimer);
+      saveTimer = window.setTimeout(save, 160);
+    };
+    main.addEventListener('scroll', note, { passive: true, signal });
+    // Astro restores the place of a page that scrolls itself, but does so before the deck has a height.
+    if (deck) window.addEventListener('scroll', note, { passive: true, signal });
     window.addEventListener('pagehide', save, { signal });
     signal.addEventListener('abort', () => {
       if (saveTimer) save();
@@ -336,10 +343,8 @@ export function mountScroll(): void {
     const returning = lastNavigation === 'traverse' || (lastNavigation === null && loadType !== 'navigate');
     const saved = store[entryKey()];
     if (returning) {
-      if (framed() && saved) {
-        if (deck) savedDeckTop = saved;
-        else main.scrollTop = saved;
-      }
+      if (deck) savedDeckTop = saved ?? 0;
+      else if (framed() && saved) main.scrollTop = saved;
     } else {
       delete store[entryKey()];
       if (framed() && location.hash.length > 1) {
@@ -414,6 +419,7 @@ export function mountScroll(): void {
     controller.abort();
     barObserver?.disconnect();
     for (const item of tracked) item.destroy();
+    tracked = [];
   };
 }
 

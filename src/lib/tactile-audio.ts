@@ -575,11 +575,10 @@ export function initTactileAudio(): void {
   };
 
   // --- Back to deck restores scroll and focus on the home page ------
-  let cameFromDeck = false;
+  let openedFromDeck = false;
   let pendingReturnSlug: string | null = null;
-  let lastPathname = window.location.pathname;
-  document.addEventListener('astro:before-preparation', () => {
-    lastPathname = window.location.pathname;
+  document.addEventListener('astro:before-preparation', ({ from, navigationType }) => {
+    openedFromDeck = navigationType === 'push' && from.pathname === '/';
   });
 
   document.addEventListener('click', (e) => {
@@ -587,9 +586,8 @@ export function initTactileAudio(): void {
       e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('[data-back-to-deck]') : null;
     if (!back) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    if (cameFromDeck && window.history.length > 1) {
+    if ((window.history.state as { afterDeck?: boolean } | null)?.afterDeck) {
       e.preventDefault();
-      cameFromDeck = false;
       pendingReturnSlug = back.dataset.backToDeck ?? null;
       window.history.back();
     }
@@ -646,29 +644,24 @@ export function initTactileAudio(): void {
   };
 
   const onPageLoad = () => {
-    if (window.location.pathname.startsWith('/details/') && lastPathname === '/') {
-      cameFromDeck = true;
-    } else if (window.location.pathname === '/') {
-      cameFromDeck = false;
-      if (pendingReturnSlug) {
-        const slug = pendingReturnSlug;
-        pendingReturnSlug = null;
-        // A card has one link for the desktop deck and one for the phone's, and only one is displayed.
-        // The phone's deck is not drawn while a card is in the air, and cannot take focus till then.
-        const focusCard = () => {
-          if (document.activeElement !== document.body) return;
-          const links = document.querySelectorAll<HTMLElement>(`[data-deck-slug="${slug}"], #card-${slug} .pm-mobile-link`);
-          Array.from(links)
-            .find((link) => link.getClientRects().length > 0)
-            ?.focus({ preventScroll: true });
-        };
-        requestAnimationFrame(focusCard);
-        void whenLanded().then(focusCard);
-      }
-    } else {
-      cameFromDeck = false;
+    // Kept with the card's place in the history, so it still holds after a reload or Forward.
+    if (openedFromDeck) window.history.replaceState({ ...window.history.state, afterDeck: true }, '');
+    openedFromDeck = false;
+    if (window.location.pathname === '/' && pendingReturnSlug) {
+      const slug = pendingReturnSlug;
+      // A card has one link for the desktop deck and one for the phone's, and only one is displayed.
+      // The phone's deck is not drawn while a card is in the air, and cannot take focus till then.
+      const focusCard = () => {
+        if (document.activeElement !== document.body) return;
+        const links = document.querySelectorAll<HTMLElement>(`[data-deck-slug="${slug}"], #card-${slug} .pm-mobile-link`);
+        Array.from(links)
+          .find((link) => link.getClientRects().length > 0)
+          ?.focus({ preventScroll: true });
+      };
+      requestAnimationFrame(focusCard);
+      void whenLanded().then(focusCard);
     }
-    lastPathname = window.location.pathname;
+    pendingReturnSlug = null;
     heldKey = null;
     touchKey = null;
     syncSoundButtons();

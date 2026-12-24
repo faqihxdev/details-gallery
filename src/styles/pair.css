@@ -639,9 +639,6 @@
     #000 calc(100% - var(--fade-size)),
     rgb(0 0 0 / calc(1 - var(--fade-bottom))) 100%
   );
-  transition:
-    --fade-top 180ms ease,
-    --fade-bottom 180ms ease;
 }
 
 .pm-notes-head {

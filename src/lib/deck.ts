@@ -8,7 +8,7 @@
 
 import { bookmarks, onBookmarksElsewhere, setBookmark } from './bookmarks';
 import { isLanding, takeOff, whenLanded } from './flight';
-import { savedDeckTop, scrollFrame } from './scroll';
+import { measureScroll, savedDeckTop, scrollFrame } from './scroll';
 import { onTilt, tilt } from './tilt';
 import { panAt, playTactile } from './tactile-audio';
 
@@ -1718,7 +1718,7 @@ export function mountDeck(): void {
       else url.searchParams.delete(key);
     };
     note('cat', filter === 'All' ? '' : filter);
-    note('q', tokens.length ? searchInput!.value.trim() : '');
+    note('q', searchInput?.value.trim() ?? '');
     if (url.search !== window.location.search) history.replaceState(history.state, '', url);
   }
 
@@ -1919,6 +1919,8 @@ export function mountDeck(): void {
       if (!searchInput.value.trim()) searchNow();
       else searchTimer = window.setTimeout(searchNow, SEARCH_WAIT_MS);
     });
+    // A card can be opened before typing has paused.
+    on(document, 'astro:before-preparation', noteView);
     on(searchInput, 'keydown', (e) => {
       const ke = e as KeyboardEvent;
       if (searchTimer && (ke.key === 'ArrowDown' || ke.key === 'ArrowUp' || ke.key === 'Enter')) searchNow();
@@ -2094,6 +2096,7 @@ export function mountDeck(): void {
     searchInput.value = reqQuery;
     tokens = normalise(reqQuery).split(' ').filter(Boolean);
   }
+  noteView();
   readMarks();
   recompute();
   announce();
@@ -2109,12 +2112,13 @@ export function mountDeck(): void {
     const pill = chosen.getBoundingClientRect();
     row.scrollLeft += pill.left + pill.width / 2 - at.left - at.width / 2;
   }
-  if (scroller && savedDeckTop) {
-    scroller.scrollTop = savedDeckTop;
-    scrolledY = scroller.scrollTop;
+  if (savedDeckTop && !isMobile()) {
+    (framed() ? scroller! : window).scrollTo({ top: savedDeckTop, behavior: 'instant' });
+    scrolledY = framed() ? scroller!.scrollTop : window.scrollY;
     // The returning card needs its final position in the transition's first frame.
     for (const b of bodies) render(b, true);
   }
+  measureScroll();
   const quietBoot =
     reduce || savedDeckTop || params.has('mode') || params.has('hover') || params.has('cat') || tokens.length > 0 || isMobile();
   if (quietBoot) {
