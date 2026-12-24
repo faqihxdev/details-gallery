@@ -245,7 +245,7 @@ export class Hand {
   async release(): Promise<void> {
     const down = this.#pressed;
     if (!down) return;
-    const up = document.elementFromPoint(this.#x, this.#y);
+    let up = document.elementFromPoint(this.#x, this.#y);
     this.#draw.down = false;
     this.#mark('active', null);
     this.#send('pointerup', this.#held ?? up ?? down, { buttons: 0 });
@@ -253,7 +253,12 @@ export class Hand {
     this.#setCapture(null);
     if (this.touch) {
       this.#leave();
-      if (up && down.contains(up)) this.#mouseDown(up);
+      if (up && down.contains(up)) {
+        this.#mouseDown(up);
+        // A page that changes as a field loses focus has changed by the time a tap's click finds its target.
+        await this.#frame();
+        up = document.elementFromPoint(this.#x, this.#y);
+      }
     }
     if (up) this.#mouse('mouseup', up);
     const both = chain(down).find((el) => el.contains(up));
@@ -279,9 +284,9 @@ export class Hand {
     await this.release();
   }
 
-  /** Clicks a text field and puts the caret, or a selection, where it is asked to. The end is the default. */
-  async caret(target: Target, start?: number, end = start): Promise<void> {
-    await this.click(target);
+  /** Clicks a text field, `at` a spot inside it, and puts the caret, or a selection, where it is asked to. The end is the default. */
+  async caret(target: Target, start?: number, end = start, at?: [number, number]): Promise<void> {
+    await this.click(target, { at });
     const field = this.find(target);
     if (start === undefined || end === undefined) return;
     if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.setSelectionRange(start, end);
@@ -298,6 +303,21 @@ export class Hand {
       this.#keyEvent('keyup', el, char);
       await this.wait(pace);
     }
+  }
+
+  /** Pastes into whatever has focus, as if the text had been copied somewhere else. */
+  async paste(text: string): Promise<void> {
+    this.#draw.shown = true;
+    this.#draw.key = 'Paste';
+    await this.wait(still() ? 0 : 400);
+    const el = this.#focused();
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', text);
+    const free = el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, composed: true, clipboardData }));
+    if (free) this.#edit(el, 'insertFromPaste', text);
+    await this.wait(260);
+    this.#draw.key = '';
+    await this.wait(140);
   }
 
   /** Presses a named key, such as Tab or Escape, and shows its cap by the pointer. */
@@ -530,8 +550,9 @@ export class Hand {
       // A number or email field does not say where its caret is, so it is taken to be at the end.
       el.value = data ? value + data : value.slice(0, -1);
     } else {
-      if (data && maxLength >= 0 && value.length - (end - start) >= maxLength) return;
-      el.setRangeText(data, data || start < end ? start : Math.max(0, start - 1), end, 'end');
+      const fits = maxLength < 0 ? data : data.slice(0, Math.max(0, maxLength - value.length + end - start));
+      if (data && !fits) return;
+      el.setRangeText(fits, data || start < end ? start : Math.max(0, start - 1), end, 'end');
     }
     send('input');
   }
