@@ -138,8 +138,11 @@ const matStyle = cardTheme
       initFlight();
       initWarm();
 
+      // On a direct visit Astro waits for window load. The module already has the whole body.
+      let mounted: HTMLElement | undefined;
       const boot = () => {
-        initTextures();
+        if (mounted === document.body) return;
+        mounted = document.body;
         mountScroll();
         mountDeck();
         mountPair();
@@ -164,6 +167,7 @@ const matStyle = cardTheme
         unmountScroll();
       });
       document.addEventListener('astro:page-load', boot);
+      boot();
     </script>
   </body>
 </html>
