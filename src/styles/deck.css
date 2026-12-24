@@ -461,13 +461,18 @@ html[data-filtering] .pm-field:not([data-watched]) {
   /* Only the cards on the first screen, or on the one come back to, are dealt (deck.ts). */
   .pm-cards [data-deal] .pm-float {
     animation: pm-phone-deal var(--t-deal) var(--ease-settle) both;
-    animation-delay: calc(70ms + var(--i, 0) * 45ms);
+    animation-delay: calc(70ms - var(--dealt-ahead, 0ms) + var(--i, 0) * 45ms);
   }
 
   /* A shadow arrives with its card, not before it. */
   .pm-cards [data-deal] .pm-shadow {
     animation: pm-phone-shadow var(--t-deal) ease both;
-    animation-delay: calc(170ms + var(--i, 0) * 45ms);
+    animation-delay: calc(170ms - var(--dealt-ahead, 0ms) + var(--i, 0) * 45ms);
+  }
+
+  /* A reader coming back has waited for the flight, so the deck is most of the way dealt when it lands. */
+  html[data-flight] .pm-cards {
+    --dealt-ahead: 400ms;
   }
 
   /* A pair flying back has the mat to itself, and the deck is dealt once it is down.
