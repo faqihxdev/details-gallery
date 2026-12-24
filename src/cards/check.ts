@@ -8,10 +8,6 @@ const MINI_CSS = import.meta.glob<string>('./*/mini.css', { query: '?raw', impor
 /** What Chrome animates without the main thread. Anything else in a loop repaints the deck on every frame. */
 const SMOOTH = ['transform', 'translate', 'rotate', 'scale', 'opacity', 'filter'];
 
-/** Miniatures that still animate something else. Convert one and take it off. Never add one. */
-const REPAINTING = [
-];
-
 /** The properties a miniature's keyframes animate, apart from the smooth ones. */
 function repaints(css: string): string[] {
   const loops = css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/@keyframes[^{]*\{((?:[^{}]*\{[^{}]*\})*)/g);
@@ -47,10 +43,9 @@ export function checkDeck(): void {
       problems.push(`src/cards/${slug}/mini.css does not style .pm-mini.${miniClass(slug)}, the class of its miniature.`);
     }
     const repainted = repaints(css ?? '');
-    if (repainted.length && !REPAINTING.includes(slug)) {
+    if (repainted.length) {
       problems.push(`src/cards/${slug}/mini.css animates ${repainted.join(', ')}. Animate only ${SMOOTH.join(', ')}: see Miniatures on /design-language.`);
     }
-    if (!repainted.length && REPAINTING.includes(slug)) problems.push(`"${slug}" no longer repaints. Take it off REPAINTING in src/cards/check.ts.`);
     if (!PAGES.includes(slug)) problems.push(`"${slug}" has no page at src/pages/details/${slug}.astro.`);
   }
   for (const page of PAGES) {
