@@ -77,6 +77,10 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
   let max = 0;
   let travel = 0;
   let length = 0;
+  let slide: Animation | undefined;
+  let railHeight = 0;
+  let railTop = -1;
+  let railRight = -1;
   let dragFrom: { y: number; pos: number } | null = null;
   let seen = { pos: 0, view: 0, full: 0, scrollable: false, top: 0, right: 0, under: 0 };
 
@@ -135,12 +139,26 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
     if (rail.hidden) rail.hidden = false;
 
     const trackLen = view - under - TRACK_INSET * 2;
-    length = Math.max(MIN_THUMB, (trackLen * view) / full);
-    travel = trackLen - length;
-    rail.style.height = `${trackLen.toFixed(1)}px`;
-    rail.style.transform = `translate3d(${(-right).toFixed(1)}px, ${(top + TRACK_INSET).toFixed(1)}px, 0)`;
-    thumb.style.height = `${length.toFixed(1)}px`;
-    thumb.style.transform = `translate3d(0, ${((travel * pos) / max).toFixed(1)}px, 0)`;
+    if (railHeight !== trackLen) {
+      railHeight = trackLen;
+      rail.style.height = `${trackLen.toFixed(1)}px`;
+    }
+    if (railTop !== top || railRight !== right) {
+      railTop = top;
+      railRight = right;
+      rail.style.transform = `translate3d(${(-right).toFixed(1)}px, ${(top + TRACK_INSET).toFixed(1)}px, 0)`;
+    }
+    const size = Math.max(MIN_THUMB, (trackLen * view) / full);
+    if (!slide || length !== size || travel !== trackLen - size) {
+      length = size;
+      travel = trackLen - length;
+      thumb.style.height = `${length.toFixed(1)}px`;
+      // Seeking a paused animation lets Chrome keep its layer list as the thumb moves.
+      slide?.cancel();
+      slide = thumb.animate({ transform: ['translateY(0)', `translateY(${travel}px)`] }, { duration: 1000, fill: 'both' });
+      slide.pause();
+    }
+    slide.currentTime = (1000 * pos) / max;
 
     if (lastPos !== -1 && pos !== lastPos) {
       rail.classList.add('is-on');
@@ -215,6 +233,7 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
       observer.disconnect();
       if (frame) cancelAnimationFrame(frame);
       window.clearTimeout(idle);
+      slide?.cancel();
       rail?.remove();
       startEl?.style.removeProperty(startVar);
       endEl?.style.removeProperty(endVar);
