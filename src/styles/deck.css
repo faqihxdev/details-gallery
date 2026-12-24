@@ -331,6 +331,10 @@ html[data-filtering] .pm-field:not([data-watched]) {
   transition-duration: 0.18s;
 }
 
+.pm-slot.is-dim-at-once .pm-card::after {
+  transition: none;
+}
+
 .pm-slot.is-dim .pm-mini *,
 .pm-slot.is-dim .pm-mini *::before,
 .pm-slot.is-dim .pm-mini *::after {

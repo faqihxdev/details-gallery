@@ -407,7 +407,11 @@ export function mountDeck(): void {
     if (b.drawn === drawn) return;
     b.drawn = drawn;
     b.el.dataset.drawn = drawn;
-    if (spot) b.el.classList.toggle('is-dim', drawn === 'near' && b !== spot.body);
+    if (!spot) return;
+    const dim = drawn === 'near' && b !== spot.body;
+    b.el.classList.toggle('is-dim', dim);
+    // It scrolls into sight already dark, where a fade would show.
+    b.el.classList.toggle('is-dim-at-once', dim);
   }
 
   /** Whether a card at this height is out of sight, now or after the mat has scrolled `by` more. */
@@ -1147,6 +1151,7 @@ export function mountDeck(): void {
     if (spot === c) return;
     spot = c;
     for (const b of bodies) {
+      b.el.classList.remove('is-dim-at-once');
       if (b.drawn === 'near') b.el.classList.toggle('is-dim', c !== null && b !== c.body);
     }
   }
