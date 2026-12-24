@@ -10,9 +10,9 @@
   gap: 0.24em;
   padding: 0 0.85em;
 }
-.pm-mini.mini-enter-key-hints .f1 { top: 1.5em; animation: pm-enter-key-hints-ring1 var(--dur) linear infinite; }
-.pm-mini.mini-enter-key-hints .f2 { top: 4.4em; animation: pm-enter-key-hints-ring2 var(--dur) linear infinite; }
-.pm-mini.mini-enter-key-hints .f3 { top: 7.3em; border-radius: 1.2em; animation: pm-enter-key-hints-ring3 var(--dur) linear infinite; }
+.pm-mini.mini-enter-key-hints .f1 { top: 1.5em; }
+.pm-mini.mini-enter-key-hints .f2 { top: 4.4em; }
+.pm-mini.mini-enter-key-hints .f3 { top: 7.3em; border-radius: 1.2em; }
 .pm-mini.mini-enter-key-hints .fld i,
 .pm-mini.mini-enter-key-hints .lens { position: static; flex: none; }
 .pm-mini.mini-enter-key-hints svg {
@@ -36,16 +36,23 @@
   border-radius: 0.22em;
   background: var(--mini-ink);
 }
-.pm-mini.mini-enter-key-hints .f3 .c { animation: pm-enter-key-hints-sent var(--dur) ease-in infinite; }
+.pm-mini.mini-enter-key-hints .msg { animation: pm-enter-key-hints-sent var(--dur) ease-in infinite; }
+/* The ring of the field in use, with its caret. The message box loses its caret first. */
+.pm-mini.mini-enter-key-hints .ring { left: 1.9em; width: 14em; height: 2.35em; border-radius: 0.7em; box-shadow: 0 0 0 0.16em var(--card-c); animation: var(--dur) linear infinite; }
+.pm-mini.mini-enter-key-hints .n1 { top: 1.5em; animation-name: pm-enter-key-hints-ring1; }
+.pm-mini.mini-enter-key-hints .n2 { top: 4.4em; animation-name: pm-enter-key-hints-ring2; }
+.pm-mini.mini-enter-key-hints .n3 { top: 7.3em; border-radius: 1.2em; animation-name: pm-enter-key-hints-ring3; }
 .pm-mini.mini-enter-key-hints .caret {
+  left: 7.35em;
+  top: 7.845em;
   width: 0.14em;
   height: 1.26em;
   border-radius: 999px;
   background: var(--card-c);
 }
-.pm-mini.mini-enter-key-hints .f1 .caret { animation: pm-enter-key-hints-on1 var(--dur) linear infinite; }
-.pm-mini.mini-enter-key-hints .f2 .caret { animation: pm-enter-key-hints-on2 var(--dur) linear infinite; }
-.pm-mini.mini-enter-key-hints .f3 .caret { animation: pm-enter-key-hints-on3 var(--dur) linear infinite; }
+.pm-mini.mini-enter-key-hints .n1 .caret { left: 6.22em; top: 0.545em; }
+.pm-mini.mini-enter-key-hints .n2 .caret { left: 6.85em; top: 0.545em; }
+.pm-mini.mini-enter-key-hints > .caret { animation: pm-enter-key-hints-on3 var(--dur) linear infinite; }
 .pm-mini.mini-enter-key-hints .kb {
   left: 1.9em;
   top: 10.7em;
@@ -71,52 +78,48 @@
 .pm-mini.mini-enter-key-hints .nb { left: 0.5em; width: 2.2em; }
 .pm-mini.mini-enter-key-hints .sp { left: 2.9em; width: 5.4em; }
 .pm-mini.mini-enter-key-hints .enter {
-  left: 8.5em;
+  left: 10.4em;
+  top: 14.9em;
   width: 5em;
   background: var(--card-c);
   color: #fff;
   animation: pm-enter-key-hints-press var(--dur) ease-out infinite;
 }
-.pm-mini.mini-enter-key-hints .enter svg {
-  position: absolute;
-  left: 1.3em;
-  top: 0.45em;
-  width: 2.4em;
-  height: 2.4em;
-  opacity: 0;
-}
-.pm-mini.mini-enter-key-hints .s1 { animation: pm-enter-key-hints-s1 var(--dur) ease-out infinite; }
-.pm-mini.mini-enter-key-hints .s2 { animation: pm-enter-key-hints-s2 var(--dur) ease-out infinite; }
-.pm-mini.mini-enter-key-hints .s3 { animation: pm-enter-key-hints-s3 var(--dur) ease-out infinite; }
+.pm-mini.mini-enter-key-hints .icon { left: 1.3em; top: 0.45em; width: 2.4em; height: 2.4em; overflow: hidden; animation: pm-enter-key-hints-icon var(--dur) ease-out infinite; }
+.pm-mini.mini-enter-key-hints .icon u { left: 0; top: 0; animation: pm-enter-key-hints-turn var(--dur) step-end infinite; }
+.pm-mini.mini-enter-key-hints .icon svg { position: absolute; left: 0; top: 0; width: 2.4em; height: 2.4em; }
+.pm-mini.mini-enter-key-hints .icon svg:nth-child(2) { left: 3em; }
+.pm-mini.mini-enter-key-hints .icon svg:nth-child(3) { left: 6em; }
 
 @keyframes pm-enter-key-hints-ring1 {
-  0%, 32.9% { box-shadow: 0 0 0 0.16em var(--card-c), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
-  33.3%, 99.6% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
-  100% { box-shadow: 0 0 0 0.16em var(--card-c), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+  0%, 32.9% { opacity: 1; }
+  33.3%, 99.6% { opacity: 0; }
+  100% { opacity: 1; }
 }
 @keyframes pm-enter-key-hints-ring2 {
-  0%, 32.9% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
-  33.3%, 66.2% { box-shadow: 0 0 0 0.16em var(--card-c), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
-  66.6%, 100% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+  0%, 32.9% { opacity: 0; }
+  33.3%, 66.2% { opacity: 1; }
+  66.6%, 100% { opacity: 0; }
 }
 @keyframes pm-enter-key-hints-ring3 {
-  0%, 66.2% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
-  66.6%, 99.6% { box-shadow: 0 0 0 0.16em var(--card-c), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
-  100% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
-}
-@keyframes pm-enter-key-hints-on1 {
-  0%, 33% { opacity: 1; }
-  33.1%, 100% { opacity: 0; }
-}
-@keyframes pm-enter-key-hints-on2 {
-  0%, 33.2% { opacity: 0; }
-  33.3%, 66.4% { opacity: 1; }
-  66.5%, 100% { opacity: 0; }
+  0%, 66.2% { opacity: 0; }
+  66.6%, 99.6% { opacity: 1; }
+  100% { opacity: 0; }
 }
 @keyframes pm-enter-key-hints-on3 {
   0%, 66.5% { opacity: 0; }
   66.6%, 90% { opacity: 1; }
   90.1%, 100% { opacity: 0; }
+}
+@keyframes pm-enter-key-hints-turn {
+  0% { transform: none; }
+  33.2% { transform: translateX(-3em); }
+  66.5% { transform: translateX(-6em); }
+}
+@keyframes pm-enter-key-hints-icon {
+  0%, 33.2%, 33.3%, 66.5%, 66.6% { transform: scale(0.6); }
+  2.5%, 35.8%, 69.1% { transform: scale(1.14); }
+  4.5%, 33.1%, 37.8%, 66.4%, 71.1%, 100% { transform: none; }
 }
 /* The message leaves the box when the paper plane is pressed. */
 @keyframes pm-enter-key-hints-sent {
@@ -132,24 +135,4 @@
   60%, 87.5% { transform: none; }
   90% { transform: scale(0.9); }
   93.5%, 100% { transform: none; }
-}
-@keyframes pm-enter-key-hints-s1 {
-  0% { opacity: 1; transform: scale(0.6); }
-  2.5% { opacity: 1; transform: scale(1.14); }
-  4.5%, 33% { opacity: 1; transform: none; }
-  33.3%, 100% { opacity: 0; transform: none; }
-}
-@keyframes pm-enter-key-hints-s2 {
-  0%, 33% { opacity: 0; transform: scale(0.6); }
-  33.3% { opacity: 1; transform: scale(0.6); }
-  35.8% { opacity: 1; transform: scale(1.14); }
-  37.8%, 66.3% { opacity: 1; transform: none; }
-  66.6%, 100% { opacity: 0; transform: none; }
-}
-@keyframes pm-enter-key-hints-s3 {
-  0%, 66.3% { opacity: 0; transform: scale(0.6); }
-  66.6% { opacity: 1; transform: scale(0.6); }
-  69.1% { opacity: 1; transform: scale(1.14); }
-  71.1%, 99.7% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: none; }
 }

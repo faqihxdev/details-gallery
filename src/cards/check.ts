@@ -26,8 +26,6 @@ const REPAINTING = [
   'edit-in-place',
   'one-time-codes',
   'still-carousels',
-  'roving-focus',
-  'enter-key-hints',
   'concentric-corners',
 ];
 

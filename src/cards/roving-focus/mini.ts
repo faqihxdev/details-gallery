@@ -8,5 +8,9 @@ const TOOLS = [
   'M9.8 2.4 13 5.6 7.4 11.2H4.2V8ZM2.8 13.8h10.4',
 ];
 
+const tools = TOOLS.map(icon).join('');
+const TAB = '<svg viewBox="0 0 24 24"><path d="M3.5 12h12M11 7l5 5-5 5M20.5 6v12"/></svg><i></i>';
+const ARROW = '<svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg>';
+
 export const mini =
-  `<div class="sur ed"><i class="ln ti"></i><i class="bar">${TOOLS.map(icon).join('')}</i><i class="ln l1"></i><i class="ln l2"></i><i class="ln l3"></i><u class="rg"></u></div><b class="sur k k1"><svg viewBox="0 0 24 24"><path d="M3.5 12h12M11 7l5 5-5 5M20.5 6v12"/></svg><i></i></b><b class="sur k k2"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></b>`;
+  `<div class="sur ed"><i class="ln ti"></i><i class="ln l1"></i><i class="ln l2"></i><i class="ln l3"></i><i class="bar">${tools}</i><i class="bar on">${tools}</i><u class="rg a"></u><u class="rg b"></u><u class="rg c"></u></div><b class="sur k k1">${TAB}</b><b class="sur k k2">${ARROW}</b><u class="lit"><u><b class="k k1">${TAB}</b><b class="k k2">${ARROW}</b></u></u>`;
