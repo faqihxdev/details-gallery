@@ -1,11 +1,16 @@
 /* The deck: every card laid on the mat, as a Spread or a fanned Hand. */
 
 .pm-field {
+  display: block;
   position: relative;
   flex: 1 0 auto;
   z-index: 1;
   width: 100%;
   --cw: 212px;
+}
+
+html[data-filtering] .pm-field:not([data-watched]) {
+  visibility: hidden;
 }
 
 .pm-zones,
@@ -414,10 +419,6 @@
 
 /* ---------- Static two-column grid under 620 px, and without JavaScript ---------- */
 @media (max-width: 619px), (scripting: none) {
-  .pm-seg {
-    display: none;
-  }
-
   .pm-field {
     height: auto !important;
     padding: 6px 16px 30px;
@@ -564,14 +565,6 @@
   .pm-field:not(.is-live) .pm-cards {
     visibility: hidden;
     content-visibility: hidden;
-  }
-}
-
-/* Without scripting the deck is a plain grid of links, and controls that need a script are left out. */
-@media (scripting: none) {
-  .pm-filters,
-  .pm-sound {
-    display: none;
   }
 }
 

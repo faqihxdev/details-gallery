@@ -779,7 +779,8 @@ body :where(:not(.pm-art *))::selection {
 .pm-pill-n,
 .pm-pill-marks span {
   display: inline-block;
-  min-width: 1ch;
+  /* Firefox paints the bar before it fetches IBM Plex Mono. Reserve each digit's advance. */
+  min-width: calc(var(--digits, 1) * 0.6em);
   font-family: var(--font-mono);
   font-weight: 500;
   font-size: var(--fs-micro);
@@ -1828,7 +1829,20 @@ html[data-flight="deal"]::view-transition-old(card) {
   }
 }
 
+/* WebKit can paint past the stylesheet link at the start of the deck. */
+:where(.pm-field) {
+  display: none;
+}
+
+@media (max-width: 619px), (scripting: none) {
+  .pm-bar-deck .pm-seg {
+    display: none;
+  }
+}
+
 @media (scripting: none) {
+  .pm-bar-deck .pm-filters,
+  .pm-bar-deck .pm-sound,
   .pm-search-dock {
     display: none;
   }

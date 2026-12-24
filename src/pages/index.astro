@@ -131,7 +131,7 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
                 aria-pressed={idx === 0 ? 'true' : 'false'}
                 aria-label={`${category}, ${dealt(category)} ${dealt(category) === 1 ? 'card' : 'cards'}`}
               >
-                {category}<span class="pm-pill-n">{dealt(category)}</span>
+                {category}<span class="pm-pill-n" style={`--digits:${String(dealt(category)).length}`}>{dealt(category)}</span>
               </button>
               {idx === 0 && (
                 <button
@@ -198,6 +198,25 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
 
       <SoundChip icon />
     </div>
+
+    {/* On a direct visit the bar can paint before the deck script reads the filters. */}
+    <script is:inline>
+      if (document.readyState === 'loading' && location.search) {
+        const params = new URLSearchParams(location.search);
+        const query = params.get('q');
+        const category = params.get('cat');
+        if (query) {
+          const search = document.querySelector('[data-pm-search]');
+          search.querySelector('input').value = query;
+          search.classList.add('has-value');
+        }
+        const pills = [...document.querySelectorAll('[data-cat]')];
+        if (pills.some((pill) => pill.dataset.cat === category)) {
+          for (const pill of pills) pill.setAttribute('aria-pressed', String(pill.dataset.cat === category));
+        }
+        if (query || category) document.documentElement.dataset.filtering = '';
+      }
+    </script>
   </header>
 
   <main id="main" tabindex="-1" class="pm-field" data-pm-field aria-label="Deck">
@@ -363,6 +382,7 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
   <script is:inline>
     addEventListener('load', () =>
       setTimeout(() => {
+        delete document.documentElement.dataset.filtering;
         if (document.querySelector('[data-pm-field]:not([data-watched])')) {
           document.querySelectorAll('.pm-slot').forEach((slot) => slot.removeAttribute('data-drawn'));
         }
