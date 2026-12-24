@@ -4,7 +4,7 @@
  *
  * - While the deck is idle: the stylesheet, the component runtime and the fonts that every
  *   card page shares
- * - When the pointer comes to rest on a link, or the link is pressed or focused: its page,
+ * - When the pointer comes to rest on a link, or the link is pressed, tapped or focused: its page,
  *   and for a card the page's own script
  *
  * Nothing is fetched when the visitor has asked to save data.
@@ -91,8 +91,14 @@ export function initWarm(): void {
   let aimed: string | null = null;
   let at = { x: 0, y: 0 };
   let resting = 0;
+  let tap: PointerEvent | null = null;
 
   const onMove = (e: PointerEvent) => {
+    if (e.pointerType === 'touch') {
+      // A sideways drag through a hand can end in pointerup instead of pointercancel.
+      if (tap && Math.hypot(e.clientX - tap.clientX, e.clientY - tap.clientY) > STILL_PX) tap = null;
+      return;
+    }
     const page = pageAt(e);
     if (page === aimed && Math.hypot(e.clientX - at.x, e.clientY - at.y) < STILL_PX) return;
     aimed = page;
@@ -101,6 +107,7 @@ export function initWarm(): void {
     if (page) resting = window.setTimeout(() => void warm(page), REST_MS);
   };
   const onScroll = () => {
+    tap = null;
     aimed = null;
     clearTimeout(resting);
   };
@@ -108,10 +115,23 @@ export function initWarm(): void {
     const page = pageAt(e);
     if (page) void warm(page);
   };
+  const onDown = (e: PointerEvent) => {
+    if (e.pointerType === 'touch') tap = e.isPrimary ? e : null;
+    else onChoice(e);
+  };
+  const onUp = (e: PointerEvent) => {
+    if (e.pointerId !== tap?.pointerId) return;
+    tap = null;
+    onChoice(e);
+  };
+  const cancelTap = () => { tap = null; };
   // Not pointerover: it also fires for cards that slide or scroll under a pointer nobody moved.
   document.addEventListener('pointermove', onMove, { passive: true });
   document.addEventListener('scroll', onScroll, { passive: true, capture: true });
-  document.addEventListener('pointerdown', onChoice, { passive: true });
+  document.addEventListener('pointerdown', onDown, { passive: true });
+  document.addEventListener('pointerup', onUp, { passive: true });
+  document.addEventListener('pointercancel', cancelTap, { passive: true });
+  document.addEventListener('contextmenu', cancelTap, { passive: true });
   document.addEventListener('focusin', onChoice, { passive: true });
 
   document.addEventListener('astro:page-load', warmShared);
