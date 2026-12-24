@@ -87,12 +87,7 @@
   background: #e9edf2;
 }
 /* A row of keys: one rounded key per 1.32 em, drawn by a mask. */
-.pm-mini.mini-literal-usernames .row {
-  height: 1.75em;
-  background: #fff;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 175' preserveAspectRatio='none'%3E%3Crect width='112' height='175' rx='28'/%3E%3C/svg%3E") 0 0 / 1.32em 100% repeat-x;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 175' preserveAspectRatio='none'%3E%3Crect width='112' height='175' rx='28'/%3E%3C/svg%3E") 0 0 / 1.32em 100% repeat-x;
-}
+.pm-mini.mini-literal-usernames .row { height: 1.75em; color: #fff; }
 .pm-mini.mini-literal-usernames .r1 { left: 0.5em; top: 0.6em; width: 13em; }
 .pm-mini.mini-literal-usernames .r2 { left: 1.16em; top: 2.65em; width: 11.68em; }
 .pm-mini.mini-literal-usernames .r3 { left: 2.48em; top: 4.7em; width: 9.04em; }

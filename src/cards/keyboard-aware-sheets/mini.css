@@ -90,12 +90,7 @@
   animation: pm-keyboard-aware-sheets-kb var(--dur) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
 }
 /* A row of keys: one rounded key per 0.84 em, drawn by a mask. */
-.pm-mini.mini-keyboard-aware-sheets .row {
-  height: 1.1em;
-  background: #fff;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 110' preserveAspectRatio='none'%3E%3Crect width='70' height='110' rx='18'/%3E%3C/svg%3E") 0 0 / 0.84em 100% repeat-x;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 110' preserveAspectRatio='none'%3E%3Crect width='70' height='110' rx='18'/%3E%3C/svg%3E") 0 0 / 0.84em 100% repeat-x;
-}
+.pm-mini.mini-keyboard-aware-sheets .row { height: 1.1em; color: #fff; }
 .pm-mini.mini-keyboard-aware-sheets .r1 { left: 0.27em; top: 0.9em; width: 8.4em; }
 .pm-mini.mini-keyboard-aware-sheets .r2 { left: 0.69em; top: 2.3em; width: 7.56em; }
 .pm-mini.mini-keyboard-aware-sheets .r3 { left: 1.53em; top: 3.7em; width: 5.88em; }

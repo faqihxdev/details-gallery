@@ -39,19 +39,7 @@
   background: var(--card-c);
   animation: pm-steady-caret-caret var(--dur) cubic-bezier(0.3, 0.9, 0.3, 1) infinite;
 }
-.pm-mini.mini-steady-caret .tag,
-.pm-mini.mini-steady-caret .k b {
-  -webkit-mask: var(--glyph) 0 0 / 100% 100% no-repeat;
-  mask: var(--glyph) 0 0 / 100% 100% no-repeat;
-}
-.pm-mini.mini-steady-caret .tag {
-  left: -0.3em;
-  top: 1.95em;
-  width: 0.73em;
-  height: 0.4em;
-  background: var(--card-c);
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 73 40'%3E%3Cpath d='M36.5 6 67 34H6Z' stroke='%23000' stroke-width='8' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
+.pm-mini.mini-steady-caret .tag { left: -0.3em; top: 1.95em; width: 0.73em; height: 0.4em; color: var(--card-c); stroke-width: 8; }
 .pm-mini.mini-steady-caret .k { top: 12em; width: 3.4em; height: 3em; border-radius: 0.6em; }
 .pm-mini.mini-steady-caret .k1 { left: 4.4em; animation: pm-steady-caret-k1 var(--dur) linear infinite; }
 .pm-mini.mini-steady-caret .k7 { left: 10em; animation: pm-steady-caret-k7 var(--dur) linear infinite; }
@@ -64,17 +52,8 @@
   animation: pm-steady-caret-k1-lit var(--dur) linear infinite;
 }
 .pm-mini.mini-steady-caret .k7::before { animation-name: pm-steady-caret-k7-lit; }
-.pm-mini.mini-steady-caret .k b { left: 1.05em; top: 0.95em; width: 1.3em; height: 1.1em; }
-.pm-mini.mini-steady-caret .k1 b {
-  background: var(--mini-ink);
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cpath d='M1.8 11 9.4 1.8H24.2V20.2H9.4Z' stroke='%23000' stroke-width='3.2' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
-.pm-mini.mini-steady-caret .k7 b {
-  left: 1.2em;
-  width: 1em;
-  background: var(--card-c);
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22' fill='none' stroke='%23000' stroke-width='4.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.4 2.4H17.6L8.4 19.6'/%3E%3C/svg%3E");
-}
+.pm-mini.mini-steady-caret .k svg { left: 1.05em; top: 0.95em; width: 1.3em; height: 1.1em; stroke-width: 3.2; }
+.pm-mini.mini-steady-caret .k7 svg { left: 1.2em; width: 1em; color: var(--card-c); stroke-width: 4.4; }
 .pm-mini.mini-steady-caret .cur { animation: pm-steady-caret-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
 
 /* 12,5|00, Backspace: 1,2|00, then 7: 12,7|00. The caret rides with the digit before it. */

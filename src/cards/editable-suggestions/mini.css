@@ -1,31 +1,15 @@
 /* Editable suggestions */
 .pm-mini.mini-editable-suggestions { --dur: 6.4s; --still: 0.46; }
 .pm-mini.mini-editable-suggestions .fld { left: 1.5em; top: 2.6em; width: 14.8em; height: 2.8em; }
-.pm-mini.mini-editable-suggestions .gl {
-  left: 0.75em;
-  top: 0.72em;
-  width: 1.36em;
-  height: 1.36em;
-  background: #8a96a4;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13zM15.6 15.6 20 20'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13zM15.6 15.6 20 20'/%3E%3C/svg%3E") center / contain no-repeat;
-}
+.pm-mini.mini-editable-suggestions .gl { left: 0.75em; top: 0.72em; width: 1.36em; height: 1.36em; color: #8a96a4; stroke-width: 2.6; }
 /* Every character is the same block, so a row of them that steps along behind a window looks typed. */
 .pm-mini.mini-editable-suggestions .tx,
 .pm-mini.mini-editable-suggestions .cp,
 .pm-mini.mini-editable-suggestions .wm { top: 1em; height: 0.8em; overflow: hidden; }
-.pm-mini.mini-editable-suggestions .tx::before,
-.pm-mini.mini-editable-suggestions .cp::before,
-.pm-mini.mini-editable-suggestions .wm::before {
-  content: "";
-  position: absolute;
+.pm-mini.mini-editable-suggestions .fld .typ {
   left: 0.1em;
-  right: 0;
   top: 0.1em;
   height: 0.6em;
-  background: var(--mini-ink);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 62 60' preserveAspectRatio='none'%3E%3Crect width='40' height='60' rx='12'/%3E%3C/svg%3E") 0 0 / 0.56em 100% repeat-x;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 62 60' preserveAspectRatio='none'%3E%3Crect width='40' height='60' rx='12'/%3E%3C/svg%3E") 0 0 / 0.56em 100% repeat-x;
   animation-duration: var(--dur);
   animation-iteration-count: infinite;
   animation-timing-function: step-end;
@@ -33,9 +17,9 @@
 .pm-mini.mini-editable-suggestions .tx { left: 2.5em; width: 1.78em; }
 .pm-mini.mini-editable-suggestions .cp { left: 4.18em; width: 6.26em; }
 .pm-mini.mini-editable-suggestions .wm { left: 10.34em; width: 2.9em; }
-.pm-mini.mini-editable-suggestions .tx::before { animation-name: pm-editable-suggestions-tx; }
-.pm-mini.mini-editable-suggestions .cp::before { background: var(--card-c); animation-name: pm-editable-suggestions-cp; }
-.pm-mini.mini-editable-suggestions .wm::before { animation-name: pm-editable-suggestions-wm; }
+.pm-mini.mini-editable-suggestions .tx .typ { width: 1.68em; animation-name: pm-editable-suggestions-tx; }
+.pm-mini.mini-editable-suggestions .cp .typ { width: 6.16em; color: var(--card-c); animation-name: pm-editable-suggestions-cp; }
+.pm-mini.mini-editable-suggestions .wm .typ { width: 2.8em; animation-name: pm-editable-suggestions-wm; }
 .pm-mini.mini-editable-suggestions .caret {
   left: 2.5em;
   top: 0.55em;
@@ -85,17 +69,7 @@
   opacity: 0;
   animation: pm-editable-suggestions-ok var(--dur) linear infinite;
 }
-.pm-mini.mini-editable-suggestions .ok::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 0.95em;
-  height: 0.95em;
-  background: #fff;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5 10 17.5 19 7'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5 10 17.5 19 7'/%3E%3C/svg%3E") center / contain no-repeat;
-}
+.pm-mini.mini-editable-suggestions .ok .ico { inset: 0; margin: auto; width: 0.95em; height: 0.95em; color: #fff; stroke-width: 3.2; }
 .pm-mini.mini-editable-suggestions .ok::after {
   content: "";
   position: absolute;
@@ -126,18 +100,7 @@
   color: #fff;
   animation: pm-editable-suggestions-lit var(--dur) linear infinite;
 }
-.pm-mini.mini-editable-suggestions .key::before,
-.pm-mini.mini-editable-suggestions .key u::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 1.5em;
-  height: 1.5em;
-  background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4.5v15M6 13.5l6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4.5v15M6 13.5l6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
-}
+.pm-mini.mini-editable-suggestions .key .ico { inset: 0; margin: auto; width: 1.5em; height: 1.5em; }
 @keyframes pm-editable-suggestions-tx {
   0% { transform: translateX(-1.68em); opacity: 1; }
   9% { transform: translateX(-1.12em); }

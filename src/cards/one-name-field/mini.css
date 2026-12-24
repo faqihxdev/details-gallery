@@ -37,18 +37,7 @@
 .pm-mini.mini-one-name-field .fb { left: 9.2em; width: 6.7em; animation: pm-one-name-field-fb var(--dur) ease-in-out infinite; }
 /* Every character is the same block, so a row of them that steps along behind a window looks typed. */
 .pm-mini.mini-one-name-field .tx { left: 0.95em; top: 1.05em; width: 6.5em; height: 0.8em; overflow: hidden; }
-.pm-mini.mini-one-name-field .tx::before {
-  content: "";
-  position: absolute;
-  left: 0.15em;
-  top: 0.1em;
-  width: 6.3em;
-  height: 0.6em;
-  background: var(--mini-ink);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' preserveAspectRatio='none'%3E%3Crect width='56' height='60' rx='14'/%3E%3C/svg%3E") 0 0 / 0.9em 100% repeat-x;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' preserveAspectRatio='none'%3E%3Crect width='56' height='60' rx='14'/%3E%3C/svg%3E") 0 0 / 0.9em 100% repeat-x;
-  animation: pm-one-name-field-tx var(--dur) linear infinite;
-}
+.pm-mini.mini-one-name-field .tx .typ { left: 0.15em; top: 0.1em; width: 6.3em; height: 0.6em; animation: pm-one-name-field-tx var(--dur) linear infinite; }
 .pm-mini.mini-one-name-field .caret {
   left: 0.92em;
   top: 0.83em;
@@ -103,14 +92,7 @@
   background: var(--card-c);
   animation: pm-one-name-field-ok var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
 }
-.pm-mini.mini-one-name-field .ok::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #fff;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.2 3.2L17 8.8'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.2 3.2L17 8.8'/%3E%3C/svg%3E") center / contain no-repeat;
-}
+.pm-mini.mini-one-name-field .ok .ico { inset: 0; width: 1.2em; height: 1.2em; color: #fff; stroke-width: 3; }
 .pm-mini.mini-one-name-field .cur { animation: pm-one-name-field-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
 /* The two fields join into one: the left one widens over the right one as it fades. */
 @keyframes pm-one-name-field-fa {

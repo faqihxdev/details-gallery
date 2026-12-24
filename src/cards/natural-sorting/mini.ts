@@ -1,4 +1,4 @@
-import { CURSOR } from '../mini-parts';
+import { CURSOR, icon } from '../mini-parts';
 
 /** The rows: a lesson's word, its number as one or two digits, and its title. */
 const ROWS = [
@@ -19,4 +19,4 @@ const LIST = `${LESSONS[0]}<i class="low">${LESSONS.slice(1, 4).join('')}</i><i 
 const SORT = '<svg viewBox="0 0 16 16"><path d="M4.5 2.5v11M2 11l2.5 2.5L7 11M9.5 4h4.5M9.5 8h3.5M9.5 12h2"/></svg><i></i>';
 
 export const mini =
-  `<div class="sur pnl"><i class="hd"></i><b class="bt">${SORT}</b>${LIST}<b class="bt on">${SORT}</b><i class="ok"></i></div>${CURSOR}`;
+  `<div class="sur pnl"><i class="hd"></i><b class="bt">${SORT}</b>${LIST}<b class="bt on">${SORT}</b><i class="ok">${icon('M5 12.5l4.5 4.5L19 7.5')}</i></div>${CURSOR}`;

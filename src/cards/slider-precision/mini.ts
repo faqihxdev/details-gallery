@@ -1,4 +1,4 @@
-import { CURSOR } from '../mini-parts';
+import { CURSOR, icon } from '../mini-parts';
 
 /** Where each pair's price sits along the spaced track, from 0 to 1, as in its shop.ts. */
 const AT = [0.046, 0.074, 0.108, 0.151, 0.182, 0.222, 0.262, 0.292, 0.397, 0.551, 0.769, 0.994];
@@ -11,4 +11,4 @@ const PAIRS = AT.map(
 const SHOP = PAIRS.map((pair, i) => (i >= 8 ? `<i class="o${12 - i}">${pair}</i>` : pair)).join('');
 
 export const mini =
-  `<div class="sur pnl"><i class="lab"></i><i class="fld"><b class="c c1"></b><b class="c c2"></b><b class="c c3"></b><b class="c c4"></b></i><i class="trk"><b class="fill"></b></i>${SHOP}<i class="run"><i class="drag"><b></b><i class="thumb"></i></i></i><i class="ok"></i></div>${CURSOR}`;
+  `<div class="sur pnl"><i class="lab"></i><i class="fld"><b class="c c1"></b><b class="c c2"></b><b class="c c3"></b><b class="c c4"></b></i><i class="trk"><b class="fill"></b></i>${SHOP}<i class="run"><i class="drag"><b></b><i class="thumb"></i></i></i><i class="ok">${icon('M5 12.5l4.5 4.5L19 7.5')}</i></div>${CURSOR}`;
