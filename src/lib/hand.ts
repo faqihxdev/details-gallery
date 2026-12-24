@@ -38,6 +38,14 @@ const TYPED = 'input:not([type="checkbox"], [type="radio"], [type="range"], [typ
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const chain = (el: Element | null): Element[] => (el ? [el, ...chain(el.parentElement)] : []);
 
+/** The place in the text nearest to a point, or null where text cannot be selected. */
+function textAt(x: number, y: number): CaretPosition | null {
+  const place = document.caretPositionFromPoint?.(x, y) ?? null;
+  if (!(place?.offsetNode instanceof Text)) return null;
+  const el = place.offsetNode.parentElement;
+  return el && getComputedStyle(el).getPropertyValue('-webkit-user-select') !== 'none' ? place : null;
+}
+
 /** Scripted events never match :hover, :active or :focus-visible, so those selectors also answer to these attributes. */
 const STATES = { hover: 'data-hand-over', active: 'data-hand-down', 'focus-visible': 'data-hand-focus' } as const;
 
@@ -102,6 +110,11 @@ export class Hand {
   #keyed = false;
   /** What a swipe under way started on. */
   #swiped: Element | null = null;
+  /** The element that last heard it has the capture. */
+  #told: Element | null = null;
+  #landing = false;
+  /** Where a mouse began to drag across text, which the browser selects only for a real one. */
+  #anchor: CaretPosition | null = null;
   #fields = new Map<HTMLElement, string>();
   #undo: (() => void)[] = [];
 
@@ -148,6 +161,7 @@ export class Hand {
     this.#setCapture(null);
     this.#mark('active', null);
     this.#pressed = null;
+    this.#anchor = null;
     this.#leave();
     if (visitor?.pointerType === 'mouse') {
       this.#x = visitor.clientX;
@@ -242,8 +256,12 @@ export class Hand {
     this.#pressed = target;
     this.#draw.down = true;
     this.#mark('active', target);
+    // What a finger lands on has its capture before pointerdown, which can give it up, and no one hears of it until after.
+    this.#landing = true;
+    if (this.touch) this.#setCapture(target);
     this.#send('pointerdown', target, { buttons: 1 });
-    if (this.touch && !this.#held) this.#setCapture(target);
+    this.#landing = false;
+    this.#tellCapture();
     if (!this.touch) this.#mouseDown(target);
     await this.wait(90);
   }
@@ -257,6 +275,7 @@ export class Hand {
     this.#mark('active', null);
     this.#send('pointerup', this.#held ?? up ?? down, { buttons: 0 });
     this.#pressed = null;
+    this.#anchor = null;
     this.#setCapture(null);
     if (this.touch) {
       this.#leave();
@@ -432,9 +451,9 @@ export class Hand {
       const { top } = el.getBoundingClientRect();
       same = top === last ? same + 1 : 0;
       last = top;
-      // A smooth scroll can take a frame or two to set off.
-      return same > 3;
-    }, 1500).catch((error: unknown) => {
+      // A smooth scroll takes a few frames to set off.
+      return same > 5;
+    }, 3000).catch((error: unknown) => {
       if (error instanceof Stopped) throw error;
     });
   }
@@ -488,6 +507,8 @@ export class Hand {
     if (!target) return;
     this.#send('pointermove', target);
     if (!this.touch) this.#mouse('mousemove', target, { buttons: this.#pressed ? 1 : 0 });
+    const to = this.#anchor && textAt(this.#x, this.#y);
+    if (this.#anchor && to) getSelection()?.setBaseAndExtent(this.#anchor.offsetNode, this.#anchor.offset, to.offsetNode, to.offset);
   }
 
   #enter(next: Element | null): void {
@@ -523,7 +544,9 @@ export class Hand {
   #mouseDown(target: Element): void {
     this.#keyed = false;
     if (target.closest(':disabled')) return;
-    if (this.#mouse('mousedown', target, { buttons: 1, detail: 1 })) this.#focusFrom(target);
+    if (!this.#mouse('mousedown', target, { buttons: 1, detail: 1 })) return;
+    this.#focusFrom(target);
+    if (!this.touch && !target.closest('button, input, textarea')) this.#anchor = textAt(this.#x, this.#y);
   }
 
   #mark(state: keyof typeof STATES, target: Element | null): void {
@@ -536,11 +559,17 @@ export class Hand {
   // ---------- Pointer capture, which the browser refuses for a pointer it does not know ----------
 
   #setCapture(el: Element | null): void {
-    const last = this.#held;
-    if (last === el) return;
     this.#held = el;
+    if (!this.#landing) this.#tellCapture();
+  }
+
+  #tellCapture(): void {
+    const last = this.#told;
+    const now = this.#held;
+    if (last === now) return;
+    this.#told = now;
     if (last?.isConnected) this.#send('lostpointercapture', last);
-    if (el) this.#send('gotpointercapture', el);
+    if (now) this.#send('gotpointercapture', now);
   }
 
   #lendCapture(): void {

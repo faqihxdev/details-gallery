@@ -149,7 +149,7 @@
     phase = 'leaving';
     leaveTimer = window.setTimeout(() => {
       hide();
-      report(`Closed ${GRACE_MS} ms after the pointer left the card.`);
+      if (!following) report(`Closed ${GRACE_MS} ms after the pointer left the card.`);
     }, GRACE_MS);
   }
 

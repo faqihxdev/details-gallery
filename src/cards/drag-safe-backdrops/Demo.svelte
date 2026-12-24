@@ -1,6 +1,8 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
+  import { play } from './demo';
   import RecoveryCode from './RecoveryCode.svelte';
 
   let showPress = $state(true);
@@ -29,7 +31,7 @@
     </PairCard>
   </div>
 
-  <div class="pm-tray pm-panel" role="group" aria-label="Both dialogs">
+  <Tray {play} label="Both dialogs">
     <p class="pm-tray-label">A click that begins and ends on the shade closes both.</p>
     <button type="button" class="pm-chip" onclick={reset}>
       <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -38,5 +40,5 @@
       Reset both
     </button>
     <p class="vh" role="status">{trayNote}</p>
-  </div>
+  </Tray>
 </div>

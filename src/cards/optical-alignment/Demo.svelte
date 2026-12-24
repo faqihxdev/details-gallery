@@ -1,6 +1,8 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
+  import { play } from './demo';
   import Album from './Album.svelte';
 
   const SIZE = { min: 48, max: 112, step: 8 };
@@ -35,7 +37,7 @@
     </PairCard>
   </div>
 
-  <div class="pm-tray pm-panel" role="group" aria-label="Both albums">
+  <Tray {play} label="Both albums">
     <label class="pm-tray-field" for="oa-size">
       Play button
       <input
@@ -53,5 +55,5 @@
       <output for="oa-size" aria-hidden="true">{size} px</output>
     </label>
     <p class="vh" role="status">{trayNote}</p>
-  </div>
+  </Tray>
 </div>
