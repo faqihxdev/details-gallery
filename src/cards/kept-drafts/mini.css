@@ -73,16 +73,7 @@
   box-shadow: 0 0 0 0.14em var(--card-c);
   animation: pm-kept-drafts-ring var(--dur) linear infinite;
 }
-.pm-mini.mini-kept-drafts .txt {
-  left: 0.8em;
-  top: 1.4em;
-  width: 9.6em;
-  height: 0.6em;
-  background: var(--mini-ink);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 60' preserveAspectRatio='none'%3E%3Crect width='56' height='60' rx='14'/%3E%3C/svg%3E") 0 0 / 0.88em 100% repeat-x;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 60' preserveAspectRatio='none'%3E%3Crect width='56' height='60' rx='14'/%3E%3C/svg%3E") 0 0 / 0.88em 100% repeat-x;
-  animation: pm-kept-drafts-txt var(--dur) linear infinite;
-}
+.pm-mini.mini-kept-drafts .txt { left: 0.8em; top: 1.4em; width: 9.6em; height: 0.6em; animation: pm-kept-drafts-txt var(--dur) linear infinite; }
 .pm-mini.mini-kept-drafts .cover {
   left: 0.7em;
   top: 0.6em;

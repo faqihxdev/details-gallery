@@ -1,12 +1,16 @@
+import { icon } from '../mini-parts';
+
+const PLUS = icon('M12 4.5v15M4.5 12h15');
+
 export const mini =
-  `<svg viewBox="0 6 320 320">
+  `<svg class="hand" viewBox="0 6 320 320">
       <path class="shade" d="M121 268C141 205 184 149 224 171C244 182 251 193 261 212C277 242 293 258 291 333H151C129 324 119 305 121 268Z"/>
     </svg>
     <div class="sur ph">
-      <i class="zn"></i><i class="nt"></i><i class="tt"></i><i class="top"></i>
-      <i class="win"><i class="far"></i><i class="lst"><i class="nw"></i><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="r4"></i><i class="r5"></i><i class="r6"></i></i><i class="fab"></i></i>
+      <i class="zn"></i><i class="nt"></i><i class="tt"></i><i class="top">${PLUS}</i>
+      <i class="win"><i class="far"></i><i class="lst"><i class="nw"></i><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="r4"></i><i class="r5"></i><i class="r6"></i></i><i class="fab">${PLUS}</i></i>
     </div>
-    <i class="fg"><svg viewBox="0 6 320 320">
+    <i class="fg"><svg class="hand" viewBox="0 6 320 320">
       <g transform="translate(70 6)">
         <path class="shade" d="M0 127Q-33 154 -26 195L-18 230C-18 245 -14 262 0 271Z"/>
         <path d="M0 148C-11 148 -22 147 -26 138C-29 131 -28 123 -23 117L-14 106C-6 97 3 99 5 108C8 118 5 128 0 131Z"/>

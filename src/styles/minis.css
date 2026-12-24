@@ -56,6 +56,25 @@
   stroke-linejoin: round;
 }
 
+/* Drawn by icon() and blocks() in src/cards/mini-parts.ts. Their boxes end between pixels, where
+   a clip would shave the round corners. */
+.pm-mini .ico,
+.pm-mini .typ {
+  position: absolute;
+  overflow: visible;
+  stroke: currentColor;
+  stroke-linejoin: round;
+}
+.pm-mini .ico {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.pm-mini .typ {
+  color: var(--mini-ink);
+  fill: currentColor;
+}
+
 @keyframes pm-spin { to { transform: rotate(360deg); } }
 
 /* Under reduced motion each miniature holds one frame from the middle of its story: --still,

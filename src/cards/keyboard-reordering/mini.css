@@ -14,20 +14,8 @@
 .pm-mini.mini-keyboard-reordering .r2 { top: calc(2.4em + var(--step)); animation: pm-keyboard-reordering-r2 var(--dur) ease-in-out infinite; }
 .pm-mini.mini-keyboard-reordering .r3 { top: calc(2.4em + var(--step) * 2); animation: pm-keyboard-reordering-r3 var(--dur) ease-in-out infinite; }
 .pm-mini.mini-keyboard-reordering .r4 { top: calc(2.4em + var(--step) * 3); z-index: 2; animation: pm-keyboard-reordering-r4 var(--dur) ease-in-out infinite; }
-/* The handle: six dots drawn as one path. */
-.pm-mini.mini-keyboard-reordering .row::before,
-.pm-mini.mini-keyboard-reordering .fr::before {
-  content: "";
-  position: absolute;
-  left: 0.42em;
-  top: 0.4em;
-  width: 1.4em;
-  height: 1.4em;
-  background: #a9b3be;
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M9 6h0M15 6h0M9 12h0M15 12h0M9 18h0M15 18h0'/%3E%3C/svg%3E");
-  -webkit-mask: var(--glyph) center / contain no-repeat;
-  mask: var(--glyph) center / contain no-repeat;
-}
+.pm-mini.mini-keyboard-reordering .row > .ico,
+.pm-mini.mini-keyboard-reordering .fr .ico { left: 0.42em; top: 0.4em; width: 1.4em; height: 1.4em; color: #a9b3be; stroke-width: 3.4; }
 .pm-mini.mini-keyboard-reordering .row::after {
   content: "";
   position: absolute;
@@ -48,7 +36,7 @@
   animation: pm-keyboard-reordering-lift var(--dur) ease-in-out infinite;
 }
 /* The focus ring brings the handle in the card's colour with it. */
-.pm-mini.mini-keyboard-reordering .fr::before { left: 0.12em; top: 0.2em; background: var(--card-c); }
+.pm-mini.mini-keyboard-reordering .fr .ico { left: 0.12em; top: 0.2em; color: var(--card-c); }
 .pm-mini.mini-keyboard-reordering .fr {
   left: 0.3em;
   top: 0.2em;
@@ -69,18 +57,7 @@
     0 0.2em 0 #c9d1db,
     0 0.36em 0.7em rgba(24, 39, 62, 0.12);
 }
-.pm-mini.mini-keyboard-reordering .k::before,
-.pm-mini.mini-keyboard-reordering .k u::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 1.5em;
-  height: 1.5em;
-  background: currentColor;
-  -webkit-mask: var(--glyph) center / contain no-repeat;
-  mask: var(--glyph) center / contain no-repeat;
-}
+.pm-mini.mini-keyboard-reordering .k .ico { inset: 0; margin: auto; width: 1.5em; height: 1.5em; }
 .pm-mini.mini-keyboard-reordering .k u {
   inset: 0;
   border-radius: inherit;
@@ -92,13 +69,11 @@
 .pm-mini.mini-keyboard-reordering .sp {
   left: 1.6em;
   width: 5em;
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 10v4h14v-4'/%3E%3C/svg%3E");
   animation: pm-keyboard-reordering-sp var(--dur) linear infinite;
 }
 .pm-mini.mini-keyboard-reordering .up {
   left: 7.3em;
   width: 2.5em;
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M6.5 10.5 12 5l5.5 5.5'/%3E%3C/svg%3E");
   animation: pm-keyboard-reordering-up var(--dur) linear infinite;
 }
 /* What a screen reader hears: a speaker and a line in the card's colour, renewed at every step. */
@@ -110,16 +85,7 @@
   transform-origin: 0 50%;
   animation: pm-keyboard-reordering-say var(--dur) linear infinite;
 }
-.pm-mini.mini-keyboard-reordering .spk {
-  left: 0.5em;
-  top: 0.5em;
-  width: 1.5em;
-  height: 1.5em;
-  background: var(--card-c);
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4ZM15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E");
-  -webkit-mask: var(--glyph) center / contain no-repeat;
-  mask: var(--glyph) center / contain no-repeat;
-}
+.pm-mini.mini-keyboard-reordering .spk { left: 0.5em; top: 0.5em; width: 1.5em; height: 1.5em; color: var(--card-c); stroke-width: 2.2; }
 .pm-mini.mini-keyboard-reordering .ln {
   left: 2.3em;
   top: 1.04em;
