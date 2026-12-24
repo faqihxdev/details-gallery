@@ -66,7 +66,6 @@
 .pm-mini.mini-back-closes-previews .r1 { top: 3.5em; }
 .pm-mini.mini-back-closes-previews .r2 { top: 6.15em; }
 .pm-mini.mini-back-closes-previews .r3 { top: 8.8em; }
-.pm-mini.mini-back-closes-previews .tl.go { animation: pm-back-closes-previews-go var(--dur) linear infinite; }
 .pm-mini.mini-back-closes-previews .nav {
   left: 0;
   bottom: 0;
@@ -80,8 +79,20 @@
   width: 1.9em;
   height: 1.3em;
   border-radius: 999px;
-  animation: pm-back-closes-previews-bk var(--dur) linear infinite;
 }
+/* One layer for two parts that are never on together: the focus ring of the photo's tile, before it
+   opens and once it has closed, and the pressed Back button, which waits past the screen's edge. */
+.pm-mini.mini-back-closes-previews .lit {
+  left: 5.9em;
+  top: 3.5em;
+  width: 2.4em;
+  height: 2.4em;
+  z-index: 1;
+  border-radius: 0.35em;
+  box-shadow: 0 0 0 0.14em #fff, 0 0 0 0.3em var(--card-c);
+  animation: pm-back-closes-previews-lit var(--dur) steps(1, end) infinite;
+}
+.pm-mini.mini-back-closes-previews .lit .bk { left: 6.45em; top: 9.9em; background: color-mix(in srgb, var(--card-c) 24%, #fff); }
 .pm-mini.mini-back-closes-previews .bk svg,
 .pm-mini.mini-back-closes-previews .vw svg {
   position: absolute;
@@ -167,14 +178,12 @@
   20%, 47% { opacity: 1; transform: none; }
   53%, 100% { opacity: 0; transform: translateY(-0.8em); }
 }
-@keyframes pm-back-closes-previews-bk {
-  0%, 39.9%, 50%, 100% { background: transparent; }
-  40%, 49.9% { background: color-mix(in srgb, var(--card-c) 24%, #fff); }
-}
-/* Focus is back on the photo's tile once it has closed. */
-@keyframes pm-back-closes-previews-go {
-  0%, 9.9%, 76%, 100% { box-shadow: none; }
-  10%, 13% { box-shadow: 0 0 0 0.14em #fff, 0 0 0 0.3em var(--card-c); }
-  13.1%, 52.9% { box-shadow: none; }
-  53%, 75.9% { box-shadow: 0 0 0 0.14em #fff, 0 0 0 0.3em var(--card-c); }
+@keyframes pm-back-closes-previews-lit {
+  0%, 9.9% { transform: translateX(12em); }
+  10%, 13% { transform: none; }
+  13.1%, 39.9% { transform: translateX(12em); }
+  40%, 49.9% { transform: translateX(-12em); }
+  50%, 52.9% { transform: translateX(12em); }
+  53%, 75.9% { transform: none; }
+  76%, 100% { transform: translateX(12em); }
 }

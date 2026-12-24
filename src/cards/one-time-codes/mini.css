@@ -9,45 +9,55 @@
   height: 0.62em;
   border-radius: 999px;
   background: var(--mini-ink);
-  box-shadow: 0 0 0 0.35em transparent;
-  animation: pm-one-time-codes-copy var(--dur) steps(1, end) infinite;
 }
 .pm-mini.mini-one-time-codes .boxes { position: absolute; left: 1.8em; top: 9.2em; width: 14.2em; height: 3.1em; }
-.pm-mini.mini-one-time-codes .boxes::after {
-  content: "";
-  position: absolute;
-  inset: -0.32em;
+/* One layer for two parts that are never on together: the boxes' focus ring, and the highlight of
+   the copied code, which waits below the card. */
+.pm-mini.mini-one-time-codes .lit {
+  left: -0.32em;
+  top: -0.32em;
+  width: 14.84em;
+  height: 3.74em;
   border-radius: 0.8em;
   box-shadow: 0 0 0 0.18em var(--card-c);
-  opacity: 0;
-  animation: pm-one-time-codes-focus var(--dur) steps(1, end) infinite;
+  animation: pm-one-time-codes-lit var(--dur) steps(1, end) infinite;
 }
-.pm-mini.mini-one-time-codes .boxes i {
+.pm-mini.mini-one-time-codes .lit::before {
+  content: "";
+  position: absolute;
+  left: 1.32em;
+  top: 11.82em;
+  width: 5.2em;
+  height: 0.62em;
+  border-radius: 999px;
+  box-shadow: 0 0 0 0.35em color-mix(in srgb, var(--card-c) 26%, transparent);
+}
+.pm-mini.mini-one-time-codes .boxes u {
+  left: calc(var(--k) * 2.43em);
   top: 0;
   width: 2.05em;
   height: 3.1em;
   border-radius: 0.5em;
   background: #fff;
   box-shadow: 0 0 0 0.08em #cfd6df;
-  animation: pm-one-time-codes-box var(--dur) steps(1, end) infinite;
 }
-.pm-mini.mini-one-time-codes .boxes i:nth-child(1) { left: 0; }
-.pm-mini.mini-one-time-codes .boxes i:nth-child(2) { left: 2.43em; }
-.pm-mini.mini-one-time-codes .boxes i:nth-child(3) { left: 4.86em; }
-.pm-mini.mini-one-time-codes .boxes i:nth-child(4) { left: 7.29em; }
-.pm-mini.mini-one-time-codes .boxes i:nth-child(5) { left: 9.72em; }
-.pm-mini.mini-one-time-codes .boxes i:nth-child(6) { left: 12.15em; }
-.pm-mini.mini-one-time-codes .boxes i::before {
-  content: "";
-  position: absolute;
+/* The filled boxes are a second row that steps along behind a window, one box at a time. */
+.pm-mini.mini-one-time-codes .in { left: -0.19em; top: -0.2em; width: 14.58em; height: 3.5em; overflow: hidden; }
+.pm-mini.mini-one-time-codes .on { left: 0.19em; top: 0.2em; animation: pm-one-time-codes-on var(--dur) steps(1, end) infinite; }
+.pm-mini.mini-one-time-codes .on u { box-shadow: 0 0 0 0.12em var(--card-c); }
+/* The digits rise in pairs. */
+.pm-mini.mini-one-time-codes .two {
   left: 0.68em;
   top: 1em;
-  width: 0.7em;
+  width: 3.13em;
   height: 1.1em;
-  border-radius: 0.22em;
-  background: var(--mini-ink);
-  animation: pm-one-time-codes-digit var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: pm-one-time-codes-two var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
+.pm-mini.mini-one-time-codes .two + .two { left: 5.54em; animation-name: pm-one-time-codes-two2; }
+.pm-mini.mini-one-time-codes .two + .two + .two { left: 10.4em; animation-name: pm-one-time-codes-two3; }
+.pm-mini.mini-one-time-codes .two::before,
+.pm-mini.mini-one-time-codes .two::after { content: ""; position: absolute; left: 0; width: 0.7em; height: 100%; border-radius: 0.22em; background: var(--mini-ink); }
+.pm-mini.mini-one-time-codes .two::after { left: 2.43em; }
 .pm-mini.mini-one-time-codes .ok {
   left: 7.6em;
   top: 14.2em;
@@ -69,25 +79,35 @@
   rotate: 45deg;
 }
 .pm-mini.mini-one-time-codes .cur { animation: pm-one-time-codes-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
-@keyframes pm-one-time-codes-copy {
-  0%, 14% { box-shadow: 0 0 0 0.35em transparent; }
-  15%, 30% { box-shadow: 0 0 0 0.35em color-mix(in srgb, var(--card-c) 26%, transparent); }
-  31%, 100% { box-shadow: 0 0 0 0.35em transparent; }
+@keyframes pm-one-time-codes-lit {
+  0%, 14.9% { transform: translateY(12em); }
+  15%, 30.9% { transform: translateY(-16em); }
+  31%, 33.9% { transform: translateY(12em); }
+  34%, 92.9% { transform: none; }
+  93%, 100% { transform: translateY(12em); }
 }
-@keyframes pm-one-time-codes-focus {
-  0%, 33% { opacity: 0; }
-  34%, 92% { opacity: 1; }
-  93%, 100% { opacity: 0; }
+@keyframes pm-one-time-codes-on {
+  0%, 40.9% { transform: translateX(-14.58em); }
+  41% { transform: translateX(-14.58em); animation-timing-function: steps(6, start); }
+  45%, 92.9% { transform: none; }
+  93% { transform: none; animation-timing-function: steps(6, start); }
+  97% { transform: translateX(14.58em); }
+  98%, 100% { transform: translateX(-14.58em); }
 }
-@keyframes pm-one-time-codes-box {
-  0%, 40% { box-shadow: 0 0 0 0.08em #cfd6df; }
-  41%, 92% { box-shadow: 0 0 0 0.12em var(--card-c); }
-  93%, 100% { box-shadow: 0 0 0 0.08em #cfd6df; }
+@keyframes pm-one-time-codes-two {
+  0%, 40.33% { opacity: 0; transform: translateY(0.4em); }
+  44.33%, 92.33% { opacity: 1; transform: none; }
+  95.33%, 100% { opacity: 0; transform: none; }
 }
-@keyframes pm-one-time-codes-digit {
-  0%, 40% { opacity: 0; transform: translateY(0.4em); }
-  44%, 92% { opacity: 1; transform: none; }
-  95%, 100% { opacity: 0; transform: none; }
+@keyframes pm-one-time-codes-two2 {
+  0%, 41.67% { opacity: 0; transform: translateY(0.4em); }
+  45.67%, 93.67% { opacity: 1; transform: none; }
+  96.67%, 100% { opacity: 0; transform: none; }
+}
+@keyframes pm-one-time-codes-two3 {
+  0%, 43% { opacity: 0; transform: translateY(0.4em); }
+  47%, 95% { opacity: 1; transform: none; }
+  98%, 100% { opacity: 0; transform: none; }
 }
 @keyframes pm-one-time-codes-ok {
   0%, 48% { opacity: 0; transform: scale(0.4); }

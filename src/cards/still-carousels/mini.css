@@ -1,6 +1,8 @@
 /* Still carousels */
 .pm-mini.mini-still-carousels { --dur: 7s; }
 .pm-mini.mini-still-carousels .vw { left: 1.8em; top: 2.4em; width: 14.2em; height: 10.4em; overflow: hidden; }
+/* The slides' own window ends short of the Next button, so the button needs no layer of its own. */
+.pm-mini.mini-still-carousels .in { position: absolute; inset: 0.6em 0; overflow: hidden; }
 .pm-mini.mini-still-carousels .strip {
   position: absolute;
   left: 0;
@@ -10,8 +12,8 @@
   animation: pm-still-carousels-strip var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 .pm-mini.mini-still-carousels .s {
-  top: 0.9em;
-  bottom: 0.9em;
+  top: 0.3em;
+  bottom: 0.3em;
   width: 11.6em;
   border-radius: 0.55em;
   background: var(--slide);
@@ -49,9 +51,9 @@
   border-radius: 50%;
   background: #b9c3cf;
 }
-.pm-mini.mini-still-carousels .dots i:nth-child(1) { left: 0; animation: pm-still-carousels-d1 var(--dur) steps(1, end) infinite; }
-.pm-mini.mini-still-carousels .dots i:nth-child(2) { left: 1.15em; animation: pm-still-carousels-d2 var(--dur) steps(1, end) infinite; }
-.pm-mini.mini-still-carousels .dots i:nth-child(3) { left: 2.3em; animation: pm-still-carousels-d3 var(--dur) steps(1, end) infinite; }
+.pm-mini.mini-still-carousels .dots i:nth-child(2) { left: 1.15em; }
+.pm-mini.mini-still-carousels .dots i:nth-child(3) { left: 2.3em; }
+.pm-mini.mini-still-carousels .dots .at { background: var(--card-c); animation: pm-still-carousels-at var(--dur) steps(1, end) infinite; }
 .pm-mini.mini-still-carousels .nx {
   position: absolute;
   left: 13.4em;
@@ -82,20 +84,11 @@
   82%, 94% { transform: translateX(-24.4em); }
   100% { transform: translateX(0); }
 }
-@keyframes pm-still-carousels-d1 {
-  0%, 45% { background-color: var(--card-c); }
-  46%, 97% { background-color: #b9c3cf; }
-  98%, 100% { background-color: var(--card-c); }
-}
-@keyframes pm-still-carousels-d2 {
-  0%, 45% { background-color: #b9c3cf; }
-  46%, 75% { background-color: var(--card-c); }
-  76%, 100% { background-color: #b9c3cf; }
-}
-@keyframes pm-still-carousels-d3 {
-  0%, 75% { background-color: #b9c3cf; }
-  76%, 97% { background-color: var(--card-c); }
-  98%, 100% { background-color: #b9c3cf; }
+@keyframes pm-still-carousels-at {
+  0%, 45.9% { transform: none; }
+  46%, 75.9% { transform: translateX(1.15em); }
+  76%, 97.9% { transform: translateX(2.3em); }
+  98%, 100% { transform: none; }
 }
 @keyframes pm-still-carousels-cur {
   0%, 6% { transform: translate(6.4em, 7.6em); }

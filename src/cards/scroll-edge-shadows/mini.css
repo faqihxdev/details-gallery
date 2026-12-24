@@ -7,6 +7,8 @@
 .pm-mini.mini-scroll-edge-shadows .h { left: 0.9em; top: 1.1em; width: 3.4em; height: 0.48em; background: var(--mini-ink); }
 .pm-mini.mini-scroll-edge-shadows .n { right: 0.9em; top: 1.13em; width: 2.2em; height: 0.4em; background: #9aa5b2; }
 .pm-mini.mini-scroll-edge-shadows .rw { left: 0; right: 0; top: 2.4em; height: 2.6em; overflow: hidden; }
+/* The row's own window ends short of the list, so the list needs no layer of its own. */
+.pm-mini.mini-scroll-edge-shadows .in { inset: 0 0 0.3em; overflow: hidden; }
 .pm-mini.mini-scroll-edge-shadows .tr {
   left: 0;
   top: 0;
@@ -21,7 +23,8 @@
   background: #fff;
   box-shadow: inset 0 0 0 0.08em #d3dae3;
 }
-.pm-mini.mini-scroll-edge-shadows .tr b::before {
+.pm-mini.mini-scroll-edge-shadows .tr b::before,
+.pm-mini.mini-scroll-edge-shadows .s u::before {
   content: "";
   position: absolute;
   left: 0.6em;
@@ -43,9 +46,17 @@
   left: 24.7em;
   width: 2.8em;
   box-shadow: inset 0 0 0 0.08em var(--card-c);
+}
+/* Sale picked, drawn over the plain one. */
+.pm-mini.mini-scroll-edge-shadows .s u {
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--card-c) 22%, #fff);
+  box-shadow: inherit;
   animation: pm-scroll-edge-shadows-pick var(--dur) linear infinite;
 }
-.pm-mini.mini-scroll-edge-shadows .tr .s::before { background: var(--card-lo); }
+.pm-mini.mini-scroll-edge-shadows .tr .s::before,
+.pm-mini.mini-scroll-edge-shadows .s u::before { background: var(--card-lo); }
 .pm-mini.mini-scroll-edge-shadows .sh { top: 0; bottom: 0; z-index: 1; width: 1.6em; }
 .pm-mini.mini-scroll-edge-shadows .sl {
   left: 0;
@@ -90,9 +101,9 @@
   89%, 100% { opacity: 1; }
 }
 @keyframes pm-scroll-edge-shadows-pick {
-  0%, 58% { background: #fff; }
-  60%, 84% { background: color-mix(in srgb, var(--card-c) 22%, #fff); }
-  88%, 100% { background: #fff; }
+  0%, 58% { opacity: 0; }
+  60%, 84% { opacity: 1; }
+  88%, 100% { opacity: 0; }
 }
 @keyframes pm-scroll-edge-shadows-cur {
   0%, 4% { transform: translate(14.4em, 18.4em); opacity: 0; }
