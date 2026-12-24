@@ -26,7 +26,7 @@ export const meta: CardMeta = {
   a11y: {
     keyboard: [
       'Today, Week and Month are buttons in each list, and focus stays on the one pressed. They work while the rows are still moving.',
-      'Sort both sorts the two lists the same way at once. Speed is a native range input: arrow keys step between 0.25× and 1×, and Home and End jump to the limits.',
+      'Speed is a native range input: arrow keys step between 0.25× and 1×, and Home and End jump to the limits.',
     ],
     pointerAndTouch: [
       'The sort buttons are 40 px tall, with their press area stretched to 44 px. They sit outside the list, so nothing moves under the pointer that pressed them.',
@@ -34,7 +34,7 @@ export const meta: CardMeta = {
     ],
     screenReader: [
       'Each list is an ordered list in its final order from the moment of the press, so nothing depends on the motion. Rows off the board are hidden.',
-      'Both cards announce the same result politely, such as “Sorted by this week. You are 2nd, up from 6th.” Sort both reads the two results out together, each with the name of its card. The place numbers and the path are decorative and hidden.',
+      'Both cards announce the same result politely, such as “Sorted by this week. You are 2nd, up from 6th.” The place numbers and the path are decorative and hidden.',
       'Your row says You and has an outline, so it does not rest on colour alone.',
     ],
     motion:
