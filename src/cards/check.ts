@@ -26,7 +26,6 @@ const REPAINTING = [
   'edit-in-place',
   'one-time-codes',
   'still-carousels',
-  'concentric-corners',
 ];
 
 /** The properties a miniature's keyframes animate, apart from the smooth ones. */
