@@ -28,15 +28,18 @@
 .pm-mini.mini-follow-new-messages .k4 { left: 9.65em; }
 .pm-mini.mini-follow-new-messages .new .av { background: color-mix(in srgb, var(--card-c) 45%, #fff); }
 .pm-mini.mini-follow-new-messages .new .ln { background: var(--card-c); }
-.pm-mini.mini-follow-new-messages .th {
+/* The scroll bar changes length with both ends round: a window ends where the bar does, and the bar
+   slides inside it to where it starts. */
+.pm-mini.mini-follow-new-messages .bar {
   left: 14.2em;
   top: 0.3em;
   width: 0.42em;
   height: 7.1em;
-  border-radius: 999px;
-  background: #b9c2cd;
-  animation: pm-follow-new-messages-th var(--dur) linear infinite;
+  overflow: hidden;
+  border-radius: 0 0 999px 999px;
+  animation: pm-follow-new-messages-bar var(--dur) linear infinite;
 }
+.pm-mini.mini-follow-new-messages .th { left: 0; top: 0; width: 100%; height: 9em; border-radius: 999px; background: #b9c2cd; animation: pm-follow-new-messages-th var(--dur) linear infinite; }
 
 /* Who wrote last. The button covers it. */
 .pm-mini.mini-follow-new-messages .lt { left: 5.3em; top: 15.4em; width: 4.6em; height: 0.46em; border-radius: 999px; background: var(--mini-muted); }
@@ -79,16 +82,24 @@
   95.1% { opacity: 0; transform: translateY(-6.4em); }
   100% { opacity: 1; transform: translateY(-6.4em); }
 }
-/* The scroll bar: as long as the part of the chat in view, and as far down. */
+/* The scroll bar: as long as the part of the chat in view, and as far down. First its lower end, then its
+   upper end measured from there. */
+@keyframes pm-follow-new-messages-bar {
+  0%, 11% { transform: translateY(3.9em); }
+  17% { transform: translateY(3.9em); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+  27%, 36% { transform: translateY(-1em); }
+  39%, 44% { transform: translateY(-1.7em); }
+  47%, 52% { transform: translateY(-2.3em); }
+  55%, 70% { transform: translateY(-2.8em); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  79%, 100% { transform: translateY(3.9em); }
+}
 @keyframes pm-follow-new-messages-th {
-  0%, 6% { height: 7.1em; transform: translateY(3.9em); }
-  11%, 17% { height: 6.1em; transform: translateY(4.9em); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
-  27%, 36% { height: 6.1em; transform: none; }
-  39%, 44% { height: 5.4em; transform: none; }
-  47%, 52% { height: 4.8em; transform: none; }
-  55%, 70% { height: 4.3em; transform: none; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
-  79%, 94% { height: 4.3em; transform: translateY(6.7em); }
-  98%, 100% { height: 7.1em; transform: translateY(3.9em); }
+  0%, 6% { transform: none; }
+  11%, 36% { transform: translateY(1em); }
+  39%, 44% { transform: translateY(1.7em); }
+  47%, 52% { transform: translateY(2.3em); }
+  55%, 94% { transform: translateY(2.8em); }
+  98%, 100% { transform: none; }
 }
 @keyframes pm-follow-new-messages-jump {
   0%, 20% { opacity: 0; transform: translateY(0.6em); }

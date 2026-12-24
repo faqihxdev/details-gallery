@@ -21,12 +21,12 @@
   border-radius: 999px;
   background: #5d6a79;
 }
+.pm-mini.mini-delayed-spinners .rows { inset: 0; animation: pm-delayed-spinners-rows var(--dur) linear infinite; }
 .pm-mini.mini-delayed-spinners .r {
   left: 2.7em;
   height: 0.48em;
   border-radius: 0.24em;
   background: var(--mini-muted);
-  animation: pm-delayed-spinners-rows var(--dur) linear infinite;
 }
 .pm-mini.mini-delayed-spinners .r::before {
   content: "";
@@ -95,12 +95,12 @@
   89%, 100% { opacity: 0; }
 }
 @keyframes pm-delayed-spinners-fill {
-  0%, 8% { clip-path: inset(0 100% 0 0 round 999px); opacity: 1; }
-  22% { clip-path: inset(0 79% 0 0 round 999px); opacity: 1; }
-  30%, 48% { clip-path: inset(0 79% 0 0 round 999px); opacity: 0.35; }
-  50% { clip-path: inset(0 100% 0 0 round 999px); opacity: 1; }
-  88%, 95% { clip-path: inset(0 0 0 0 round 999px); opacity: 1; }
-  98%, 100% { clip-path: inset(0 0 0 0 round 999px); opacity: 0; }
+  0%, 8% { transform: translateX(-100%); opacity: 1; }
+  22% { transform: translateX(-79%); opacity: 1; }
+  30%, 48% { transform: translateX(-79%); opacity: 0.35; }
+  50% { transform: translateX(-100%); opacity: 1; }
+  88%, 95% { transform: none; opacity: 1; }
+  98%, 100% { transform: none; opacity: 0; }
 }
 @keyframes pm-delayed-spinners-cur {
   0%, 2% { transform: translate(11.8em, 17.6em); }

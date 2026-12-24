@@ -18,9 +18,9 @@
   right: 0.6em;
   top: 0;
   height: 9.8em;
-  clip-path: inset(0 round 0.5em);
+  overflow: hidden;
+  border-radius: 0.5em;
   background: #dfe9f2;
-  animation: pm-steady-viewport-height-sea var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 .pm-mini.mini-steady-viewport-height .sea svg {
   position: absolute;
@@ -35,7 +35,20 @@
   right: 0;
   top: 9.8em;
   height: 7em;
+  background: #fff;
   animation: pm-steady-viewport-height-rise var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+/* The rest of the page is white and rises over the picture, so it cuts the picture's lower corners round. */
+.pm-mini.mini-steady-viewport-height .ft::before {
+  content: "";
+  position: absolute;
+  left: 0.6em;
+  right: 0.6em;
+  top: -1em;
+  height: 1em;
+  border-radius: 0 0 0.5em 0.5em;
+  box-shadow: 0 0 0 0.3em #fff;
+  clip-path: inset(0.5em -0.1em -0.1em);
 }
 .pm-mini.mini-steady-viewport-height .tt { left: 0.7em; top: 0.8em; width: 4.8em; height: 0.62em; border-radius: 999px; background: var(--mini-ink); }
 .pm-mini.mini-steady-viewport-height .ln { left: 0.7em; top: 1.9em; width: 6.4em; height: 0.44em; border-radius: 999px; background: var(--mini-muted); }
@@ -102,11 +115,6 @@
   0%, 32% { transform: none; }
   42%, 90% { transform: translateY(-3em); }
   97%, 100% { transform: none; }
-}
-@keyframes pm-steady-viewport-height-sea {
-  0%, 32% { clip-path: inset(0 round 0.5em); }
-  42%, 90% { clip-path: inset(0 0 3em round 0.5em); }
-  97%, 100% { clip-path: inset(0 round 0.5em); }
 }
 @keyframes pm-steady-viewport-height-was {
   0%, 33% { opacity: 0; }

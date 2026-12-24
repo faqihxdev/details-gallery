@@ -19,8 +19,10 @@
   height: 2.1em;
   background: color-mix(in srgb, var(--card-c) 16%, #fff);
   box-shadow: inset 0 0 0 0.07em color-mix(in srgb, var(--card-c) 36%, #fff);
-  animation: pm-wrap-long-strings-grow var(--dur) var(--ease-settle, ease) infinite;
 }
+/* The bubble grows by a taller one that slides down out of it, behind a window below the first line. */
+.pm-mini.mini-wrap-long-strings .more { left: 2.9em; top: 6.33em; width: 9.2em; height: 3.1em; overflow: hidden; }
+.pm-mini.mini-wrap-long-strings .more .b2 { left: 0.1em; top: -1.33em; height: 4.3em; animation: pm-wrap-long-strings-grow var(--dur) var(--ease-settle, ease) infinite; }
 .pm-mini.mini-wrap-long-strings .ln { left: 0.85em; top: 0.85em; width: 7.2em; height: 0.46em; border-radius: 999px; background: #a9b3bf; }
 .pm-mini.mini-wrap-long-strings .b1 .ln:last-child { top: 1.85em; width: 4.4em; }
 /* The link: three lengths laid end to end, each cap lying on the next one's, so they read as
@@ -37,8 +39,8 @@
   width: 0.9em;
   height: 0.9em;
   background: none;
-  animation: pm-wrap-long-strings-mark var(--dur) linear infinite;
 }
+.pm-mini.mini-wrap-long-strings .brs { left: 0; top: 0; animation: pm-wrap-long-strings-mark var(--dur) linear infinite; }
 .pm-mini.mini-wrap-long-strings .str .br:last-child { top: 0.97em; }
 .pm-mini.mini-wrap-long-strings .br svg {
   position: absolute;
@@ -74,9 +76,9 @@
 
 /* One line until 32 %, three by 44 %, and one again from 98 %. */
 @keyframes pm-wrap-long-strings-grow {
-  0%, 32% { height: 2.1em; }
-  42%, 91% { height: 4.3em; }
-  98%, 100% { height: 2.1em; }
+  0%, 32% { transform: translateY(-2.2em); }
+  42%, 91% { transform: none; }
+  98%, 100% { transform: translateY(-2.2em); }
 }
 @keyframes pm-wrap-long-strings-two {
   0%, 32% { transform: translateX(6.06em); }

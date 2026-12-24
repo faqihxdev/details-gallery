@@ -10,9 +10,12 @@
 .pm-mini.mini-axis-locking .ln { left: 3.5em; top: 1.95em; width: 7.4em; height: 0.42em; border-radius: 999px; background: var(--mini-muted); }
 .pm-mini.mini-axis-locking .b .nm { width: 2.8em; }
 .pm-mini.mini-axis-locking .b .ln { width: 5.6em; }
-.pm-mini.mini-axis-locking .sw { animation: pm-axis-locking-under var(--dur) step-end infinite; }
+/* After the other rows, so that they share the strip's layer. */
+.pm-mini.mini-axis-locking .sw { z-index: 1; }
+/* Only while the row is away, or the colour shows as a hairline around it. */
+.pm-mini.mini-axis-locking .sw u { inset: 0; background: var(--card-c); animation: pm-axis-locking-under var(--dur) step-end infinite; }
 .pm-mini.mini-axis-locking .sw .face { animation: pm-axis-locking-swipe var(--dur) linear infinite; }
-.pm-mini.mini-axis-locking .sw::before {
+.pm-mini.mini-axis-locking .sw u::before {
   content: "";
   position: absolute;
   right: 1em;
@@ -21,13 +24,13 @@
   height: 1.6em;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 3h11v3h-11ZM3.5 6v7h9V6M6.5 8.75h3'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.pm-mini.mini-axis-locking svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.pm-mini.mini-axis-locking .ax { stroke: var(--card-lo); stroke-width: 1.6; stroke-dasharray: 4 4.5; opacity: 0; }
-.pm-mini.mini-axis-locking .tr { stroke: var(--card-c); stroke-width: 3; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; }
-.pm-mini.mini-axis-locking .ay { animation: pm-axis-locking-ay var(--dur) linear infinite; }
-.pm-mini.mini-axis-locking .ah { animation: pm-axis-locking-ah var(--dur) linear infinite; }
-.pm-mini.mini-axis-locking .ty { animation: pm-axis-locking-ty var(--dur) linear infinite; }
-.pm-mini.mini-axis-locking .th { animation: pm-axis-locking-th var(--dur) linear infinite; }
+.pm-mini.mini-axis-locking svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+/* The two axes in one drawing, and the two trails in another. The second of each stands past the card's
+   edge until the first is done. */
+.pm-mini.mini-axis-locking .ax { stroke: var(--card-lo); stroke-width: 1.6; stroke-dasharray: 4 4.5; animation: pm-axis-locking-ax var(--dur) linear infinite; }
+/* A trail comes into a window whose edge stays under the finger, and moves back by as much as the window moves. */
+.pm-mini.mini-axis-locking .win { inset: 0; overflow: hidden; animation: pm-axis-locking-win var(--dur) linear infinite; }
+.pm-mini.mini-axis-locking .tr { stroke: var(--card-c); stroke-width: 3; animation: pm-axis-locking-tr var(--dur) linear infinite; }
 /* A finger from below, in the flat skin and outline of the hand on Thumb reach. */
 .pm-mini.mini-axis-locking .tip {
   left: -1.2em;
@@ -82,34 +85,39 @@
   72%, 77% { transform: translateX(-6.4em); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
   84%, 100% { transform: none; }
 }
-/* Only while the row is away, or the colour shows as a hairline around it. */
 @keyframes pm-axis-locking-under {
-  0% { background: transparent; }
-  54% { background: var(--card-c); }
-  84%, 100% { background: transparent; }
+  0% { opacity: 0; }
+  54% { opacity: 1; }
+  84%, 100% { opacity: 0; }
 }
-@keyframes pm-axis-locking-ay {
-  0%, 12% { opacity: 0; }
-  15%, 36% { opacity: 1; }
-  40%, 100% { opacity: 0; }
+@keyframes pm-axis-locking-ax {
+  0%, 12% { opacity: 0; transform: none; }
+  15%, 36% { opacity: 1; transform: none; }
+  40% { opacity: 0; transform: none; }
+  40.1%, 55% { opacity: 0; transform: translateX(-20em); }
+  58%, 78% { opacity: 1; transform: translateX(-20em); }
+  82%, 100% { opacity: 0; transform: translateX(-20em); }
 }
-@keyframes pm-axis-locking-ty {
-  0%, 11% { opacity: 1; stroke-dashoffset: 1; }
-  17% { stroke-dashoffset: 0.68; }
-  23% { stroke-dashoffset: 0.36; }
-  29%, 36% { opacity: 1; stroke-dashoffset: 0; }
-  40%, 100% { opacity: 0; stroke-dashoffset: 0; }
+@keyframes pm-axis-locking-win {
+  0%, 11% { transform: translate(0, 15.2em); }
+  17% { transform: translate(0, 12.44em); }
+  23% { transform: translate(0, 10.29em); }
+  29%, 40% { transform: translate(0, 8.2em); }
+  40.1%, 54% { transform: translate(12.8em, 0); }
+  60% { transform: translate(10.22em, 0); }
+  66% { transform: translate(7.99em, 0); }
+  72%, 100% { transform: translate(6em, 0); }
 }
-@keyframes pm-axis-locking-ah {
-  0%, 55% { opacity: 0; }
-  58%, 78% { opacity: 1; }
-  82%, 100% { opacity: 0; }
-}
-@keyframes pm-axis-locking-th {
-  0%, 53% { opacity: 0; stroke-dashoffset: 1; }
-  54% { opacity: 1; stroke-dashoffset: 1; }
-  60% { stroke-dashoffset: 0.68; }
-  66% { stroke-dashoffset: 0.34; }
-  72%, 78% { opacity: 1; stroke-dashoffset: 0; }
-  82%, 100% { opacity: 0; stroke-dashoffset: 0; }
+@keyframes pm-axis-locking-tr {
+  0%, 11% { opacity: 1; transform: translate(0, -15.2em); }
+  17% { transform: translate(0, -12.44em); }
+  23% { transform: translate(0, -10.29em); }
+  29%, 36% { opacity: 1; transform: translate(0, -8.2em); }
+  40% { opacity: 0; transform: translate(0, -8.2em); }
+  40.1%, 53% { opacity: 0; transform: translate(-32.8em, 0); }
+  54% { opacity: 1; transform: translate(-32.8em, 0); }
+  60% { transform: translate(-30.22em, 0); }
+  66% { transform: translate(-27.99em, 0); }
+  72%, 78% { opacity: 1; transform: translate(-26em, 0); }
+  82%, 100% { opacity: 0; transform: translate(-26em, 0); }
 }

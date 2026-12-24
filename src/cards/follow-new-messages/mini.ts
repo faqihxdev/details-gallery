@@ -20,4 +20,4 @@ const LIST = ROWS.map(
 ).join('');
 
 export const mini =
-  `<div class="sur chat"><i class="hd"></i><i class="log"><i class="list">${LIST}</i><i class="th"></i></i><i class="dv dv1"></i><i class="dv dv2"></i><i class="lt"></i><i class="jump"><svg viewBox="0 0 16 16"><path d="M8 3v10M3.75 8.75 8 13l4.25-4.25"/></svg><b class="jl"></b><b class="n n1"></b><b class="n n2"></b><b class="n n3"></b></i></div><div class="cur"></div>`;
+  `<div class="sur chat"><i class="hd"></i><i class="dv dv1"></i><i class="dv dv2"></i><i class="lt"></i><i class="log"><i class="list">${LIST}</i><i class="bar"><i class="th"></i></i></i><i class="jump"><svg viewBox="0 0 16 16"><path d="M8 3v10M3.75 8.75 8 13l4.25-4.25"/></svg><b class="jl"></b><b class="n n1"></b><b class="n n2"></b><b class="n n3"></b></i></div><div class="cur"></div>`;
