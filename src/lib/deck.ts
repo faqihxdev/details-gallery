@@ -172,11 +172,11 @@ const HAND_STORAGE_KEY = 'dg-hand-at';
 const isMobile = () => window.innerWidth < 620;
 
 /** Whether a card is on a phone's screen, or close enough to it to be worth moving. */
-const inSight = (r: DOMRect) => r.bottom > -120 && r.top < window.innerHeight + 120;
+const inSight = (r: DOMRect, vh: number) => r.bottom > -120 && r.top < vh + 120;
 
 /** How far past its screen a phone draws cards, in screens, so that a flick does not outrun them. */
 const AHEAD = 0.5;
-const isAhead = (r: DOMRect) => r.bottom > -AHEAD * window.innerHeight && r.top < (1 + AHEAD) * window.innerHeight;
+const isAhead = (r: DOMRect, vh: number) => r.bottom > -AHEAD * vh && r.top < (1 + AHEAD) * vh;
 
 // The page marks the first screen's cards to be drawn and dealt in (deck.css). A phone deck come
 // back to part way down has the cards that are there marked instead, before it is first drawn.
@@ -185,9 +185,10 @@ document.addEventListener('astro:after-swap', () => {
   const slots = Array.from(document.querySelectorAll<HTMLElement>('[data-pm-field] .pm-slot'));
   for (const slot of slots) slot.dataset.drawn = 'far';
   const places = slots.map((slot) => slot.getBoundingClientRect());
+  const vh = window.innerHeight;
   slots.forEach((slot, i) => {
-    slot.dataset.drawn = isAhead(places[i]) ? 'near' : 'far';
-    slot.toggleAttribute('data-deal', inSight(places[i]));
+    slot.dataset.drawn = isAhead(places[i], vh) ? 'near' : 'far';
+    slot.toggleAttribute('data-deal', inSight(places[i], vh));
   });
 });
 
@@ -955,6 +956,7 @@ export function mountDeck(): void {
   field.dataset.watched = '';
 
   function dealPhone(order: Map<CardItem, number>, instant: boolean) {
+    const vh = window.innerHeight;
     const place = () => {
       for (const c of cards) {
         c.slot.dataset.filtered = c.vis ? 'false' : 'true';
@@ -966,7 +968,7 @@ export function mountDeck(): void {
     if (instant || !changed) {
       settlePhone();
       place();
-      const ahead = cards.map((c) => c.vis && isAhead(c.slot.getBoundingClientRect()));
+      const ahead = cards.map((c) => c.vis && isAhead(c.slot.getBoundingClientRect(), vh));
       cards.forEach((c, i) => setDrawn(c.body, ahead[i] ? 'near' : 'far'));
       return;
     }
@@ -980,7 +982,7 @@ export function mountDeck(): void {
     field!.classList.add('is-dealt');
 
     place();
-    const leavers = shown.filter((c) => !c.vis && inSight(first.get(c)!));
+    const leavers = shown.filter((c) => !c.vis && inSight(first.get(c)!, vh));
     for (const c of leavers) {
       const r = first.get(c)!;
       const st = c.slot.style;
@@ -1020,20 +1022,20 @@ export function mountDeck(): void {
     // Measured together, before the first of them moves: an animation unsettles the page.
     const places = cards.filter((c) => c.vis).map((c) => [c, c.slot.getBoundingClientRect()] as const);
     // One that moves out of sight is put away by the observer, once it is there.
-    for (const [c, r] of places) if (isAhead(r)) setDrawn(c.body, 'near');
+    for (const [c, r] of places) if (isAhead(r, vh)) setDrawn(c.body, 'near');
     let joined = 0;
     for (const [c, last] of places) {
       const was = first.get(c);
       if (was) {
         const dx = was.left - last.left;
         const dy = was.top - last.top;
-        if ((Math.abs(dx) < 1 && Math.abs(dy) < 1) || (!inSight(was) && !inSight(last))) continue;
+        if ((Math.abs(dx) < 1 && Math.abs(dy) < 1) || (!inSight(was, vh) && !inSight(last, vh))) continue;
         movePhone(c, [{ translate: `${dx.toFixed(1)}px ${dy.toFixed(1)}px` }, { translate: '0 0' }], {
           duration: 420,
           delay: leavers.length ? 70 : 0,
           easing: settle,
         });
-      } else if (inSight(last)) {
+      } else if (inSight(last, vh)) {
         const dx = toSide(last);
         movePhone(
           c,
