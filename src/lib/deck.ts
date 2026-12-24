@@ -8,7 +8,7 @@
 
 import { bookmarks, onBookmarksElsewhere, setBookmark } from './bookmarks';
 import { isLanding, takeOff, whenLanded } from './flight';
-import { savedDeckTop } from './scroll';
+import { savedDeckTop, scrollFrame } from './scroll';
 import { onTilt, tilt } from './tilt';
 import { panAt, playTactile } from './tactile-audio';
 
@@ -1926,7 +1926,7 @@ export function mountDeck(): void {
   const glares = new Map<CardItem, HTMLElement | null>();
   const lit = new Set<CardItem>();
   const phoneTimers: number[] = [];
-  let phoneFrame = 0;
+  const heights = new Map<CardItem, number>();
   let leaned = false;
   const setLight = (style: CSSStyleDeclaration, px: number, py: number) => {
     style.setProperty('--px', `${px.toFixed(1)}%`);
@@ -1934,20 +1934,20 @@ export function mountDeck(): void {
     style.setProperty('--mx', `${px.toFixed(1)}%`);
     style.setProperty('--my', `${py.toFixed(1)}%`);
   };
-  const paintPhone = () => {
-    phoneFrame = 0;
+  const measurePhone = () => {
+    heights.clear();
     if (!isMobile()) return;
     const vh = window.innerHeight;
+    for (const c of inView) {
+      const r = c.slot.getBoundingClientRect();
+      heights.set(c, reduce ? 0.5 : clamp((r.top + r.height / 2) / vh, 0, 1));
+    }
+  };
+  const paintPhone = () => {
     const lean = reduce ? null : tilt();
     const all = leaned;
     leaned = false;
-    const at = new Map<CardItem, number>();
-    for (const c of inView) {
-      const r = c.slot.getBoundingClientRect();
-      at.set(c, r.top + r.height / 2);
-    }
-    for (const c of inView) {
-      const v = reduce ? 0.5 : clamp((at.get(c) ?? vh / 2) / vh, 0, 1);
+    for (const [c, v] of heights) {
       const side = c.index % 2 ? 9 : -9;
       const px = clamp(50 + (lean ? lean.x * 40 : (v - 0.5) * 34 + side), 4, 96);
       const py = clamp(16 + v * 68 + (lean ? lean.y * 22 : 0), 4, 96);
@@ -1969,8 +1969,9 @@ export function mountDeck(): void {
       if (glare) setLight(glare.style, px, py);
     }
   };
+  const phoneFrame = scrollFrame(measurePhone, paintPhone);
   const wakePhone = () => {
-    if (!phoneFrame && !destroyed && isMobile()) phoneFrame = requestAnimationFrame(paintPhone);
+    if (!destroyed && isMobile()) phoneFrame.refresh();
   };
   const phoneObserver = new IntersectionObserver(
     (entries) => {
@@ -2112,7 +2113,7 @@ export function mountDeck(): void {
     for (const token of Array.from(document.querySelectorAll('.pm-token'))) token.remove();
     for (const timer of phoneTimers) window.clearTimeout(timer);
     settlePhone();
-    if (phoneFrame) cancelAnimationFrame(phoneFrame);
+    phoneFrame.cancel();
     phoneObserver.disconnect();
     drawObserver.disconnect();
     stopTilt();

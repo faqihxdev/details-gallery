@@ -14,12 +14,41 @@ const STORE_KEY = 'dg-scroll';
 
 type Axis = 'x' | 'y';
 
-interface Tracked {
-  /** Reads the scroll state. All reads of a frame happen before any write. */
+interface ScrollWork {
   read: () => void;
   write: () => void;
+}
+
+interface Tracked extends ScrollWork {
   refresh: () => void;
   destroy: () => void;
+}
+
+const pending = new Set<ScrollWork>();
+let frame = 0;
+
+/** The rails, fades and phone glare need the same layout. Measure all of them before any writes. */
+export function scrollFrame(read: () => void, write: () => void) {
+  const work = { read, write };
+  const refresh = () => {
+    pending.add(work);
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      const batch = Array.from(pending);
+      pending.clear();
+      for (const item of batch) item.read();
+      for (const item of batch) item.write();
+    });
+  };
+  const cancel = () => {
+    pending.delete(work);
+    if (!pending.size && frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+  };
+  return { refresh, cancel };
 }
 
 let cleanup: (() => void) | null = null;
@@ -71,7 +100,6 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
     host.append(rail);
   }
 
-  let frame = 0;
   let idle = 0;
   let lastPos = -1;
   let max = 0;
@@ -168,14 +196,7 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
     lastPos = pos;
   };
 
-  const refresh = () => {
-    if (frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      read();
-      write();
-    });
-  };
+  const { refresh, cancel } = scrollFrame(read, write);
 
   if (rail && thumb) {
     const railEl = rail;
@@ -231,7 +252,7 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
     refresh,
     destroy: () => {
       observer.disconnect();
-      if (frame) cancelAnimationFrame(frame);
+      cancel();
       window.clearTimeout(idle);
       slide?.cancel();
       rail?.remove();
