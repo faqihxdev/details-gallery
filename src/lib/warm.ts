@@ -5,7 +5,7 @@
  * - While the deck is idle: the stylesheet, the component runtime and the fonts that every
  *   card page shares
  * - When the pointer comes to rest on a link, or the link is pressed, tapped or focused: its page,
- *   and for a card the page's own script
+ *   and for a card the page's own scripts and styles
  *
  * Nothing is fetched when the visitor has asked to save data.
  */
@@ -45,25 +45,22 @@ function fetchQuietly(href: string): void {
   void fetch(href, { credentials: 'same-origin' }).catch(() => fetched.delete(href));
 }
 
-/** Fetches a page. A card's page is also read, for the stylesheets and scripts it will ask for. */
-async function warm(url: string): Promise<void> {
-  if (fetched.has(url)) return;
-  fetched.add(url);
-  try {
-    const response = await fetch(url, { credentials: 'same-origin' });
-    if (!response.ok) return;
-    const html = await response.text();
-    if (!url.startsWith(CARD_PATH)) return;
-    const page = new DOMParser().parseFromString(html, 'text/html');
-    const have = new Set(Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'), (l) => l.getAttribute('href')));
-    for (const link of page.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][href]')) {
-      const href = link.getAttribute('href')!;
-      if (!have.has(href)) fetchQuietly(href);
-    }
-    for (const link of page.querySelectorAll<HTMLLinkElement>('link[rel="modulepreload"][href]')) preloadModule(link.getAttribute('href')!);
-  } catch {
-    fetched.delete(url);
+function warmFiles(element: HTMLElement | null): void {
+  const files = element?.dataset.warm;
+  if (!files) return;
+  for (const href of files.split(' ')) {
+    if (href.endsWith('.css')) fetchQuietly(href);
+    else preloadModule(href);
   }
+}
+
+function warm(url: string): void {
+  if (fetched.has(url)) return;
+  fetchQuietly(url);
+  if (!url.startsWith(CARD_PATH)) return;
+  // A tap can beat the idle callback. Navigation still uses the new page's own links after a deploy.
+  warmFiles(document.body);
+  warmFiles(document.querySelector(`a[href="${CSS.escape(url)}"]`));
 }
 
 function warmShared(): void {
@@ -72,7 +69,7 @@ function warmShared(): void {
   if (!sample) return;
   sharedDone = true;
   whenIdle(() => {
-    void warm(sample.pathname);
+    warm(sample.pathname);
     for (const font of FONTS) void document.fonts?.load(font).catch(() => {});
   });
 }
@@ -104,7 +101,7 @@ export function initWarm(): void {
     aimed = page;
     at = { x: e.clientX, y: e.clientY };
     clearTimeout(resting);
-    if (page) resting = window.setTimeout(() => void warm(page), REST_MS);
+    if (page) resting = window.setTimeout(() => warm(page), REST_MS);
   };
   const onScroll = () => {
     tap = null;
@@ -113,7 +110,7 @@ export function initWarm(): void {
   };
   const onChoice = (e: Event) => {
     const page = pageAt(e);
-    if (page) void warm(page);
+    if (page) warm(page);
   };
   const onDown = (e: PointerEvent) => {
     if (e.pointerType === 'touch') tap = e.isPrimary ? e : null;
