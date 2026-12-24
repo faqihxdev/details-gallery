@@ -596,15 +596,22 @@ export function initTactileAudio(): void {
   });
 
   // --- Pause off-screen card miniatures and lock all visible ones to t=0 --
+  const ready = new Set<Animation>();
+  const syncReady = () => {
+    // Reading playState after setting a start time forces the browser to restyle.
+    // Timing a paused animation would also make it ignore the CSS that pauses it.
+    const running = Array.from(ready).filter((anim) => anim.playState === 'running' && anim.startTime !== 0);
+    ready.clear();
+    for (const anim of running) anim.startTime = 0;
+  };
   const syncSimClock = (el: HTMLElement) => {
     if (typeof el.getAnimations !== 'function') return;
     for (const anim of el.getAnimations({ subtree: true })) {
       void anim.ready
         .then(() => {
-          // Timing a paused animation would start it, and from then on it ignores CSS that pauses it.
-          if (el.isConnected && anim.playState === 'running' && anim.startTime !== 0) {
-            anim.startTime = 0;
-          }
+          if (!el.isConnected) return;
+          if (!ready.size) queueMicrotask(syncReady);
+          ready.add(anim);
         })
         .catch(() => {});
     }
