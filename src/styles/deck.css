@@ -592,6 +592,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Even the base stylesheet's 0.01ms transition would snapshot the old positions on return. */
+  .pm-slot,
+  .pm-hit,
+  .pm-mark-box {
+    transition-property: none;
+  }
+
   [data-mode="hand"] .pm-float,
   .pm-cards [data-deal] .pm-float,
   .pm-cards [data-deal] .pm-shadow {

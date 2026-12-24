@@ -25,6 +25,8 @@ interface Tracked {
 let cleanup: (() => void) | null = null;
 let lastNavigation: string | null = null;
 let listening = false;
+/** The deck sets the height of its mat only after the scroll controls have mounted. */
+export let savedDeckTop = 0;
 
 function readStore(): Record<string, number> {
   try {
@@ -267,23 +269,34 @@ export function mountScroll(): void {
     // Remember where each history entry was scrolled to.
     const store = readStore();
     let saveTimer = 0;
+    const save = () => {
+      window.clearTimeout(saveTimer);
+      saveTimer = 0;
+      writeStore(store);
+    };
     main.addEventListener(
       'scroll',
       () => {
         if (!framed()) return;
         store[entryKey()] = Math.round(main.scrollTop);
         window.clearTimeout(saveTimer);
-        saveTimer = window.setTimeout(() => writeStore(store), 160);
+        saveTimer = window.setTimeout(save, 160);
       },
       { passive: true, signal },
     );
-    window.addEventListener('pagehide', () => writeStore(store), { signal });
+    window.addEventListener('pagehide', save, { signal });
+    signal.addEventListener('abort', () => {
+      if (saveTimer) save();
+    });
 
     const loadType = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
     const returning = lastNavigation === 'traverse' || (lastNavigation === null && loadType !== 'navigate');
     const saved = store[entryKey()];
     if (returning) {
-      if (framed() && saved) main.scrollTop = saved;
+      if (framed() && saved) {
+        if (main.querySelector('[data-pm-field]')) savedDeckTop = saved;
+        else main.scrollTop = saved;
+      }
     } else {
       delete store[entryKey()];
       if (framed() && location.hash.length > 1) {
@@ -362,6 +375,7 @@ export function mountScroll(): void {
 }
 
 export function unmountScroll(): void {
+  savedDeckTop = 0;
   if (cleanup) {
     cleanup();
     cleanup = null;

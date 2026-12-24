@@ -8,6 +8,7 @@
 
 import { bookmarks, onBookmarksElsewhere, setBookmark } from './bookmarks';
 import { isLanding, takeOff, whenLanded } from './flight';
+import { savedDeckTop } from './scroll';
 import { onTilt, tilt } from './tilt';
 import { panAt, playTactile } from './tactile-audio';
 
@@ -2016,10 +2017,16 @@ export function mountDeck(): void {
   recompute();
   announce();
 
+  applyLayout({ instant: true });
+  if (scroller && savedDeckTop) {
+    scroller.scrollTop = savedDeckTop;
+    scrolledY = scroller.scrollTop;
+    // The returning card needs its final position in the transition's first frame.
+    for (const b of bodies) render(b, true);
+  }
   const quietBoot =
-    reduce || params.has('mode') || params.has('hover') || params.has('cat') || params.has('q') || isMobile();
+    reduce || savedDeckTop || params.has('mode') || params.has('hover') || params.has('cat') || params.has('q') || isMobile();
   if (quietBoot) {
-    applyLayout({ instant: true });
     // The phone deck deals itself in with CSS; this is the sound of it.
     if (isMobile() && !reduce) {
       const flick = () => {
@@ -2032,7 +2039,6 @@ export function mountDeck(): void {
       else flick();
     }
   } else {
-    applyLayout({ instant: true });
     const deck = deckPoint();
     for (const c of cards) {
       c.body.o = c.body.ot = 0;
