@@ -3,7 +3,7 @@ Everything on this site is also written up for coding agents, as a skill: one Ma
 ### What it holds
 
 - The accessibility floor every screen meets, as a checklist.
-- Every card's rule in one line: what to do, the usual way it goes wrong, and a link to try it. The rules are grouped by what is being built (forms, buttons, dialogs and menus, pages and lists, loading, motion), so an agent reads only the groups its screen needs.
+- Every card's rule in one line: what to do, the usual way it goes wrong, and a link to try it. A few more rules have no card. All of them are grouped by what is being built (forms, buttons, dialogs and menus, pages and lists, loading, motion), so an agent reads only the groups its screen needs.
 - A short way to review an interface.
 
 The skill is built from the same files as the site, so it changes whenever a card does.

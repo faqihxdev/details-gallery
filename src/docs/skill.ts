@@ -1,8 +1,9 @@
 import { RANKED } from '@/cards/deck';
 import { SKILL_GROUPS } from '@/cards/types';
+import { RULES } from './rules';
 import { ACCESS, DOC_SECTIONS, PAGES } from './site';
 
-/** /SKILL.md: every card and the Access floor, as a skill a coding agent can install. */
+/** /SKILL.md: every card, the rules without one and the Access floor, as a skill a coding agent can install. */
 export function skillMarkdown(site: URL): string {
   const url = (path: string) => new URL(path, site).href;
   const lines: string[] = [
@@ -13,7 +14,7 @@ export function skillMarkdown(site: URL): string {
     '',
     '# UI details',
     '',
-    'Build it right the first time. Before you write a screen, meet the floor, then find the groups below that match what the screen has and follow every rule in them. Each rule says what to do, then the usual way it goes wrong. Its name links to a live demo of both.',
+    'Build it right the first time. Before you write a screen, meet the floor, then find the groups below that match what the screen has and follow every rule in them. Each rule says what to do, then the usual way it goes wrong. A linked name opens a live demo of both.',
     '',
     '## The floor',
     '',
@@ -26,6 +27,9 @@ export function skillMarkdown(site: URL): string {
     lines.push('', `## ${group}`, '');
     for (const card of RANKED.filter((item) => item.group === group)) {
       lines.push(`- **[${card.title}](${url(`/details/${card.slug}`)})**: ${card.doRule} _Don’t:_ ${card.dontRule}`);
+    }
+    for (const rule of RULES.filter((item) => item.group === group)) {
+      lines.push(`- **${rule.title}**: ${rule.doRule} _Don’t:_ ${rule.dontRule}`);
     }
   }
 

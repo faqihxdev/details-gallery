@@ -32,7 +32,7 @@ A gallery of small interface details, each shown without and with, for people an
 ## Where things are
 
 The rules for words, colour, type, shape, motion and sound are at `/design-language` (`src/pages/design-language.astro`). New work follows them.
-`/about` and `/docs` are written in Markdown in `src/docs/`. `/SKILL.md` and `/llms.txt` are generated from the cards and the Access floor in `src/docs/site.ts` (`src/docs/skill.ts`). `/skill` shows the same Markdown as a page (`src/docs/skill-page.ts`).
+`/about` and `/docs` are written in Markdown in `src/docs/`. `/SKILL.md` and `/llms.txt` are generated from the cards and the Access floor in `src/docs/site.ts` (`src/docs/skill.ts`); the skill also takes the rules without a card in `src/docs/rules.ts`. `/skill` shows the same Markdown as a page (`src/docs/skill-page.ts`).
 The queue of cards to build is Candidates in `docs/card-scores.md`. Other backlog items are issues on `origin`.
 
 ## Adding a card
