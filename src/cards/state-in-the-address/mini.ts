@@ -1,3 +1,5 @@
+import { CURSOR } from '../mini-parts';
+
 /** The walks: whether the filter keeps each one, and how long it is. */
 const ROWS = [
   ['a', true, 8.6],
@@ -16,4 +18,4 @@ const sort = (cls = '') =>
   `<i class="ch sort${cls}"><svg viewBox="0 0 16 16"><path d="M4.5 2.5v11M2 11l2.5 2.5L7 11M9.5 4h2M9.5 8h3.5M9.5 12h5"/></svg></i>`;
 
 export const mini =
-  `<div class="sur win"><i class="bar"></i>${RELOAD}<i class="ch all"><b></b></i><i class="ch easy lit"><b></b></i>${sort()}<i class="url"><b class="h"></b><b class="q q1"></b><b class="q q2"></b></i><i class="one"><i class="under"></i><i class="ch all lit"><b></b></i><i class="ch easy"><b></b></i><i class="turn">${RELOAD}</i></i><i class="two">${walks(false)}<i class="under"></i>${sort(' lit')}</i><i class="list">${walks(true)}</i></div><div class="cur"></div>`;
+  `<div class="sur win"><i class="bar"></i>${RELOAD}<i class="ch all"><b></b></i><i class="ch easy lit"><b></b></i>${sort()}<i class="url"><b class="h"></b><b class="q q1"></b><b class="q q2"></b></i><i class="one"><i class="under"></i><i class="ch all lit"><b></b></i><i class="ch easy"><b></b></i><i class="turn">${RELOAD}</i></i><i class="two">${walks(false)}<i class="under"></i>${sort(' lit')}</i><i class="list">${walks(true)}</i></div>${CURSOR}`;

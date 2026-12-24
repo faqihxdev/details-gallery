@@ -1,3 +1,5 @@
+import { CURSOR } from '../mini-parts';
+
 const adult = (x: number) =>
   `M${x + 0.4} 5a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0ZM${x} 12.8a3.6 3.6 0 0 1 7.2 0V20.6a1.4 1.4 0 0 1-1.4 1.4H${x + 1.4}a1.4 1.4 0 0 1-1.4-1.4Z`;
 const child = (x: number) =>
@@ -16,4 +18,4 @@ const ERASE = icon('M8.6 5.5h11.4v13H8.6L3.4 12Z M11.8 9.4l5.2 5.2M17 9.4l-5.2 5
 const letters = '<u class="ch"><b></b><b></b></u>'.repeat(5);
 const slots = '<b></b>'.repeat(8);
 
-export const mini = `<div class="sur fld">${letters}</div><i class="slots">${slots}</i><div class="sur keys"><u></u><b class="k">${SMILE}</b><b class="k">${HEART}</b><b class="k">${FLAG}</b><b class="k">${SUN}</b></div><i class="fld"><u class="ch fam">${FAMILY}<b></b></u><i class="caret"></i></i><i class="slots"><b class="on"></b></i><i class="keys"><b class="k k1">${FAMILY}</b><b class="k k6">${ERASE}</b><i class="lit"><u><b class="k">${FAMILY}</b><b class="k">${ERASE}</b></u></i></i><div class="cur"></div>`;
+export const mini = `<div class="sur fld">${letters}</div><i class="slots">${slots}</i><div class="sur keys"><u></u><b class="k">${SMILE}</b><b class="k">${HEART}</b><b class="k">${FLAG}</b><b class="k">${SUN}</b></div><i class="fld"><u class="ch fam">${FAMILY}<b></b></u><i class="caret"></i></i><i class="slots"><b class="on"></b></i><i class="keys"><b class="k k1">${FAMILY}</b><b class="k k6">${ERASE}</b><i class="lit"><u><b class="k">${FAMILY}</b><b class="k">${ERASE}</b></u></i></i>${CURSOR}`;

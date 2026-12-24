@@ -1,3 +1,5 @@
+import { CURSOR } from '../mini-parts';
+
 const FIRST = 2;
 const LAST = 12;
 
@@ -17,4 +19,4 @@ const tiles = Array.from({ length: 16 }, (_, index) => {
   return `<i class="tl${cls}" style="${place}"><b class="on"></b><b class="pc${screen ? ' sc' : ''}"><svg viewBox="0 0 22 22">${screen ? LINES : scene(index)}</svg></b>${screen ? '<b class="ck"><svg viewBox="0 0 16 16"><path d="M4 8.4 6.8 11.2 12 5.4"/></svg></b>' : ''}</i>`;
 }).join('');
 
-export const mini = `<div class="sur album"><i class="hd"></i>${tiles}</div><div class="cur"><i class="key"><svg viewBox="0 0 16 16"><path d="M8 2.6 13.4 8H10.8V13H5.2V8H2.6Z"/></svg></i></div>`;
+export const mini = `<div class="sur album"><i class="hd"></i>${tiles}</div><i class="hand">${CURSOR}<i class="key"><svg viewBox="0 0 16 16"><path d="M8 2.6 13.4 8H10.8V13H5.2V8H2.6Z"/></svg></i></i>`;

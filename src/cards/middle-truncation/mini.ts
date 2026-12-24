@@ -1,3 +1,5 @@
+import { CURSOR } from '../mini-parts';
+
 /** What tells the names apart: a version, as one, two or three blocks, and a word after it. */
 const ROWS = [
   ['r1', 1, 2.9],
@@ -16,4 +18,4 @@ const ends = ROWS.map(
     `<i class="at ${cls}"><u class="end">${'<b class="ch"></b>'.repeat(blocks)}<b class="wd" style="width:${word}em"></b></u></i>`,
 ).join('');
 
-export const mini = `<div class="sur pnl"><i class="tt"></i>${rows}${row('r2 lit')}<u class="cut"><u>${cuts}</u></u><u class="ends">${ends}</u><i class="at r2">${TICK}</i></div><div class="cur"></div>`;
+export const mini = `<div class="sur pnl"><i class="tt"></i>${rows}${row('r2 lit')}<u class="cut"><u>${cuts}</u></u><u class="ends">${ends}</u><i class="at r2">${TICK}</i></div>${CURSOR}`;

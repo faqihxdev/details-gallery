@@ -1,3 +1,5 @@
+import { CURSOR } from '../mini-parts';
+
 const SERIF =
   'M12.5-4.9L20.9-3.6V0H1V-3.6L5.9-4.9L29.2-66H43.3L66.5-4.9L71.5-3.6V0H42.3V-3.6L49.9-4.9L43.7-21.8H18.5ZM41.8-27.2L31.3-56.2L20.5-27.2ZM98.9-46.9Q116.1-46.9 116.1-34.2V-4.4L120.7-3.2V0H103.8L102.7-3.5Q98.9-.9 95.8 0Q92.8 1 89.6 1Q75.4 1 75.4-12.7Q75.4-17.9 77.5-21Q79.6-24.1 83.6-25.6Q87.5-27.1 96-27.2L102-27.4V-34.1Q102-42.4 95.2-42.4Q91.1-42.4 86-39.8L84.2-34.1H81V-45.2Q88.3-46.3 91.8-46.6Q95.3-46.9 98.9-46.9ZM102-6.6V-23L97.9-22.9Q93.2-22.7 91.3-20.4Q89.5-18.1 89.5-13Q89.5-8.8 91-6.9Q92.4-4.9 94.8-4.9Q98.1-4.9 102-6.6Z';
 
@@ -8,4 +10,4 @@ const glyphs = (cls: string, path: string) =>
   `<b class="aa ${cls}"><svg viewBox="0 -74 128 76"><path d="${path}"/></svg></b>`;
 
 export const mini =
-  `<div class="sur pg"><i class="w w1"></i><i class="w w3"></i>${glyphs('se', SERIF)}${glyphs('sa', SANS)}<i class="ln n1"><u><b class="w"></b><b class="w"></b></u></i><i class="ln n2"><u><b class="w"></b><b class="w"></b></u></i><i class="ln n3"><u><b class="w"></b></u></i><i class="old"></i><i class="go"><b></b></i></div><div class="cur"></div>`;
+  `<div class="sur pg"><i class="w w1"></i><i class="w w3"></i>${glyphs('se', SERIF)}${glyphs('sa', SANS)}<i class="ln n1"><u><b class="w"></b><b class="w"></b></u></i><i class="ln n2"><u><b class="w"></b><b class="w"></b></u></i><i class="ln n3"><u><b class="w"></b></u></i><i class="old"></i><i class="go"><b></b></i></div>${CURSOR}`;

@@ -1,10 +1,6 @@
 /* Miniatures: the looping picture in a deck card window (17.8em by 20.2em). The parts every
    miniature shares live here; each card's own loop is in src/cards/<slug>/mini.css. */
 
-:root {
-  --mini-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 2v16.6l4.3-4 2.9 6.4 3-1.3-2.9-6.3h6.1z' fill='%23111922' stroke='%23fff' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
-
 .pm-mini {
   position: absolute;
   inset: 0;
@@ -51,8 +47,13 @@
   width: 1.6em;
   height: 1.6em;
   z-index: 5;
-  background: var(--mini-cursor) no-repeat 0 0 / contain;
   filter: drop-shadow(0 0.1em 0.12em rgba(0, 0, 0, 0.28));
+}
+.pm-mini .cur path {
+  fill: #111922;
+  stroke: #fff;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
 }
 
 @keyframes pm-spin { to { transform: rotate(360deg); } }

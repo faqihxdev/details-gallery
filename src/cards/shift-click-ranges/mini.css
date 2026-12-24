@@ -49,7 +49,16 @@
 .pm-mini.mini-shift-click-ranges .one .pc { animation: pm-shift-click-ranges-one-pc var(--dur) var(--ease-settle, ease) infinite; }
 .pm-mini.mini-shift-click-ranges .run .pc { animation: pm-shift-click-ranges-run-pc var(--dur) var(--ease-settle, ease) infinite; }
 
-.pm-mini.mini-shift-click-ranges .cur { animation: pm-shift-click-ranges-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+.pm-mini.mini-shift-click-ranges .hand {
+  left: 0;
+  top: 0;
+  width: 1.6em;
+  height: 1.6em;
+  z-index: 5;
+  filter: drop-shadow(0 0.1em 0.12em rgba(0, 0, 0, 0.28));
+  animation: pm-shift-click-ranges-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite;
+}
+.pm-mini.mini-shift-click-ranges .hand .cur { filter: none; }
 .pm-mini.mini-shift-click-ranges .key {
   left: 1.35em;
   top: 1.15em;
