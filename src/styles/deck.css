@@ -472,11 +472,8 @@
     content-visibility: hidden;
   }
 
-  /* Once the deck has been dealt and then changed, the script moves the cards (deck.ts). */
   html[data-air] .pm-cards .pm-float,
-  html[data-air] .pm-cards .pm-shadow,
-  .pm-field.is-dealt .pm-cards .pm-float,
-  .pm-field.is-dealt .pm-cards .pm-shadow {
+  html[data-air] .pm-cards .pm-shadow {
     animation: none;
   }
 

@@ -929,6 +929,11 @@ export function mountDeck(): void {
   //     the screen, and one that joins comes in from its side. ---
   const phoneMoves = new Set<Animation>();
   const phoneLeaving = new Map<CardItem, () => void>();
+  const firstDeal = bodies.filter((b) => b.el.hasAttribute('data-deal'));
+  function finishDeal() {
+    for (const b of firstDeal) b.el.removeAttribute('data-deal');
+    firstDeal.length = 0;
+  }
   const easeOf = (name: string, fallback: string) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
 
   function settlePhone() {
@@ -985,8 +990,7 @@ export function mountDeck(): void {
     const first = new Map<CardItem, DOMRect>();
     for (const c of shown) first.set(c, c.slot.getBoundingClientRect());
     settlePhone();
-    // The deal-in that CSS plays would run again for every card shown again.
-    field!.classList.add('is-dealt');
+    finishDeal();
 
     place();
     const leavers = shown.filter((c) => !c.vis && inSight(first.get(c)!, vh));
@@ -1999,6 +2003,7 @@ export function mountDeck(): void {
 
   const onRmChange = (e: MediaQueryListEvent) => {
     reduce = e.matches;
+    if (reduce) finishDeal();
     wake();
   };
   rmQuery.addEventListener('change', onRmChange);
@@ -2021,6 +2026,7 @@ export function mountDeck(): void {
   recompute();
   announce();
 
+  if (!isMobile() || reduce) finishDeal();
   applyLayout({ instant: true });
   if (scroller && savedDeckTop) {
     scroller.scrollTop = savedDeckTop;
@@ -2035,6 +2041,9 @@ export function mountDeck(): void {
     if (isMobile() && !reduce) {
       const flick = () => {
         if (destroyed) return;
+        // Each shadow lands after its card. A filter can hide the last one in the markup.
+        const shadows = firstDeal.flatMap((b) => b.shadow.getAnimations());
+        void Promise.allSettled(shadows.map((a) => a.finished)).then(finishDeal);
         cards.slice(0, 6).forEach((c, k) => {
           phoneTimers.push(window.setTimeout(() => playTactile(c.slot, 'card-flick', 0.88 + k * 0.05), 70 + k * 45));
         });
