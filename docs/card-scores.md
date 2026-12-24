@@ -125,11 +125,9 @@ Scores are the middle of the three models' scores (2026-12-20). `RANKING` in `sr
 80. **Early uploads** (Cost 2, Miss 3; Speed): a file starts uploading when it is picked. [Uppy](https://uppy.io/docs/uppy/) waits by default
 81. **Quiet double-clicks** (Cost 2, Miss 3; Polish): quick presses on a + that has reached its limit, or on a checkbox label, select no text. A plain button never did; one switched off with `pointer-events: none` does (measured). [MDN user-select](https://developer.mozilla.org/en-US/docs/Web/CSS/user-select)
 82. **Calm frequent actions** (Cost 2, Miss 3; Motion): a menu opened hundreds of times a day appears without animation. Contested. [Emil Kowalski](https://emilkowal.ski/ui/you-dont-need-animations)
-83. **Enter key hints** (Cost 1, Miss 4; Touch): the phone keyboard's Enter says Search, Next or Send. [MDN enterkeyhint](https://developer.mozilla.org/docs/Web/HTML/Global_attributes/enterkeyhint)
-84. **Concentric corners** (Cost 1, Miss 4; Polish): a rounded box inside a rounded box has a smaller radius, so the gap stays even.
-85. **Optical alignment** (Cost 1, Miss 4; Polish): an icon or a play triangle is nudged to look centred, not just measure centred.
-86. **Anchored motion** (Cost 1, Miss 3; Feedback): a menu that appears from nowhere is barely noticed; many menus simply fade in.
-87. **Balanced headings** (Cost 1, Miss 3; Polish): a two-line heading splits evenly instead of leaving one word on its own.
+83. **Concentric corners** (Cost 1, Miss 4; Polish): a rounded box inside a rounded box has a smaller radius, so the gap stays even.
+84. **Optical alignment** (Cost 1, Miss 4; Polish): an icon or a play triangle is nudged to look centred, not just measure centred.
+85. **Anchored motion** (Cost 1, Miss 3; Feedback): a menu that appears from nowhere is barely noticed; many menus simply fade in.
 
 ## Candidates
 
@@ -185,6 +183,8 @@ These did not pass. "Owner" marks the owner's call; the rest failed test 5 or 6,
 - **Growing text areas** (owner): obvious, since every chat box does it.
 - **Lasting labels** (owner): obvious, standard form advice.
 - **Frozen first column** (owner): obvious, known from every spreadsheet.
+- **Enter key hints** (owner): little to see, only the word on one key of a phone keyboard.
+- **Balanced headings** (owner): little to see, only where a heading breaks.
 - **Context replay**: one kind of app: only podcast and audiobook players need it.
 - **Visible sizes**: one kind of app: only shops sell by size.
 - **Labelled icons**: content: it adds words to the toolbar.
