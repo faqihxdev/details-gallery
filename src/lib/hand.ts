@@ -95,6 +95,8 @@ export class Hand {
   #over: Element | null = null;
   #pressed: Element | null = null;
   #held: Element | null = null;
+  /** What a swipe under way started on. */
+  #swiped: Element | null = null;
   #fields = new Map<HTMLElement, string>();
   #undo: (() => void)[] = [];
 
@@ -145,6 +147,8 @@ export class Hand {
   /** Lets go of everything. With the visitor's own pointer, what is under it now hears that it is there. */
   end(visitor?: PointerEvent): void {
     if (this.#pressed) this.#send('pointercancel', this.#held ?? this.#pressed, { buttons: 0 });
+    if (this.#swiped) this.#swipe('touchcancel', this.#swiped);
+    this.#swiped = null;
     this.#setCapture(null);
     this.#mark('active', null);
     this.#pressed = null;
@@ -314,35 +318,53 @@ export class Hand {
     await this.wait(140);
   }
 
-  /** Scrolls what is under the pointer, down for a positive `by`: a wheel for a mouse, a swipe for a finger. */
-  async scroll(by: number, ms = 600): Promise<void> {
+  /** Scrolls what is under the pointer, down for a positive `by`, or `[across, down]`: a wheel for a mouse, a swipe for a finger. */
+  async scroll(by: number | [number, number], ms = 600): Promise<void> {
+    const [across, down] = typeof by === 'number' ? [0, by] : by;
     const under = document.elementFromPoint(this.#x, this.#y);
-    const scroller = this.#scrollerFrom(under, by);
+    const scroller = this.#scrollerFrom(under, across, down);
     if (this.touch) {
-      // Once a swipe scrolls, the browser takes the pointer away from the page.
+      // Once a swipe scrolls, the browser takes the pointer away from the page, and goes on sending touches.
       if (under) {
         this.#enter(under);
         this.#send('pointerdown', under, { buttons: 1 });
+        this.#swipe('touchstart', under);
         this.#send('pointercancel', under, { buttons: 0 });
         this.#leave();
+        this.#swiped = under;
       }
       this.#draw.down = true;
     }
-    const from = this.#y;
+    const from = this.spot;
     let done = 0;
+    // The browser drops part of a pixel from each step, which adds up, so what is left over is carried on.
+    const owed = { x: 0, y: 0 };
     await this.#during(ms, (t) => {
-      const step = by * ease(t) - done;
+      const step = ease(t) - done;
       done += step;
       if (this.touch) {
-        this.#y = from - by * ease(t);
+        this.#x = from.x - across * done;
+        this.#y = from.y - down * done;
         this.#show();
       }
       const free =
-        this.touch ||
         !under?.isConnected ||
-        under.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: step, ...this.#place() }));
-      if (free) scroller?.scrollBy({ top: step, behavior: 'instant' });
+        (this.touch
+          ? this.#swipe('touchmove', under)
+          : under.dispatchEvent(
+              new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaX: across * step, deltaY: down * step, ...this.#place() }),
+            ));
+      if (!free) return;
+      owed.x += across * step;
+      owed.y += down * step;
+      const left = Math.round(owed.x);
+      const top = Math.round(owed.y);
+      scroller?.scrollBy({ left, top, behavior: 'instant' });
+      owed.x -= left;
+      owed.y -= top;
     });
+    if (this.#swiped) this.#swipe('touchend', this.#swiped);
+    this.#swiped = null;
     this.#draw.down = false;
     if (!this.touch) this.#travel();
   }
@@ -407,6 +429,16 @@ export class Hand {
   #mouse(type: string, target: Element, init: MouseEventInit = {}): boolean {
     const inner = type === 'mouseenter' || type === 'mouseleave';
     return target.dispatchEvent(new MouseEvent(type, { bubbles: !inner, cancelable: !inner, composed: true, ...this.#place(), ...init }));
+  }
+
+  /** A swipe's touch event, in a browser that has them. False when the page kept the swipe from scrolling. */
+  #swipe(type: string, target: Element): boolean {
+    if (typeof TouchEvent !== 'function' || typeof Touch !== 'function') return true;
+    const finger = new Touch({ identifier: POINTER_ID, target, clientX: this.#x, clientY: this.#y });
+    const touches = type === 'touchstart' || type === 'touchmove' ? [finger] : [];
+    return target.dispatchEvent(
+      new TouchEvent(type, { bubbles: true, cancelable: true, composed: true, touches, targetTouches: touches, changedTouches: [finger] }),
+    );
   }
 
   #travel(): void {
@@ -557,14 +589,17 @@ export class Hand {
   // ---------- Scrolling ----------
 
   /** The nearest thing that can go that way, as the browser picks it, stopping at one that contains its scroll. */
-  #scrollerFrom(el: Element | null, by: number): Element | null {
+  #scrollerFrom(el: Element | null, across: number, down: number): Element | null {
+    const sideways = Math.abs(across) > Math.abs(down);
+    const by = sideways ? across : down;
     for (const one of chain(el)) {
-      const { overflowY, overscrollBehaviorY } = getComputedStyle(one);
+      const style = getComputedStyle(one);
       const page = one === document.scrollingElement;
-      if (!page && !/auto|scroll/.test(overflowY)) continue;
-      const room = by > 0 ? one.scrollHeight - one.clientHeight - one.scrollTop : one.scrollTop;
-      if (room >= 1) return one;
-      if (!page && overscrollBehaviorY !== 'auto' && one.scrollHeight > one.clientHeight) return null;
+      if (!page && !/auto|scroll/.test(sideways ? style.overflowX : style.overflowY)) continue;
+      const hidden = sideways ? one.scrollWidth - one.clientWidth : one.scrollHeight - one.clientHeight;
+      const at = sideways ? one.scrollLeft : one.scrollTop;
+      if ((by > 0 ? hidden - at : at) >= 1) return one;
+      if (!page && (sideways ? style.overscrollBehaviorX : style.overscrollBehaviorY) !== 'auto' && hidden > 0) return null;
     }
     return null;
   }
