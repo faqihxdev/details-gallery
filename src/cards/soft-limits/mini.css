@@ -8,8 +8,21 @@
   width: 14em;
   height: 6.4em;
   overflow: hidden;
-  animation: pm-soft-limits-fld var(--dur) linear infinite;
 }
+.pm-mini.mini-soft-limits .ring {
+  left: 1.9em;
+  top: 5.6em;
+  width: 14em;
+  height: 6.4em;
+  border-radius: 0.7em;
+  box-shadow: 0 0 0 0.14em var(--card-c);
+  animation: pm-soft-limits-ring var(--dur) linear infinite;
+}
+/* What the field holds, one page under another: only a caret, all the text, and the text cut to its limit. */
+.pm-mini.mini-soft-limits .txt { left: 0; top: 0; animation: pm-soft-limits-txt var(--dur) step-end infinite; }
+.pm-mini.mini-soft-limits .txt .caret { left: 1.06em; top: 0.88em; }
+.pm-mini.mini-soft-limits .pg { left: 0; top: 10em; }
+.pm-mini.mini-soft-limits .p2 { top: 20em; }
 .pm-mini.mini-soft-limits .tx {
   height: 0.6em;
   background: var(--mini-ink);
@@ -24,8 +37,8 @@
   top: 4.1em;
   width: 7.76em;
   background: var(--card-c);
-  animation: pm-soft-limits-cut var(--dur) linear infinite;
 }
+.pm-mini.mini-soft-limits .over { left: 0; top: 0; animation: pm-soft-limits-mark var(--dur) linear infinite; }
 .pm-mini.mini-soft-limits .mk {
   left: 4.6em;
   top: 3.72em;
@@ -33,17 +46,20 @@
   height: 1.36em;
   border-radius: 0.3em;
   background: color-mix(in srgb, var(--card-c) 22%, #fff);
-  animation:
-    pm-soft-limits-trim var(--dur) linear infinite,
-    pm-soft-limits-mark var(--dur) linear infinite;
 }
-.pm-mini.mini-soft-limits .cov {
-  left: 0.7em;
-  top: 0.7em;
-  width: 12.6em;
-  height: 5em;
-  background: #fff;
-  animation: pm-soft-limits-cov var(--dur) linear infinite;
+/* The end of the text: the caret, and the field's white after it, which hides one more character with
+   each step back. Its near corners are cut to leave the mark's round ones. */
+.pm-mini.mini-soft-limits .end { left: 0; top: 0; animation: pm-soft-limits-end var(--dur) linear infinite; }
+.pm-mini.mini-soft-limits .end::before {
+  content: "";
+  position: absolute;
+  left: 11.58em;
+  top: 3.72em;
+  width: 1em;
+  height: 1.36em;
+  border-radius: 0 0.3em 0.3em 0;
+  box-shadow: 0 0 0 9em #fff;
+  clip-path: inset(-0.12em -9em -0.12em 0.7em);
 }
 .pm-mini.mini-soft-limits .cut {
   left: 4.45em;
@@ -52,7 +68,6 @@
   height: 1.6em;
   border-radius: 999px;
   background: var(--card-c);
-  animation: pm-soft-limits-mark var(--dur) linear infinite;
 }
 .pm-mini.mini-soft-limits .caret {
   left: 12.56em;
@@ -61,32 +76,36 @@
   height: 1.24em;
   border-radius: 999px;
   background: var(--card-c);
-  animation: pm-soft-limits-caret var(--dur) linear infinite;
 }
+/* The count, and in one layer over it the same count past the limit and, a card's width along, the tick. */
+.pm-mini.mini-soft-limits .count { left: 2.05em; top: 12.82em; animation: pm-soft-limits-count var(--dur) linear infinite; }
+.pm-mini.mini-soft-limits .lit { transform-origin: 20.6em 0.6em; animation-name: pm-soft-limits-lit; }
 .pm-mini.mini-soft-limits .dot {
-  left: 2.2em;
-  top: 13.05em;
+  left: 0.15em;
+  top: 0.23em;
   width: 0.75em;
   height: 0.75em;
   border-radius: 50%;
-  animation: pm-soft-limits-dot var(--dur) linear infinite;
+  background: var(--mini-muted);
 }
 .pm-mini.mini-soft-limits .cnt {
-  left: 3.3em;
-  top: 13.2em;
-  width: 6.2em;
+  left: 1.25em;
+  top: 0.38em;
+  width: 4.6em;
   height: 0.45em;
   border-radius: 999px;
-  animation: pm-soft-limits-cnt var(--dur) linear infinite;
+  background: var(--mini-muted);
 }
+.pm-mini.mini-soft-limits .lit .dot,
+.pm-mini.mini-soft-limits .lit .cnt { background: var(--card-c); }
+.pm-mini.mini-soft-limits .lit .cnt { width: 6.2em; }
 .pm-mini.mini-soft-limits .ok {
-  left: 2.05em;
-  top: 12.82em;
+  left: 20em;
+  top: 0;
   width: 1.2em;
   height: 1.2em;
   border-radius: 50%;
   background: var(--card-c);
-  animation: pm-soft-limits-ok var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
 }
 .pm-mini.mini-soft-limits .ok::before {
   content: "";
@@ -116,57 +135,42 @@
   background: #fff;
 }
 .pm-mini.mini-soft-limits .cur { animation: pm-soft-limits-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
-@keyframes pm-soft-limits-fld {
-  0%, 11% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
-  13%, 79% { box-shadow: 0 0 0 0.14em var(--card-c), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
-  81%, 100% { box-shadow: 0 0 0 0.07em var(--mini-line), 0 0.3em 0.8em rgba(24, 39, 62, 0.1); }
+@keyframes pm-soft-limits-ring {
+  0%, 11% { opacity: 0; }
+  13%, 79% { opacity: 1; }
+  81%, 100% { opacity: 0; }
 }
-@keyframes pm-soft-limits-cov {
-  0%, 15.9% { opacity: 1; }
-  16%, 95.9% { opacity: 0; }
-  96%, 100% { opacity: 1; }
+@keyframes pm-soft-limits-txt {
+  0% { transform: translateY(10em); }
+  12% { transform: none; }
+  16% { transform: translateY(-10em); }
+  70% { transform: translateY(-20em); }
+  96%, 100% { transform: translateY(10em); }
 }
 @keyframes pm-soft-limits-mark {
   0%, 17% { opacity: 0; }
   21%, 60% { opacity: 1; }
   64%, 100% { opacity: 0; }
 }
-/* Nine characters, trimmed one 0.9 em step at a time, so each step takes a whole block. */
-@keyframes pm-soft-limits-trim {
-  0%, 50% { clip-path: inset(0 0 0 0 round 0.3em); animation-timing-function: steps(9, end); }
-  64%, 95.9% { clip-path: inset(0 8.1em 0 0 round 0.3em); }
-  96%, 100% { clip-path: inset(0 0 0 0 round 0.3em); }
-}
-@keyframes pm-soft-limits-cut {
-  0%, 50% { clip-path: inset(0 0 0 0); animation-timing-function: steps(9, end); }
-  64%, 95.9% { clip-path: inset(0 8.1em 0 0); }
-  96%, 100% { clip-path: inset(0 0 0 0); }
-}
-@keyframes pm-soft-limits-caret {
-  0%, 11.9% { opacity: 0; transform: translate(-11.46em, -2.9em); }
-  12%, 15.9% { opacity: 1; transform: translate(-11.46em, -2.9em); }
-  16%, 50% { opacity: 1; transform: translateX(0); animation-timing-function: steps(9, end); }
+/* Nine characters of 0.9em, a step for each. */
+@keyframes pm-soft-limits-end {
+  0%, 15.9% { opacity: 0; transform: none; }
+  16%, 50% { opacity: 1; transform: none; animation-timing-function: steps(9, end); }
   64%, 79.9% { opacity: 1; transform: translateX(-8.1em); }
   80%, 100% { opacity: 0; transform: translateX(-8.1em); }
 }
-@keyframes pm-soft-limits-dot {
-  0%, 17% { opacity: 1; background-color: var(--mini-muted); }
-  19%, 63% { opacity: 1; background-color: var(--card-c); }
-  65%, 80% { opacity: 1; background-color: var(--mini-muted); }
-  82%, 95% { opacity: 0; background-color: var(--mini-muted); }
-  97%, 100% { opacity: 1; background-color: var(--mini-muted); }
+@keyframes pm-soft-limits-count {
+  0%, 80% { opacity: 1; }
+  82%, 95% { opacity: 0; }
+  97%, 100% { opacity: 1; }
 }
-@keyframes pm-soft-limits-cnt {
-  0%, 17% { opacity: 1; background-color: var(--mini-muted); clip-path: inset(0 1.6em 0 0 round 999px); }
-  19%, 63% { opacity: 1; background-color: var(--card-c); clip-path: inset(0 0 0 0 round 999px); }
-  65%, 80% { opacity: 1; background-color: var(--mini-muted); clip-path: inset(0 1.6em 0 0 round 999px); }
-  82%, 95% { opacity: 0; background-color: var(--mini-muted); clip-path: inset(0 1.6em 0 0 round 999px); }
-  97%, 100% { opacity: 1; background-color: var(--mini-muted); clip-path: inset(0 1.6em 0 0 round 999px); }
-}
-@keyframes pm-soft-limits-ok {
-  0%, 80% { transform: scale(0.4); opacity: 0; }
-  85%, 93% { transform: scale(1); opacity: 1; }
-  96%, 100% { transform: scale(0.4); opacity: 0; }
+@keyframes pm-soft-limits-lit {
+  0%, 17% { opacity: 0; transform: translateX(0) scale(1); }
+  19%, 63% { opacity: 1; transform: translateX(0) scale(1); }
+  65% { opacity: 0; transform: translateX(0) scale(1); }
+  65.1%, 80% { opacity: 0; transform: translateX(-20em) scale(0.4); animation-timing-function: cubic-bezier(0.3, 1.5, 0.5, 1); }
+  85%, 93% { opacity: 1; transform: translateX(-20em) scale(1); animation-timing-function: cubic-bezier(0.3, 1.5, 0.5, 1); }
+  96%, 100% { opacity: 0; transform: translateX(-20em) scale(0.4); }
 }
 @keyframes pm-soft-limits-btn {
   0%, 76% { transform: none; }
