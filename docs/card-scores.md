@@ -98,7 +98,7 @@ The queue is empty.
 
 ## Trimmed
 
-The owner took these out to bring the deck down to 52 cards, SKILL.md included. Do not propose them again. Those listed in `src/docs/rules.ts` keep their rule in the skill. The last nine went by tests 1, 6 and 7 (owner, 2026-12-24): One-time codes repairs a poor design, Follow new messages and Edge scrolling fit one kind of screen, Calm frequent actions does not come across, and the rest need a keyboard to show.
+The owner took these out to make room in a deck of 52 cards, SKILL.md included. Do not propose them again. Those listed in `src/docs/rules.ts` keep their rule in the skill. The last nine went by tests 1, 6 and 7 (owner, 2026-12-24): One-time codes repairs a poor design, Follow new messages and Edge scrolling fit one kind of screen, Calm frequent actions does not come across, and the rest need a keyboard to show.
 
 - **Unobscured focus** (Cost 4, Miss 4; Layout): a link that takes focus behind a sticky header or cookie bar stays hidden, so keyboard users lose their place; most sticky bars leave `scroll-padding` unset. [WCAG 2.4.11](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)
 - **IME-safe Enter** (Cost 4, Miss 4; Intent): for people writing Japanese, Chinese or Korean, the Enter that confirms a word sends half a message; many chat boxes ignore `isComposing`. Reports against [Kagi](https://kagifeedback.org/d/3406) and [Cursor](https://forum.cursor.com/t/japanese-ime-input-causes-unintended-chat-submission-when-pressing-enter-key-in-browser-version-agent/132905)

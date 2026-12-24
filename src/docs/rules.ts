@@ -32,7 +32,7 @@ export const RULES: readonly Rule[] = [
     title: 'Focus return',
     group: 'Dialogs, menus and popovers',
     doRule:
-      'Move focus into a dialog when it opens, keep Tab inside it, and send focus back to the control that opened it when it closes. If that control is gone, move focus to the next row, the previous one, or the list’s heading.',
+      'Move focus into a dialog when it opens, keep Tab inside it if it is modal, and send focus back to the control that opened it when it closes. If that control is gone, move focus to the next row, the previous one, or the list’s heading.',
     dontRule:
       'Remove a dialog that holds focus without saying where focus goes next. Focus falls to the page and the person has to find their place again.',
   },
@@ -47,7 +47,7 @@ export const RULES: readonly Rule[] = [
     title: 'One-time codes',
     group: 'Forms and fields',
     doRule:
-      'Use one input with type="text", inputmode="numeric" and autocomplete="one-time-code". Keep only the digits from whatever is pasted. One plain field is enough; it needs no boxes.',
+      'Use one input with type="text" and autocomplete="one-time-code". One plain field is enough; it needs no boxes. For a code of digits, add inputmode="numeric" and take the first run of digits as long as the code from whatever is pasted, spaces and dashes in it allowed.',
     dontRule:
       'Split the code across six one-character inputs, or set maxlength on the single input, which cuts a pasted message short before the digits can be picked out.',
   },
@@ -55,7 +55,7 @@ export const RULES: readonly Rule[] = [
     title: 'Typing-safe shortcuts',
     group: 'Buttons and actions',
     doRule:
-      'Before a single-key shortcut runs, return if composedPath()[0] is an input that takes text, a textarea, a select or isContentEditable, or if ctrlKey, altKey, metaKey, repeat or isComposing is set. Add a setting that turns these shortcuts off.',
+      'Before a single-key shortcut runs, return if composedPath()[0] is an input that takes text, a textarea, a select or isContentEditable, or if ctrlKey, altKey, metaKey, repeat or isComposing is set. A field in a closed shadow root cannot be seen from outside, so its component has to stop those key presses itself. Add a setting that turns these shortcuts off.',
     dontRule:
       'Match event.key in a keydown listener on document and act at once. Letters typed into a reply then archive, star or delete, and testing event.target alone misses a field inside a web component.',
   },
@@ -63,7 +63,7 @@ export const RULES: readonly Rule[] = [
     title: 'Layered Escape',
     group: 'Dialogs, menus and popovers',
     doRule:
-      'Close one layer per Escape, the newest first. showModal() with popover="auto" does it for you. For hand-built layers, keep one stack and one Escape listener that ignores event.repeat; a hand-built menu in a native dialog must call preventDefault() on that keydown.',
+      'Close one layer per Escape, the newest first. showModal() with popover="auto" does it for you, except that a held key closes the next layer too: call preventDefault() on an Escape keydown with event.repeat set. For hand-built layers, keep one stack and one Escape listener that ignores repeats; a hand-built menu in a native dialog must call preventDefault() on that keydown.',
     dontRule:
       'Give each menu and dialog its own Escape listener on document, so one press closes them all, or rely on stopPropagation() to keep a native dialog open.',
   },
@@ -71,7 +71,7 @@ export const RULES: readonly Rule[] = [
     title: 'Resting pointer',
     group: 'Dialogs, menus and popovers',
     doRule:
-      'Move a menu’s highlight on pointermove, and only once clientX and clientY differ by a few pixels from where the pointer lay when the menu opened, the query changed or an arrow key was pressed.',
+      'Move a menu’s highlight on pointermove, and only once the pointer is a few pixels, in any direction, from where the pointer lay when the menu opened, the query changed or an arrow key was pressed.',
     dontRule:
       'Set the active row from mouseenter, pointerenter or a :hover style. Rows that open, re-rank or scroll under a still pointer set them off, so Enter runs a command nobody chose.',
   },
