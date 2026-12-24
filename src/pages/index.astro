@@ -47,7 +47,7 @@ const jsonLd = [
 ];
 
 const ALL_CATEGORIES = ['All', ...CATEGORIES] as const;
-/** How many cards each pill deals. All deals the rules card too. */
+/** How many cards each pill deals. All deals the skill card too. */
 const dealt = (category: string) =>
   category === 'All' ? DECK.length + 1 : DECK.filter((card) => card.category === category).length;
 
@@ -56,21 +56,21 @@ const DEALT = 20;
 /** How many the page draws before its script says which are in sight: a phone's first screen and a row more. */
 const DRAWN = 12;
 
-// The deck's last card is its rules card. It opens the design language page.
-const RULES_LABEL = 'Design language, the rules of the deck';
-// Its four shapes wear the colours of four cards in the deck.
-const RULES_INKS = {
+// The deck's last card is the skill card. It opens the skill page.
+const SKILL_LABEL = 'SKILL.md, the deck as one file for coding agents';
+// The four marks in its list wear the colours of four cards in the deck.
+const SKILL_INKS = {
   Cobalt: 'safe-triangle',
   Coral: 'drag-dead-zone',
   Amber: 'undo-over-confirm',
   Emerald: 'interruptible-motion',
 } as const;
-const RULES_HUES = Object.entries(RULES_INKS).map(([hue, slug]) => {
+const SKILL_HUES = Object.entries(SKILL_INKS).map(([hue, slug]) => {
   const card = DECK.find((item) => item.slug === slug);
-  if (!card) throw new Error(`The rules card takes a colour from "${slug}", which is not in the deck.`);
+  if (!card) throw new Error(`The skill card takes a colour from "${slug}", which is not in the deck.`);
   return { hue, ...paletteOf(card.colour) };
 });
-const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'type', 'shape', 'finish', 'motion', 'sound'];
+const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'cursor', 'markdown', 'rules', 'download', 'install'];
 ---
 
 <BaseLayout
@@ -299,24 +299,24 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
       <div
         class="pm-slot"
         data-drawn="far"
-        id="card-design-language"
-        data-slug="design-language"
-        data-category="Rules"
-        data-title="Design language"
-        data-keywords={RULES_KEYWORDS.join('|')}
-        data-summary="The rules of the deck: words, colour, type, shape, finishes, motion and sound."
+        id="card-skill"
+        data-slug="skill"
+        data-category="Skill"
+        data-title="SKILL.md"
+        data-keywords={SKILL_KEYWORDS.join('|')}
+        data-summary="Every detail and the accessibility floor, as the file a coding agent reads."
         style={`--i:${DECK.length};`}
       >
         <div class="pm-shadow" aria-hidden="true" />
-        <a class="pm-mobile-link" href="/design-language" aria-label={RULES_LABEL} />
+        <a class="pm-mobile-link" href="/skill" aria-label={SKILL_LABEL} />
         <div class="pm-float">
-          <div class="pm-card pm-card-rules" data-finish="prism">
+          <div class="pm-card pm-card-skill" data-finish="prism">
             <div class="pm-art" aria-hidden="true">
-              <svg class="pm-rules-art" viewBox="0 0 178 202">
+              <svg class="pm-skill-art" viewBox="0 0 178 202">
                 <defs>
                   {
-                    RULES_HUES.map((ink) => (
-                      <linearGradient id={`rules-${ink.hue}`} x1="0" y1="0" x2="1" y2="1">
+                    SKILL_HUES.map((ink) => (
+                      <linearGradient id={`skill-${ink.hue}`} x1="0" y1="0" x2="1" y2="1">
                         <stop offset="0" stop-color={ink.hi} />
                         <stop offset="0.55" stop-color={ink.c} />
                         <stop offset="1" stop-color={ink.lo} />
@@ -324,15 +324,19 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
                     ))
                   }
                 </defs>
-                <rect fill="url(#rules-Cobalt)" x="31" y="36" width="52" height="52" rx="10"></rect>
-                <circle fill="url(#rules-Coral)" cx="121" cy="62" r="26"></circle>
-                <path fill="url(#rules-Amber)" d="M57 114l27 50H30z"></path>
-                <path fill="url(#rules-Emerald)" d="M121 110l7.5 21.5L150 139l-21.5 7.5L121 168l-7.5-21.5L92 139l21.5-7.5z"></path>
+                <path class="pm-skill-page" d="M43 22H113L145 54V170a10 10 0 0 1-10 10H43a10 10 0 0 1-10-10V32a10 10 0 0 1 10-10Z"></path>
+                <path class="pm-skill-fold" d="M113 22V44a10 10 0 0 0 10 10H145Z"></path>
+                <rect class="pm-skill-head" x="47" y="42" width="48" height="8" rx="4"></rect>
+                <rect fill="url(#skill-Cobalt)" x="47" y="70" width="16" height="16" rx="4"></rect>
+                <circle fill="url(#skill-Coral)" cx="55" cy="104" r="8.5"></circle>
+                <path fill="url(#skill-Amber)" d="M53.3 122.6a2 2 0 0 1 3.4 0l7 12.2a2 2 0 0 1-1.7 3H48a2 2 0 0 1-1.7-3Z"></path>
+                <path fill="url(#skill-Emerald)" d="M55 145l2.9 7.6 7.6 2.9-7.6 2.9L55 166l-2.9-7.6-7.6-2.9 7.6-2.9Z"></path>
+                <path class="pm-skill-lines" d="M76 78h51M76 104h38M76 130.500h46M76 155.500h30"></path>
               </svg>
               <i class="pm-art-glint" />
             </div>
             <div class="pm-name">
-              <span>Design language</span>
+              <span>SKILL.md</span>
             </div>
             <i class="pm-line pm-lit" aria-hidden="true" />
             <i class="pm-foil-base" aria-hidden="true" />
@@ -365,7 +369,7 @@ const RULES_KEYWORDS = ['rules', 'style guide', 'tokens', 'colour', 'color', 'ty
           </>
         ))
       }
-      <a class="pm-hit" href="/design-language" data-deck-slug="design-language" aria-label={RULES_LABEL} />
+      <a class="pm-hit" href="/skill" data-deck-slug="skill" aria-label={SKILL_LABEL} />
     </div>
 
     <div class="pm-pager" data-pm-pager role="group" aria-label="Cards in the hand" hidden>

@@ -235,7 +235,7 @@ export function mountDeck(): void {
   const hits = Array.from(hitsEl.querySelectorAll<HTMLAnchorElement>('.pm-hit'));
   if (slots.length === 0 || slots.length !== hits.length) return;
 
-  // Only a detail has a With slot to fly into. The rules card opens a page without one.
+  // Only a detail has a With slot to fly into. The skill card opens a page without one.
   const flies = (link: HTMLAnchorElement) => link.pathname.startsWith('/details/');
 
   const bodies: CardBody[] = [];

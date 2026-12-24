@@ -262,27 +262,46 @@ html[data-filtering] .pm-field:not([data-watched]) {
     0 0.42em 0 #4f5964;
 }
 
-/* The rules card is the deck's last card and opens the design language page. It is not a
+/* The skill card is the deck's last card and opens the skill page. It is not a
    detail, so it takes no card colour: it is black, with the prism finish (see finish.css)
    showing through its window and running round its inner line. */
-.pm-card-rules {
-  --card-hi: var(--card-rules-1);
-  --card-c: var(--card-rules-2);
-  --card-lo: var(--card-rules-3);
+.pm-card-skill {
+  --card-hi: var(--card-skill-1);
+  --card-c: var(--card-skill-2);
+  --card-lo: var(--card-skill-3);
 }
 
-.pm-card-rules .pm-art {
-  background: var(--card-rules-window);
+.pm-card-skill .pm-art {
+  background: var(--card-skill-window);
 }
 
-.pm-rules-art {
+.pm-skill-art {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.pm-card-rules .pm-line {
+.pm-skill-page {
+  fill: #fff;
+}
+
+.pm-skill-fold {
+  fill: #cfd6df;
+}
+
+.pm-skill-head {
+  fill: #2f3640;
+}
+
+.pm-skill-lines {
+  fill: none;
+  stroke: #c3cbd5;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.pm-card-skill .pm-line {
   padding: 0.1em;
   border: 0;
   background: var(--foil-rainbow) var(--px, 50%) var(--py, 50%) / 300% 300%;

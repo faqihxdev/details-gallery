@@ -8,7 +8,7 @@
      beam     Controls     vertical pinstripes with a scanning beam
      silk     Actions      brushed diagonal sheen
      shards   Forms        cracked-ice mosaic
-     prism    the rules card only: the whole spectrum on black */
+     prism    the skill card only: the whole spectrum on black */
 
 :root {
   --foil-rainbow: repeating-linear-gradient(
@@ -335,7 +335,7 @@
   );
 }
 
-/* Prism (the rules card). The other finishes dodge a coloured card; this one adds its light
+/* Prism (the skill card). The other finishes dodge a coloured card; this one adds its light
    to a black one. */
 [data-finish="prism"] .pm-foil-base {
   background: var(--foil-rainbow);

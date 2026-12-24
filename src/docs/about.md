@@ -15,7 +15,7 @@ Settings that change both cards, such as slowing the motion down, sit in the **t
 
 The home page is the deck. **Spread** lays out every card, and **Hand** holds eleven at a time. Filter the deck by category, search it, or bookmark a card to come back to. Bookmarks stay in this browser.
 
-The black card at the end of the deck opens the [design language](/design-language): the rules the site itself is built by.
+The black card at the end of the deck, SKILL.md, opens the [skill](/skill): every detail in one file for coding agents. The rules the site itself is built by are in its [design language](/design-language).
 
 ## Who it is for
 
