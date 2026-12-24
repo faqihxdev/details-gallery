@@ -30,3 +30,24 @@ export function firstPaint(): AstroIntegration {
     },
   };
 }
+
+/** Let the bar and the mat paint while the deck's stylesheet is still on its way. */
+export function deckStyles(): AstroIntegration {
+  return {
+    name: 'deck-styles',
+    hooks: {
+      'astro:build:done': async ({ dir }) => {
+        const home = new URL('index.html', dir);
+        const html = await readFile(home, 'utf8');
+        const sheets = [...html.matchAll(/<link rel="stylesheet" href="(\/_astro\/index\.[^"]+\.css)">/g)];
+        const field = /<main [^>]*data-pm-field[^>]*>/;
+        if (sheets.length !== 1 || !field.test(html)) throw new Error('Expected one deck stylesheet and field.');
+        const [link, href] = sheets[0]!;
+        // Astro waits for head stylesheets before swapping bodies. A disabled copy lets the
+        // router see the dependency without blocking the bar on a direct visit.
+        const head = `<link rel="preload" as="style" href="${href}"><link rel="stylesheet" disabled href="${href}">`;
+        await writeFile(home, html.replace(link, head).replace(field, (main) => main + link));
+      },
+    },
+  };
+}
