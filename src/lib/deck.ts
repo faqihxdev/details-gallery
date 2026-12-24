@@ -880,7 +880,7 @@ export function mountDeck(): void {
     return true;
   }
 
-  let lastTurnSound = 0;
+  let lastTurnSound = -Infinity;
   /** Turns the deck through the hand by so many cards. False when there is nowhere to turn. */
   function turnHand(by: number, opts: { riffle?: boolean; say?: boolean } = {}): boolean {
     const L = gal;
@@ -1588,7 +1588,7 @@ export function mountDeck(): void {
 
   // A finger drags the hand sideways. The tap that would follow such a drag opens nothing.
   let swipe: { id: number; x: number; y: number; turned: number; on: boolean } | null = null;
-  let swipedAt = 0;
+  let swipedAt = -Infinity;
   on(field, 'pointerdown', (e) => {
     const pe = e as PointerEvent;
     swipe = pe.pointerType === 'touch' && gal?.useHand && gal.pagerY !== null ? { id: pe.pointerId, x: pe.clientX, y: pe.clientY, turned: 0, on: false } : null;
@@ -1804,7 +1804,7 @@ export function mountDeck(): void {
     searchBox?.classList.toggle('has-value', Boolean(searchInput?.value));
   }
 
-  let lastRiffle = 0;
+  let lastRiffle = -Infinity;
   function search(value: string) {
     const next = normalise(value).split(' ').filter(Boolean);
     const before = visible().map((c) => c.slug).join(',');
