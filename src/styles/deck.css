@@ -307,7 +307,7 @@
 }
 
 /* While the pointer or keyboard is on a card, only its window plays: the windows of the rest
-   of the deck hold still, and those cards go a shade darker (deck.ts sets is-spot). The shade keeps each card's colour,
+   of the deck hold still, and those cards go a shade darker (deck.ts sets is-dim). The shade keeps each card's colour,
    since a grey card means the one without the detail. Its shadow covers the card's edge. */
 .pm-slot .pm-card::after {
   content: "";
@@ -322,14 +322,14 @@
   transition: opacity 0.3s var(--ease-settle);
 }
 
-.pm-field.is-spot .pm-slot:not(.is-spot) .pm-card::after {
+.pm-slot.is-dim .pm-card::after {
   opacity: 1;
   transition-duration: 0.18s;
 }
 
-.pm-field.is-spot .pm-slot:not(.is-spot) .pm-mini *,
-.pm-field.is-spot .pm-slot:not(.is-spot) .pm-mini *::before,
-.pm-field.is-spot .pm-slot:not(.is-spot) .pm-mini *::after {
+.pm-slot.is-dim .pm-mini *,
+.pm-slot.is-dim .pm-mini *::before,
+.pm-slot.is-dim .pm-mini *::after {
   animation-play-state: paused !important;
 }
 

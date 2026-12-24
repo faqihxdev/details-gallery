@@ -408,6 +408,7 @@ export function mountDeck(): void {
     if (b.drawn === drawn) return;
     b.drawn = drawn;
     b.el.dataset.drawn = drawn;
+    if (spot) b.el.classList.toggle('is-dim', drawn === 'near' && b !== spot.body);
   }
 
   /** Whether a card at this height is out of sight, now or after the mat has scrolled `by` more. */
@@ -1148,10 +1149,10 @@ export function mountDeck(): void {
 
   function moveSpot(c: CardItem | null) {
     if (spot === c) return;
-    spot?.slot.classList.remove('is-spot');
     spot = c;
-    c?.slot.classList.add('is-spot');
-    field?.classList.toggle('is-spot', c !== null);
+    for (const b of bodies) {
+      if (b.drawn === 'near') b.el.classList.toggle('is-dim', c !== null && b !== c.body);
+    }
   }
 
   function setSpot(c: CardItem | null) {
