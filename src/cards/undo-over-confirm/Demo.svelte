@@ -1,5 +1,7 @@
 <script lang="ts">
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
+  import { play } from './demo';
   import NoteList from './NoteList.svelte';
 
   let confirmOpen = $state(false);
@@ -14,7 +16,7 @@
   $effect(() => {
     if (!confirmOpen || typeof document === 'undefined') return;
     const targets = document.querySelectorAll<HTMLElement>(
-      '.skip, .pm-bar, .pm-notes',
+      '.skip, .pm-bar, .pm-notes, .pm-tray',
     );
     const previous = Array.from(targets, (el) => [el, el.inert] as const);
     for (const el of targets) el.inert = true;
@@ -38,6 +40,8 @@
       <NoteList mode="undo" idPrefix="notes-undo" externalModalOpen={confirmOpen} />
     </PairCard>
   </div>
+
+  <Tray {play} label="Both lists" />
 </div>
 
 <style>

@@ -7,13 +7,11 @@
   interface Props {
     mode: Mode;
     showViewport?: boolean;
-    /** Called when the visitor takes over while the tray is typing. */
-    ontakeover?: () => void;
   }
 
   type Tone = 'hit' | 'miss';
 
-  let { mode, showViewport = false, ontakeover }: Props = $props();
+  let { mode, showViewport = false }: Props = $props();
 
   const uid = $props.id();
   const titleId = `ks-title-${uid}`;
@@ -25,10 +23,8 @@
   let postEl: HTMLButtonElement | undefined = $state();
 
   let value = $state('');
-  let focused = $state(false);
-  /** The tray holds the keyboard open while it types, without moving focus. */
-  let held = $state(false);
-  let driven = $state(false);
+  /** The keyboard is up for as long as the field has focus. */
+  let open = $state(false);
   let lit = $state('');
   /** The keyboard closed while there was text to post. */
   let closedToPost = false;
@@ -40,7 +36,6 @@
   let litTimer = 0;
   let sayTimer = 0;
 
-  const open = $derived(focused || held);
   const covered = $derived(open && !riding);
 
   const hint = $derived.by((): { text: string; tone?: Tone } => {
@@ -89,29 +84,24 @@
     outcome = null;
   }
 
-  function closeKeyboard() {
-    if (value.trim() !== '') closedToPost = true;
-    held = false;
-    if (fieldEl && document.activeElement === fieldEl) fieldEl.blur();
-  }
+  const closeKeyboard = () => fieldEl?.blur();
 
-  /** wasOpen: whether the keyboard was up when Post was pressed, read before a takeover closes it. */
-  function post(wasOpen = open) {
+  function post() {
     const text = value.trim();
     if (text === '') {
       outcome = { text: 'Posted nothing, since the field was empty.' };
-      if (!driven) sayNow('Nothing posted. Type a comment first.');
+      sayNow('Nothing posted. Type a comment first.');
       if (postEl) playTactile(postEl, 'miss', 0.8);
       return;
     }
     comments = [...comments.map((c) => ({ ...c, fresh: false })), { id: nextId++, name: 'You', text, fresh: true }];
     outcome =
-      wasOpen
+      open
         ? { text: 'Posted with the keyboard still open.', tone: 'hit' }
         : closedToPost && !riding
           ? { text: 'Posted, after closing the keyboard to reach Post.', tone: 'miss' }
           : { text: 'Posted.', tone: 'hit' };
-    if (!driven) sayNow(`${outcome.text} The comment reads: ${text}.`);
+    sayNow(`${outcome.text} The comment reads: ${text}.`);
     closedToPost = false;
     write('', 0);
     if (postEl) playTactile(postEl, 'select');
@@ -124,16 +114,7 @@
     insert(k === 'return' ? '\n' : k);
   }
 
-  function onDrawnKey(k: string) {
-    if (driven) {
-      ontakeover?.();
-      fieldEl?.focus();
-    }
-    key(k);
-  }
-
   function onInput() {
-    if (driven) ontakeover?.();
     value = fieldEl?.value ?? '';
     outcome = null;
   }
@@ -146,66 +127,23 @@
   }
 
   function onFocus() {
-    if (driven) ontakeover?.();
-    focused = true;
-    held = false;
+    open = true;
     sayNow(riding ? 'The keyboard opened, and the sheet rose above it.' : 'The keyboard opened over the sheet and covers Post.');
   }
 
   function onBlur() {
-    focused = false;
+    open = false;
     if (value.trim() !== '') closedToPost = true;
   }
 
   /** A press on Post keeps focus in the field, so the keyboard stays up for the next comment. */
   function keepFocus(e: MouseEvent) {
-    if (focused) e.preventDefault();
+    if (open) e.preventDefault();
   }
 
   function onSubmit(e: SubmitEvent) {
     e.preventDefault();
-    const wasOpen = open;
-    if (driven) ontakeover?.();
-    post(wasOpen);
-  }
-
-  /** Taps on the page above the sheet close the keyboard, as they do on a phone. */
-  function tapAbove() {
-    if (driven) ontakeover?.();
-    closeKeyboard();
-  }
-
-  /** The tray's hand: opens the keyboard, types one key, closes it or presses Post. */
-  export function drive(step: 'open' | 'close' | 'post' | string) {
-    driven = true;
-    if (step === 'open') {
-      held = true;
-      outcome = null;
-    } else if (step === 'close') {
-      light('hide');
-      closeKeyboard();
-    } else if (step === 'post') post();
-    else key(step);
-  }
-
-  /** Hands the phone back. letGo also drops the keyboard the tray held open. */
-  export function release(letGo = false) {
-    driven = false;
-    if (letGo) held = false;
-  }
-
-  export function clear() {
-    clearTimeout(sayTimer);
-    clearTimeout(litTimer);
-    lit = '';
-    driven = false;
-    held = false;
-    closedToPost = false;
-    outcome = null;
-    said = '';
-    comments = COMMENTS.map((c, i) => ({ ...c, id: i, fresh: false }));
-    if (fieldEl && document.activeElement === fieldEl) fieldEl.blur();
-    write('', 0);
+    post();
   }
 
   onMount(() => {
@@ -216,14 +154,8 @@
       rigEl?.style.setProperty('--fk', String(Math.min(1, (u * 11) / 16)));
     });
     if (stageEl) fit.observe(stageEl);
-    /** A keyboard the tray left open closes on a press anywhere off the phone, as one held by focus would. */
-    const away = (e: PointerEvent) => {
-      if (held && !driven && stageEl && !stageEl.contains(e.target as Node)) held = false;
-    };
-    window.addEventListener('pointerdown', away);
     return () => {
       fit.disconnect();
-      window.removeEventListener('pointerdown', away);
       clearTimeout(litTimer);
       clearTimeout(sayTimer);
     };
@@ -253,14 +185,14 @@
               {/each}
             </ul>
           </div>
+          <!-- A tap on the page above the sheet closes the keyboard, as it does on a phone. -->
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <div class="ks-scrim" onclick={tapAbove}></div>
+          <div class="ks-scrim" onclick={closeKeyboard}></div>
           <form class="ks-sheet" class:is-riding={riding && open} novalidate aria-labelledby={titleId} onsubmit={onSubmit}>
             <i class="ks-handle" aria-hidden="true"></i>
             <p class="ks-title" id={titleId}>Add a comment</p>
             <textarea
               class="ks-field"
-              class:is-driven={driven && held}
               rows="2"
               aria-labelledby={titleId}
               placeholder="Say something nice"
@@ -279,7 +211,7 @@
           <div class="ks-vv" class:is-open={open} aria-hidden="true"><span>Visual viewport</span></div>
         {/if}
 
-        <SheetKeys {open} {lit} onkey={onDrawnKey} />
+        <SheetKeys {open} {lit} onkey={key} />
         <i class="ks-notch" aria-hidden="true"></i>
         <i class="ks-home" aria-hidden="true"></i>
       </div>
@@ -513,8 +445,7 @@
     color: var(--ui-muted);
   }
 
-  .ks-field:focus-visible,
-  .ks-field.is-driven {
+  .ks-field:focus-visible {
     outline: none;
     box-shadow:
       inset 0 0 0 2px var(--ui-accent),

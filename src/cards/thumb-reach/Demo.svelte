@@ -2,6 +2,8 @@
   import { tick } from 'svelte';
   import { playTactile } from '../../lib/tactile-audio';
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
+  import { play } from './demo';
   import HeldPhone from './HeldPhone.svelte';
   import type { Hand } from './grip';
 
@@ -47,7 +49,7 @@
     </PairCard>
   </div>
 
-  <div class="pm-tray pm-panel">
+  <Tray {play} label="Both phones">
     <p class="pm-tray-label" id="tr-hold-label">Hold in</p>
     <div class="pm-seg" role="group" aria-labelledby="tr-hold-label" data-on={hand === 'right' ? '1' : '2'}>
       <button type="button" aria-pressed={hand === 'right'} onclick={(e) => hold('right', e)}>Right hand</button>
@@ -61,5 +63,5 @@
       Reset both
     </button>
     <p class="vh" role="status">{trayNote}</p>
-  </div>
+  </Tray>
 </div>

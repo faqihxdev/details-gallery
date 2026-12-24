@@ -2,6 +2,8 @@
   import { onMount, tick } from 'svelte';
   import { playTactile } from '../../lib/tactile-audio';
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
+  import { play } from './demo';
   import Inbox from './Inbox.svelte';
   import type { Pointer } from './mail';
 
@@ -50,7 +52,7 @@
     </PairCard>
   </div>
 
-  <div class="pm-tray pm-panel">
+  <Tray {play} {pointer} label="Both inboxes">
     <p class="pm-tray-label ah-mouse-only" id="ah-point-label">Point with</p>
     <div
       class="pm-seg ah-mouse-only"
@@ -70,7 +72,7 @@
       Reset both
     </button>
     <p class="vh" role="status">{trayNote}</p>
-  </div>
+  </Tray>
 </div>
 
 <style>

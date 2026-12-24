@@ -17,10 +17,6 @@ export const PAN = SCREEN.height - SHEET.height + SHEET.fieldBottom + 6 - (SCREE
 
 export const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'] as const;
 
-/** What the tray types, and its pace in ms. */
-export const SAMPLE = 'see you at the tram stop';
-export const PACE = { start: 520, key: 70, look: 700, close: 650, post: 380 };
-
 /** The comments already under the post. */
 export const COMMENTS = [
   { name: 'Ana', text: 'Love the yellow tram!' },
