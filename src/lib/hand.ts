@@ -118,18 +118,7 @@ export class Hand {
     const card = root.closest<HTMLElement>('.pm-pair-card') ?? root;
     const box = card.getBoundingClientRect();
     if (box.top < 0 || box.bottom > innerHeight) {
-      this.#leave();
-      this.#draw.shown = false;
-      card.scrollIntoView({ block: 'center', behavior: still() ? 'instant' : 'smooth' });
-      let last = NaN;
-      await this.until(() => {
-        const top = card.getBoundingClientRect().top;
-        const settled = top === last;
-        last = top;
-        return settled;
-      }, 1500).catch((error: unknown) => {
-        if (error instanceof Stopped) throw error;
-      });
+      await this.#reveal(card);
       const now = card.getBoundingClientRect();
       from = { x: now.left + now.width / 2, y: Math.min(now.bottom, innerHeight) - 40 };
     }
@@ -209,9 +198,16 @@ export class Hand {
   /**
    * Moves in a straight line to where the target is when it sets off, as a person aims.
    * `at` is the spot inside it, from 0 to 1 each way. `by` moves on from there, in px.
+   * A target that is off the screen, such as a setting under the cards on a phone, is scrolled to first.
    */
   async move(target?: Target, { at = [0.5, 0.5], by = [0, 0], ms }: { at?: [number, number]; by?: [number, number]; ms?: number } = {}): Promise<void> {
-    const box = target ? this.find(target).getBoundingClientRect() : { left: this.#x, top: this.#y, width: 0, height: 0 };
+    const el = target && this.find(target);
+    if (el && !this.#pressed) {
+      const { top, height } = el.getBoundingClientRect();
+      const y = top + height * at[1] + by[1];
+      if (y < 0 || y > innerHeight) await this.#reveal(el);
+    }
+    const box = el ? el.getBoundingClientRect() : { left: this.#x, top: this.#y, width: 0, height: 0 };
     const from = { x: this.#x, y: this.#y };
     const to = { x: box.left + box.width * at[0] + by[0], y: box.top + box.height * at[1] + by[1] };
     this.#draw.shown = true;
@@ -375,6 +371,24 @@ export class Hand {
   }
 
   // ---------- Pointer events ----------
+
+  /** Scrolls an element to the middle of the screen, with the pointer out of the way, and waits until it is there. */
+  async #reveal(el: Element): Promise<void> {
+    this.#leave();
+    this.#draw.shown = false;
+    el.scrollIntoView({ block: 'center', behavior: still() ? 'instant' : 'smooth' });
+    let last = NaN;
+    let same = 0;
+    await this.until(() => {
+      const { top } = el.getBoundingClientRect();
+      same = top === last ? same + 1 : 0;
+      last = top;
+      // A smooth scroll can take a frame or two to set off.
+      return same > 3;
+    }, 1500).catch((error: unknown) => {
+      if (error instanceof Stopped) throw error;
+    });
+  }
 
   #show(): void {
     this.#draw.x = this.#x;
