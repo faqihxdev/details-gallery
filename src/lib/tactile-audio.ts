@@ -654,9 +654,11 @@ export function initTactileAudio(): void {
       const focusCard = () => {
         if (document.activeElement !== document.body) return;
         const links = document.querySelectorAll<HTMLElement>(`[data-deck-slug="${slug}"], #card-${slug} .pm-mobile-link`);
-        Array.from(links)
-          .find((link) => link.getClientRects().length > 0)
-          ?.focus({ preventScroll: true });
+        const link = Array.from(links).find((el) => el.getClientRects().length > 0);
+        if (!link) return;
+        // The deck is where it was left, unless the window has changed since.
+        const { top, bottom } = link.getBoundingClientRect();
+        link.focus({ preventScroll: bottom > 0 && top < window.innerHeight });
       };
       requestAnimationFrame(focusCard);
       void whenLanded().then(focusCard);

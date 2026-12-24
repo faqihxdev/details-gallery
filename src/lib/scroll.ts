@@ -149,7 +149,8 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
     const { pos, view, full, scrollable, top, right, under } = seen;
     max = full - view;
 
-    const fade = (beyond: number) => (scrollable ? Math.min(1, Math.max(0, beyond / FADE_PX)).toFixed(2) : '0');
+    // Scaled screens can stop a fraction of a pixel short of the end.
+    const fade = (beyond: number) => (scrollable ? Math.min(1, Math.max(0, (beyond - 1) / FADE_PX)).toFixed(2) : '0');
     const start = fade(pos);
     const end = fade(max - pos);
     if (start !== shownStart) {
@@ -346,7 +347,11 @@ export function mountScroll(): void {
       if (deck) savedDeckTop = saved ?? 0;
       else if (framed() && saved) main.scrollTop = saved;
     } else {
-      delete store[entryKey()];
+      // A visit from outside starts the count of entries again, on a key that can be taken.
+      if (saved !== undefined) {
+        delete store[entryKey()];
+        writeStore(store);
+      }
       if (framed() && location.hash.length > 1) {
         document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
       }

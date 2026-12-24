@@ -166,6 +166,18 @@ const matStyle = cardTheme
         unmountLanguage();
         unmountScroll();
       });
+      // A jump would add a history entry between a card and its deck, and Astro would load a
+      // filtered deck again to make it.
+      document.addEventListener(
+        'click',
+        (event) => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || !(event.target instanceof Element)) return;
+          if (!event.target.closest('a.skip')) return;
+          event.preventDefault();
+          document.getElementById('main')?.focus();
+        },
+        { capture: true },
+      );
       document.addEventListener('astro:page-load', boot);
       boot();
     </script>

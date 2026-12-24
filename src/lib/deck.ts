@@ -1758,15 +1758,6 @@ export function mountDeck(): void {
     announce();
   }
 
-  // Astro does not hear of a changed address, and would load the page again to jump within it.
-  const skipLink = document.querySelector<HTMLElement>('a[href="#main"]');
-  if (skipLink) {
-    on(skipLink, 'click', (e) => {
-      e.preventDefault();
-      field.focus();
-    });
-  }
-
   for (const btn of filterButtons) {
     on(btn, 'click', () => {
       playTactile(btn, 'press');
