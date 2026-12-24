@@ -132,6 +132,12 @@
     background: var(--sky);
   }
 
+  /* With reduced motion the base stylesheet gives everything a 0.01ms transition, and the gap would be read before it ran. */
+  .frame,
+  .picture {
+    transition-property: none;
+  }
+
   .is-nested .picture {
     border-radius: calc(var(--radius) - var(--gap));
   }
