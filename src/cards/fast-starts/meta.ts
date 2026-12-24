@@ -27,7 +27,7 @@ export const meta: CardMeta = {
   a11y: {
     keyboard: [
       'Each Cart is a button: Enter or Space opens its cart and closes it again, at any moment. Escape closes it while focus is on the button, and focus stays there.',
-      'Where the cards sit side by side, Open both runs the two carts together. Speed is a native range input: arrow keys step between 0.25× and 1×.',
+      'Speed is a native range input: arrow keys step between 0.25× and 1×.',
     ],
     pointerAndTouch: [
       'The Cart button sits outside the panel, so it never moves from under the pointer, and it has a 44 px hit area.',
@@ -35,7 +35,7 @@ export const meta: CardMeta = {
     ],
     screenReader: [
       'Each Cart button exposes aria-expanded and aria-controls. The cart is a region of its own, and it leaves the reading order while it is closed.',
-      'How long the cart took, and how far open it was after a third of that time, is announced once when it lands. After Open both, the two results are read together, Without first. The curves are hidden, since the line under them gives the same numbers.',
+      'How long the cart took, and how far open it was after a third of that time, is announced once when it lands. The curves are hidden, since the line under them gives the same numbers.',
     ],
     motion:
       'Under prefers-reduced-motion both carts appear and close at once, with nothing travelling. The curves and the numbers stay, so the card still shows how each would have set off.',

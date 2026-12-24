@@ -45,7 +45,7 @@ export class Key {
 
     node.addEventListener('pointerenter', this.arrive, options);
     // A click moves the focus too, and that is not an arrival.
-    node.addEventListener('focusin', () => !node.matches(':hover') && this.arrive(), options);
+    node.addEventListener('focusin', (e) => (e.target as Element).matches(':focus-visible') && this.arrive(), options);
     node.addEventListener('pointerdown', (e) => e.button === 0 && this.press(e.timeStamp), options);
     node.addEventListener('keydown', (e) => isPress(e) && this.press(e.timeStamp), options);
     for (const end of ['pointerup', 'keyup']) window.addEventListener(end, this.lift, options);

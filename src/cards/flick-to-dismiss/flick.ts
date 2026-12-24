@@ -1,5 +1,3 @@
-import { cubicInOut } from 'svelte/easing';
-
 /** Speeds are in px/s, and down is positive. At this speed or more, letting go is a flick. */
 export const FLICK_SPEED = 400;
 /** How far a press moves up or down, in px, before it drags the sheet. */
@@ -34,15 +32,3 @@ export const SPRING_MS = 600;
 
 /** Pulled up past its top, the sheet gives a little and then holds. */
 export const stretch = (over: number): number => -14 * (1 - Math.exp(over / 60));
-
-export type Stroke = 'flick' | 'slow' | 'back';
-
-export const STROKE_MS: Record<Stroke, number> = { flick: 75, slow: 1300, back: 890 };
-
-/** How far below its start the finger that plays by itself is after `ms`, on a sheet `height` px tall. */
-export function strokeAt(stroke: Stroke, ms: number, height: number): number {
-  if (stroke === 'flick') return Math.min(56, height * 0.36) * (ms / STROKE_MS.flick);
-  if (stroke === 'slow') return height * 0.64 * cubicInOut(Math.min(1, ms / 1100));
-  if (ms <= 820) return height * 0.98 * cubicInOut(ms / 820);
-  return height * (0.98 - 0.36 * ((ms - 820) / 70));
-}

@@ -1,5 +1,7 @@
 <script lang="ts">
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
+  import { play } from './demo';
   import Shutter from './Shutter.svelte';
 
   const SPEED = { min: 25, max: 100, step: 25, initial: 50 };
@@ -22,7 +24,7 @@
     </PairCard>
   </div>
 
-  <div class="pm-tray pm-panel" role="group" aria-label="Playback">
+  <Tray {play} label="Both panels">
     <label class="pm-tray-field" for="motion-speed">
       Speed
       <input
@@ -37,5 +39,5 @@
       />
       <output for="motion-speed" aria-hidden="true">{formattedSpeed}</output>
     </label>
-  </div>
+  </Tray>
 </div>
