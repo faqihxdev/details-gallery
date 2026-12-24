@@ -9,14 +9,16 @@
     /** What plays it. A card about hovering names the mouse, and one about a phone names the finger. */
     pointer?: Pointer;
     /** Puts back what outlives a card, such as a saved draft, before both cards start afresh. */
-    before?: () => void | Promise<void>;
+    before?: () => void;
+    /** Hears that the demo is over: `kept` when the cards stay as it left them, and not when they start afresh. */
+    after?: (kept: boolean) => void;
     /** Names the group of settings for a screen reader, such as "Both lists". */
     label?: string;
     /** Settings that apply to both cards. */
     children?: Snippet;
   }
 
-  let { play, pointer = 'any', before, label = 'Both cards', children }: Props = $props();
+  let { play, pointer = 'any', before, after, label = 'Both cards', children }: Props = $props();
 
   /** How far the visitor's mouse goes over a card before it takes over, in px. The button is right under
       the cards, so less than this is often a hand that only moved on after the press. */
@@ -30,37 +32,58 @@
   let note = $state('');
   const drawing: Drawing = $state({ x: 0, y: 0, shown: false, down: false, touch: false, key: '', file: '' });
 
-  let run: { hand?: Hand; abort: AbortController } | null = null;
+  let run: { hand?: Hand; abort: AbortController; byKey: boolean } | null = null;
+  /** What the button said when it was pressed. The demo can end by itself before the press is let go. */
+  let pressed: 'play' | 'stop' | null = null;
 
   /** The hand is fetched when someone is about to use it, so a card's page does not wait for it. */
   const fetchHand = () => import('../lib/hand');
 
   const pair = () => trayEl?.parentElement?.querySelector<HTMLElement>('.pm-pair');
+  const button = () => trayEl?.querySelector<HTMLElement>('[data-pm-play]');
 
-  function stop(visitor?: PointerEvent) {
+  function stop(kept: boolean, visitor?: PointerEvent) {
     if (!run) return;
-    const { hand, abort } = run;
+    const { hand, abort, byKey } = run;
     run = null;
     abort.abort();
     playing = null;
     for (const [type, listen] of LISTENERS) window.removeEventListener(type, listen, true);
     hand?.end(visitor);
     overlayEl?.hidePopover();
+    if (!kept) {
+      before?.();
+      runs.count += 1;
+    }
+    after?.(kept);
+    return byKey;
   }
 
+  /** The visitor goes on from where the demo is. */
   function handOver(visitor?: PointerEvent) {
-    stop(visitor);
+    stop(true, visitor);
     note = 'Demo stopped. Your turn.';
   }
 
+  /** The visitor wants it over. The cards start afresh, since a demo cut short can leave a dialog open or a clock running. */
+  async function quit() {
+    const byKey = stop(false);
+    note = 'Demo stopped.';
+    await tick();
+    if (byKey || document.activeElement === document.body) button()?.focus({ preventScroll: true });
+  }
+
   async function start(event: MouseEvent) {
+    const meant = pressed;
+    pressed = null;
     if (run) {
-      handOver();
+      void quit();
       return;
     }
+    if (meant === 'stop') return;
     const abort = new AbortController();
-    const button = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    run = { abort };
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    run = { abort, byKey: event.detail === 0 };
     travelled = 0;
     for (const [type, listen] of LISTENERS) window.addEventListener(type, listen, { capture: true, passive: true });
     playing = 'without';
@@ -69,7 +92,7 @@
       if (abort.signal.aborted) return;
       const hand = new Hand(drawing, pointer, abort.signal);
       run.hand = hand;
-      await before?.();
+      before?.();
       runs.count += 1;
       await tick();
       if (abort.signal.aborted) return;
@@ -79,15 +102,17 @@
         if (!root) throw new Error(`The demo has no ${side} card`);
         playing = side;
         note = side === 'without' ? 'Playing the Without card.' : 'Playing the With card.';
-        await hand.start(side, root, side === 'without' ? { x: button.left + button.width / 2, y: button.top + button.height / 2 } : undefined);
+        await hand.start(side, root, side === 'without' ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : undefined);
         await play(hand);
         await hand.wait(READ);
       }
-      stop();
+      const byKey = stop(true);
       note = 'Demo finished.';
+      // The demo moved focus into the With card, where the next Enter would press something.
+      if (byKey) button()?.focus({ preventScroll: true });
     } catch (error) {
       if (abort.signal.aborted) return;
-      stop();
+      stop(true);
       note = 'Demo stopped.';
       console.error(error);
     }
@@ -98,19 +123,39 @@
   let travelled = 0;
   let last: PointerEvent | null = null;
 
-  const inTray = (event: Event) => event.target instanceof Node && trayEl?.querySelector('[data-pm-play]')?.contains(event.target);
+  const onButton = (event: Event) => event.target instanceof Node && button()?.contains(event.target);
 
   function onPress(event: Event) {
-    if (event.isTrusted && !inTray(event)) handOver(event instanceof PointerEvent ? event : undefined);
+    if (!event.isTrusted) return;
+    if (event.type !== 'pointerdown' || !(event instanceof PointerEvent)) {
+      handOver();
+      return;
+    }
+    if (onButton(event)) return;
+    const box = button()?.getBoundingClientRect();
+    const { clientX: x, clientY: y } = event;
+    if (box && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) {
+      // A dialog in the card covers the button, and the press was still for the button.
+      pressed = 'stop';
+      void quit();
+    } else handOver(event);
+  }
+
+  /** Runs on the button itself. A key held down is one press, and not one for each repeat. */
+  function onButtonDown(event: PointerEvent | KeyboardEvent) {
+    if (event instanceof KeyboardEvent && event.key !== 'Enter' && event.key !== ' ') return;
+    if (event instanceof KeyboardEvent && event.repeat) event.preventDefault();
+    else pressed = run ? 'stop' : 'play';
   }
 
   function onKey(event: Event) {
     if (!event.isTrusted || !(event instanceof KeyboardEvent)) return;
     if (['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) return;
-    if (inTray(event) && (event.key === 'Enter' || event.key === ' ')) return;
-    // Escape only stops the demo. Any other key is the visitor's first in the card.
-    if (event.key === 'Escape') event.stopImmediatePropagation();
-    handOver();
+    if (onButton(event) && (event.key === 'Enter' || event.key === ' ')) return;
+    if (event.key === 'Escape') {
+      event.stopImmediatePropagation();
+      void quit();
+    } else handOver();
   }
 
   /** The visitor's mouse is kept from the cards while the hand has them, until it plainly wants them. */
@@ -144,13 +189,13 @@
     overlayEl.showPopover();
   });
 
-  onDestroy(() => stop());
+  onDestroy(() => stop(true));
 </script>
 
 <!-- Under the pair on every card: the button that plays the demo, then the settings for both cards. -->
 <div class="pm-tray-gap" aria-hidden="true"></div>
 <div class="pm-tray" role="group" aria-label={label} bind:this={trayEl}>
-  <button type="button" class="pm-chip pm-play" data-pm-play data-state={playing ?? 'idle'} onpointerenter={fetchHand} onfocus={fetchHand} onclick={start}>
+  <button type="button" class="pm-chip pm-play" data-pm-play data-state={playing ?? 'idle'} onpointerenter={fetchHand} onfocus={fetchHand} onpointerdown={onButtonDown} onkeydown={onButtonDown} onclick={start}>
     <svg viewBox="0 0 16 16" aria-hidden="true">
       <path d={playing ? 'M4.5 4.5h7v7h-7Z' : 'M5 3.2v9.6L12.8 8Z'} />
     </svg>

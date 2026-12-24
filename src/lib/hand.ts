@@ -31,6 +31,10 @@ export interface Drawing {
 export class Stopped extends Error {}
 
 const POINTER_ID = 7001;
+/** Two frames at 60 a second, in ms. */
+const TWO_FRAMES = 34;
+/** How much later than planned a movement may end, in ms, so that a slow computer still gets through a demo. */
+const MOST_DELAY = 300;
 /** Whether the visitor asked for less motion. The module also loads on the server, which has no such thing. */
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FOCUSABLE =
@@ -124,7 +128,10 @@ export class Hand {
   #cargo: DataTransfer | null = null;
   /** The value of the slider being held when it was pressed. */
   #slidFrom = '';
-  #fields = new Map<HTMLElement, string>();
+  /** The fields that lost their keyboard, with the inputmode each one had. */
+  #fields = new Map<HTMLElement, string | null>();
+  /** What the page is being scrolled to. */
+  #revealing: Element | null = null;
   #undo: (() => void)[] = [];
 
   constructor(draw: Drawing, pointer: Pointer, signal: AbortSignal) {
@@ -164,6 +171,8 @@ export class Hand {
 
   /** Lets go of everything. With the visitor's own pointer, what is under it now hears that it is there. */
   end(visitor?: PointerEvent): void {
+    // A smooth scroll under way would go on and fight the visitor's own.
+    for (const el of chain(this.#revealing)) el.scrollTo({ left: el.scrollLeft, top: el.scrollTop, behavior: 'instant' });
     if (this.#pressed) this.#send('pointercancel', this.#held ?? this.#pressed, { buttons: 0 });
     if (this.#swiped) this.#swipe('touchcancel', this.#swiped);
     this.#swiped = null;
@@ -183,7 +192,8 @@ export class Hand {
       for (const el of document.querySelectorAll(`[${name}]`)) el.removeAttribute(name);
     }
     for (const [field, mode] of this.#fields) {
-      field.inputMode = mode;
+      if (mode === null) field.removeAttribute('inputmode');
+      else field.setAttribute('inputmode', mode);
       // A phone opens its keyboard for a field when a tap focuses it, and not when it already has focus.
       if (visitor && visitor.pointerType !== 'mouse') field.blur();
     }
@@ -372,12 +382,15 @@ export class Hand {
     if (!this.touch) this.#travel();
   }
 
-  /** Clicks a text field, `at` a spot inside it, and puts the caret, or a selection, where it is asked to. The end is the default. */
-  async caret(target: Target, start?: number, end = start, at?: [number, number]): Promise<void> {
-    await this.click(target, { at });
+  /** Clicks a one-line text field after its first `offset` characters, low enough to leave them in view. */
+  async caret(target: Target, offset: number): Promise<void> {
     const field = this.find(target);
-    if (start === undefined || end === undefined) return;
-    if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.setSelectionRange(start, end);
+    if (!(field instanceof HTMLInputElement)) throw new Error(`${String(target)} is not a text field`);
+    await this.move(field, { at: [0, 0.85], by: [this.#widthOf(field, offset), 0] });
+    await this.wait(110);
+    await this.press();
+    await this.release();
+    field.setSelectionRange(offset, offset);
     await this.wait(200);
   }
 
@@ -490,6 +503,7 @@ export class Hand {
   async #reveal(el: Element, block: ScrollLogicalPosition): Promise<void> {
     this.#leave();
     this.#draw.shown = false;
+    this.#revealing = el;
     el.scrollIntoView({ block, behavior: still() ? 'instant' : 'smooth' });
     let last = NaN;
     let same = 0;
@@ -502,6 +516,7 @@ export class Hand {
     }, 3000).catch((error: unknown) => {
       if (error instanceof Stopped) throw error;
     });
+    this.#revealing = null;
   }
 
   // ---------- Time ----------
@@ -513,10 +528,18 @@ export class Hand {
   }
 
   async #during(ms: number, step: (t: number) => void): Promise<void> {
-    const from = performance.now();
+    let last = performance.now();
+    let gone = 0;
+    let spare = MOST_DELAY;
     for (let t = 0; t < 1; ) {
       const now = await this.#frame();
-      t = ms > 0 ? Math.min(1, Math.max(0, (now - from) / ms)) : 1;
+      const since = Math.max(0, now - last);
+      // A late frame delays the movement. Skipping ahead would jump over what the hand has to cross.
+      const late = Math.min(spare, Math.max(0, since - TWO_FRAMES));
+      spare -= late;
+      gone += since - late;
+      last = now;
+      t = ms > 0 ? Math.min(1, gone / ms) : 1;
       step(t);
     }
   }
@@ -721,7 +744,7 @@ export class Hand {
   /** The hand types, so a phone's own keyboard stays down. */
   #hush(el: HTMLElement): void {
     if (!el.matches(TYPED) || this.#fields.has(el)) return;
-    this.#fields.set(el, el.inputMode);
+    this.#fields.set(el, el.getAttribute('inputmode'));
     el.inputMode = 'none';
   }
 
@@ -743,6 +766,21 @@ export class Hand {
     if (el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && el.selectionEnd !== null)) {
       el.setSelectionRange(el.value.length, el.value.length);
     }
+  }
+
+  /** How far into a field its first `offset` characters reach, in px. */
+  #widthOf(field: HTMLInputElement, offset: number): number {
+    const style = getComputedStyle(field);
+    const text = document.createElement('span');
+    text.textContent = field.value.slice(0, offset);
+    Object.assign(text.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre' });
+    for (const name of ['font', 'font-variant-numeric', 'font-feature-settings', 'letter-spacing']) {
+      text.style.setProperty(name, style.getPropertyValue(name));
+    }
+    document.body.append(text);
+    const { width } = text.getBoundingClientRect();
+    text.remove();
+    return parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft) + width;
   }
 
   #keyEvent(type: string, el: Element, key: string, init: KeyboardEventInit = {}): boolean {

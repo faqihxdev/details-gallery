@@ -201,14 +201,15 @@ async function visit(context, path, view) {
 
 try {
   for (const { name, width, height, ...rest } of VIEWS) {
-    const context = await browser.newContext({ viewport: { width, height }, ...rest });
     const queue = [...pages];
     await Promise.all(
       Array.from({ length: AT_ONCE }, async () => {
+        // Chrome gives all but one page of a window a single frame a second, so each has a window of its own.
+        const context = await browser.newContext({ viewport: { width, height }, ...rest });
         for (let path = queue.shift(); path; path = queue.shift()) await visit(context, path, { name, isMobile: rest.isMobile });
+        await context.close();
       }),
     );
-    await context.close();
   }
 } finally {
   await browser.close();

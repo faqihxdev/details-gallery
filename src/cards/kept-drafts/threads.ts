@@ -43,6 +43,7 @@ export const MEMORY: Record<Mode, Memory> = { forget: fresh(), keep: fresh() };
 export function forgetAll(): void {
   MEMORY.forget = fresh();
   MEMORY.keep = fresh();
+  aside.clear();
   for (const thread of THREADS) drafts.drop(thread.id);
 }
 
@@ -51,7 +52,7 @@ const KEY = 'dg-kept-drafts:';
 /** Where the With card keeps its drafts. If storage is blocked they live only as long as the page. */
 const fallback = new Map<string, string>();
 
-export const drafts = {
+const stored = {
   read(thread: string): string {
     try {
       return localStorage.getItem(KEY + thread) ?? '';
@@ -60,7 +61,6 @@ export const drafts = {
     }
   },
   write(thread: string, text: string): void {
-    if (!text) return drafts.drop(thread);
     try {
       localStorage.setItem(KEY + thread, text);
     } catch {
@@ -75,5 +75,33 @@ export const drafts = {
     }
   },
 };
+
+/** What the demo writes, kept apart so that it never replaces or deletes a draft the visitor saved. */
+const aside = new Map<string, string>();
+
+export const drafts = {
+  read: (thread: string): string => aside.get(thread) ?? stored.read(thread),
+  write(thread: string, text: string): void {
+    if (aside.has(thread)) aside.set(thread, text);
+    else if (text) stored.write(thread, text);
+    else stored.drop(thread);
+  },
+  drop: (thread: string): void => drafts.write(thread, ''),
+};
+
+export function beginDemo(): void {
+  MEMORY.forget = fresh();
+  MEMORY.keep = fresh();
+  for (const thread of THREADS) aside.set(thread.id, '');
+}
+
+/** Where the visitor has no draft of their own, the demo's is saved like any other. */
+export function endDemo(kept: boolean): void {
+  for (const [thread, text] of aside) {
+    if (kept && text && stored.read(thread)) continue;
+    aside.delete(thread);
+    if (kept && text) stored.write(thread, text);
+  }
+}
 
 export const characters = (n: number): string => (n === 1 ? '1 character' : `${n} characters`);

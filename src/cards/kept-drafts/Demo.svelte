@@ -4,7 +4,7 @@
   import Tray from '../../components/Tray.svelte';
   import Composer from './Composer.svelte';
   import { play } from './demo';
-  import { forgetAll } from './threads';
+  import { beginDemo, endDemo, forgetAll } from './threads';
 
   let showStorage = $state(true);
   let run = $state(0);
@@ -25,13 +25,14 @@
     say('Both cards reloaded.');
   }
 
-  function forget() {
-    forgetAll();
+  function before() {
+    beginDemo();
     reloaded = false;
   }
 
   function reset() {
-    forget();
+    forgetAll();
+    reloaded = false;
     run += 1;
     say('Both cards reset, and the saved drafts deleted.');
   }
@@ -53,7 +54,7 @@
     </PairCard>
   </div>
 
-  <Tray {play} before={forget}>
+  <Tray {play} {before} after={endDemo}>
     <button type="button" class="pm-chip" onclick={reload}>
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.6v2.8h-2.8" />
