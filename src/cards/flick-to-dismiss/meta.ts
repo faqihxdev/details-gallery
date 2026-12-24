@@ -32,7 +32,6 @@ export const meta: CardMeta = {
   a11y: {
     keyboard: [
       'Tab reaches the pin and then the sheet’s Close button. Enter or Space on Close, or Escape anywhere in the phone, closes the sheet, and focus moves to the pin that opens it again.',
-      'Play a flick, Play a slow drag and Play a flick back up run the same stroke through both sheets, so the difference shows without a pointer.',
     ],
     pointerAndTouch: [
       'Drag the sheet with a mouse as if it were a finger, or use a finger on a phone. The phone around it is drawn, but the speeds are measured from your own pointer. A sheet that is still moving can be caught.',
@@ -41,7 +40,7 @@ export const meta: CardMeta = {
     ],
     screenReader: [
       'The sheet is a region named for the place. It leaves the reading order while it is closed, and the pin says whether it is expanded.',
-      'What a drag did, its speed and why the sheet closed or went back are announced once, politely. After a stroke is played, both results are read together, Without first. The meter and the half way line are hidden.',
+      'What a drag did, its speed and why the sheet closed or went back are announced once, politely. The meter and the half way line are hidden.',
     ],
     motion:
       'The With sheet leaves or returns on a spring that starts at the release speed. The Without sheet takes 300 ms from a standstill. Under prefers-reduced-motion the sheet still follows the finger, then opens or closes at once.',

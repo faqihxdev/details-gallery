@@ -3,6 +3,8 @@
   import { prefersReducedMotion } from 'svelte/motion';
   import { playTactile } from '../../lib/tactile-audio';
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
+  import { play } from './demo';
   import Recipe from './Recipe.svelte';
   import type { Feel } from './recipe';
 
@@ -46,7 +48,7 @@
     </PairCard>
   </div>
 
-  <div class="pm-tray pm-panel">
+  <Tray {play} label="Both recipes">
     <p class="pm-tray-label" id="tc-feel-label">With feels</p>
     <div class="pm-seg" role="group" aria-labelledby="tc-feel-label" data-on={feel === 'calm' ? '1' : '2'}>
       <button type="button" aria-pressed={feel === 'calm'} onclick={(e) => choose('calm', e)}>Calm</button>
@@ -60,5 +62,5 @@
       Reset both
     </button>
     <p class="vh" role="status">{trayNote}</p>
-  </div>
+  </Tray>
 </div>

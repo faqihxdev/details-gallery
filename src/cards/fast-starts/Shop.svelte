@@ -11,7 +11,6 @@
     /** Playback rate: 1 is real time, 0.25 is quarter speed. */
     speed: number;
     showCurves: boolean;
-    open?: boolean;
     id: string;
   }
 
@@ -23,13 +22,14 @@
   ];
   const IN_CART = GOODS.slice(0, 2);
 
-  let { curve, quick = false, speed, showCurves, open = $bindable(false), id }: Props = $props();
+  let { curve, quick = false, speed, showCurves, id }: Props = $props();
 
   let rootEl: HTMLDivElement | undefined = $state();
   let buttonEl: HTMLButtonElement | undefined = $state();
   let panelEl: HTMLDivElement | undefined = $state();
   let dotEl: HTMLElement | undefined = $state();
 
+  let open = $state(false);
   let statusText = $state('');
   let statusState = $state<'hit' | 'miss' | null>(null);
   let spoken = $state('');
@@ -40,8 +40,6 @@
   let turned = false;
   /** What to say when this move ends. */
   let outcome = '';
-  /** Tells whoever asked for this move how it ended, or null when another took over. */
-  let settle: ((result: string | null) => void) | undefined;
   let moving = $state(false);
   /** The rate the last move set off at. Speed can change while it runs. */
   let movingRate = $state(1);
@@ -68,8 +66,7 @@
   function report(text: string, state: 'hit' | 'miss' | null) {
     statusText = text;
     statusState = state;
-    settle?.(text);
-    settle = undefined;
+    spoken = text;
   }
 
   function land() {
@@ -96,11 +93,10 @@
   }
 
   /** Opens or closes the cart, and says how that went once it has landed. */
-  export function set(next: boolean): Promise<string | null> {
-    if (next === open) return Promise.resolve(null);
-    settle?.(null);
+  function toggle() {
+    const next = !open;
+    if (buttonEl) playTactile(buttonEl, next ? 'panel-open' : 'panel-close', 0.45);
     spoken = '';
-    const landed = new Promise<string | null>((resolve) => (settle = resolve));
     turned = frame !== 0;
     from = turned ? shareOpen() : 0;
     cancelAnimationFrame(frame);
@@ -110,7 +106,7 @@
     if (still) {
       placeDot(1, 1);
       report(`Reduced motion is on, so the cart ${next ? 'appeared' : 'closed'} at once.`, null);
-      return landed;
+      return;
     }
     movingRate = speed;
     outcome = next
@@ -118,19 +114,11 @@
       : `Closed in ${played(CLOSE_MS)}, on the same curve.`;
     placeDot(0, 0);
     frame = requestAnimationFrame(follow);
-    return landed;
-  }
-
-  async function toggle() {
-    const next = !open;
-    if (buttonEl) playTactile(buttonEl, next ? 'panel-open' : 'panel-close', 0.45);
-    const result = await set(next);
-    if (result) spoken = result;
   }
 
   function onWindowKeydown(e: KeyboardEvent) {
     if (e.key !== 'Escape' || !open || !rootEl?.contains(document.activeElement)) return;
-    void toggle();
+    toggle();
   }
 
   onDestroy(() => {

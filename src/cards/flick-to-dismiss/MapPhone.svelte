@@ -3,7 +3,7 @@
   import { cubicOut } from 'svelte/easing';
   import { prefersReducedMotion } from 'svelte/motion';
   import { playTactile } from '../../lib/tactile-audio';
-  import { FLICK_SPEED, SLOP, SPRING_MS, STROKE_MS, speedAt, springAt, stretch, strokeAt, type Sample, type Stroke } from './flick';
+  import { FLICK_SPEED, SLOP, SPRING_MS, speedAt, springAt, stretch, type Sample } from './flick';
 
   interface Props {
     /** With reads the speed at release as well as the distance, and closes at that speed. */
@@ -12,7 +12,6 @@
   }
 
   interface Drag {
-    by: 'pointer' | 'finger';
     /** Where the sheet was when it was pressed. */
     from: number;
     /** 0 until the press has moved far enough to be a drag, then which way it set off. */
@@ -51,7 +50,6 @@
   let moving = $state(false);
   let speed = $state(0);
   let markShown = $state(false);
-  let finger = $state<{ y: number; down: boolean } | null>(null);
 
   let flicks = $state(0);
   let ignored = $state(0);
@@ -63,7 +61,6 @@
   let draggedAt = -Infinity;
   let frame = 0;
   let speedFrame = 0;
-  let playRun = 0;
   let markTimer = 0;
 
   const shown = $derived(open || held || moving);
@@ -73,9 +70,8 @@
   const height = () => sheetEl?.offsetHeight ?? 0;
   const toTen = (value: number) => Math.round(value / 10) * 10;
 
-  function say(text: string, tone?: 'hit' | 'miss', speak = true) {
+  function say(text: string, tone?: 'hit' | 'miss') {
     result = { text, tone };
-    if (!speak) return;
     spoken = '';
     void tick().then(() => (spoken = text));
   }
@@ -119,7 +115,6 @@
 
   function close(how: string) {
     if (!open) return;
-    stopPlay();
     settle(false, restingAt());
     if (stageEl) playTactile(stageEl, 'panel-close');
     say(`Closed with ${how}.`);
@@ -135,7 +130,6 @@
       close('the pin');
       return;
     }
-    stopPlay();
     settle(true, restingAt());
     if (stageEl) playTactile(stageEl, 'panel-open');
     say('Opened from the pin.');
@@ -148,10 +142,10 @@
     close('Escape');
   }
 
-  // ---------- The drag, whatever moves it ----------
+  // ---------- The drag ----------
 
-  function begin(by: Drag['by'], t: number, onButton = false) {
-    drag = { by, from: restingAt(), way: 0, caught: moving, onButton, samples: [{ t, y: 0 }] };
+  function begin(t: number, onButton: boolean) {
+    drag = { from: restingAt(), way: 0, caught: moving, onButton, samples: [{ t, y: 0 }] };
     if (!moving) return;
     stop();
     y = drag.from;
@@ -177,7 +171,7 @@
 
   /** Brings the meter back to 0 while a held finger rests, since resting sends no events. */
   function watchSpeed(now: number) {
-    if (drag?.by !== 'pointer') return;
+    if (!drag) return;
     if (drag.way !== 0 || drag.caught) speed = toTen(speedAt(drag.samples, now));
     speedFrame = requestAnimationFrame(watchSpeed);
   }
@@ -195,7 +189,7 @@
     if (held) settle(open, y);
   }
 
-  function finish(t: number, speak = true) {
+  function finish(t: number) {
     const d = drag;
     if (!d) return;
     drag = null;
@@ -205,7 +199,7 @@
       settle(open, y);
       return;
     }
-    if (d.by === 'pointer' && d.way !== 0) draggedAt = performance.now();
+    if (d.way !== 0) draggedAt = performance.now();
 
     const released = d.way === 0 ? 0 : speedAt(d.samples, t);
     speed = toTen(released);
@@ -223,13 +217,13 @@
     if (lost) ignored += 1;
 
     const pace = `${Math.abs(speed)} px/s`;
-    if (lost && down) say(`Flicked down at ${pace}, but let go ${short} px short of half way, so it sprang back.`, 'miss', speak);
-    else if (lost) say(`Flicked back up at ${pace}, but let go past half way, so it closed.`, 'miss', speak);
-    else if (readsSpeed && flicked && down) say(`Flicked down at ${pace}, so it closed after ${pulled} px.`, 'hit', speak);
-    else if (readsSpeed && flicked) say(`Flicked back up at ${pace}, so it stayed open.`, 'hit', speak);
-    else if (closes) say('Dragged past half way, so it closed.', undefined, speak);
-    else if (y <= 0) say('Pulled up, but it was already open.', undefined, speak);
-    else say(`Let go ${short} px short of half way, so it went back.`, undefined, speak);
+    if (lost && down) say(`Flicked down at ${pace}, but let go ${short} px short of half way, so it sprang back.`, 'miss');
+    else if (lost) say(`Flicked back up at ${pace}, but let go past half way, so it closed.`, 'miss');
+    else if (readsSpeed && flicked && down) say(`Flicked down at ${pace}, so it closed after ${pulled} px.`, 'hit');
+    else if (readsSpeed && flicked) say(`Flicked back up at ${pace}, so it stayed open.`, 'hit');
+    else if (closes) say('Dragged past half way, so it closed.');
+    else if (y <= 0) say('Pulled up, but it was already open.');
+    else say(`Let go ${short} px short of half way, so it went back.`);
 
     if (stageEl) playTactile(stageEl, lost ? 'miss' : closes ? 'panel-close' : 'drop');
   }
@@ -238,10 +232,9 @@
 
   function onPointerDown(event: PointerEvent) {
     if (event.button !== 0 || !event.isPrimary) return;
-    stopPlay();
     press = { id: event.pointerId, y: event.clientY };
     draggedAt = -Infinity;
-    begin('pointer', event.timeStamp, !!(event.target as Element).closest('button'));
+    begin(event.timeStamp, !!(event.target as Element).closest('button'));
     speedFrame = requestAnimationFrame(watchSpeed);
   }
 
@@ -270,75 +263,6 @@
     abort();
   }
 
-  // ---------- The finger that plays by itself ----------
-
-  /** Calls `draw` with the ms gone, up to `time`. Resolves false when something else took over. */
-  function during(time: number, run: number, draw?: (ms: number) => void): Promise<boolean> {
-    return new Promise((done) => {
-      const start = performance.now();
-      const next = (now: number) => {
-        if (run !== playRun) {
-          done(false);
-          return;
-        }
-        const ms = Math.min(time, Math.max(0, now - start));
-        draw?.(ms);
-        if (ms < time) requestAnimationFrame(next);
-        else done(true);
-      };
-      requestAnimationFrame(next);
-    });
-  }
-
-  function stopPlay() {
-    playRun += 1;
-    finger = null;
-    if (drag?.by === 'finger') abort();
-  }
-
-  export const isHeld = () => press !== null;
-
-  /** Opens the sheet for a stroke. Resolves false when the visitor took over. */
-  export async function ready(): Promise<boolean> {
-    stopPlay();
-    result = null;
-    if (open && !moving) return true;
-    settle(true, restingAt());
-    return during(prefersReducedMotion.current ? 0 : 640, playRun);
-  }
-
-  /** Plays one stroke through the same code a real drag uses, and gives back the result line. */
-  export async function play(stroke: Stroke): Promise<string> {
-    if (press) return '';
-    stopPlay();
-    const run = playRun;
-    const still = prefersReducedMotion.current;
-
-    finger = { y: 0, down: false };
-    if (!(await during(still ? 0 : 320, run))) return '';
-    // The stroke keeps its own clock, so a slow frame does not make a slow flick.
-    const start = performance.now();
-    const length = STROKE_MS[stroke];
-    const tall = height();
-    begin('finger', start);
-    const follow = (ms: number) => {
-      const dy = strokeAt(stroke, ms, tall);
-      step(dy, start + ms);
-      finger = { y: dy, down: true };
-    };
-    if (still) {
-      for (let ms = 5; ms <= length; ms += 5) follow(ms);
-      // Held for a moment, so the place it is let go can be seen.
-      if (!(await during(900, run))) return '';
-    } else if (!(await during(length, run, follow))) return '';
-    finish(start + length, false);
-    if (finger) finger = { y: finger.y, down: false };
-    const text = result?.text ?? '';
-    await during(still ? 0 : 260, run);
-    if (run === playRun) finger = null;
-    return text;
-  }
-
   onMount(() => {
     const fit = new ResizeObserver(([entry]) => {
       const { width, height: tall } = entry.contentRect;
@@ -347,7 +271,6 @@
     if (stageEl) fit.observe(stageEl);
     return () => {
       fit.disconnect();
-      playRun += 1;
       cancelAnimationFrame(frame);
       cancelAnimationFrame(speedFrame);
       clearTimeout(markTimer);
@@ -406,9 +329,6 @@
 
         {#if readsSpeed}
           <div class="fd-half" class:is-on={showSpeed && markShown} aria-hidden="true"><span>Half way</span></div>
-        {/if}
-        {#if finger}
-          <i class="fd-finger" class:is-down={finger.down} style:--y={`${finger.y}px`} aria-hidden="true"></i>
         {/if}
         <i class="fd-home" aria-hidden="true"></i>
       </div>
@@ -733,30 +653,6 @@
     line-height: 1.6;
     white-space: nowrap;
     translate: 0 -50%;
-  }
-
-  /* The flat skin and outline of the hand on Thumb reach. */
-  .fd-finger {
-    position: absolute;
-    left: calc(50% - 17px);
-    bottom: calc(var(--u) * 126 - 17px);
-    width: 34px;
-    height: 34px;
-    border: 1px solid #a27d68;
-    border-radius: 50%;
-    background: rgb(237 203 179 / 72%);
-    translate: 0 var(--y);
-    transform: scale(1.25);
-    opacity: 0.5;
-    pointer-events: none;
-    transition:
-      transform var(--t-quick) var(--ease-press),
-      opacity var(--t-quick) ease;
-  }
-
-  .fd-finger.is-down {
-    transform: none;
-    opacity: 1;
   }
 
   /* The notch in the meter is the speed that counts as a flick. */

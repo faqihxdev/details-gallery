@@ -1,8 +1,10 @@
 <script lang="ts">
   import PairCard from '../../components/PairCard.svelte';
+  import Tray from '../../components/Tray.svelte';
   import AnchorStage from './AnchorStage.svelte';
+  import { play } from './demo';
 
-  const SPEED = { min: 25, max: 100, step: 25, initial: 100 };
+  const SPEED = { min: 25, max: 100, step: 25, initial: 50 };
 
   let percent = $state(SPEED.initial);
   let showOrigin = $state(true);
@@ -22,7 +24,7 @@
     </PairCard>
   </div>
 
-  <div class="pm-tray pm-panel" role="group" aria-label="Playback">
+  <Tray {play} label="Both screens">
     <label class="pm-tray-field" for="anchor-speed">
       Speed
       <input
@@ -37,5 +39,5 @@
       />
       <output for="anchor-speed" aria-hidden="true">{formattedSpeed}</output>
     </label>
-  </div>
+  </Tray>
 </div>
