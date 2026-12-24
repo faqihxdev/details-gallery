@@ -126,11 +126,13 @@ export class Hand {
       this.#draw.shown = false;
       card.scrollIntoView({ block: 'center', behavior: still() ? 'instant' : 'smooth' });
       let last = NaN;
+      let since = 0;
+      // A smooth scroll can take some frames to set off, and can pause on the way.
       await this.until(() => {
-        const top = card.getBoundingClientRect().top;
-        const settled = top === last;
+        const { top } = card.getBoundingClientRect();
+        if (top !== last) since = performance.now();
         last = top;
-        return settled;
+        return performance.now() - since > 120;
       }, 1500).catch((error: unknown) => {
         if (error instanceof Stopped) throw error;
       });
