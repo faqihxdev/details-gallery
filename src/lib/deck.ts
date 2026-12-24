@@ -187,9 +187,12 @@ document.addEventListener('astro:after-swap', () => {
   for (const slot of slots) slot.dataset.drawn = 'far';
   const places = slots.map((slot) => slot.getBoundingClientRect());
   const vh = window.innerHeight;
+  let turn = 0;
   slots.forEach((slot, i) => {
     slot.dataset.drawn = isAhead(places[i], vh) ? 'near' : 'far';
-    slot.toggleAttribute('data-deal', inSight(places[i], vh));
+    if (slot.toggleAttribute('data-deal', inSight(places[i], vh))) {
+      slot.style.setProperty('--i', String(turn++));
+    }
   });
 });
 
