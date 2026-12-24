@@ -893,7 +893,7 @@ export function mountDeck(): void {
     const now = performance.now();
     if (now - lastTurnSound > 70) {
       lastTurnSound = now;
-      playTactile(field!, opts.riffle ? 'card-riffle' : 'card-flick', by > 0 ? 1.04 : 0.94);
+      playTactile(field!, opts.riffle ? 'card-riffle' : 'card-flick', by > 0 ? 1.04 : 0.94, panOfX(L.W / 2));
     }
     if (opts.say && saidEl && gal) saidEl.textContent = `Cards ${handAt + 1} to ${handAt + gal.shown} of ${gal.n}.`;
     return true;
@@ -1464,9 +1464,9 @@ export function mountDeck(): void {
       const link = from === c.mark ? c.hit : c.slot.querySelector<HTMLElement>('.pm-mobile-link');
       link?.focus({ preventScroll: true });
     }
+    playTactile(from, c.marked ? 'lift' : 'drop', 1, c.pose && !isMobile() ? panOfX(c.pose.x) : undefined);
     const title = c.slot.dataset.title || 'this card';
     if (saidEl) saidEl.textContent = c.marked ? `Bookmarked ${title}.` : `Removed the bookmark from ${title}.`;
-    playTactile(from, c.marked ? 'lift' : 'drop', 1, c.pose && !isMobile() ? panOfX(c.pose.x) : undefined);
 
     // The card answers: it jumps and flashes when marked, and sags when the ribbon goes.
     if (c.pose && !isMobile() && !reduce) {
@@ -1724,6 +1724,7 @@ export function mountDeck(): void {
   const segButtons = Array.from(segEl.querySelectorAll<HTMLButtonElement>('button[data-mode]'));
   function setMode(next: 'spread' | 'hand', quiet = false) {
     if (next === mode) return;
+    if (!quiet) playTactile(segEl!, 'card-riffle');
     mode = next;
     root.dataset.mode = next;
     try {
@@ -1734,7 +1735,6 @@ export function mountDeck(): void {
     segButtons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === next ? 'true' : 'false'));
     setHover(null, true);
     restHand();
-    if (!quiet) playTactile(segEl!, 'card-riffle');
     applyLayout({ stagger: 24, flick: false });
   }
 
@@ -1830,7 +1830,7 @@ export function mountDeck(): void {
     const now = performance.now();
     if (now - lastRiffle > 220) {
       lastRiffle = now;
-      playTactile(searchBox ?? field!, 'card-riffle', 0.8);
+      playTactile(searchBox ?? field!, 'card-riffle', 0.8, panOfX(pt.x));
     }
     // The best match sits raised, ready for Enter.
     if (tokens.length && list[0] && !isMobile()) setHover(list[0], true);
