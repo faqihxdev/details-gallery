@@ -103,8 +103,10 @@ One queue, in the order to build. Every entry passed tests 1 to 4 with Opus 5.5,
 2. **Passing hovers** (3·4; Intent; Reach 3; owner): previews and menus that open the moment the pointer touches them pop up all along its way and cover what it was going to. They open where it slows down or stops.
 3. **Quiet the rest** (2·4; Feedback; Reach 2; owner): one line in a chart of six cannot be followed through the tangle. Point at one and the others fade back, in their places.
 4. **Show what changed** (3·4; Feedback; Reach 3; owner): numbers that change while someone looks elsewhere are not seen to have changed. Each changed one glows for a moment.
+5. **Snap into line** (2·3; Intent; Reach 2; owner): an event dragged by hand lands on 10:07, or over the end of the one before it. Near a sensible place, it goes there.
+6. **Recent first** (3·3; Intent; Reach 3; owner): the same few choices are hunted for in a long list every time. The ones used last stand on top, and the whole list follows.
 
-In reserve: **It follows your hand** (the result changes while the slider moves; most sliders already do), **Snap into line** (a dragged event lands on 10:00 and not on 10:07) and **Recent first** (a long list of choices starts with the ones used last). The owner dropped **Zoom where you point** (only maps need it) and **Labels hug their field** (obvious).
+In reserve: **It follows your hand** (the result changes while the slider moves; most sliders already do). The owner dropped **Zoom where you point** (only maps need it) and **Labels hug their field** (obvious).
 
 ## Trimmed
 
