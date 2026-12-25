@@ -7,7 +7,7 @@
   width: 100%;
   max-width: 924px;
   margin-inline: auto;
-  padding: var(--s-1) clamp(16px, 3vw, 28px) calc(var(--stitch-in) + var(--s-4));
+  padding: var(--s-1) var(--gutter) calc(var(--stitch-in) + var(--s-4));
   display: flex;
   flex-direction: column;
 }
@@ -770,9 +770,9 @@
 
 @media (max-width: 720px) {
   .pm-notes {
-    right: 14px;
-    width: calc(100% - 28px);
-    top: 70px;
+    right: var(--gutter);
+    width: calc(100% - 2 * var(--gutter));
+    top: calc(var(--gutter) + 50px);
   }
 }
 

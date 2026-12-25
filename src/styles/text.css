@@ -6,7 +6,7 @@
   width: 100%;
   max-width: 760px;
   margin-inline: auto;
-  padding: 14px clamp(16px, 3vw, 28px) 64px;
+  padding: 14px var(--gutter) 64px;
   display: flex;
   flex-direction: column;
   gap: 56px;

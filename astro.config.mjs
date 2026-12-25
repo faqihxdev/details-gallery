@@ -8,6 +8,7 @@ import { warmCards } from './src/build/warm-cards.ts';
 export default defineConfig({
   site: 'https://details.gallery',
   output: 'static',
+  devToolbar: { enabled: false },
   trailingSlash: 'never',
   build: {
     format: 'directory',

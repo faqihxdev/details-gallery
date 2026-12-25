@@ -568,6 +568,12 @@
     gap: var(--s-2) 14px;
   }
 
+  @media (max-width: 440px) {
+    .ui-stats {
+      column-gap: 10px;
+    }
+  }
+
   @keyframes poi-fill {
     from {
       transform: scaleX(0);

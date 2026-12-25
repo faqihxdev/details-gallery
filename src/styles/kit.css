@@ -193,6 +193,12 @@
   font-weight: 500;
 }
 
+@media (max-width: 440px) {
+  .ui-stats {
+    column-gap: 12px;
+  }
+}
+
 .ui-stat {
   display: inline-flex;
   align-items: center;
