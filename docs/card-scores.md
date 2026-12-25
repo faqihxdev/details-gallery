@@ -45,7 +45,7 @@ Losing work scores 4 when an ordinary action loses it (a reload, Back, a timeout
 
 ## In the deck
 
-Scores are the middle of the three models' scores (2026-12-20). Those marked owner from 2026-12-24 (Room for content, Danger apart, Feedback in place, Tactile controls, No hard cuts, Sliding rows and Stretchy edges) or 2026-12-25 (Show what is ready, Passing hovers, Quiet the rest and Show what changed) are one model's judgement. `RANKING` in `src/cards/deck.ts` and the skill for agents follow this order. The gallery opens with the owner's picks (`FEATURED`: Safe triangle, Not colour alone, Scroll memory, Prefetch on intent, Thumb reach, Skeleton screens, Tooltip warmup), then this order.
+Scores are the middle of the three models' scores (2026-12-20). Those marked owner from 2026-12-24 (Room for content, Danger apart, Feedback in place, Tactile controls, No hard cuts, Sliding rows and Stretchy edges) or 2026-12-25 (Show what is ready, Passing hovers, Quiet the rest, Show what changed and Optical alignment) are one model's judgement. `RANKING` in `src/cards/deck.ts` and the skill for agents follow this order. The gallery opens with the owner's picks (`FEATURED`: Safe triangle, Not colour alone, Optical alignment, Scroll memory, Prefetch on intent, Thumb reach, Skeleton screens, Tooltip warmup), then this order.
 
 1. **Kept drafts** (Cost 4, Miss 4; Intent): text lost to a reload, Back or a switch of thread has to be written again; many message boxes keep nothing. [GitHub session-resume](https://github.com/github/session-resume)
 2. **Generous hit targets** (Cost 4, Miss 3; Intent): small icons with tiny hit areas get mis-tapped on phones and shut out people with shaky hands; many icon bars still size the target to the glyph.
@@ -76,8 +76,8 @@ Scores are the middle of the three models' scores (2026-12-20). Those marked own
 27. **Instant cached views** (Cost 3, Miss 3; Speed): going back to a list shows it at once and refreshes it quietly. [web.dev](https://web.dev/articles/stale-while-revalidate)
 28. **Danger apart** (Cost 3, Miss 3; Intent; owner): Delete beside a button pressed all day is one near miss from a loss. Actions are grouped by kind, and the dangerous one stands apart and looks different.
 29. **Feedback in place** (Cost 3, Miss 3; Feedback; owner): a message in the far corner is missed, and does not say which of ten buttons it answers. The answer appears where the person is already looking, on the control they pressed.
-30. **Recent first** (Cost 3, Miss 3; Intent; owner): the same few choices are hunted for in a long list every time. The ones used last stand on top, and the whole list follows.
-31. **Busy buttons** (Cost 4, Miss 2; Intent): a second press can pay twice or post twice; most good products already guard against it.
+30. **Busy buttons** (Cost 4, Miss 2; Intent): a second press can pay twice or post twice; most good products already guard against it.
+31. **Optical alignment** (Cost 2, Miss 4; Layout; owner): an icon centred on a block of text drifts away from its title as the text grows, one left inline stands too high, and small text centred beside a big price floats off its baseline. Things line up with the letters, and a play triangle by its weight. The owner sees agents miss this more than anything else (2026-12-25).
 32. **Delayed spinners** (Cost 2, Miss 4; Feedback): a spinner flashing for a moment makes a fast action feel slow; most spinners appear at once.
 33. **Interruptible motion** (Cost 2, Miss 4; Intent): a panel that finishes its run before reversing feels sluggish; most web animation cannot be reversed from its current speed, even in good products.
 34. **Tooltip warmup** (Cost 2, Miss 4; Intent): waiting again for every neighbouring tooltip is small friction; many tooltip libraries leave grouping out or off.
@@ -95,11 +95,9 @@ Scores are the middle of the three models' scores (2026-12-20). Those marked own
 46. **Prefetch on intent** (Cost 2, Miss 3; Speed): a link starts loading while the pointer rests on it, so the page opens at once.
 47. **Steady digits** (Cost 2, Miss 3; Polish): changing numbers use equal-width digits, so a timer or a price does not jitter.
 48. **Early uploads** (Cost 2, Miss 3; Speed): a file starts uploading when it is picked. [Uppy](https://uppy.io/docs/uppy/) waits by default
-49. **Snap into line** (Cost 2, Miss 3; Intent; owner): an event dragged by hand lands on 10:07, or over the end of the one before it. Near a sensible place, it goes there.
-50. **Concentric corners** (Cost 1, Miss 4; Polish): a rounded box inside a rounded box has a smaller radius, so the gap stays even.
-51. **Optical alignment** (Cost 1, Miss 4; Polish): an icon or a play triangle is nudged to look centred, not just measure centred.
-52. **Stretchy edges** (Cost 1, Miss 4; Motion; owner): a drag past the last photo that stops dead reads as stuck. It follows with growing resistance and springs back: that is the end, and it heard you.
-53. **Anchored motion** (Cost 1, Miss 3; Feedback): a menu that appears from nowhere is barely noticed; many menus simply fade in.
+49. **Concentric corners** (Cost 1, Miss 4; Polish): a rounded box inside a rounded box has a smaller radius, so the gap stays even.
+50. **Stretchy edges** (Cost 1, Miss 4; Motion; owner): a drag past the last photo that stops dead reads as stuck. It follows with growing resistance and springs back: that is the end, and it heard you.
+51. **Anchored motion** (Cost 1, Miss 3; Feedback): a menu that appears from nowhere is barely noticed; many menus simply fade in.
 
 ## Candidates
 
@@ -110,7 +108,7 @@ In reserve: **It follows your hand** (the result changes while the slider moves;
 
 ## Trimmed
 
-The owner took these out to make room in a deck of 52 cards, SKILL.md included. Do not propose them again. Those listed in `src/docs/rules.ts` keep their rule in the skill. The last nine went by tests 1, 6 and 7 (owner, 2026-12-24): One-time codes repairs a poor design, Follow new messages and Edge scrolling fit one kind of screen, Calm frequent actions does not come across, and the rest need a keyboard to show. Four more went on 2026-12-25 (owner): Scroll edge shadows, where both rows scroll alike and nothing goes wrong, Fast starts, whose difference is over in 300 ms, and Steady caret and Paste to attach, which each fit one kind of field.
+The owner took these out to make room in a deck of 52 cards, SKILL.md included. Do not propose them again. Those listed in `src/docs/rules.ts` keep their rule in the skill. The last nine went by tests 1, 6 and 7 (owner, 2026-12-24): One-time codes repairs a poor design, Follow new messages and Edge scrolling fit one kind of screen, Calm frequent actions does not come across, and the rest need a keyboard to show. Four more went on 2026-12-25 (owner): Scroll edge shadows, where both rows scroll alike and nothing goes wrong, Fast starts, whose difference is over in 300 ms, and Steady caret and Paste to attach, which each fit one kind of field. Snap into line and Recent first went the same day (owner), when the deck was brought to 52.
 
 - **Unobscured focus** (Cost 4, Miss 4; Layout): a link that takes focus behind a sticky header or cookie bar stays hidden, so keyboard users lose their place; most sticky bars leave `scroll-padding` unset. [WCAG 2.4.11](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)
 - **IME-safe Enter** (Cost 4, Miss 4; Intent): for people writing Japanese, Chinese or Korean, the Enter that confirms a word sends half a message; many chat boxes ignore `isComposing`. Reports against [Kagi](https://kagifeedback.org/d/3406) and [Cursor](https://forum.cursor.com/t/japanese-ime-input-causes-unintended-chat-submission-when-pressing-enter-key-in-browser-version-agent/132905)
@@ -158,6 +156,8 @@ The owner took these out to make room in a deck of 52 cards, SKILL.md included. 
 - **Paste to attach** (Cost 3, Miss 3; Missing feature): a pasted screenshot attaches to the message. [MDN paste](https://developer.mozilla.org/en-US/docs/Web/API/Element/paste_event)
 - **Scroll edge shadows** (Cost 3, Miss 4; Layout): a row with its scrollbar hidden, cut at an item's edge, looks complete, so what lies past it goes unseen; even strong cues are often missed ([NN/g](https://www.nngroup.com/articles/horizontal-scrolling/))
 - **Fast starts** (Cost 2, Miss 3; Motion; owner): of two panels that take the same time, the one that sets off at full speed and then slows feels quicker than the one that creeps away.
+- **Recent first** (Cost 3, Miss 3; Intent; owner): the same few choices are hunted for in a long list every time. The ones used last stand on top, and the whole list follows.
+- **Snap into line** (Cost 2, Miss 3; Intent; owner): an event dragged by hand lands on 10:07, or over the end of the one before it. Near a sensible place, it goes there.
 
 ## Left out
 

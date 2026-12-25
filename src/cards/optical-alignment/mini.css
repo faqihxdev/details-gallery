@@ -1,69 +1,46 @@
-/* Optical alignment: a play button whose triangle is centred by its box looks pushed to the left.
-   It moves over until its weight, the dot, is on the button's middle, the dashed line. */
-.pm-mini.mini-optical-alignment { --dur: 5.6s; }
-.pm-mini.mini-optical-alignment .sur { left: 1.4em; top: 1.6em; width: 15em; height: 17em; }
-.pm-mini.mini-optical-alignment svg { position: absolute; }
-.pm-mini.mini-optical-alignment .btn {
-  left: 4.1em;
-  top: 3.4em;
-  width: 9.6em;
-  height: 9.6em;
-  border-radius: 50%;
-  background: #7c8794;
+/* Optical alignment: two rows get more text, and their icons slide down to the middle of it, off the
+   line of their titles. Then the icons go back up, stand on that line and take the card's colour. */
+.pm-mini.mini-optical-alignment { --dur: 6s; }
+.pm-mini.mini-optical-alignment .sur { left: 1.4em; top: 2.1em; width: 15em; height: 16em; }
+.pm-mini.mini-optical-alignment .row { left: 2.6em; width: 12.6em; height: 5.6em; }
+.pm-mini.mini-optical-alignment .one { top: 3.5em; }
+.pm-mini.mini-optical-alignment .two { top: 11.3em; }
+.pm-mini.mini-optical-alignment .rule { left: 2.6em; top: 10em; width: 12.6em; height: 0.09em; background: var(--mini-line); }
+.pm-mini.mini-optical-alignment .title,
+.pm-mini.mini-optical-alignment .more { left: 4.2em; border-radius: 999px; }
+.pm-mini.mini-optical-alignment .title { top: 0.75em; width: 5.6em; height: 0.9em; background: var(--mini-ink); }
+.pm-mini.mini-optical-alignment .two .title { width: 4.2em; }
+.pm-mini.mini-optical-alignment .more {
+  top: 2.7em;
+  width: 8.2em;
+  height: 0.7em;
+  background: var(--mini-muted);
+  animation: pm-optical-alignment-more var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
-.pm-mini.mini-optical-alignment .on { background: var(--card-c); animation: pm-optical-alignment-on var(--dur) linear infinite; }
-.pm-mini.mini-optical-alignment .move { left: 0; top: 0; animation: pm-optical-alignment-move var(--dur) cubic-bezier(0.3, 0, 0.2, 1) infinite; }
-.pm-mini.mini-optical-alignment .move svg {
-  left: 5.9em;
-  top: 4.6em;
-  width: 7.2em;
-  height: 7.2em;
-  fill: #fff;
+.pm-mini.mini-optical-alignment .last { top: 4.2em; width: 6.4em; }
+.pm-mini.mini-optical-alignment .line {
+  left: -0.5em;
+  top: 1.15em;
+  width: 4.2em;
+  border-top: 0.12em dashed color-mix(in srgb, var(--card-c) 60%, #fff);
 }
-/* The line runs over the triangle and under the dot, which move as one. So it is drawn in two parts. */
-.pm-mini.mini-optical-alignment .mid {
-  left: 8.83em;
-  top: 2.6em;
-  height: 11.9em;
-  border-left: 0.14em dashed color-mix(in srgb, var(--card-c) 60%, #fff);
-  clip-path: inset(0 -1em 1.1em);
-}
-.pm-mini.mini-optical-alignment .low { clip-path: inset(10.8em -1em 0); }
-.pm-mini.mini-optical-alignment .dot {
-  left: 8.4em;
-  top: 13.7em;
-  width: 1em;
-  height: 1em;
-  border-radius: 50%;
-  background: var(--card-c);
-}
-.pm-mini.mini-optical-alignment .add {
-  left: 4.5em;
-  top: 15.5em;
-  width: 8.8em;
-  height: 2.3em;
-  border-radius: 0.5em;
-  box-shadow: inset 0 0 0 0.1em var(--mini-muted);
-}
-.pm-mini.mini-optical-alignment .add svg {
-  left: 0.9em;
-  top: 0.5em;
-  width: 1.3em;
-  height: 1.3em;
-  fill: none;
-  stroke: #5d6a79;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-}
-.pm-mini.mini-optical-alignment .add b { left: 2.7em; top: 0.87em; width: 4.9em; height: 0.56em; border-radius: 999px; background: #a9b3bf; }
+.pm-mini.mini-optical-alignment .slide { left: 0; top: 0; animation: pm-optical-alignment-slide var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.pm-mini.mini-optical-alignment .ico { left: 0; top: 0; width: 2.4em; height: 2.4em; stroke-width: 2.6; }
+.pm-mini.mini-optical-alignment .off { color: #7c8794; }
+.pm-mini.mini-optical-alignment .on { color: var(--card-c); animation: pm-optical-alignment-on var(--dur) linear infinite; }
 
-@keyframes pm-optical-alignment-move {
-  0%, 30% { transform: translateX(-0.6em); }
-  42%, 88% { transform: none; }
-  98%, 100% { transform: translateX(-0.6em); }
+@keyframes pm-optical-alignment-more {
+  0%, 12% { opacity: 0; transform: translateY(-0.6em); }
+  20%, 94% { opacity: 1; transform: none; }
+  98%, 100% { opacity: 0; transform: translateY(-0.6em); }
+}
+@keyframes pm-optical-alignment-slide {
+  0%, 12% { transform: none; }
+  20%, 46% { transform: translateY(1.7em); }
+  56%, 100% { transform: none; }
 }
 @keyframes pm-optical-alignment-on {
-  0%, 32% { opacity: 0; }
-  42%, 88% { opacity: 1; }
+  0%, 46% { opacity: 0; }
+  54%, 94% { opacity: 1; }
   98%, 100% { opacity: 0; }
 }

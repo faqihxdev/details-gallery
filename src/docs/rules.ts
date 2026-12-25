@@ -161,4 +161,27 @@ export const RULES: readonly Rule[] = [
     dontRule:
       'Use ease-in, or one ease-in-out for everything: the first moments then show almost nothing. Tailwind’s transition classes start slowly too unless you add ease-out. Don’t stretch the time to show off the curve.',
   },
+  {
+    title: 'Snap into line',
+    group: 'Pages, lists and search',
+    doRule:
+      'On pointermove, round what is dragged to the nearest step (15 minutes in a calendar) or to a neighbour’s edge within 8 to 16 px, and draw it there. Skip the rounding while Shift is held. Arrow keys move by the same steps.',
+    dontRule:
+      'Set the position straight from clientY, so an event starts at 10:07. Don’t snap only on pointerup, when the jump is a surprise, or snap a colour or a volume, where the values in between are wanted.',
+  },
+  {
+    title: 'Recent first',
+    group: 'Forms and fields',
+    doRule:
+      'Above a long list of choices in a select, combobox or menu, show the 3 to 5 this person picked last, newest first, under a Recent heading, and keep them in the full list below. Save them per field in localStorage or with the account, and set the order when the list opens.',
+    dontRule:
+      'Make people find the same choice in a long list every time. Do not sort the whole list by use, take recent choices out of their usual place, reorder a list while it is open, or show private choices on a shared device.',
+  },
+  {
+    title: 'Even button ends',
+    group: 'Buttons and actions',
+    doRule:
+      'On a button with an icon and a label, make the padding on the icon’s side about 4 px less than on the label’s, with padding-inline-start or padding-inline-end. The icon brings blank space of its own.',
+    dontRule: 'Give both ends the same padding, which looks wider beside the icon, or cut it at both ends because there is an icon.',
+  },
 ];

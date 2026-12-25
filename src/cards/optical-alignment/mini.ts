@@ -1,4 +1,9 @@
-/** The triangle runs from 5 to 19, and its weight is centred on 10. */
-const TRIANGLE = 'M5 5.07A1 1 0 0 1 6.5 4.2L18.5 11.13A1 1 0 0 1 18.5 12.87L6.5 19.8A1 1 0 0 1 5 18.93Z';
+import { icon } from '../mini-parts';
 
-export const mini = `<div class="sur"></div><i class="add"><svg viewBox="0 0 16 16"><path d="M8 3.25v9.5M3.25 8h9.5"/></svg><b></b></i><i class="btn"></i><i class="btn on"></i><i class="mid low"></i><u class="move"><svg viewBox="0 0 24 24"><path d="${TRIANGLE}"/></svg><i class="dot"></i></u><i class="mid"></i>`;
+const DISC = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5Z';
+const ARROW = 'M12 3.500v11M7.500 10.500 12 15l4.500-4.500M4.500 20h15';
+
+const row = (cls: string, d: string) =>
+  `<u class="row ${cls}"><i class="line"></i><i class="title"></i><i class="more"></i><i class="more last"></i><u class="slide">${icon(d, 'off')}${icon(d, 'on')}</u></u>`;
+
+export const mini = `<div class="sur"></div>${row('one', ARROW)}<i class="rule"></i>${row('two', DISC)}`;

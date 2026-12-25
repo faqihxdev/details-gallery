@@ -34,8 +34,8 @@ const RANKING = [
   'instant-cached-views',
   'danger-apart',
   'feedback-in-place',
-  'recent-first',
   'busy-buttons',
+  'optical-alignment',
   'delayed-spinners',
   'interruptible-motion',
   'tooltip-warmup',
@@ -53,9 +53,7 @@ const RANKING = [
   'prefetch-on-intent',
   'steady-digits',
   'early-uploads',
-  'snap-into-line',
   'concentric-corners',
-  'optical-alignment',
   'stretchy-edges',
   'anchored-motion',
 ];
@@ -64,6 +62,7 @@ const RANKING = [
 const FEATURED = [
   'safe-triangle',
   'not-colour-alone',
+  'optical-alignment',
   'scroll-memory',
   'prefetch-on-intent',
   'thumb-reach',

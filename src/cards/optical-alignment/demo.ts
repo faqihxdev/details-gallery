@@ -1,10 +1,8 @@
 import type { Play } from '../../lib/hand';
 
-/** Play, pause, which brings the triangle back, and then Add to library. */
+/** Opens one row, sees what its icon does, and opens the other. */
 export const play: Play = async (hand) => {
-  await hand.click('.play', { at: [0.5, 0.86] });
-  await hand.wait(1100);
-  await hand.click('.play', { at: [0.5, 0.86] });
-  await hand.wait(700);
-  await hand.click('.add', { at: [0.5, 0.8] });
+  await hand.click(hand.find('.row button', 'Download'), { at: [0.8, 0.6] });
+  await hand.wait(900);
+  await hand.click(hand.find('.row button', 'Vinyl'), { at: [0.8, 0.6] });
 };

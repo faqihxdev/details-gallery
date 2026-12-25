@@ -75,13 +75,6 @@ export const PRINCIPLES = [
       'It is easier to recognise something in front of you than to recall something that is not, because short-term memory holds little. So keep what people need in view or easy to bring back, and do not make them carry it from one part of the screen to another.',
   },
   {
-    slug: 'efficiency-of-use',
-    name: 'Flexibility and efficiency of use',
-    ...HEURISTICS,
-    explanation:
-      'Shortcuts “may speed up the interaction for the expert user”, so one design serves the person who comes once and the person who comes every day. The plain way stays for whoever needs it, and the quick way costs a newcomer nothing.',
-  },
-  {
     slug: 'real-world-match',
     name: 'Match between the system and the real world',
     ...HEURISTICS,
