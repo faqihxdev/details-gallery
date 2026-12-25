@@ -82,7 +82,7 @@
 
   /** The visitor goes on from where the demo is. */
   function handOver(visitor?: PointerEvent) {
-    if (stop(true, visitor) === 'itself' && !visitor) letGo();
+    if (stop(true, visitor) === 'itself') letGo();
     note = 'Demo stopped. Your turn.';
   }
 
@@ -156,11 +156,11 @@
     void fetchHand();
     const cards = [...(pair()?.querySelectorAll(':scope > .pm-pair-card') ?? [])];
     await Promise.allSettled(cards.flatMap((card) => card.getAnimations()).map((dealt) => dealt.finished));
-    while (document.hidden && !signal.aborted) {
-      await new Promise((done) => document.addEventListener('visibilitychange', done, { once: true, signal }));
-    }
-    await new Promise((done) => setTimeout(done, LOOK));
-    if (signal.aborted || run || document.hidden) return;
+    do {
+      if (document.hidden) await new Promise((done) => document.addEventListener('visibilitychange', done, { once: true, signal }));
+      await new Promise((done) => setTimeout(done, LOOK));
+      if (signal.aborted || run) return;
+    } while (document.hidden);
     void start('itself');
   }
 
@@ -168,7 +168,7 @@
     if (!auto || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const waiting = new AbortController();
     const { signal } = waiting;
-    const begun = (event: Event) => event.isTrusted && waiting.abort();
+    const begun = (event: Event) => event.isTrusted && !isModifier(event) && waiting.abort();
     for (const type of ['pointerdown', 'keydown', 'wheel', 'dragenter']) {
       window.addEventListener(type, begun, { capture: true, passive: true, signal });
     }
@@ -181,6 +181,9 @@
   let travelled = 0;
   let last: PointerEvent | null = null;
 
+  /** On its own it does nothing yet, and is often the start of leaving the tab. */
+  const isModifier = (event: Event) => event instanceof KeyboardEvent && ['Shift', 'Control', 'Alt', 'Meta'].includes(event.key);
+
   const onButton = (event: Event) => event.target instanceof Node && button()?.contains(event.target);
 
   function onPress(event: Event) {
@@ -189,10 +192,7 @@
       handOver();
       return;
     }
-    if (onButton(event)) {
-      hushTactile(false);
-      return;
-    }
+    if (onButton(event)) return;
     const box = button()?.getBoundingClientRect();
     const { clientX: x, clientY: y } = event;
     if (box && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) {
@@ -215,8 +215,7 @@
   }
 
   function onKey(event: Event) {
-    if (!event.isTrusted || !(event instanceof KeyboardEvent)) return;
-    if (['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) return;
+    if (!event.isTrusted || !(event instanceof KeyboardEvent) || isModifier(event)) return;
     if (onButton(event) && (event.key === 'Enter' || event.key === ' ')) return;
     if (event.key === 'Escape') {
       event.stopImmediatePropagation();

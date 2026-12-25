@@ -4,7 +4,10 @@
   import Tray from '../../components/Tray.svelte';
   import Composer from './Composer.svelte';
   import { play } from './demo';
-  import { beginDemo, endDemo, forgetAll, hasOwnDraft } from './threads';
+  import { beginDemo, clearAside, endDemo, forgetAll, hasOwnDraft } from './threads';
+
+  // What an earlier visit to this page left would cover the visitor's own draft.
+  clearAside();
 
   let showStorage = $state(true);
   let run = $state(0);

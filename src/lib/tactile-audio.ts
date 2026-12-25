@@ -67,7 +67,7 @@ export const panAt = (x: number, width: number): number => (x / Math.max(1, widt
 
 let hushed = false;
 
-/** Keeps the page silent while something plays that nobody pressed for. */
+/** Keeps the page silent, but for the visitor's own presses, while something plays that nobody pressed for. */
 export function hushTactile(on: boolean): void {
   hushed = on;
 }
@@ -166,8 +166,8 @@ class TactileSynth {
     return buffer;
   }
 
-  play(voice: Voice, pan = 0, amount = 1): void {
-    if (!this.ready() || typeof window === 'undefined') return;
+  play(voice: Voice, pan = 0, amount = 1, own = false): void {
+    if (!this.enabled || !this.primed || (hushed && !own) || typeof window === 'undefined') return;
     const out = this.output();
     if (!out) return;
     const { ctx, bus } = out;
@@ -430,18 +430,18 @@ export function initTactileAudio(): void {
   let heldKey: HTMLElement | null = null;
   let touchKey: HTMLElement | null = null;
 
-  const pressKey = (key: HTMLElement) => {
+  const pressKey = (key: HTMLElement, own: boolean) => {
     if (isDisabled(key)) return;
     heldKey = key;
-    synth.play(key.matches(SOLID_PRESS_SELECTOR) ? 'press-solid' : 'press', panOf(key));
+    synth.play(key.matches(SOLID_PRESS_SELECTOR) ? 'press-solid' : 'press', panOf(key), 1, own);
   };
 
-  const releaseKey = () => {
+  const releaseKey = (own: boolean) => {
     if (!heldKey) return;
     const key = heldKey;
     heldKey = null;
     if (!key.isConnected) return;
-    synth.play(key.matches(SOLID_SELECTOR) ? 'release-solid' : 'release', panOf(key));
+    synth.play(key.matches(SOLID_SELECTOR) ? 'release-solid' : 'release', panOf(key), 1, own);
   };
 
   document.addEventListener(
@@ -452,7 +452,7 @@ export function initTactileAudio(): void {
       const key = keyOf(e.target);
       if (!key) return;
       if (e.pointerType === 'touch') touchKey = key;
-      else pressKey(key);
+      else pressKey(key, e.isTrusted);
     },
     { passive: true },
   );
@@ -463,11 +463,11 @@ export function initTactileAudio(): void {
         const key = touchKey;
         touchKey = null;
         if (!key || !key.isConnected || isDisabled(key) || keyOf(e.target) !== key) return;
-        synth.play(key.matches(SOLID_PRESS_SELECTOR) ? 'press-solid' : 'press', panOf(key));
-        if (synth.ready() && 'vibrate' in navigator) navigator.vibrate(6);
+        synth.play(key.matches(SOLID_PRESS_SELECTOR) ? 'press-solid' : 'press', panOf(key), 1, e.isTrusted);
+        if (synth.isEnabled() && (e.isTrusted || !hushed) && 'vibrate' in navigator) navigator.vibrate(6);
         return;
       }
-      releaseKey();
+      releaseKey(e.isTrusted);
     },
     { passive: true },
   );
@@ -486,10 +486,10 @@ export function initTactileAudio(): void {
     const key = keyOf(e.target);
     if (!key) return;
     if (e.key === ' ' && key.tagName === 'A') return;
-    pressKey(key);
+    pressKey(key, e.isTrusted);
   });
   document.addEventListener('keyup', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') releaseKey();
+    if (e.key === 'Enter' || e.key === ' ') releaseKey(e.isTrusted);
   });
 
   document.addEventListener(TACTILE_EVENT, (e) => {

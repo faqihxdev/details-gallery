@@ -1,5 +1,3 @@
-import { REPLY } from './demo';
-
 export interface Thread {
   id: string;
   name: string;
@@ -46,7 +44,10 @@ export function forgetAll(): void {
   MEMORY.forget = fresh();
   MEMORY.keep = fresh();
   aside.clear();
-  for (const thread of THREADS) drafts.drop(thread.id);
+  for (const thread of THREADS) {
+    drafts.drop(thread.id);
+    stored.drop(left(thread.id));
+  }
 }
 
 const KEY = 'dg-kept-drafts:';
@@ -91,7 +92,11 @@ export const drafts = {
   drop: (thread: string): void => drafts.write(thread, ''),
 };
 
-const isOwn = (thread: string): boolean => !REPLY.startsWith(stored.read(thread));
+export const clearAside = (): void => aside.clear();
+
+/** Where the text that the last demo left in a thread is noted. A draft that still says it is not the visitor's. */
+const left = (thread: string): string => `demo:${thread}`;
+const isOwn = (thread: string): boolean => !['', stored.read(left(thread))].includes(stored.read(thread));
 
 /** Whether the visitor left a draft here, which a demo that starts by itself would hide from them. */
 export const hasOwnDraft = (): boolean => THREADS.some((thread) => isOwn(thread.id));
@@ -107,7 +112,10 @@ export function endDemo(kept: boolean): void {
   for (const [thread, text] of aside) {
     if (kept && isOwn(thread)) continue;
     aside.delete(thread);
-    if (kept) drafts.write(thread, text);
+    if (!kept) continue;
+    drafts.write(thread, text);
+    if (text) stored.write(left(thread), text);
+    else stored.drop(left(thread));
   }
 }
 
