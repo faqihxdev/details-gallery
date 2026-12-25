@@ -24,6 +24,10 @@ body {
   --stitch-in: 17px;
   --gutter: clamp(calc(var(--stitch-in) + 7px), 3vw, 28px);
   --mat-margin: 10px;
+  /* How long content takes to fade out at an edge with more past it. */
+  --fade-size: 28px;
+  /* The same over a row of pills at the foot of the screen, with the dark behind the pills. */
+  --fade-pills: linear-gradient(transparent, var(--mat-bg) var(--fade-size));
 }
 
 /* On a narrow screen the mat is the whole screen. Pulling the page past its end shows what is
@@ -238,8 +242,8 @@ body :where(:not(.pm-art *))::selection {
   }
 
   body:has(.pm-bar-deck) .pm-edge-bottom {
-    height: 136px;
-    background: linear-gradient(transparent, var(--mat-bg) 62%);
+    height: 84px;
+    background: var(--fade-pills);
   }
 }
 
@@ -303,7 +307,6 @@ body :where(:not(.pm-art *))::selection {
   justify-self: stretch;
   overflow-x: auto;
   scrollbar-width: none;
-  --fade-size: 28px;
   --fade-clear: max(0px, var(--stitch-in) - var(--bar-pad) + var(--mid-out));
   --fade-mask: linear-gradient(
     to right,
@@ -343,8 +346,8 @@ body :where(:not(.pm-art *))::selection {
   }
 
   body:has(.pm-sections) .pm-edge-bottom {
-    height: 120px;
-    background: linear-gradient(transparent, var(--mat-bg) 62%);
+    height: 80px;
+    background: var(--fade-pills);
   }
 
   body:has(.pm-sections) main {
@@ -1345,7 +1348,6 @@ html::-webkit-scrollbar,
   }
 
   .pm-scroll {
-    --fade-size: 48px;
     flex: 1 1 0;
     min-height: 0;
     overflow-y: auto;
@@ -1388,7 +1390,7 @@ html::-webkit-scrollbar,
   left: 0;
   right: 0;
   z-index: 65;
-  height: 48px;
+  height: var(--fade-size);
   pointer-events: none;
 }
 
@@ -1487,7 +1489,6 @@ html::-webkit-scrollbar,
 
 @media (max-width: 1260px) {
   .pm-bar-deck .pm-bar-mid {
-    --fade-size: 28px;
     /* How far the stitching reaches into the row from each end. */
     --fade-clear: max(0px, var(--stitch-in) - var(--bar-pad) + var(--mid-out));
     --fade-mask: linear-gradient(

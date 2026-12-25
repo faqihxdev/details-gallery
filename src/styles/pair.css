@@ -786,7 +786,6 @@
 }
 
 .pm-notes-body {
-  --fade-size: 36px;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
