@@ -70,13 +70,9 @@
 </div>
 
 <style>
-  .pm-tray-field input[type='range'] {
-    width: 132px;
-  }
-
-  @media (max-width: 520px) {
+  @media (min-width: 620px) {
     .pm-tray-field input[type='range'] {
-      width: 100%;
+      width: 132px;
     }
   }
 </style>

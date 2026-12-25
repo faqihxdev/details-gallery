@@ -91,10 +91,11 @@
         autocomplete="off"
         spellcheck="false"
         enterkeyhint="done"
+        placeholder="Add to both"
         maxlength="40"
         bind:value={draft}
       />
-      <button type="submit" class="pm-chip">
+      <button type="submit" class="pm-chip ns-go">
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d="M8 3v10M3 8h10" />
         </svg>
@@ -152,10 +153,41 @@
     font-weight: 500;
   }
 
-  @media (max-width: 520px) {
+  /* The label says it, except in a phone's one row. */
+  .ns-field::placeholder {
+    color: transparent;
+  }
+
+  @media (max-width: 619px) {
+    .ns-add {
+      flex: 1 1 0;
+      flex-wrap: nowrap;
+    }
+
+    .ns-add label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
     .ns-field {
       flex: 1 1 0;
       width: 0;
+    }
+
+    .ns-field::placeholder {
+      color: var(--mat-ink-3);
+      opacity: 1;
+    }
+
+    .ns-go {
+      width: 36px;
+      padding: 0;
+      gap: 0;
+      justify-content: center;
+      font-size: 0;
     }
   }
 
@@ -172,6 +204,25 @@
     color: var(--mat-ink-2);
     font-weight: 500;
     text-align: center;
+  }
+
+  /* Over the row, whose mask would cut it off, so the row does without one. */
+  @media (max-width: 619px) {
+    :global(.pm-tray):has(.ns-refusal) {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    .ns-refusal {
+      position: fixed;
+      left: var(--gutter);
+      right: var(--gutter);
+      bottom: calc(var(--gutter) + 44px);
+      padding: 8px 12px;
+      border-radius: var(--r-control);
+      background: var(--mat-felt-2);
+      box-shadow: inset 0 0 0 1px var(--mat-panel-line);
+    }
   }
 
   .ns-field:focus-visible {

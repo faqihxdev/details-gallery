@@ -31,8 +31,8 @@
       Hurried aim
     </label>
     <p class="pm-tray-label" id="apart-aim">
-      Each press lands up to {REACH} px off:
-      <span class="key"><i aria-hidden="true"></i> aimed,</span>
+      <span class="reach">Each press lands up to {REACH} px off:</span>
+      <span class="key"><i aria-hidden="true"></i> aimed<span class="reach">,</span></span>
       <span class="key"><i class="landed" aria-hidden="true"></i> landed</span>
     </p>
     <button type="button" class="pm-chip" onclick={reset}>
@@ -74,5 +74,20 @@
 
   .key .landed {
     background: var(--mat-ink);
+  }
+
+  /* A phone's one row has room for the key alone. */
+  @media (max-width: 619px) {
+    .reach {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .key {
+      display: block;
+    }
   }
 </style>

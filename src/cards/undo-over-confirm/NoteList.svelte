@@ -113,12 +113,7 @@
 
     await tick();
     if (isUndo && stageEl) playTactile(stageEl, 'panel-open', 0.5);
-    if (isUndo && toastEl) {
-      const rect = toastEl.getBoundingClientRect();
-      if (rect.bottom > window.innerHeight - 12 || rect.top < 12) {
-        toastEl.scrollIntoView({ block: 'nearest', behavior: 'auto' });
-      }
-    }
+    if (isUndo) toastEl?.scrollIntoView({ block: 'nearest', behavior: 'auto' });
     if (!moveFocus) return;
     const neighbour = notes[index] ?? notes[index - 1];
     if (neighbour) document.getElementById(deleteId(neighbour))?.focus();

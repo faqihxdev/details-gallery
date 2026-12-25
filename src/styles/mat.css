@@ -431,7 +431,104 @@ body :where(:not(.pm-art *))::selection {
   }
 }
 
-/* On the narrowest phones Back to deck is the deck alone, so the row fits. */
+/* On a phone a card page is one framed mat: a bar of one row, the pair scrolling under it, and a
+   row at the foot that holds the tray between the links to the cards either side (pair.css).
+   Back to deck is the deck alone, which leaves the row to the title. */
+@media (max-width: 619px) {
+  .pm-bar.pm-bar-card {
+    /* Not a layer of its own, so the links at the foot of the screen are not held in it. */
+    position: static;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--s-2) 10px;
+    min-height: 0;
+  }
+
+  .pm-bar-card .pm-bar-mid {
+    grid-column: auto;
+    grid-row: auto;
+    justify-self: stretch;
+    display: block;
+    width: auto;
+  }
+
+  .pm-bar-card .pm-title {
+    display: block;
+    justify-self: start;
+    font-size: 1rem;
+    line-height: 1.15;
+    text-align: left;
+  }
+
+  .pm-bar-card .pm-title::before {
+    display: none;
+  }
+
+  .pm-bar-card .pm-bar-right {
+    gap: var(--s-2);
+  }
+
+  .pm-bar-card .pm-back {
+    padding-right: 7px;
+  }
+
+  .pm-bar-card .pm-back > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .pm-chip.pm-turn {
+    position: fixed;
+    left: var(--gutter);
+    bottom: var(--gutter);
+    z-index: 31;
+  }
+
+  .pm-chip.pm-turn-next {
+    left: auto;
+    right: var(--gutter);
+  }
+
+  body:has(.pm-pair-main) {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .pm-mat:has(.pm-pair-main) {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .pm-scroll:has(.pm-pair-main) {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 339px) {
+  .pm-bar.pm-bar-card {
+    column-gap: var(--s-2);
+  }
+
+  .pm-bar-card .pm-title {
+    font-size: var(--fs-small);
+  }
+
+  .pm-bar-card .pm-bar-right {
+    gap: 6px;
+  }
+
+  .pm-bar-card [data-pm-notes-btn] {
+    padding-inline: var(--s-2);
+  }
+}
+
+/* On the narrowest phones Back to deck is the deck alone on every page, so the row fits. */
 @media (max-width: 360px) {
   .pm-back {
     padding-right: 7px;
@@ -1539,6 +1636,27 @@ html::-webkit-scrollbar,
   z-index: 9;
 }
 
+/* Notes lies over the pair, and leaves over it. Its group holds the blur behind it, so the
+   group is what fades. */
+.pm-notes.is-open {
+  view-transition-name: notes;
+}
+
+::view-transition-group(notes) {
+  z-index: 12;
+  animation: pm-flight-fade 110ms ease both;
+}
+
+::view-transition-old(notes) {
+  animation: none;
+}
+
+@keyframes pm-flight-fade {
+  to {
+    opacity: 0;
+  }
+}
+
 ::view-transition-old(card),
 ::view-transition-new(card),
 ::view-transition-old(plain),
@@ -1662,8 +1780,110 @@ html[data-flight="deal"]::view-transition-old(card) {
   }
 }
 
+/* On a phone the cards lie between a bar and a row of controls that stay put. The flight keeps
+   to the room between them, with the pair's own fade at its foot, so nothing jumps under the
+   controls as it lands. Where a browser cannot nest one group in another, the bar and the
+   controls are at least drawn over the cards. */
+@media (max-width: 619px) {
+  .pm-pair-main .pm-pair {
+    view-transition-name: pair;
+    view-transition-group: contain;
+  }
+
+  ::view-transition-group-children(pair) {
+    overflow: clip;
+    -webkit-mask-image: linear-gradient(transparent, #000 6px calc(100% - var(--fade-size)), transparent);
+    mask-image: linear-gradient(transparent, #000 6px calc(100% - var(--fade-size)), transparent);
+  }
+
+  /* A card from the deck can lie partly behind the bar, and nothing is scrolled where it lands,
+     so its flight is only held in at the foot. */
+  html[data-flight="flip"]::view-transition-group-children(pair) {
+    top: -100px;
+    border-top: 100px solid transparent;
+    overflow: visible;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - var(--fade-size)), transparent);
+    mask-image: linear-gradient(#000 calc(100% - var(--fade-size)), transparent);
+  }
+
+  .pm-bar-card {
+    view-transition-name: bar;
+  }
+
+  .pm-pair-main .pm-tray {
+    view-transition-name: tray;
+  }
+
+  .pm-turn[rel="prev"] {
+    view-transition-name: turn-prev;
+  }
+
+  .pm-turn[rel="next"] {
+    view-transition-name: turn-next;
+  }
+
+  .pm-bar.pm-bar-deck .pm-bar-mid {
+    view-transition-name: pills;
+  }
+
+  .pm-sections {
+    view-transition-name: sections;
+  }
+
+  ::view-transition-group(bar),
+  ::view-transition-group(tray),
+  ::view-transition-group(turn-prev),
+  ::view-transition-group(turn-next),
+  ::view-transition-group(pills),
+  ::view-transition-group(sections) {
+    z-index: 11;
+  }
+
+  /* Two cards' titles and settings are in the same place, so they are over each other only briefly. */
+  ::view-transition-old(bar),
+  ::view-transition-new(bar),
+  ::view-transition-old(tray),
+  ::view-transition-new(tray) {
+    animation-duration: 160ms;
+  }
+
+  /* The deck's pills, a page's sections and a card's controls share the foot of the screen: one set leaves
+     before the other arrives. */
+  ::view-transition-old(tray):only-child,
+  ::view-transition-old(turn-prev):only-child,
+  ::view-transition-old(turn-next):only-child,
+  ::view-transition-old(pills):only-child,
+  ::view-transition-old(sections):only-child {
+    animation-duration: 110ms;
+  }
+
+  ::view-transition-new(tray):only-child,
+  ::view-transition-new(turn-prev):only-child,
+  ::view-transition-new(turn-next):only-child,
+  ::view-transition-new(pills):only-child,
+  ::view-transition-new(sections):only-child {
+    animation-duration: 180ms;
+    animation-delay: 110ms;
+  }
+
+  /* A card from the deck joins the pair's group in the air, and its start is then counted from
+     the pair's corner and not the screen's. This takes the difference (flight.ts) off again. */
+  @supports (view-transition-group: contain) {
+    html[data-flight="flip"]::view-transition-image-pair(card) {
+      animation: pm-flight-join 540ms var(--ease-settle) both;
+    }
+  }
+}
+
+@keyframes pm-flight-join {
+  from {
+    transform: translate(var(--join-x, 0), var(--join-y, 0));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
+  ::view-transition-image-pair(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;

@@ -29,7 +29,7 @@
 
     <label class="pm-tray-field pm-tray-check">
       <input type="checkbox" id="net-fail" bind:checked={fail} />
-      Make requests fail
+      Fail requests
     </label>
   </Tray>
 

@@ -135,7 +135,8 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
       const b = host.getBoundingClientRect();
       under = (parseFloat(style.scrollPaddingTop) || 0) + (parseFloat(style.scrollPaddingBottom) || 0);
       top = a.top - b.top + (parseFloat(style.scrollPaddingTop) || 0);
-      right = b.right - a.right;
+      // The mat's own thumb is placed from the mat's edge (mat.css), however narrow what scrolls is.
+      right = host.classList.contains('pm-mat') ? 0 : b.right - a.right;
     }
     // A thumb that keeps inside the mat's stitching (mat.css) stops as far above its foot.
     // The variable can be a calc(), which only the thumb's own right resolves to pixels.
@@ -289,7 +290,10 @@ export function mountScroll(): void {
   const mat = document.querySelector<HTMLElement>('.pm-mat');
   const main = document.querySelector<HTMLElement>('.pm-scroll');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const framed = () => Boolean(main) && getComputedStyle(main!).overflowY !== 'visible';
+  const scrolls = (el: HTMLElement) => getComputedStyle(el).overflowY !== 'visible';
+  const framed = () => Boolean(main) && scrolls(main!);
+  // A card page's pair is what scrolls on a phone (pair.css).
+  const pair = main?.querySelector<HTMLElement>('.pm-pair-main .pm-pair');
 
   const bar = mat?.querySelector<HTMLElement>('.pm-bar');
   let barObserver: ResizeObserver | null = null;
@@ -307,6 +311,8 @@ export function mountScroll(): void {
   }
 
   tracked.push(track(document.documentElement, 'y', document.body, signal));
+  // The pair's parent is Svelte's, so its rail goes on the mat.
+  if (pair) tracked.push(track(pair, 'y', mat, signal));
   document.querySelectorAll<HTMLElement>('[data-pm-scroll]').forEach((el) => {
     const axis: Axis = el.dataset.pmScroll === 'x' ? 'x' : 'y';
     const host = el === main ? mat : el.parentElement;
@@ -358,6 +364,9 @@ export function mountScroll(): void {
     }
     lastNavigation = null;
 
+    /** What scrolls inside the mat, where the page itself does not. */
+    const inside = () => (framed() ? main : pair && scrolls(pair) ? pair : null);
+
     // The page itself does not scroll on a framed mat, so keys pressed with nothing focused
     // and the wheel over the bar would otherwise do nothing.
     document.addEventListener(
@@ -366,8 +375,9 @@ export function mountScroll(): void {
         if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
         const active = document.activeElement;
         if (active && active !== document.body && active !== main) return;
-        if (!framed() || main.scrollHeight <= main.clientHeight) return;
-        const page = main.clientHeight * 0.88;
+        const target = inside();
+        if (!target || target.scrollHeight <= target.clientHeight) return;
+        const page = target.clientHeight * 0.88;
         let top: number | null = null;
         let to: number | null = null;
         if (e.key === 'ArrowDown') top = 56;
@@ -375,12 +385,12 @@ export function mountScroll(): void {
         else if (e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) top = page;
         else if (e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) top = -page;
         else if (e.key === 'Home') to = 0;
-        else if (e.key === 'End') to = main.scrollHeight;
+        else if (e.key === 'End') to = target.scrollHeight;
         if (top === null && to === null) return;
         e.preventDefault();
         const behavior: ScrollBehavior = reduce.matches ? 'auto' : 'smooth';
-        if (to !== null) main.scrollTo({ top: to, behavior });
-        else main.scrollBy({ top: top!, behavior });
+        if (to !== null) target.scrollTo({ top: to, behavior });
+        else target.scrollBy({ top: top!, behavior });
       },
       { signal },
     );
@@ -396,13 +406,14 @@ export function mountScroll(): void {
       target.addEventListener('scroll', () => known.set(target, target.scrollTop), { passive: true, signal });
     };
     watch(main);
+    if (pair) watch(pair);
     mat?.addEventListener(
       'wheel',
       (e) => {
         if (e.ctrlKey || !(e.target instanceof Element) || e.target.closest('[data-pm-scroll]')) return;
         const notes = e.target.closest('.pm-notes')?.querySelector<HTMLElement>('[data-pm-scroll]');
-        if (!notes && !framed()) return;
-        const target = notes ?? main;
+        const target = notes ?? inside();
+        if (!target) return;
         watch(target);
         if (target.scrollTop !== known.get(target)) return;
         const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? target.clientHeight : 1;

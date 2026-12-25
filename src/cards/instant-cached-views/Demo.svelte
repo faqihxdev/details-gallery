@@ -45,7 +45,7 @@
     </label>
     <label class="pm-tray-field pm-tray-check">
       <input type="checkbox" bind:checked={fails} />
-      Make reloads fail
+      Fail reloads
     </label>
     <button type="button" class="pm-chip" onclick={reset}>
       <svg viewBox="0 0 16 16" aria-hidden="true">

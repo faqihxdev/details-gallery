@@ -9,7 +9,7 @@
 
 <div class="pm-set">
   <Tray {play} pointer="mouse" label="Both articles">
-    <p class="pm-tray-label ph-keys">Try it with Tab and Escape too.</p>
+    <p class="pm-tray-label pm-tray-keys">Try it with Tab and Escape too.</p>
   </Tray>
 
   <div class="pm-pair">
@@ -21,11 +21,3 @@
     </PairCard>
   </div>
 </div>
-
-<style>
-  @media (hover: none) {
-    .ph-keys {
-      display: none;
-    }
-  }
-</style>

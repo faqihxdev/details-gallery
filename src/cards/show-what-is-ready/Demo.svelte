@@ -43,7 +43,7 @@
     </label>
     <label class="pm-tray-field pm-tray-check">
       <input type="checkbox" bind:checked={fails} onchange={reload} />
-      Make the slowest fail
+      Fail the slowest
     </label>
     <button type="button" class="pm-chip" onclick={reload}>
       <svg viewBox="0 0 16 16" aria-hidden="true">

@@ -47,6 +47,12 @@ const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const isRange = (el: Element | null): el is HTMLInputElement => el instanceof HTMLInputElement && el.type === 'range';
 const chain = (el: Element | null): Element[] => (el ? [el, ...chain(el.parentElement)] : []);
 
+/** What shows of the page around an element: on a phone the pair scrolls between the bar and the tray. */
+function viewOf(el: Element): { top: number; bottom: number } {
+  const pair = el.closest('.pm-pair');
+  return pair && getComputedStyle(pair).overflowY !== 'visible' ? pair.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+}
+
 /** The place in the text nearest to a point, or null where text cannot be selected. */
 function textAt(x: number, y: number): CaretPosition | null {
   const place = document.caretPositionFromPoint?.(x, y) ?? null;
@@ -158,10 +164,11 @@ export class Hand {
     this.root = root;
     const card = root.closest<HTMLElement>('.pm-pair-card') ?? root;
     const box = card.getBoundingClientRect();
-    if (box.top < 0 || box.bottom > innerHeight) {
+    const view = viewOf(card);
+    if (box.top < view.top || box.bottom > view.bottom) {
       await this.#reveal(card, 'center');
       const now = card.getBoundingClientRect();
-      from = { x: now.left + now.width / 2, y: Math.min(now.bottom, innerHeight) - 40 };
+      from = { x: now.left + now.width / 2, y: Math.min(now.bottom, view.bottom) - 40 };
     }
     if (from) {
       this.#x = from.x;
@@ -266,9 +273,12 @@ export class Hand {
     };
     const from = { x: this.#x, y: this.#y };
     let to = aim();
-    if (el && !this.#pressed && (to.y < 0 || to.y > innerHeight)) {
-      await this.#reveal(el, 'nearest');
-      to = aim();
+    if (el && !this.#pressed) {
+      const view = viewOf(el);
+      if (to.y < view.top || to.y > view.bottom) {
+        await this.#reveal(el, 'nearest');
+        to = aim();
+      }
     }
     this.#draw.shown = true;
     const time = ms ?? Math.min(900, 260 + Math.hypot(to.x - from.x, to.y - from.y) * 0.9);

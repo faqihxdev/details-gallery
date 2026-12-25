@@ -18,7 +18,7 @@
 
 <div class="pm-set">
   <Tray {play} pointer="touch" label="Both phones">
-    <p class="pm-tray-label">Your browser’s Back still leaves this page. Use the phone’s.</p>
+    <p class="pm-tray-label">Your browser’s Back leaves this page. Use the phone’s.</p>
     <button type="button" class="pm-chip" onclick={reset}>
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.6v2.8h-2.8" />

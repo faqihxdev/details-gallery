@@ -218,12 +218,55 @@
 }
 
 /* On a phone the cards are stacked and the height is precious, so the slots go and each
-   card keeps a card's shape however little its demo holds. */
+   card keeps a card's shape however little its demo holds. The pair scrolls between the bar and
+   the tray, and reaches out to the stitching so its shadows are not cut off. */
 @media (max-width: 619px) {
   .pm-pair {
     --slot-gap: 0px;
     gap: 22px;
     container-type: inline-size;
+  }
+
+  .pm-pair-main {
+    min-height: 0;
+    flex: 1 1 0;
+    padding: 0 var(--gutter) calc(var(--gutter) - 6px);
+  }
+
+  .pm-pair-main :is(.pm-stage, .pm-set) {
+    min-height: 0;
+    flex: 1 1 0;
+  }
+
+  .pm-pair-main .pm-set::before,
+  .pm-pair-main .pm-set::after,
+  .pm-pair-main .pm-tray-gap {
+    display: none;
+  }
+
+  .pm-pair-main .pm-pair {
+    --reach: calc(var(--gutter) - var(--stitch-in));
+    flex: 1 1 0;
+    min-height: 0;
+    grid-template-rows: max-content max-content;
+    margin: 0 calc(var(--reach) * -1);
+    padding: 6px var(--reach) 14px;
+    overflow: hidden auto;
+    scroll-padding-block: var(--fade-size);
+    scrollbar-width: none;
+    --fade-mask: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / calc(1 - var(--fade-top))) 0,
+      #000 var(--fade-size),
+      #000 calc(100% - var(--fade-size)),
+      rgb(0 0 0 / calc(1 - var(--fade-bottom))) 100%
+    );
+    -webkit-mask-image: var(--fade-mask);
+    mask-image: var(--fade-mask);
+  }
+
+  .pm-pair-main .pm-pair::-webkit-scrollbar {
+    display: none;
   }
 
   .pm-pair::before,
@@ -706,44 +749,162 @@
   outline-offset: 3px;
 }
 
-/* On a phone the tray stands between the title and the first card, so it takes few lines. */
-@media (max-width: 520px) {
-  .pm-pair-main {
-    padding-top: var(--s-3);
+/* A tip for a keyboard, which a touch screen and a phone's one row have no room or use for. */
+@media (hover: none), (max-width: 619px) {
+  .pm-tray-keys {
+    display: none;
   }
+}
 
+/* On a phone the tray is one row at the foot of the screen, between the links to the cards either
+   side (mat.css). Beside a setting the buttons are their icons alone. A row too long for
+   the screen scrolls sideways. */
+@media (max-width: 619px) {
   .pm-tray {
+    --fade-size: 20px;
+    flex: none;
     align-self: stretch;
-    gap: 10px var(--s-3);
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 6px;
+    height: 48px;
+    max-width: none;
+    /* Deep enough for a focus ring, which a scrolling row cuts off. */
+    padding: 0 5px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    --fade-mask: linear-gradient(
+      to right,
+      rgb(0 0 0 / calc(1 - var(--fade-left))) 0,
+      #000 var(--fade-size),
+      #000 calc(100% - var(--fade-size)),
+      rgb(0 0 0 / calc(1 - var(--fade-right))) 100%
+    );
+    -webkit-mask-image: var(--fade-mask);
+    mask-image: var(--fade-mask);
   }
 
+  .pm-tray::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Clear of the links. */
+  .pm-pair-main .pm-tray {
+    order: 2;
+    margin: 0 37px;
+  }
+
+  .pm-tray > .pm-chip,
+  .pm-tray > .pm-chip + .pm-chip {
+    flex: 1 0 auto;
+    justify-content: center;
+    margin-left: 0;
+    gap: 6px;
+    padding-inline: 8px;
+  }
+
+  .pm-tray:has(> :is(.pm-tray-field, .pm-tray-label:not(.pm-tray-keys), .pm-seg, .pm-switch, form, fieldset)) > .pm-chip,
+  .pm-tray:has(> .pm-chip ~ .pm-chip ~ .pm-chip) > .pm-play {
+    flex: none;
+    width: 36px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
+
+  /* A range is under its name and its value. */
   .pm-tray-field:not(.pm-tray-check) {
+    flex: 1 1 0;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0 6px;
+    min-width: max-content;
+    font-size: var(--fs-micro);
+    line-height: 16px;
+    white-space: nowrap;
+  }
+
+  .pm-tray-field output {
+    grid-area: 1 / 2;
+    min-width: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    font-family: inherit;
+    line-height: inherit;
   }
 
   .pm-tray-field input[type="range"] {
-    width: 100%;
+    --thumb-w: 18px;
+    grid-area: 2 / 1 / auto / -1;
+    /* As wide as its field, which is only as wide as its name and value have to be. */
+    width: 0;
+    min-width: 100%;
+    height: 32px;
+    margin-block: -6px;
   }
 
-  .pm-tray > :not(.pm-chip),
-  .pm-tray > .pm-play:has(+ .pm-tray-label + .pm-seg) {
-    flex: 1 1 100%;
+  .pm-tray-field input[type="range"]::-webkit-slider-thumb {
+    margin-top: -6px;
   }
 
-  .pm-tray > .pm-tray-check,
-  .pm-tray > .pm-tray-label:has(+ .pm-seg) {
+  .pm-tray-check {
+    flex: 0 1 auto;
+    gap: 6px;
+    /* Two lines of a word or two. */
+    min-width: 72px;
+    margin-block: 0;
+    font-size: var(--fs-micro);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .pm-tray-label {
     flex: 1 1 auto;
+    font-size: var(--fs-micro);
+    line-height: 1.25;
+  }
+
+  /* The two choices say enough, and the group keeps its name for a screen reader. */
+  .pm-tray > .pm-tray-label:has(+ .pm-seg) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .pm-tray > .pm-seg {
-    flex: 4 1 auto;
+    flex: 1 0 auto;
   }
 
-  .pm-tray > .pm-chip {
-    flex: 1 1 auto;
-    justify-content: center;
-    margin-left: 0;
+  .pm-tray > .pm-seg button {
+    padding: 0 8px;
+  }
+
+  .pm-tray > .pm-switch {
+    flex: 1 0 auto;
+    margin: 0;
+  }
+}
+
+@media (max-width: 379px) {
+  .pm-tray > .pm-chip + .pm-chip,
+  .pm-tray > .pm-seg button {
+    padding-inline: 5px;
+    font-size: var(--fs-micro);
+  }
+}
+
+@media (max-width: 339px) {
+  .pm-tray > .pm-play:has(~ .pm-chip) {
+    flex: none;
+    width: 36px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
   }
 }
 

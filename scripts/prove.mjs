@@ -117,7 +117,13 @@ function inspect() {
     if (cards.some((card) => !card || card.width < 200 || card.height < 200)) found.push('is missing its Without or With card');
     else {
       const tray = document.querySelector('.pm-tray')?.getBoundingClientRect();
-      if (tray && tray.bottom > Math.min(...cards.map((card) => card.top))) found.push('has its tray on or under its cards');
+      // On a phone the pair scrolls over a tray of one row, at the foot of the screen.
+      if (innerWidth < 620) {
+        const pair = document.querySelector('.pm-pair');
+        if (tray && (tray.top < pair.getBoundingClientRect().bottom || tray.bottom > innerHeight)) found.push('has its tray on its cards or off the screen');
+        if (tray && tray.height > 48) found.push('has a tray of more than one row');
+        if (pair.scrollHeight <= pair.clientHeight || document.documentElement.scrollHeight > innerHeight) found.push('scrolls its page and not its pair');
+      } else if (tray && tray.bottom > Math.min(...cards.map((card) => card.top))) found.push('has its tray on or under its cards');
     }
   }
   return { found, targets };

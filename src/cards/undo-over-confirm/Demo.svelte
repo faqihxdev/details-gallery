@@ -58,4 +58,12 @@
     position: relative;
     z-index: 41;
   }
+
+  /* On a phone the fade at the pair's ends, and its name for the flight (mat.css), would each
+     hold the card and its dialog under the veil. */
+  .pm-pair:has(> :global(.is-modal-host)) {
+    -webkit-mask-image: none;
+    mask-image: none;
+    view-transition-name: none;
+  }
 </style>

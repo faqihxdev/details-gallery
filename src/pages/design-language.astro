@@ -665,7 +665,7 @@ const jsonLd = {
       </div>
 
       <div class="pm-set dl-pair">
-        <div class="pm-tray" role="group" aria-label="Sample tray">
+        <div class="pm-tray" role="group" aria-label="Sample tray" data-pm-scroll="x">
           <button type="button" class="pm-chip pm-play">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.8 8Z" /></svg>
             Play demo
@@ -687,7 +687,7 @@ const jsonLd = {
           </label>
           <label class="pm-tray-field pm-tray-check">
             <input type="checkbox" />
-            Make requests fail
+            Fail requests
           </label>
           <button type="button" class="pm-chip">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d={ICON.refresh} /></svg>
@@ -888,7 +888,7 @@ const jsonLd = {
           <ul class="dl-rules">
             <li>Nothing has a scrollbar. Where there is more to see, the content fades out over the last 28 px at that edge.</li>
             <li>A thin rail appears at the edge while you scroll. Point at it and it widens; press or drag it to move.</li>
-            <li>On a wide screen the mat fills the window and scrolls inside it, so the bar and Notes stay put. On a phone the page scrolls.</li>
+            <li>On a wide screen the mat fills the window and scrolls inside it, so the bar and Notes stay put. On a phone the page scrolls, except on a card page, where the pair scrolls between a bar of one row and the tray.</li>
             <li>A card page fits the mat. The pair takes the height that is left, up to a full-size card.</li>
           </ul>
         </div>
@@ -898,7 +898,7 @@ const jsonLd = {
             <li>The mat is edged with two rows of stitching, and spacing is measured from them, not from the mat’s edge. The bar’s controls sit the same distance inside them above and to each side.</li>
             <li>Nothing overlaps the stitching. What fades out at an edge is gone before it gets there, and a row that scrolls sideways comes to rest with its last item in line with the bar.</li>
             <li>Up to 619 px wide the mat fills the screen with one row of stitching, 5 px from the edge. Content and the bar start 20 px in.</li>
-            <li>On a phone the deck’s pills and a page’s sections run along the foot of the screen, where a thumb reaches them.</li>
+            <li>On a phone the deck’s pills and a page’s sections run along the foot of the screen, where a thumb reaches them. A card page has its tray there, in one row between the links to the cards either side.</li>
           </ul>
         </div>
       </div>

@@ -265,7 +265,7 @@
 </script>
 
 <!-- Over the pair on every card: the button that plays the demo, then the settings for both cards. -->
-<div class="pm-tray" role="group" aria-label={label} bind:this={trayEl}>
+<div class="pm-tray" role="group" aria-label={label} data-pm-scroll="x" bind:this={trayEl}>
   <button type="button" class="pm-chip pm-play" data-pm-play data-state={playing ?? 'idle'} onpointerenter={fetchHand} onfocus={fetchHand} onpointerdown={onButtonDown} onkeydown={onButtonDown} onpointerleave={onButtonLeave} onpointercancel={onButtonLeave} onclick={onPlay}>
     <svg viewBox="0 0 16 16" aria-hidden="true">
       <path d={playing ? 'M4.5 4.5h7v7h-7Z' : 'M5 3.2v9.6L12.8 8Z'} />

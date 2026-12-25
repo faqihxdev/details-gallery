@@ -92,6 +92,8 @@ function chart(vectors: Vectors): void {
       `html::view-transition-old(${name}),html::view-transition-new(${name}){--fly-x:${v.x.toFixed(0)}px;--fly-y:${v.y.toFixed(0)}px}`,
     );
   }
+  const pair = document.querySelector('.pm-pair-main .pm-pair')?.getBoundingClientRect();
+  if (pair) rules.push(`html::view-transition-image-pair(card){--join-x:${-pair.left}px;--join-y:${-pair.top}px}`);
   routes.replaceSync(rules.join(''));
 }
 

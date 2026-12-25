@@ -82,21 +82,31 @@
     outline-offset: 2px;
   }
 
-  @media (max-width: 520px) {
+  @media (max-width: 619px) {
     .ds-choices {
-      flex-direction: column;
-      align-items: stretch;
-      gap: var(--s-2);
+      flex: 1 0 auto;
+      flex-wrap: nowrap;
     }
 
     .ds-choices legend {
-      float: none;
-      margin-bottom: var(--s-2);
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .ds-choices .pm-tray-list {
+      flex: 1 0 auto;
+      flex-wrap: nowrap;
+      gap: 3px;
     }
 
     .ds-choice {
-      flex: 1 1 auto;
+      flex: 1 0 auto;
       justify-content: center;
+      padding: 0 5px;
+      font-size: var(--fs-micro);
     }
   }
 </style>
