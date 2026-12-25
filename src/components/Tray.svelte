@@ -148,6 +148,11 @@
     else pressed = run ? 'stop' : 'play';
   }
 
+  /** The press left the button, so it will not click it. A finger leaves after every tap, before its click. */
+  function onButtonLeave(event: PointerEvent) {
+    if (event.type === 'pointercancel' || event.pointerType === 'mouse') pressed = null;
+  }
+
   function onKey(event: Event) {
     if (!event.isTrusted || !(event instanceof KeyboardEvent)) return;
     if (['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) return;
@@ -195,7 +200,7 @@
 <!-- Under the pair on every card: the button that plays the demo, then the settings for both cards. -->
 <div class="pm-tray-gap" aria-hidden="true"></div>
 <div class="pm-tray" role="group" aria-label={label} bind:this={trayEl}>
-  <button type="button" class="pm-chip pm-play" data-pm-play data-state={playing ?? 'idle'} onpointerenter={fetchHand} onfocus={fetchHand} onpointerdown={onButtonDown} onkeydown={onButtonDown} onclick={start}>
+  <button type="button" class="pm-chip pm-play" data-pm-play data-state={playing ?? 'idle'} onpointerenter={fetchHand} onfocus={fetchHand} onpointerdown={onButtonDown} onkeydown={onButtonDown} onpointerleave={onButtonLeave} onpointercancel={onButtonLeave} onclick={start}>
     <svg viewBox="0 0 16 16" aria-hidden="true">
       <path d={playing ? 'M4.5 4.5h7v7h-7Z' : 'M5 3.2v9.6L12.8 8Z'} />
     </svg>

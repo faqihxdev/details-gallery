@@ -58,7 +58,7 @@
   /** The ball keeps to the frame, so its centre turns round the frame's own centre. */
   const turn = $derived(radius - ball);
   const legs = $derived.by(() => {
-    const up = Math.max(0, room.height - ball - 1 - radius);
+    const up = Math.max(0, room.height - ball - 2 - radius);
     const round = (turn * Math.PI) / 2;
     const along = Math.max(0, room.width - ball - 4 - radius);
     return { up, round, along, all: up + round + along };

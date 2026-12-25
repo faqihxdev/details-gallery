@@ -95,10 +95,10 @@ export function beginDemo(): void {
   for (const thread of THREADS) aside.set(thread.id, '');
 }
 
-/** Where the visitor has no draft of their own, the demo's is saved like any other. */
+/** Where the visitor has a draft of their own, the card goes on apart from it, so typing after the demo cannot replace it. */
 export function endDemo(kept: boolean): void {
   for (const [thread, text] of aside) {
-    if (kept && text && stored.read(thread)) continue;
+    if (kept && stored.read(thread)) continue;
     aside.delete(thread);
     if (kept && text) stored.write(thread, text);
   }
