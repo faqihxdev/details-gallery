@@ -146,6 +146,7 @@ export class Hand {
     if (!this.touch && noHover) this.#undo.push(lendHover());
     this.#lendCapture();
     this.#lendStates();
+    this.#lendFocus();
     this.#followFocus();
   }
 
@@ -349,7 +350,12 @@ export class Hand {
     }
     if (up) this.#mouse('mouseup', up);
     const both = chain(down).find((el) => el.contains(up));
-    if (both && !both.closest(':disabled')) this.#mouse('click', both, { detail: 1 });
+    if (both && !both.closest(':disabled')) {
+      // A click on a label makes the browser focus its control, with a ring, unless it has focus already.
+      const nearest = both.closest(`label, ${FOCUSABLE}`);
+      if (nearest instanceof HTMLLabelElement && nearest.control) this.#focus(nearest.control);
+      this.#mouse('click', both, { detail: 1 });
+    }
     await this.wait(60);
     if (!this.touch) this.#travel();
   }
@@ -750,6 +756,18 @@ export class Hand {
   }
 
   // ---------- Focus and keys ----------
+
+  /** Until the visitor has clicked, the browser takes focus moved by a script for a keyboard's and draws its ring. */
+  #lendFocus(): void {
+    const own = HTMLElement.prototype;
+    const { focus } = own;
+    const byKey = () => this.#keyed;
+    own.focus = function (options) {
+      const quiet = !byKey() && !this.matches(TYPED);
+      focus.call(this, quiet ? { focusVisible: false, ...options } : options);
+    };
+    this.#undo.push(() => Object.assign(own, { focus }));
+  }
 
   /** Hears of focus before the card does, whether the hand or the card moved it. */
   #followFocus(): void {
