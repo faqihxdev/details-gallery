@@ -6,7 +6,7 @@
   interface Props {
     /** The demo, played on the Without card and then on the With card. */
     play: Play;
-    /** What plays it. A card about hovering names the mouse, and one about a phone names the finger. */
+    /** What plays it. A card about hovering names the mouse, one about a phone names the finger, and one with a hand of its own hides the pointer. */
     pointer?: Pointer;
     /** Puts back what outlives a card, such as a saved draft, before both cards start afresh. */
     before?: () => void;
@@ -211,7 +211,7 @@
 <div class="pm-hand" popover="manual" aria-hidden="true" bind:this={overlayEl}>
   <div
     class="pm-hand-at"
-    class:is-shown={drawing.shown}
+    class:is-shown={drawing.shown && pointer !== 'drawn'}
     class:is-down={drawing.down}
     class:is-touch={drawing.touch}
     style:transform={`translate3d(${drawing.x}px, ${drawing.y}px, 0)`}

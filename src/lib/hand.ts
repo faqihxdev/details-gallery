@@ -8,8 +8,8 @@ export type Side = 'without' | 'with';
 /** A demo, played on the Without card and then, the same way, on the With card. */
 export type Play = (hand: Hand) => Promise<void>;
 
-/** What the hand is: a mouse, a finger, or whichever the visitor's own screen is used with. */
-export type Pointer = 'mouse' | 'touch' | 'any';
+/** What the hand is: a mouse, a finger, whichever the visitor's own screen is used with, or a finger the card draws itself. */
+export type Pointer = 'mouse' | 'touch' | 'any' | 'drawn';
 
 /** An element, or a selector inside the side being played. */
 type Target = string | Element;
@@ -136,7 +136,7 @@ export class Hand {
 
   constructor(draw: Drawing, pointer: Pointer, signal: AbortSignal) {
     const noHover = matchMedia('(hover: none)').matches;
-    this.touch = pointer === 'touch' || (pointer === 'any' && noHover);
+    this.touch = pointer === 'touch' || pointer === 'drawn' || (pointer === 'any' && noHover);
     this.#draw = draw;
     this.#signal = signal;
     draw.touch = this.touch;

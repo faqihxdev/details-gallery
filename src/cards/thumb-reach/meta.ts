@@ -46,5 +46,5 @@ export const meta: CardMeta = {
       'The thumb swings to New, and for a button out of reach the phone slides and tips in the palm first. Under prefers-reduced-motion nothing travels: the hand shows its end pose and the result at once, then returns.',
   },
   publishedAt: '2026-12-20',
-  updatedAt: '2026-12-20',
+  updatedAt: '2026-12-25',
 };

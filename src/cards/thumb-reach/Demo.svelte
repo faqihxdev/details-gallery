@@ -49,7 +49,7 @@
     </PairCard>
   </div>
 
-  <Tray {play} label="Both phones">
+  <Tray {play} pointer="drawn" label="Both phones">
     <p class="pm-tray-label" id="tr-hold-label">Hold in</p>
     <div class="pm-seg" role="group" aria-labelledby="tr-hold-label" data-on={hand === 'right' ? '1' : '2'}>
       <button type="button" aria-pressed={hand === 'right'} onclick={(e) => hold('right', e)}>Right hand</button>

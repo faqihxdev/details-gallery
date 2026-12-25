@@ -42,6 +42,8 @@
   let pressed = $state(false);
   let result = $state<{ text: string; tone: 'hit' | 'miss' } | null>(null);
   let spoken = $state('');
+  let added = $state(0);
+  let shifts = $state(0);
 
   let stageEl: HTMLDivElement | undefined = $state();
   let rigEl: HTMLDivElement | undefined = $state();
@@ -135,6 +137,8 @@
   }
 
   function report(shifted: boolean) {
+    added += 1;
+    if (shifted) shifts += 1;
     const where =
       placement === 'top'
         ? left
@@ -153,7 +157,6 @@
     if (busy) return;
     const button = event.currentTarget as HTMLElement;
     busy = true;
-    result = null;
     spoken = '';
     const id = ++run;
     const gone = () => id !== run;
@@ -304,6 +307,11 @@
     </svg>
   </div>
 </div>
+
+<p class="ui-stats">
+  <span class="ui-stat">Notes added <span class="ui-count">{added}</span></span>
+  <span class="ui-stat">Grip shifts <span class="ui-count" class:is-ok={added && !shifts} class:is-error={shifts}>{shifts}</span></span>
+</p>
 
 <p class="ui-hint" class:is-hit={result?.tone === 'hit'} class:is-miss={result?.tone === 'miss'}>
   {#if result}

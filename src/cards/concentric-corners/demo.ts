@@ -1,17 +1,21 @@
 import type { Play } from '../../lib/hand';
 
-/** Widens the gap and puts it back, then points at the side and at the corner. */
+/** Rolls the ball up the side of the gap, round the corner and along the top. */
 export const play: Play = async (hand) => {
-  const slider = document.querySelector<HTMLInputElement>('#cc-gap')!;
-  // On a phone the Without card and the slider are too far apart to see both at once.
-  if (hand.side === 'with' || slider.getBoundingClientRect().bottom <= innerHeight) {
-    const start = slider.valueAsNumber;
-    await hand.slide(slider, 20, 900);
-    await hand.wait(500);
-    await hand.slide(slider, start);
-  }
-  await hand.move('.at-side', { at: [0.5, 2.6] });
-  await hand.wait(350);
-  await hand.move('.at-corner', { at: [0.9, 2.7] });
-  await hand.wait(600);
+  const ball = hand.find('.ball');
+  const lens = hand.find('.zoomed').getBoundingClientRect();
+  // By its lower edge, so that the ball is still in view under the pointer.
+  await hand.move(ball, { at: [0.6, 0.85] });
+  await hand.press();
+  const held = ball.getBoundingClientRect();
+  const from = hand.spot;
+  const to = (x: number, y: number, ms: number) => {
+    const { x: atX, y: atY } = hand.spot;
+    return hand.move(undefined, { by: [from.x + x - held.left - atX, from.y + y - held.top - atY], ms });
+  };
+  await to(held.left, lens.top + held.height * 0.6, 700);
+  await to(lens.left + held.width * 0.6, lens.top, 700);
+  await to(lens.right - held.width * 1.4, lens.top, 900);
+  await hand.release();
+  await hand.wait(700);
 };
