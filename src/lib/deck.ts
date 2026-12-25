@@ -166,6 +166,8 @@ const MARK_FAR = 7.5;
     hand's first card is kept between pages. */
 const HAND_MAX = 11;
 const HAND_STORAGE_KEY = 'dg-hand-at';
+/** Set once someone has scrolled or swiped a hand, and needs no telling. */
+const HAND_KNOWN_KEY = 'dg-hand-known';
 
 const isMobile = () => window.innerWidth < 620;
 
@@ -697,14 +699,22 @@ export function mountDeck(): void {
       shown = m;
       handAt = clamp(handAt, 0, n - m);
       const paged = n > m;
-      const room = paged ? 44 : 0;
-      cw = Math.round(clamp(W * 0.165, 148, 228));
-      ch = Math.round(cw * 1.4);
-      spacing = m > 1 ? Math.min(cw * 0.74, (W - cw - 108) / (m - 1)) : 0;
+      // The pager, and the hint under it.
+      const room = paged ? 56 : 0;
       const R = clamp(W * 1.15, 760, 1700);
+      const fan = (w: number) => {
+        const across = m > 1 ? Math.min(w * 0.74, (W - w - 108) / (m - 1)) : 0;
+        const fall = R * (1 - Math.cos(((across / R) * (m - 1)) / 2));
+        return { across, fall, tall: Math.round(w * 1.4) + fall + 150 + room };
+      };
+      cw = Math.round(clamp(W * 0.165, 148, 228));
+      // The cards give up some size to a low window, since a wheel turns the hand only where the mat has nowhere to scroll.
+      while (cw > 148 && fan(cw).tall > minH) cw -= 1;
+      ch = Math.round(cw * 1.4);
+      const { across, fall: drop, tall } = fan(cw);
+      spacing = across;
       const step = spacing / R;
-      const drop = R * (1 - Math.cos((step * (m - 1)) / 2));
-      H = Math.max(ch + drop + 150 + room, minH);
+      H = Math.max(tall, minH);
       const cy = Math.round(H / 2 - drop / 2 - 6 - room / 2);
       const onArc = (j: number): Pose => {
         const a = (j - (m - 1) / 2) * step;
@@ -863,6 +873,25 @@ export function mountDeck(): void {
   const pagerAt = pagerEl?.querySelector<HTMLElement>('[data-pm-page-at]') ?? null;
   const pagerButtons = Array.from(pagerEl?.querySelectorAll<HTMLButtonElement>('[data-pm-page]') ?? []);
 
+  const hintEl = pagerEl?.querySelector<HTMLElement>('[data-pm-hand-hint]') ?? null;
+  let known = false;
+  try {
+    known = localStorage.getItem(HAND_KNOWN_KEY) !== null;
+  } catch {
+    // Storage blocked: the hint shows on each visit.
+  }
+  /** The hand was scrolled or swiped, so the hint has done its work. */
+  function knowHand() {
+    if (known) return;
+    known = true;
+    hintEl?.classList.add('is-done');
+    try {
+      localStorage.setItem(HAND_KNOWN_KEY, '1');
+    } catch {
+      // Storage blocked
+    }
+  }
+
   function drawPager(L: ReturnType<typeof computeLayout>) {
     const paged = L.pagerY !== null;
     if (paged) field!.addEventListener('wheel', wheelHand, { passive: false });
@@ -872,6 +901,8 @@ export function mountDeck(): void {
     pagerEl.hidden = !paged;
     if (!paged) return;
     pagerEl.style.top = `${Math.round(L.pagerY!)}px`;
+    // On a mat too low for the hand, a wheel scrolls the mat instead. The class fades the hint out.
+    if (hintEl && !hintEl.classList.contains('is-done')) hintEl.hidden = known || (see().framed && L.H > see().minH + 1);
     if (pagerAt) pagerAt.textContent = `${handAt + 1}–${handAt + L.shown} of ${L.n}`;
     for (const btn of pagerButtons) {
       const by = Number(btn.dataset.pmPage);
@@ -1615,7 +1646,7 @@ export function mountDeck(): void {
     const steps = Math.trunc(wheelRun / 90);
     if (!steps) return;
     wheelRun -= steps * 90;
-    turnHand(clamp(steps, -2, 2));
+    if (turnHand(clamp(steps, -2, 2))) knowHand();
   }
   listeners.push(() => field.removeEventListener('wheel', wheelHand));
 
@@ -1634,6 +1665,7 @@ export function mountDeck(): void {
     swipe.on = true;
     const want = -Math.round(dx / Math.max(40, gal.spacing * 0.8));
     if (want !== swipe.turned && turnHand(want - swipe.turned)) {
+      knowHand();
       swipe.turned = want;
       swipedAt = performance.now();
     }

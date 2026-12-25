@@ -380,6 +380,11 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
       <button type="button" class="pm-chip" data-pm-page="1" aria-label="More cards" title="More cards">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
       </button>
+      {/* A screen reader has the two buttons, and nothing to scroll or swipe. */}
+      <p class="pm-hand-hint" data-pm-hand-hint aria-hidden="true" hidden>
+        <span class="pm-if-hover"><i class="pm-wheel"></i>Scroll for more cards</span>
+        <span class="pm-if-touch">Swipe for more cards</span>
+      </p>
     </div>
   </main>
   {/* The page marks far cards not to be drawn, and only deck.ts can bring them back, or filter them. */}

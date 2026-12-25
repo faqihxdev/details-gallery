@@ -208,6 +208,85 @@ html[data-filtering] .pm-field:not([data-watched]) {
   text-align: center;
 }
 
+/* Says that the hand scrolls, until it has been scrolled once (deck.ts). It hangs under the
+   pager, so nothing moves when it goes. */
+.pm-hand-hint {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--mat-ink-2);
+  pointer-events: none;
+  transition: opacity var(--t-settle) ease;
+  animation: pm-hint-in var(--t-settle) ease 900ms backwards;
+}
+
+.pm-hand-hint[hidden] {
+  display: none;
+}
+
+.pm-hand-hint.is-done {
+  opacity: 0;
+}
+
+.pm-hand-hint .pm-if-hover {
+  align-items: center;
+  gap: var(--s-2);
+}
+
+@media (hover: hover) {
+  .pm-hand-hint .pm-if-hover {
+    display: flex;
+  }
+}
+
+/* A mouse whose wheel turns. */
+.pm-wheel {
+  position: relative;
+  width: 11px;
+  height: 17px;
+  border: 1.5px solid currentColor;
+  border-radius: 6px;
+}
+
+.pm-wheel::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 2.5px;
+  width: 2px;
+  height: 4px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: currentColor;
+  animation: pm-hint-wheel 1.3s var(--ease-settle) 1.2s 4;
+}
+
+@keyframes pm-hint-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pm-hint-wheel {
+  0% {
+    opacity: 0;
+    transform: translateY(-1px);
+  }
+  25% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
 /* A finger dragged sideways across a long hand turns it; up and down still scrolls. */
 .pm-field.is-paged .pm-hits {
   touch-action: pan-y;
@@ -611,6 +690,8 @@ html[data-filtering] .pm-field:not([data-watched]) {
     transition-property: none;
   }
 
+  .pm-hand-hint,
+  .pm-wheel::after,
   [data-mode="hand"] .pm-float,
   .pm-cards [data-deal] .pm-float,
   .pm-cards [data-deal] .pm-shadow {
