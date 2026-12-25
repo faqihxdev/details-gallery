@@ -727,7 +727,7 @@
   }
 
   .pm-tray > :not(.pm-chip),
-  .pm-play:has(+ .pm-tray-field) {
+  .pm-tray > .pm-play:has(+ .pm-tray-label + .pm-seg) {
     flex: 1 1 100%;
   }
 
@@ -737,7 +737,7 @@
   }
 
   .pm-tray > .pm-seg {
-    flex: 4 1 0;
+    flex: 4 1 auto;
   }
 
   .pm-tray > .pm-chip {

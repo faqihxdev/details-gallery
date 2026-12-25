@@ -175,7 +175,7 @@
       class:is-miss={Boolean(errorMessage) || (!isOptimistic && Boolean(savedIn))}
       aria-hidden={errorMessage ? 'true' : undefined}
     >
-      {errorMessage || result || 'Press Like, or turn on failure below to test rollback.'}
+      {errorMessage || result || 'Press Like, or turn on failure first to test rollback.'}
     </p>
     {#if retryTarget !== null}
       <button type="button" class="ui-btn ui-btn-sm retry" onclick={onRetry}>Try again</button>

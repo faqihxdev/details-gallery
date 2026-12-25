@@ -953,6 +953,7 @@ body :where(:not(.pm-art *))::selection {
   font-family: var(--font-sans);
   font-weight: 600;
   font-size: var(--fs-label);
+  white-space: nowrap;
   color: var(--mat-ink-3);
   transition:
     color var(--t-quick),

@@ -251,8 +251,8 @@
   {#if hint.text}
     {hint.text}
   {:else}
-    <span class="ui-hint-pointer">Pick a load time below, then press Refresh.</span>
-    <span class="ui-hint-touch">Pick a load time below, then tap Refresh.</span>
+    <span class="ui-hint-pointer">Pick a load time, then press Refresh.</span>
+    <span class="ui-hint-touch">Pick a load time, then tap Refresh.</span>
   {/if}
 </p>
 
