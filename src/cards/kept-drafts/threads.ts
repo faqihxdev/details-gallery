@@ -99,18 +99,15 @@ export const hasOwnDraft = (): boolean => THREADS.some((thread) => isOwn(thread.
 export function beginDemo(): void {
   MEMORY.forget = fresh();
   MEMORY.keep = fresh();
-  for (const { id } of THREADS) {
-    if (!isOwn(id)) stored.drop(id);
-    aside.set(id, '');
-  }
+  for (const thread of THREADS) aside.set(thread.id, '');
 }
 
 /** Where the visitor has a draft of their own, the card goes on apart from it, so typing after the demo cannot replace it. */
 export function endDemo(kept: boolean): void {
   for (const [thread, text] of aside) {
-    if (kept && stored.read(thread)) continue;
+    if (kept && isOwn(thread)) continue;
     aside.delete(thread);
-    if (kept && text) stored.write(thread, text);
+    if (kept) drafts.write(thread, text);
   }
 }
 
