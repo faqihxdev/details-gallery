@@ -18,12 +18,15 @@ const CARDS = {
   with: '[data-pm-stage] .pm-pair-card.pm-with',
   without: '[data-pm-stage] .pm-pair-card.pm-without',
 } as const;
+/** When a pair flying back is small and close to the deck, a little before it is gone (mat.css). */
+const NEARLY_HOME = 300;
 /** The view-transition name each card flies under. */
 const FLIES = { with: 'card', without: 'plain' } as const;
 
 let kind: Kind | null = null;
 let leaving: Vectors = {};
 let landed: Promise<unknown> = Promise.resolve();
+let cleared: Promise<void> = Promise.resolve();
 let started = false;
 let routes: CSSStyleSheet | null = null;
 
@@ -51,6 +54,9 @@ export const whenLanded = (): Promise<void> =>
     () => undefined,
     () => undefined,
   );
+
+/** Resolves once a pair flying back is nearly home, when the phone's deck may be dealt. */
+export const whenClear = (): Promise<void> => cleared;
 
 /** From the centre of each card on the mat to where the deck sits in the bar. */
 function toDeck(): Vectors {
@@ -97,16 +103,18 @@ export function initFlight(): void {
     leaving = toDeck();
     if (!kind && document.querySelector(CARDS.with)) kind = 'deal';
     landed = kind && viewTransition ? viewTransition.finished : Promise.resolve();
+    cleared = Promise.resolve();
     if (!kind || !viewTransition) return;
 
     // Astro copies the root attributes before restoring scroll. Keep the cards out of
     // that first layout, even on a return deep into the phone deck.
     newDocument.documentElement.dataset.air = '';
     const flight = landed;
-    const land = () => {
+    const nearlyHome = viewTransition.ready.then(() => new Promise((done) => setTimeout(done, NEARLY_HOME)));
+    const clear = () => {
       if (landed === flight) delete document.documentElement.dataset.air;
     };
-    void flight.then(land, land);
+    cleared = Promise.race([flight, nearlyHome]).then(clear, clear);
   });
 
   // The mark stays for the life of the page. It is what keeps the cards' own deal-in

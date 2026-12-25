@@ -484,12 +484,12 @@ html[data-filtering] .pm-field:not([data-watched]) {
     animation-delay: calc(170ms - var(--dealt-ahead, 0ms) + var(--i, 0) * 45ms);
   }
 
-  /* A reader coming back has waited for the flight, so the deck is most of the way dealt when it lands. */
+  /* A reader coming back has waited for the pair to fly home, so the first card follows at once. */
   html[data-flight] .pm-cards {
-    --dealt-ahead: 400ms;
+    --dealt-ahead: 70ms;
   }
 
-  /* A pair flying back has the mat to itself, and the deck is dealt once it is down.
+  /* A pair flying back has the mat to itself, and the deck is dealt once it is nearly home.
      Drawing ten cards for the first time under the flight takes its frames. */
   html[data-air] .pm-cards .pm-slot {
     content-visibility: hidden;

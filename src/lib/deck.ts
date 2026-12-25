@@ -7,7 +7,7 @@
  */
 
 import { bookmarks, onBookmarksElsewhere, setBookmark } from './bookmarks';
-import { isLanding, takeOff, whenLanded } from './flight';
+import { isLanding, takeOff, whenClear, whenLanded } from './flight';
 import { measureScroll, savedDeckTop, scrollFrame } from './scroll';
 import { onTilt, tilt } from './tilt';
 import { panAt, playTactile } from './tactile-audio';
@@ -184,11 +184,12 @@ document.addEventListener('astro:after-swap', () => {
   for (const slot of slots) slot.dataset.drawn = 'far';
   const places = slots.map((slot) => slot.getBoundingClientRect());
   const vh = window.innerHeight;
+  // A row just above the screen moves too, but takes no turn: the first card seen is dealt first.
   let turn = 0;
   slots.forEach((slot, i) => {
     slot.dataset.drawn = isAhead(places[i], vh) ? 'near' : 'far';
     if (slot.toggleAttribute('data-deal', inSight(places[i], vh))) {
-      slot.style.setProperty('--i', String(turn++));
+      slot.style.setProperty('--i', String(places[i].bottom > 0 ? turn++ : 0));
     }
   });
 });
@@ -946,11 +947,14 @@ export function mountDeck(): void {
   /** The page marks its cards to be dealt in before it knows the filter and the search. */
   function dealShown() {
     const vh = window.innerHeight;
-    const dealt = visible().filter((c) => inSight(c.slot.getBoundingClientRect(), vh));
+    const dealt = visible()
+      .map((c) => ({ c, at: c.slot.getBoundingClientRect() }))
+      .filter(({ at }) => inSight(at, vh));
     finishDeal();
-    dealt.forEach((c, turn) => {
+    let turn = 0;
+    dealt.forEach(({ c, at }) => {
       c.slot.setAttribute('data-deal', '');
-      c.slot.style.setProperty('--i', String(turn));
+      c.slot.style.setProperty('--i', String(at.bottom > 0 ? turn++ : 0));
       firstDeal.push(c.body);
     });
   }
@@ -2122,7 +2126,7 @@ export function mountDeck(): void {
           phoneTimers.push(window.setTimeout(() => playTactile(c.slot, 'card-flick', 0.88 + k * 0.05), 70 + k * 45));
         });
       };
-      if (isLanding()) void whenLanded().then(flick);
+      if (isLanding()) void whenClear().then(flick);
       else flick();
     }
   } else {
