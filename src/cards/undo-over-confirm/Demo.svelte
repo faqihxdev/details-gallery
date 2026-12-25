@@ -32,6 +32,8 @@
 {/if}
 
 <div class="pm-set">
+  <Tray {play} label="Both lists" />
+
   <div class="pm-pair">
     <PairCard side="without" class={{ 'is-modal-host': confirmOpen }} bind:el={withoutEl}>
       <NoteList mode="confirm" idPrefix="notes-confirm" bind:modalOpen={confirmOpen} />
@@ -40,8 +42,6 @@
       <NoteList mode="undo" idPrefix="notes-undo" externalModalOpen={confirmOpen} />
     </PairCard>
   </div>
-
-  <Tray {play} label="Both lists" />
 </div>
 
 <style>

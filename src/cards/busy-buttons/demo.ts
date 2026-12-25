@@ -7,5 +7,4 @@ export const play: Play = async (hand) => {
   await hand.press();
   await hand.release();
   await hand.until(() => hand.root.querySelector('.order:not(.is-empty)') && hand.root.querySelector('.ui-hint:is(.is-hit, .is-miss)'));
-  await hand.wait(600);
 };

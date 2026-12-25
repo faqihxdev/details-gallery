@@ -20,11 +20,12 @@
 
   let { play, pointer = 'any', before, after, label = 'Both cards', children }: Props = $props();
 
-  /** How far the visitor's mouse goes over a card before it takes over, in px. The button is right under
+  /** How far the visitor's mouse goes over a card before it takes over, in px. The button is right over
       the cards, so less than this is often a hand that only moved on after the press. */
   const TAKEOVER = 120;
-  /** Time to read how a side ended before the hand moves on, in ms. */
-  const READ = 900;
+  /** Time to read how a side ended, in ms. Side by side, the Without card stays in view while the hand goes on,
+      and a longer stop looks like the end. Stacked, the page scrolls away from it. */
+  const READ = { beside: 600, stacked: 900, last: 1200 };
 
   let trayEl: HTMLDivElement | undefined = $state();
   let overlayEl: HTMLDivElement | undefined = $state();
@@ -40,6 +41,10 @@
   const fetchHand = () => import('../lib/hand');
 
   const pair = () => trayEl?.parentElement?.querySelector<HTMLElement>('.pm-pair');
+  const beside = () => {
+    const [without, withCard] = pair()?.querySelectorAll(':scope > .pm-pair-card') ?? [];
+    return without?.getBoundingClientRect().top === withCard?.getBoundingClientRect().top;
+  };
   const button = () => trayEl?.querySelector<HTMLElement>('[data-pm-play]');
 
   function stop(kept: boolean, visitor?: PointerEvent) {
@@ -104,7 +109,7 @@
         note = side === 'without' ? 'Playing the Without card.' : 'Playing the With card.';
         await hand.start(side, root, side === 'without' ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : undefined);
         await play(hand);
-        await hand.wait(READ);
+        await hand.rest(side === 'with' ? READ.last : beside() ? READ.beside : READ.stacked);
       }
       const byKey = stop(true);
       note = 'Demo finished.';
@@ -197,8 +202,7 @@
   onDestroy(() => stop(true));
 </script>
 
-<!-- Under the pair on every card: the button that plays the demo, then the settings for both cards. -->
-<div class="pm-tray-gap" aria-hidden="true"></div>
+<!-- Over the pair on every card: the button that plays the demo, then the settings for both cards. -->
 <div class="pm-tray" role="group" aria-label={label} bind:this={trayEl}>
   <button type="button" class="pm-chip pm-play" data-pm-play data-state={playing ?? 'idle'} onpointerenter={fetchHand} onfocus={fetchHand} onpointerdown={onButtonDown} onkeydown={onButtonDown} onpointerleave={onButtonLeave} onpointercancel={onButtonLeave} onclick={start}>
     <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -212,6 +216,7 @@
   {@render children?.()}
   <p class="vh" role="status">{note}</p>
 </div>
+<div class="pm-tray-gap" aria-hidden="true"></div>
 
 <div class="pm-hand" popover="manual" aria-hidden="true" bind:this={overlayEl}>
   <div

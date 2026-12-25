@@ -26,7 +26,7 @@
   min-width: 0;
 }
 
-/* The space over the pair, between the pair and its tray, and under the tray is shared out
+/* The space over the tray, between the tray and its pair, and under the pair is shared out
    evenly. The tray stops moving away from the cards at 40px, and the rest goes above and below. */
 .pm-set::before,
 .pm-set::after {
@@ -45,7 +45,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s-6);
   align-items: stretch;
-  margin-block: var(--slot-gap) calc(var(--slot-gap) + var(--card-stack));
+  margin-block: var(--slot-gap);
 }
 
 /* On a framed mat the pair takes the height the mat has left, up to a full-size card, so the
@@ -96,12 +96,11 @@
 }
 
 /* Slots: one under each card. They belong to the mat, not to the cards, so they stay put
-   while a card flies in or away. Each is measured from the card as you see it, which
-   includes the stacked edge below. */
+   while a card flies in or away. */
 .pm-pair::before,
 .pm-pair::after {
   content: "";
-  margin: calc(var(--slot-gap) * -1) calc(var(--slot-gap) * -1) calc((var(--slot-gap) + var(--card-stack)) * -1);
+  margin: calc(var(--slot-gap) * -1);
   border-radius: calc(var(--r-card) + var(--slot-gap));
   border: 1.5px dashed var(--mat-slot);
   box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.24);
@@ -137,10 +136,6 @@
   box-shadow:
     inset 0 0 0 3px var(--card-frame),
     inset 0 0 0 4px rgba(0, 0, 0, 0.16),
-    0 1px 0 #eef2f6,
-    0 3px 0 #98a3ae,
-    0 4px 0 #e3e8ee,
-    0 var(--card-stack) 0 #4f5964,
     var(--shadow-card);
 }
 
@@ -149,10 +144,6 @@
   box-shadow:
     inset 0 0 0 3px var(--card-plain-frame),
     inset 0 0 0 4px rgba(0, 0, 0, 0.16),
-    0 1px 0 #d9dde0,
-    0 3px 0 #8d959b,
-    0 4px 0 #cfd4d7,
-    0 var(--card-stack) 0 #4a5257,
     var(--shadow-card);
   animation: pm-deal-left var(--t-deal) var(--ease-settle) both;
 }
@@ -715,30 +706,38 @@
   outline-offset: 3px;
 }
 
+/* On a phone the tray stands between the title and the first card, so it takes few lines. */
 @media (max-width: 520px) {
+  .pm-pair-main {
+    padding-top: var(--s-3);
+  }
+
   .pm-tray {
     align-self: stretch;
-    gap: 14px var(--s-2);
+    gap: 10px var(--s-3);
   }
 
   .pm-tray-field:not(.pm-tray-check) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px var(--s-3);
-  }
-
-  .pm-tray-field output {
-    order: 2;
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
   .pm-tray-field input[type="range"] {
-    order: 3;
-    grid-column: 1 / -1;
     width: 100%;
   }
 
-  .pm-tray > :not(.pm-chip) {
+  .pm-tray > :not(.pm-chip),
+  .pm-play:has(+ .pm-tray-field) {
     flex: 1 1 100%;
+  }
+
+  .pm-tray > .pm-tray-check,
+  .pm-tray > .pm-tray-label:has(+ .pm-seg) {
+    flex: 1 1 auto;
+  }
+
+  .pm-tray > .pm-seg {
+    flex: 4 1 0;
   }
 
   .pm-tray > .pm-chip {

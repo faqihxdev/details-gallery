@@ -15,15 +15,6 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair">
-    <PairCard side="without">
-      <Shutter mode="locked" {speed} />
-    </PairCard>
-    <PairCard side="with" toggle="Show velocity" bind:on={showVelocity}>
-      <Shutter mode="spring" {speed} showTrace={showVelocity} />
-    </PairCard>
-  </div>
-
   <Tray {play} label="Both panels">
     <label class="pm-tray-field" for="motion-speed">
       Speed
@@ -40,4 +31,13 @@
       <output for="motion-speed" aria-hidden="true">{formattedSpeed}</output>
     </label>
   </Tray>
+
+  <div class="pm-pair">
+    <PairCard side="without">
+      <Shutter mode="locked" {speed} />
+    </PairCard>
+    <PairCard side="with" toggle="Show velocity" bind:on={showVelocity}>
+      <Shutter mode="spring" {speed} showTrace={showVelocity} />
+    </PairCard>
+  </div>
 </div>

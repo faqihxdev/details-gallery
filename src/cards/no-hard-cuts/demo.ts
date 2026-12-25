@@ -7,5 +7,4 @@ export const play: Play = async (hand) => {
   await hand.wait(900);
   await hand.click('.bar-back');
   await hand.until(() => !hand.root.querySelector('.page'));
-  await hand.wait(600);
 };

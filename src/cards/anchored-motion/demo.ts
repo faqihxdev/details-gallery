@@ -10,5 +10,4 @@ export const play: Play = async (hand) => {
   }
   await hand.click(hand.find('.item', 'Email'));
   await settled();
-  await hand.wait(500);
 };

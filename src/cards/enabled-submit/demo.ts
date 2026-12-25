@@ -6,5 +6,4 @@ export const play: Play = async (hand) => {
   await hand.type('ada@example.com', 60);
   await hand.wait(400);
   await hand.click('.gate');
-  await hand.wait(1200);
 };

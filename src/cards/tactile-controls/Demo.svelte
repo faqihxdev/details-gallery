@@ -35,19 +35,6 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair">
-    <PairCard side="without">
-      {#key run}
-        <Recipe mode="plain" />
-      {/key}
-    </PairCard>
-    <PairCard side="with" toggle={prefersReducedMotion.current ? undefined : 'Show strength'} bind:on={showStrength}>
-      {#key run}
-        <Recipe mode="tactile" {feel} {showStrength} />
-      {/key}
-    </PairCard>
-  </div>
-
   <Tray {play} label="Both recipes">
     <p class="pm-tray-label" id="tc-feel-label">With feels</p>
     <div class="pm-seg" role="group" aria-labelledby="tc-feel-label" data-on={feel === 'calm' ? '1' : '2'}>
@@ -63,4 +50,17 @@
     </button>
     <p class="vh" role="status">{trayNote}</p>
   </Tray>
+
+  <div class="pm-pair">
+    <PairCard side="without">
+      {#key run}
+        <Recipe mode="plain" />
+      {/key}
+    </PairCard>
+    <PairCard side="with" toggle={prefersReducedMotion.current ? undefined : 'Show strength'} bind:on={showStrength}>
+      {#key run}
+        <Recipe mode="tactile" {feel} {showStrength} />
+      {/key}
+    </PairCard>
+  </div>
 </div>

@@ -16,5 +16,4 @@ export const play: Play = async (hand) => {
     await hand.release();
     await hand.wait(200);
   }
-  await hand.wait(400);
 };

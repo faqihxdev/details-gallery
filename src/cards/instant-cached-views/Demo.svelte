@@ -28,19 +28,6 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair">
-    <PairCard side="without">
-      {#key run}
-        <Orders mode="clear" {delay} {fails} />
-      {/key}
-    </PairCard>
-    <PairCard side="with">
-      {#key run}
-        <Orders mode="keep" {delay} {fails} />
-      {/key}
-    </PairCard>
-  </div>
-
   <Tray {play} label="Both lists">
     <label class="pm-tray-field" for="icv-delay">
       Load time
@@ -68,4 +55,17 @@
     </button>
     <p class="vh" role="status">{trayNote}</p>
   </Tray>
+
+  <div class="pm-pair">
+    <PairCard side="without">
+      {#key run}
+        <Orders mode="clear" {delay} {fails} />
+      {/key}
+    </PairCard>
+    <PairCard side="with">
+      {#key run}
+        <Orders mode="keep" {delay} {fails} />
+      {/key}
+    </PairCard>
+  </div>
 </div>

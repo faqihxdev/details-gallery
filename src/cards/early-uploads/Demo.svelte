@@ -27,19 +27,6 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair">
-    <PairCard side="without">
-      {#key run}
-        <PostBox mode="at-post" uploadMs={uploadS * 1000} {failFirst} />
-      {/key}
-    </PairCard>
-    <PairCard side="with">
-      {#key run}
-        <PostBox mode="at-pick" uploadMs={uploadS * 1000} {failFirst} />
-      {/key}
-    </PairCard>
-  </div>
-
   <Tray {play} label="Simulated upload">
     <label class="pm-tray-field" for="eu-time">
       Upload takes
@@ -67,6 +54,19 @@
     </button>
     <p class="vh" role="status">{trayNote}</p>
   </Tray>
+
+  <div class="pm-pair">
+    <PairCard side="without">
+      {#key run}
+        <PostBox mode="at-post" uploadMs={uploadS * 1000} {failFirst} />
+      {/key}
+    </PairCard>
+    <PairCard side="with">
+      {#key run}
+        <PostBox mode="at-pick" uploadMs={uploadS * 1000} {failFirst} />
+      {/key}
+    </PairCard>
+  </div>
 </div>
 
 <style>

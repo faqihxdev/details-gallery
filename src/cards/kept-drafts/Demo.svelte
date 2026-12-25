@@ -41,19 +41,6 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair">
-    <PairCard side="without">
-      {#key run}
-        <Composer mode="forget" {reloaded} />
-      {/key}
-    </PairCard>
-    <PairCard side="with" toggle="Show storage" bind:on={showStorage}>
-      {#key run}
-        <Composer mode="keep" showState={showStorage} {reloaded} />
-      {/key}
-    </PairCard>
-  </div>
-
   <Tray {play} {before} after={endDemo}>
     <button type="button" class="pm-chip" onclick={reload}>
       <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -69,4 +56,17 @@
     </button>
     <p class="vh" role="status">{trayNote}</p>
   </Tray>
+
+  <div class="pm-pair">
+    <PairCard side="without">
+      {#key run}
+        <Composer mode="forget" {reloaded} />
+      {/key}
+    </PairCard>
+    <PairCard side="with" toggle="Show storage" bind:on={showStorage}>
+      {#key run}
+        <Composer mode="keep" showState={showStorage} {reloaded} />
+      {/key}
+    </PairCard>
+  </div>
 </div>

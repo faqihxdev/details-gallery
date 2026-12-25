@@ -14,6 +14,13 @@
 </script>
 
 <div class="pm-set">
+  <Tray {play} label="Both timers">
+    <label class="pm-tray-field pm-tray-check">
+      <input type="checkbox" bind:checked={late} />
+      Start at 9:57
+    </label>
+  </Tray>
+
   <div class="pm-pair">
     <PairCard side="without">
       {#key from}
@@ -26,11 +33,4 @@
       {/key}
     </PairCard>
   </div>
-
-  <Tray {play} label="Both timers">
-    <label class="pm-tray-field pm-tray-check">
-      <input type="checkbox" bind:checked={late} />
-      Start at 9:57
-    </label>
-  </Tray>
 </div>

@@ -28,15 +28,6 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair">
-    <PairCard side="without">
-      <Album mode="box" {size} {showMeasures} bind:this={box} />
-    </PairCard>
-    <PairCard side="with" toggle="Show measures" bind:on={showMeasures}>
-      <Album mode="eye" {size} {showMeasures} bind:this={eye} />
-    </PairCard>
-  </div>
-
   <Tray {play} label="Both albums">
     <label class="pm-tray-field" for="oa-size">
       Play button
@@ -56,4 +47,13 @@
     </label>
     <p class="vh" role="status">{trayNote}</p>
   </Tray>
+
+  <div class="pm-pair">
+    <PairCard side="without">
+      <Album mode="box" {size} {showMeasures} bind:this={box} />
+    </PairCard>
+    <PairCard side="with" toggle="Show measures" bind:on={showMeasures}>
+      <Album mode="eye" {size} {showMeasures} bind:this={eye} />
+    </PairCard>
+  </div>
 </div>

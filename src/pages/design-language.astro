@@ -191,12 +191,12 @@ const FINISHES = CATEGORIES.map((category) => {
 });
 
 const ANATOMY = [
-  ['Frame', 'White edge, stacked shadow, dashed slot underneath. Portrait, about 5 by 7.'],
+  ['Frame', 'White edge, the same all round, a soft shadow, and a dashed slot underneath. Portrait, about 5 by 7.'],
   ['Window', 'Holds the demo. White on a With card, grey on a Without card.'],
   ['Name', 'Only ever Without or With.'],
   ['Pip', 'A ring on the plain card, a star on the foil card.'],
   ['Switch', 'Shows or hides the overlay that explains the detail. On by default.'],
-  ['Tray', 'Play demo comes first, in the same place on every card. Settings that change both cards follow it, never inside one card. The space above the pair, above the tray and under it is shared out evenly.'],
+  ['Tray', 'Play demo comes first, in the same place on every card. Settings that change both cards follow it, never inside one card. They stand over the pair, and the space above them, between them and the pair, and under the pair is shared out evenly.'],
   ['Hint', 'The last line of every window: what to try, then what happened.'],
 ];
 
@@ -664,6 +664,37 @@ const jsonLd = {
       </div>
 
       <div class="pm-set dl-pair">
+        <div class="pm-tray" role="group" aria-label="Sample tray">
+          <button type="button" class="pm-chip pm-play">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.8 8Z" /></svg>
+            Play demo
+          </button>
+          <label class="pm-tray-field" for="dl-speed">
+            Speed
+            <input
+              type="range"
+              id="dl-speed"
+              min="25"
+              max="100"
+              step="25"
+              value="50"
+              style="--p:0.3333;"
+              aria-valuetext="0.5× speed"
+              data-dl-range
+            />
+            <output for="dl-speed" aria-hidden="true">0.5×</output>
+          </label>
+          <label class="pm-tray-field pm-tray-check">
+            <input type="checkbox" />
+            Make requests fail
+          </label>
+          <button type="button" class="pm-chip">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d={ICON.refresh} /></svg>
+            Reload both
+          </button>
+        </div>
+        <div class="pm-tray-gap" aria-hidden="true"></div>
+
         <div class="pm-pair">
           {
             SIDES.map((side) => (
@@ -731,37 +762,6 @@ const jsonLd = {
               </PairCard>
             ))
           }
-        </div>
-
-        <div class="pm-tray-gap" aria-hidden="true"></div>
-        <div class="pm-tray" role="group" aria-label="Sample tray">
-          <button type="button" class="pm-chip pm-play">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.8 8Z" /></svg>
-            Play demo
-          </button>
-          <label class="pm-tray-field" for="dl-speed">
-            Speed
-            <input
-              type="range"
-              id="dl-speed"
-              min="25"
-              max="100"
-              step="25"
-              value="50"
-              style="--p:0.3333;"
-              aria-valuetext="0.5× speed"
-              data-dl-range
-            />
-            <output for="dl-speed" aria-hidden="true">0.5×</output>
-          </label>
-          <label class="pm-tray-field pm-tray-check">
-            <input type="checkbox" />
-            Make requests fail
-          </label>
-          <button type="button" class="pm-chip">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d={ICON.refresh} /></svg>
-            Reload both
-          </button>
         </div>
       </div>
 

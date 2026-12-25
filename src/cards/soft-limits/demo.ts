@@ -9,5 +9,4 @@ export const play: Play = async (hand) => {
   await hand.click('.sl-field', { at: [0.75, 0.85] });
   await hand.wait(400);
   await hand.paste(BIO);
-  await hand.wait(1400);
 };

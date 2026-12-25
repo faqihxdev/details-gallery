@@ -29,19 +29,6 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair">
-    <PairCard side="without">
-      {#key run}
-        <Site mode="click" {delay} {saving} />
-      {/key}
-    </PairCard>
-    <PairCard side="with" toggle="Show early loads" bind:on={showLoads}>
-      {#key run}
-        <Site mode="intent" {delay} {saving} {showLoads} />
-      {/key}
-    </PairCard>
-  </div>
-
   <Tray {play} pointer="mouse" label="Both sites">
     <label class="pm-tray-field" for="poi-delay">
       Load time
@@ -69,4 +56,17 @@
     </button>
     <p class="vh" role="status">{trayNote}</p>
   </Tray>
+
+  <div class="pm-pair">
+    <PairCard side="without">
+      {#key run}
+        <Site mode="click" {delay} {saving} />
+      {/key}
+    </PairCard>
+    <PairCard side="with" toggle="Show early loads" bind:on={showLoads}>
+      {#key run}
+        <Site mode="intent" {delay} {saving} {showLoads} />
+      {/key}
+    </PairCard>
+  </div>
 </div>

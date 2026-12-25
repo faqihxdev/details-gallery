@@ -8,6 +8,8 @@
 </script>
 
 <div class="pm-set">
+  <Tray {play} label="Both toolbars" />
+
   <div class="pm-pair">
     <PairCard side="without">
       <IconBar mode="tight" />
@@ -16,6 +18,4 @@
       <IconBar mode="padded" {showPads} />
     </PairCard>
   </div>
-
-  <Tray {play} label="Both toolbars" />
 </div>

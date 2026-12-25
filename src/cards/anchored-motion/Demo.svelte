@@ -15,15 +15,6 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair">
-    <PairCard side="without">
-      <AnchorStage mode="centre" {speed} idPrefix="anchor-centre" />
-    </PairCard>
-    <PairCard side="with" toggle="Show origin" bind:on={showOrigin}>
-      <AnchorStage mode="anchored" {speed} {showOrigin} idPrefix="anchor-edge" />
-    </PairCard>
-  </div>
-
   <Tray {play} label="Both screens">
     <label class="pm-tray-field" for="anchor-speed">
       Speed
@@ -40,4 +31,13 @@
       <output for="anchor-speed" aria-hidden="true">{formattedSpeed}</output>
     </label>
   </Tray>
+
+  <div class="pm-pair">
+    <PairCard side="without">
+      <AnchorStage mode="centre" {speed} idPrefix="anchor-centre" />
+    </PairCard>
+    <PairCard side="with" toggle="Show origin" bind:on={showOrigin}>
+      <AnchorStage mode="anchored" {speed} {showOrigin} idPrefix="anchor-edge" />
+    </PairCard>
+  </div>
 </div>

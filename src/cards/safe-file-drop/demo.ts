@@ -10,5 +10,4 @@ export const play: Play = async (hand) => {
   await hand.move('.sfd-zone', { at: [0.42, 1], by: [0, NEAR_MISS_PX], ms: 1500 });
   await hand.wait(600);
   await hand.drop();
-  await hand.wait(600);
 };

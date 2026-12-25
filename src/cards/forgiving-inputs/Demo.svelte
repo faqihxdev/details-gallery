@@ -6,6 +6,8 @@
 </script>
 
 <div class="pm-set">
+  <Tray {play} label="Both forms" />
+
   <div class="pm-pair">
     <PairCard side="without">
       <PhoneForm mode="strict" />
@@ -14,6 +16,4 @@
       <PhoneForm mode="good" />
     </PairCard>
   </div>
-
-  <Tray {play} label="Both forms" />
 </div>

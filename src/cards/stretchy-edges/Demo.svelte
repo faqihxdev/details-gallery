@@ -8,6 +8,8 @@
 </script>
 
 <div class="pm-set">
+  <Tray {play} label="Both strips" />
+
   <div class="pm-pair">
     <PairCard side="without">
       <Strip gives={false} />
@@ -16,6 +18,4 @@
       <Strip gives={true} {showLines} />
     </PairCard>
   </div>
-
-  <Tray {play} label="Both strips" />
 </div>

@@ -11,15 +11,6 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair">
-    <PairCard side="without">
-      <LikeCard mode="wait" {delay} {fail} />
-    </PairCard>
-    <PairCard side="with">
-      <LikeCard mode="optimistic" {delay} {fail} />
-    </PairCard>
-  </div>
-
   <Tray {play} label="Simulated network">
     <label class="pm-tray-field" for="net-delay">
       Network delay
@@ -41,4 +32,13 @@
       Make requests fail
     </label>
   </Tray>
+
+  <div class="pm-pair">
+    <PairCard side="without">
+      <LikeCard mode="wait" {delay} {fail} />
+    </PairCard>
+    <PairCard side="with">
+      <LikeCard mode="optimistic" {delay} {fail} />
+    </PairCard>
+  </div>
 </div>

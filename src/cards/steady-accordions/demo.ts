@@ -7,5 +7,4 @@ export const play: Play = async (hand) => {
   await hand.wait(500);
   await hand.click(hand.find('summary', QUESTIONS[ASKED].title));
   await hand.until(() => hand.root.querySelector('.ui-hint:is(.is-hit, .is-miss)'));
-  await hand.wait(700);
 };

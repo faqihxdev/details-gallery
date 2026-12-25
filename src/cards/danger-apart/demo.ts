@@ -5,5 +5,4 @@ export const play: Play = async (hand) => {
   await hand.click(hand.find('.tool', 'Archive'));
   await hand.wait(900);
   await hand.click(hand.find('.tool', 'Archive'));
-  await hand.wait(900);
 };

@@ -39,19 +39,6 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair">
-    <PairCard side="without">
-      {#key run}
-        <Inbox reachable={false} {pointer} />
-      {/key}
-    </PairCard>
-    <PairCard side="with">
-      {#key run}
-        <Inbox reachable={true} {pointer} />
-      {/key}
-    </PairCard>
-  </div>
-
   <Tray {play} {pointer} label="Both inboxes">
     <p class="pm-tray-label ah-mouse-only" id="ah-point-label">Point with</p>
     <div
@@ -73,6 +60,19 @@
     </button>
     <p class="vh" role="status">{trayNote}</p>
   </Tray>
+
+  <div class="pm-pair">
+    <PairCard side="without">
+      {#key run}
+        <Inbox reachable={false} {pointer} />
+      {/key}
+    </PairCard>
+    <PairCard side="with">
+      {#key run}
+        <Inbox reachable={true} {pointer} />
+      {/key}
+    </PairCard>
+  </div>
 </div>
 
 <style>

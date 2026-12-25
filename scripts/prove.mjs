@@ -117,7 +117,7 @@ function inspect() {
     if (cards.some((card) => !card || card.width < 200 || card.height < 200)) found.push('is missing its Without or With card');
     else {
       const tray = document.querySelector('.pm-tray')?.getBoundingClientRect();
-      if (tray && tray.top < Math.max(...cards.map((card) => card.bottom))) found.push('has its tray over the cards');
+      if (tray && tray.bottom > Math.min(...cards.map((card) => card.top))) found.push('has its tray on or under its cards');
     }
   }
   return { found, targets };

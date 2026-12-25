@@ -32,7 +32,7 @@ export const meta: CardMeta = {
   a11y: {
     keyboard: [
       'Tab to Choose file in either card and press Enter or Space to open the file picker. A picked file is attached the same way in both, so nobody has to drag.',
-      'Reset both, under the cards, brings back the typed draft.',
+      'Reset both, over the cards, brings back the typed draft.',
       'In the Without card, Back returns from the opened file to the form, with focus on Merchant. Remove takes an attached file off and moves focus to Choose file.',
     ],
     pointerAndTouch: [

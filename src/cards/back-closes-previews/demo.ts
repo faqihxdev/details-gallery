@@ -5,5 +5,4 @@ export const play: Play = async (hand) => {
   await hand.click('li:nth-child(2) .bcp-tile');
   await hand.wait(1000);
   await hand.click('.bcp-back');
-  await hand.wait(600);
 };

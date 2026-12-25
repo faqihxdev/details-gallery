@@ -8,6 +8,8 @@
 </script>
 
 <div class="pm-set">
+  <Tray {play} label="Both inboxes" />
+
   <div class="pm-pair">
     <PairCard side="without">
       <Inbox mode="reset" />
@@ -16,6 +18,4 @@
       <Inbox mode="remember" showState={showMemory} />
     </PairCard>
   </div>
-
-  <Tray {play} label="Both inboxes" />
 </div>

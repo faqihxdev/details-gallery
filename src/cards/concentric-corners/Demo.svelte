@@ -31,15 +31,6 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair">
-    <PairCard side="without">
-      <FramedPicture mode="same" radius={RADIUS} {gap} {moved} bind:this={same} />
-    </PairCard>
-    <PairCard side="with" toggle="Show the centre" bind:on={showCentre}>
-      <FramedPicture mode="nested" radius={RADIUS} {gap} {moved} {showCentre} bind:this={nested} />
-    </PairCard>
-  </div>
-
   <Tray {play} before={reset} label="Both pictures">
     <label class="pm-tray-field" for="cc-gap">
       Gap
@@ -59,4 +50,13 @@
     </label>
     <p class="vh" role="status">{trayNote}</p>
   </Tray>
+
+  <div class="pm-pair">
+    <PairCard side="without">
+      <FramedPicture mode="same" radius={RADIUS} {gap} {moved} bind:this={same} />
+    </PairCard>
+    <PairCard side="with" toggle="Show the centre" bind:on={showCentre}>
+      <FramedPicture mode="nested" radius={RADIUS} {gap} {moved} {showCentre} bind:this={nested} />
+    </PairCard>
+  </div>
 </div>

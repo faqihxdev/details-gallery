@@ -10,6 +10,6 @@ export const play: Play = async (hand) => {
     }
     const sheet = hand.find('.fd-sheet');
     await hand.drag(sheet, [0, sheet.offsetHeight * 0.4], { at: [0.5, 0.2], ms: 75, flick: true });
-    await hand.wait(1000);
+    await hand.wait(600);
   }
 };

@@ -55,19 +55,6 @@
 </svg>
 
 <div class="pm-set">
-  <div class="pm-pair" class:is-cvd={simulate} style:--nca-filter={`url(#${filterId})`}>
-    <PairCard side="without">
-      {#key run}
-        <StatusBoard mode="colour" down={outages.colour} />
-      {/key}
-    </PairCard>
-    <PairCard side="with">
-      {#key run}
-        <StatusBoard mode="shape" down={outages.shape} />
-      {/key}
-    </PairCard>
-  </div>
-
   <Tray {play} before={() => void (outages = { ...FIRST_DOWN })} label="Both windows">
     <label class="pm-tray-field pm-tray-check">
       <input type="checkbox" bind:checked={simulate} onchange={onSimulate} />
@@ -81,6 +68,19 @@
     </button>
     <p class="vh" role="status">{trayNote}</p>
   </Tray>
+
+  <div class="pm-pair" class:is-cvd={simulate} style:--nca-filter={`url(#${filterId})`}>
+    <PairCard side="without">
+      {#key run}
+        <StatusBoard mode="colour" down={outages.colour} />
+      {/key}
+    </PairCard>
+    <PairCard side="with">
+      {#key run}
+        <StatusBoard mode="shape" down={outages.shape} />
+      {/key}
+    </PairCard>
+  </div>
 </div>
 
 <style>

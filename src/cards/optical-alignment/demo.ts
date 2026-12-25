@@ -7,5 +7,4 @@ export const play: Play = async (hand) => {
   await hand.click('.play', { at: [0.5, 0.86] });
   await hand.wait(700);
   await hand.click('.add', { at: [0.5, 0.8] });
-  await hand.wait(500);
 };

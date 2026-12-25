@@ -6,5 +6,4 @@ export const play: Play = async (hand) => {
   const before = hint.textContent;
   await hand.click('.like');
   await hand.until(() => hint.textContent !== before);
-  await hand.wait(600);
 };

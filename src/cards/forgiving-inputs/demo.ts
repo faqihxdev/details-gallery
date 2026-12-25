@@ -7,5 +7,4 @@ export const play: Play = async (hand) => {
   await hand.type('+65 9123 4567', 130);
   await hand.wait(700);
   await hand.click('.save');
-  await hand.wait(700);
 };

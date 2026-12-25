@@ -15,5 +15,4 @@ export const play: Play = async (hand) => {
   await scroll(hidden, turns);
   await hand.wait(600);
   await scroll(280, turns - 1 || 1);
-  await hand.wait(500);
 };

@@ -13,5 +13,4 @@ export const play: Play = async (hand) => {
   await hand.press();
   await hand.release();
   await hand.until(() => share() < 0.01 || share() > 0.99);
-  await hand.wait(600);
 };

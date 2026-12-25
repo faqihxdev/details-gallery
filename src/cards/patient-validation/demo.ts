@@ -7,5 +7,4 @@ export const play: Play = async (hand) => {
   await hand.type('ada@example.com', 170);
   await hand.wait(400);
   await hand.key('Enter');
-  await hand.wait(600);
 };

@@ -33,19 +33,6 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair">
-    <PairCard side="without">
-      {#key run}
-        <ProductList mode="corner" {blur} />
-      {/key}
-    </PairCard>
-    <PairCard side="with">
-      {#key run}
-        <ProductList mode="place" {blur} />
-      {/key}
-    </PairCard>
-  </div>
-
   <Tray {play} label="Both windows">
     <label class="pm-tray-field pm-tray-check">
       <input type="checkbox" bind:checked={blur} onchange={onBlur} />
@@ -59,4 +46,17 @@
     </button>
     <p class="vh" role="status">{trayNote}</p>
   </Tray>
+
+  <div class="pm-pair">
+    <PairCard side="without">
+      {#key run}
+        <ProductList mode="corner" {blur} />
+      {/key}
+    </PairCard>
+    <PairCard side="with">
+      {#key run}
+        <ProductList mode="place" {blur} />
+      {/key}
+    </PairCard>
+  </div>
 </div>

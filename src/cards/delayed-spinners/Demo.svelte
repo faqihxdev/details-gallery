@@ -15,15 +15,6 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair">
-    <PairCard side="without">
-      <Panel mode="instant" {nextLoad} />
-    </PairCard>
-    <PairCard side="with" toggle="Show timing" bind:on={showTiming}>
-      <Panel mode="delayed" showState={showTiming} {nextLoad} />
-    </PairCard>
-  </div>
-
   <Tray {play} before={() => void (drawn = [])} label="Simulated loading">
     <fieldset class="ds-choices">
       <legend class="pm-tray-label">Load time</legend>
@@ -37,6 +28,15 @@
       </div>
     </fieldset>
   </Tray>
+
+  <div class="pm-pair">
+    <PairCard side="without">
+      <Panel mode="instant" {nextLoad} />
+    </PairCard>
+    <PairCard side="with" toggle="Show timing" bind:on={showTiming}>
+      <Panel mode="delayed" showState={showTiming} {nextLoad} />
+    </PairCard>
+  </div>
 </div>
 
 <style>

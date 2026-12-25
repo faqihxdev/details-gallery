@@ -36,15 +36,6 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair">
-    <PairCard side="without">
-      <FilePanel mode="end" {width} bind:px bind:this={end} />
-    </PairCard>
-    <PairCard side="with" toggle="Show the end" bind:on={showEnd}>
-      <FilePanel mode="middle" {width} {showEnd} bind:this={middle} />
-    </PairCard>
-  </div>
-
   <Tray {play} label="Both panels">
     <label class="pm-tray-field" for="mt-width">
       Panel width
@@ -69,4 +60,13 @@
     </button>
     <p class="vh" role="status">{trayNote}</p>
   </Tray>
+
+  <div class="pm-pair">
+    <PairCard side="without">
+      <FilePanel mode="end" {width} bind:px bind:this={end} />
+    </PairCard>
+    <PairCard side="with" toggle="Show the end" bind:on={showEnd}>
+      <FilePanel mode="middle" {width} {showEnd} bind:this={middle} />
+    </PairCard>
+  </div>
 </div>

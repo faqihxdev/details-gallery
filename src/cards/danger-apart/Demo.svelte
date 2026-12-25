@@ -25,19 +25,6 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair">
-    <PairCard side="without">
-      {#key run}
-        <OpenMessage layout="mixed" {hurried} />
-      {/key}
-    </PairCard>
-    <PairCard side="with" toggle="Show the gap" bind:on={showGap}>
-      {#key run}
-        <OpenMessage layout="apart" {hurried} {showGap} />
-      {/key}
-    </PairCard>
-  </div>
-
   <Tray {play} before={hurry}>
     <label class="pm-tray-field pm-tray-check">
       <input type="checkbox" aria-describedby="apart-aim" bind:checked={hurried} />
@@ -56,6 +43,19 @@
     </button>
     <p class="vh" role="status">{trayNote}</p>
   </Tray>
+
+  <div class="pm-pair">
+    <PairCard side="without">
+      {#key run}
+        <OpenMessage layout="mixed" {hurried} />
+      {/key}
+    </PairCard>
+    <PairCard side="with" toggle="Show the gap" bind:on={showGap}>
+      {#key run}
+        <OpenMessage layout="apart" {hurried} {showGap} />
+      {/key}
+    </PairCard>
+  </div>
 </div>
 
 <style>

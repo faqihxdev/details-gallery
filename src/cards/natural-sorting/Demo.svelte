@@ -81,15 +81,6 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair">
-    <PairCard side="without">
-      <LessonList mode="plain" {names} {fresh} bind:this={plainList} />
-    </PairCard>
-    <PairCard side="with" toggle="Show the numbers" bind:on={showNumbers}>
-      <LessonList mode="natural" {names} {fresh} {showNumbers} bind:this={naturalList} />
-    </PairCard>
-  </div>
-
   <Tray {play} before={clear} label="Both lists">
     <form class="ns-add" onsubmit={add}>
       <label class="pm-tray-label" for="ns-new">Add to both</label>
@@ -121,6 +112,15 @@
     {/if}
     <p class="vh" role="status">{trayNote}</p>
   </Tray>
+
+  <div class="pm-pair">
+    <PairCard side="without">
+      <LessonList mode="plain" {names} {fresh} bind:this={plainList} />
+    </PairCard>
+    <PairCard side="with" toggle="Show the numbers" bind:on={showNumbers}>
+      <LessonList mode="natural" {names} {fresh} {showNumbers} bind:this={naturalList} />
+    </PairCard>
+  </div>
 </div>
 
 <style>
@@ -133,20 +133,30 @@
     min-width: 0;
   }
 
+  /* It looks 36 px tall like the buttons beside it. The clear border makes its press area 44 px. */
   .ns-field {
     width: 13.5em;
     max-width: 100%;
     height: 44px;
+    margin-block: -4px;
     padding: 0 var(--s-3);
-    border: 0;
-    border-radius: var(--r-control);
-    background: var(--mat-well);
+    border: solid transparent;
+    border-width: 4px 0;
+    border-radius: var(--r-control) / calc(var(--r-control) + 4px);
+    background: var(--mat-well) padding-box;
     box-shadow: inset 0 0 0 1px var(--mat-glass-line);
     color: var(--mat-ink);
     font-family: var(--font-sans);
     /* 16 px, so a phone does not zoom in when the field takes focus. */
     font-size: 1rem;
     font-weight: 500;
+  }
+
+  @media (max-width: 520px) {
+    .ns-field {
+      flex: 1 1 0;
+      width: 0;
+    }
   }
 
   @media (hover: hover) {
@@ -165,7 +175,7 @@
   }
 
   .ns-field:focus-visible {
-    outline: 2px solid var(--mat-focus);
-    outline-offset: 2px;
+    box-shadow: inset 0 0 0 2px var(--mat-focus);
+    outline: 2px solid transparent;
   }
 </style>

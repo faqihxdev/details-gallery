@@ -11,5 +11,4 @@ export const play: Play = async (hand) => {
   await hand.wait(900);
   await hand.move('.ui-stats', { at: [0.8, 0.5] });
   await hand.until(() => !hand.root.querySelector('.box:checked'));
-  await hand.wait(600);
 };

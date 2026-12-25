@@ -133,6 +133,8 @@ export class Hand {
   /** What the page is being scrolled to. */
   #revealing: Element | null = null;
   #undo: (() => void)[] = [];
+  /** When something last happened: the hand acted, or what it waited for came. */
+  #acted = 0;
 
   constructor(draw: Drawing, pointer: Pointer, signal: AbortSignal) {
     const noHover = matchMedia('(hover: none)').matches;
@@ -166,7 +168,13 @@ export class Hand {
     }
     this.#show();
     this.#draw.shown = true;
-    await this.wait(260);
+    // It is seen first, and then sets off. On the second side it is in view already.
+    if (side === 'without') await this.wait(260);
+  }
+
+  /** Leaves `ms` to read how it went, counted from the last thing that happened. */
+  async rest(ms: number): Promise<void> {
+    await this.wait(Math.max(0, this.#acted + ms - performance.now()));
   }
 
   /** Lets go of everything. With the visitor's own pointer, what is under it now hears that it is there. */
@@ -238,12 +246,13 @@ export class Hand {
       if (performance.now() - from > ms) throw new Error(`The ${this.side} card never got to: ${check}`);
       await this.#frame();
     }
+    this.#acted = performance.now();
   }
 
   /**
    * Moves in a straight line to where the target is when it sets off, as a person aims.
    * `at` is the spot inside it, from 0 to 1 each way. `by` moves on from there, in px.
-   * A target that is off the screen, such as a setting under the cards on a phone, is scrolled to first.
+   * A target that is off the screen, such as a setting over the cards on a phone, is scrolled to first.
    */
   async move(
     target?: Target,
@@ -302,6 +311,7 @@ export class Hand {
     if (!down) return;
     let up = document.elementFromPoint(this.#x, this.#y);
     this.#draw.down = false;
+    this.#acted = performance.now();
     this.#mark('active', null);
     this.#send('pointerup', this.#held ?? up ?? down, { buttons: 0 });
     if (isRange(down) && down.value !== this.#slidFrom) down.dispatchEvent(new Event('change', { bubbles: true }));
@@ -378,6 +388,7 @@ export class Hand {
     this.#over = null;
     this.#draw.file = '';
     this.#draw.down = false;
+    this.#acted = performance.now();
     await this.wait(60);
     if (!this.touch) this.#travel();
   }
@@ -390,6 +401,7 @@ export class Hand {
       const el = this.#focused();
       if (this.#keyEvent('keydown', el, char)) this.#edit(el, 'insertText', char);
       this.#keyEvent('keyup', el, char);
+      this.#acted = performance.now();
       await this.wait(pace);
     }
   }
@@ -405,6 +417,7 @@ export class Hand {
     const el = this.#focused();
     const free = el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, composed: true, clipboardData }));
     if (free) this.#edit(el, 'insertFromPaste', text);
+    this.#acted = performance.now();
     await this.wait(400);
     this.#draw.key = '';
   }
@@ -419,6 +432,7 @@ export class Hand {
     await this.wait(260);
     this.#keyEvent('keyup', el, name, init);
     if (name === ' ' && el instanceof HTMLElement && el.matches('button, input[type="checkbox"]')) el.click();
+    this.#acted = performance.now();
     this.#draw.key = '';
     await this.wait(140);
   }
@@ -529,6 +543,7 @@ export class Hand {
       t = ms > 0 ? Math.min(1, gone / ms) : 1;
       step(t);
     }
+    this.#acted = performance.now();
   }
 
   // ---------- Pointer events ----------

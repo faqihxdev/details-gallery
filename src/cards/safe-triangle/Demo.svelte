@@ -8,6 +8,8 @@
 </script>
 
 <div class="pm-set">
+  <Tray {play} pointer="mouse" label="Both menus" />
+
   <div class="pm-pair">
     <PairCard side="without">
       <MenuStage mode="naive" idPrefix="menu-naive" />
@@ -16,6 +18,4 @@
       <MenuStage mode="aim" {showAim} idPrefix="menu-aim" />
     </PairCard>
   </div>
-
-  <Tray {play} pointer="mouse" label="Both menus" />
 </div>

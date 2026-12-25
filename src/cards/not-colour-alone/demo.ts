@@ -12,5 +12,4 @@ export const play: Play = async (hand) => {
     await hand.wait(250);
   }
   await hand.click('.nca-foot button');
-  await hand.wait(500);
 };

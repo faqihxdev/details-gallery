@@ -15,15 +15,6 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair">
-    <PairCard side="without">
-      <StepBoard mode="cut" {speed} />
-    </PairCard>
-    <PairCard side="with" toggle="Show path" bind:on={showPath}>
-      <StepBoard mode="slide" {speed} {showPath} />
-    </PairCard>
-  </div>
-
   <Tray {play} label="Both lists">
     <label class="pm-tray-field" for="slide-speed">
       Speed
@@ -40,4 +31,13 @@
       <output for="slide-speed" aria-hidden="true">{formattedSpeed}</output>
     </label>
   </Tray>
+
+  <div class="pm-pair">
+    <PairCard side="without">
+      <StepBoard mode="cut" {speed} />
+    </PairCard>
+    <PairCard side="with" toggle="Show path" bind:on={showPath}>
+      <StepBoard mode="slide" {speed} {showPath} />
+    </PairCard>
+  </div>
 </div>

@@ -12,15 +12,6 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair">
-    <PairCard side="without">
-      <LoadCard mode="spinner" {delay} />
-    </PairCard>
-    <PairCard side="with">
-      <LoadCard mode="skeleton" {delay} />
-    </PairCard>
-  </div>
-
   <Tray {play} label="Simulated loading">
     <label class="pm-tray-field" for="load-time">
       Load time
@@ -37,4 +28,13 @@
       <output for="load-time" aria-hidden="true">{formattedDelay}</output>
     </label>
   </Tray>
+
+  <div class="pm-pair">
+    <PairCard side="without">
+      <LoadCard mode="spinner" {delay} />
+    </PairCard>
+    <PairCard side="with">
+      <LoadCard mode="skeleton" {delay} />
+    </PairCard>
+  </div>
 </div>

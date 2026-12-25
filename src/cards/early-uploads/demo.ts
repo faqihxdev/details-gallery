@@ -24,5 +24,4 @@ export const play: Play = async (hand) => {
     await hand.until(() => seen('.shown, .retry'), 20_000);
     await retry();
   }
-  await hand.wait(400);
 };

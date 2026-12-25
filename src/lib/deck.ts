@@ -153,8 +153,6 @@ interface CardItem {
 
 const MODE_STORAGE_KEY = 'dg-playmat-mode';
 
-/** Depth of a deck card's stacked edge as a share of its width (0.42em at 20em wide). */
-const STACK = 0.021;
 
 /** The middle of a card's ribbon, from -1 to 1 each way from the card's centre. */
 const MARK_U = -0.73;
@@ -689,7 +687,7 @@ export function mountDeck(): void {
         const x = Math.round((W - rowW) / 2) + col * (cw + gap) + cw / 2;
         const y = off + padT + row * (ch + rowGap) + ch / 2;
         poses.set(c, { x, y, r: 0 });
-        zones.push({ x: x - cw / 2 - 7, y: y - ch / 2 - 7, w: cw + 14, h: ch + 14 + cw * STACK });
+        zones.push({ x: x - cw / 2 - 7, y: y - ch / 2 - 7, w: cw + 14, h: ch + 14 });
       });
     } else {
       // A hand holds eleven cards. A longer deck is turned through it: cards leave by one

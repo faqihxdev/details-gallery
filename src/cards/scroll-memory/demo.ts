@@ -10,5 +10,4 @@ export const play: Play = async (hand) => {
   await hand.click('.sm-list', { at: [0.45, 0.6] });
   await hand.wait(900);
   await hand.click('.sm-back');
-  await hand.wait(600);
 };

@@ -5,5 +5,4 @@ export const play: Play = async (hand) => {
   await hand.click('.go');
   await hand.wait(3600);
   await hand.click('.go');
-  await hand.wait(300);
 };

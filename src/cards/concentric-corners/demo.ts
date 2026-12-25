@@ -17,5 +17,4 @@ export const play: Play = async (hand) => {
   await to(lens.left + held.width * 0.6, lens.top, 700);
   await to(lens.right - held.width * 1.4, lens.top, 900);
   await hand.release();
-  await hand.wait(700);
 };

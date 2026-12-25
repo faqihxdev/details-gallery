@@ -5,5 +5,4 @@ export const play: Play = async (hand) => {
   const code = hand.find('.dsb-code').getBoundingClientRect();
   const shade = hand.find('.dsb-scrim').getBoundingClientRect();
   await hand.drag('.dsb-code', [shade.right - code.left - 14, 4], { at: [0, 0.1], ms: 1300, hold: 500 });
-  await hand.wait(700);
 };

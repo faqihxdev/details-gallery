@@ -10,5 +10,4 @@ export const play: Play = async (hand) => {
   }
   const pick = hand.side === 'with' ? GOAL : leases[0];
   await hand.click(hand.find(`.attach[aria-label="Attach ${pick.name}"]`));
-  await hand.wait(600);
 };

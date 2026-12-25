@@ -8,6 +8,8 @@
 </script>
 
 <div class="pm-set">
+  <Tray {play} label="Both rows" />
+
   <div class="pm-pair">
     <PairCard side="without">
       <TileRow mode="instant" idPrefix="tiles-instant" />
@@ -16,6 +18,4 @@
       <TileRow mode="dead-zone" idPrefix="tiles-zone" {showZone} />
     </PairCard>
   </div>
-
-  <Tray {play} label="Both rows" />
 </div>

@@ -14,15 +14,6 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair">
-    <PairCard side="without">
-      <Album mode="cut" {speed} />
-    </PairCard>
-    <PairCard side="with">
-      <Album mode="grow" {speed} />
-    </PairCard>
-  </div>
-
   <Tray {play} label="Both albums">
     <label class="pm-tray-field" for="cuts-speed">
       Speed
@@ -39,4 +30,13 @@
       <output for="cuts-speed" aria-hidden="true">{formattedSpeed}</output>
     </label>
   </Tray>
+
+  <div class="pm-pair">
+    <PairCard side="without">
+      <Album mode="cut" {speed} />
+    </PairCard>
+    <PairCard side="with">
+      <Album mode="grow" {speed} />
+    </PairCard>
+  </div>
 </div>

@@ -36,19 +36,6 @@
 </script>
 
 <div class="pm-set">
-  <div class="pm-pair">
-    <PairCard side="without">
-      {#key `${run}-${hand}`}
-        <HeldPhone placement="top" {hand} />
-      {/key}
-    </PairCard>
-    <PairCard side="with" toggle="Show thumb zone" bind:on={showZone}>
-      {#key `${run}-${hand}`}
-        <HeldPhone placement="bottom" {hand} {showZone} />
-      {/key}
-    </PairCard>
-  </div>
-
   <Tray {play} pointer="drawn" label="Both phones">
     <p class="pm-tray-label" id="tr-hold-label">Hold in</p>
     <div class="pm-seg" role="group" aria-labelledby="tr-hold-label" data-on={hand === 'right' ? '1' : '2'}>
@@ -64,4 +51,17 @@
     </button>
     <p class="vh" role="status">{trayNote}</p>
   </Tray>
+
+  <div class="pm-pair">
+    <PairCard side="without">
+      {#key `${run}-${hand}`}
+        <HeldPhone placement="top" {hand} />
+      {/key}
+    </PairCard>
+    <PairCard side="with" toggle="Show thumb zone" bind:on={showZone}>
+      {#key `${run}-${hand}`}
+        <HeldPhone placement="bottom" {hand} {showZone} />
+      {/key}
+    </PairCard>
+  </div>
 </div>

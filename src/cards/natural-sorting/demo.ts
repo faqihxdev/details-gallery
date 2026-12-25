@@ -7,5 +7,4 @@ export const play: Play = async (hand) => {
   await hand.move(hand.find('.row', 'Lesson 1:'), { at: [0.6, 0.5] });
   await hand.wait(300);
   await hand.move(hand.find('.row', 'Lesson 2:'), { at: [0.6, 0.5], ms: 900 });
-  await hand.wait(600);
 };

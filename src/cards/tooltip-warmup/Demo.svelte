@@ -8,6 +8,8 @@
 </script>
 
 <div class="pm-set">
+  <Tray {play} pointer="mouse" label="Both toolbars" />
+
   <div class="pm-pair">
     <PairCard side="without">
       <Toolbar mode="fixed" />
@@ -16,6 +18,4 @@
       <Toolbar mode="warmup" showState={showWarmup} />
     </PairCard>
   </div>
-
-  <Tray {play} pointer="mouse" label="Both toolbars" />
 </div>

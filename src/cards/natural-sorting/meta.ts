@@ -35,7 +35,7 @@ export const meta: CardMeta = {
       'Where the cards sit side by side, each list scrolls inside its card and takes focus with Tab, so the arrow keys scroll it. Sorting scrolls a list to its top, and adding a lesson scrolls it to the row where the lesson landed.',
     ],
     pointerAndTouch: [
-      'Sort A to Z is 40 px tall, with its press area stretched to 44 px. The field in the tray is 44 px tall with 16 px text, so a phone does not zoom in when it takes focus.',
+      'Sort A to Z is 40 px tall, with its press area stretched to 44 px. The field in the tray has a 44 px press area too, and 16 px text, so a phone does not zoom in when it takes focus.',
       'The rows are not controls. A row out of reading order is tinted and carries the words Out of order, so the mark does not rest on colour alone. A lesson just added carries the word New.',
     ],
     screenReader: [
