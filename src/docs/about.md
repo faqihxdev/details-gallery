@@ -7,7 +7,7 @@ A card page shows the same small interface twice, side by side.
 - **Without**, the grey card, is built the common way.
 - **With**, the foil card, has the detail.
 
-**Play demo**, over the pair, shows it to you: a hand uses the Without card, then does the same on the With card. Move over a card, press or type, and it stops and the card is yours. Or skip it, use both and feel the difference. A good detail usually goes unnoticed until it is missing, so the Without card is where you find out what it does.
+A demo starts by itself when a card opens: a hand uses the Without card, then does the same on the With card. Press, scroll, type or keep moving over a card, and it stops and the cards are yours, so use both and feel the difference. **Play demo**, over the pair, shows it again. If your system asks for less motion, the demo waits for that button. A good detail usually goes unnoticed until it is missing, so the Without card is where you find out what it does.
 
 Settings that change both cards, such as slowing the motion down, sit beside Play demo. **Notes** give the rule, what to do and not to do, the [design principles](/docs#principles) behind it, and how the detail works with a keyboard, a screen reader and touch.
 

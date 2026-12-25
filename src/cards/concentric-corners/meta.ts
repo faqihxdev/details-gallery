@@ -40,7 +40,7 @@ export const meta: CardMeta = {
       'The ball says whether it is at the side, at the corner or along the top, and once it is past the corner, whether it fitted. The two gaps under it are plain text.',
       'When the slider is let go, or a key moves it, the result for each picture is read out once.',
     ],
-    motion: 'Nothing here moves on its own. The ball follows the hand and the corner follows the slider, with no transition.',
+    motion: 'The ball follows the hand and the corner follows the slider, with no transition.',
   },
   publishedAt: '2026-12-23',
   updatedAt: '2026-12-25',

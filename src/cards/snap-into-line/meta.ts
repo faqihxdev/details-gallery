@@ -51,7 +51,7 @@ export const meta: CardMeta = {
       'The overlap is also a number under the calendar, so the red band is not the only sign of it.',
     ],
     motion:
-      'In With the call moves from line to line in 110 ms, and each step has a soft click when Sound is on. Under prefers-reduced-motion it jumps. Nothing moves unless it is dragged or a key is pressed.',
+      'In With the call moves from line to line in 110 ms, and each step has a soft click when Sound is on. Under prefers-reduced-motion it jumps.',
   },
   publishedAt: '2026-12-25',
   updatedAt: '2026-12-25',

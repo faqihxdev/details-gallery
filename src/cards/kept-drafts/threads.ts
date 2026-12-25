@@ -1,3 +1,5 @@
+import { REPLY } from './demo';
+
 export interface Thread {
   id: string;
   name: string;
@@ -89,10 +91,18 @@ export const drafts = {
   drop: (thread: string): void => drafts.write(thread, ''),
 };
 
+const isOwn = (thread: string): boolean => !REPLY.startsWith(stored.read(thread));
+
+/** Whether the visitor left a draft here, which a demo that starts by itself would hide from them. */
+export const hasOwnDraft = (): boolean => THREADS.some((thread) => isOwn(thread.id));
+
 export function beginDemo(): void {
   MEMORY.forget = fresh();
   MEMORY.keep = fresh();
-  for (const thread of THREADS) aside.set(thread.id, '');
+  for (const { id } of THREADS) {
+    if (!isOwn(id)) stored.drop(id);
+    aside.set(id, '');
+  }
 }
 
 /** Where the visitor has a draft of their own, the card goes on apart from it, so typing after the demo cannot replace it. */

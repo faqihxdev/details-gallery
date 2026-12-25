@@ -65,6 +65,13 @@ export function playTactile(target: Element, voice: Voice, amount = 1, pan?: num
 /** Where a point across the window sits between the speakers. */
 export const panAt = (x: number, width: number): number => (x / Math.max(1, width) - 0.5) * 0.7;
 
+let hushed = false;
+
+/** Keeps the page silent while something plays that nobody pressed for. */
+export function hushTactile(on: boolean): void {
+  hushed = on;
+}
+
 class TactileSynth {
   private ctx: AudioContext | null = null;
   private bus: GainNode | null = null;
@@ -82,7 +89,7 @@ class TactileSynth {
 
   /** True once a sound could actually be heard. */
   ready(): boolean {
-    return this.enabled && this.primed;
+    return this.enabled && this.primed && !hushed;
   }
 
   isEnabled(): boolean {
@@ -160,7 +167,7 @@ class TactileSynth {
   }
 
   play(voice: Voice, pan = 0, amount = 1): void {
-    if (!this.enabled || !this.primed || typeof window === 'undefined') return;
+    if (!this.ready() || typeof window === 'undefined') return;
     const out = this.output();
     if (!out) return;
     const { ctx, bus } = out;
@@ -440,7 +447,7 @@ export function initTactileAudio(): void {
   document.addEventListener(
     'pointerdown',
     (e) => {
-      synth.prime();
+      if (e.isTrusted) synth.prime();
       if (e.button !== 0) return;
       const key = keyOf(e.target);
       if (!key) return;
@@ -457,7 +464,7 @@ export function initTactileAudio(): void {
         touchKey = null;
         if (!key || !key.isConnected || isDisabled(key) || keyOf(e.target) !== key) return;
         synth.play(key.matches(SOLID_PRESS_SELECTOR) ? 'press-solid' : 'press', panOf(key));
-        if (synth.isEnabled() && 'vibrate' in navigator) navigator.vibrate(6);
+        if (synth.ready() && 'vibrate' in navigator) navigator.vibrate(6);
         return;
       }
       releaseKey();
@@ -474,7 +481,7 @@ export function initTactileAudio(): void {
   );
 
   document.addEventListener('keydown', (e) => {
-    synth.prime();
+    if (e.isTrusted) synth.prime();
     if (e.repeat || (e.key !== 'Enter' && e.key !== ' ')) return;
     const key = keyOf(e.target);
     if (!key) return;

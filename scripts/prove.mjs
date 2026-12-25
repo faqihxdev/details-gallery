@@ -123,6 +123,15 @@ function inspect() {
   return { found, targets };
 }
 
+/** Waits for a card's demo to start by itself, and stops it with a key. */
+async function stopDemo(page, where) {
+  const is = (idle) =>
+    page.waitForFunction((want) => (document.querySelector('[data-pm-play]')?.dataset.state === 'idle') === want, idle, { timeout: 15_000 });
+  await is(false).catch(() => report(where, 'has a demo that does not start by itself'));
+  await page.keyboard.press('Escape');
+  await is(true).catch(() => report(where, 'has a demo that Escape does not stop'));
+}
+
 /** Plays a card's demo as a visitor would. Whatever it logs or throws is reported like any other error. */
 async function playDemo(page, where, { isMobile }) {
   const button = page.locator('[data-pm-play]');
@@ -172,6 +181,7 @@ async function visit(context, path, view) {
     await page
       .waitForFunction(() => !document.querySelector('astro-island[ssr]'), null, { timeout: 15_000 })
       .catch(() => report(where, 'has a demo that never started'));
+    if (path.startsWith('/details/')) await stopDemo(page, where);
     await page.waitForFunction(atRest, null, { timeout: 15_000 }).catch(() => report(where, 'never comes to rest'));
     const { found, targets } = await page.evaluate(inspect);
     for (const what of found) report(where, what);

@@ -188,6 +188,8 @@ async function open(profile, origin) {
 async function load({ page, session, traffic, origin }, { path }) {
   await page.goto(origin + path, { waitUntil: 'load' });
   await page.waitForFunction(() => window.perfSeen.marks.alive && window.perfSeen.marks.ready && window.perfSeen.marks.booted, null, { timeout: 30_000 });
+  // A demo that starts by itself is not part of loading, and a key keeps it from starting.
+  if (path.startsWith('/details/')) await page.keyboard.press('Escape');
   const first = { ...traffic };
   await page.waitForTimeout(1500);
   const main = await mainThread(session);
@@ -358,6 +360,7 @@ async function flight(tab, { phone }) {
   };
   const trip = async (name) => {
     await page.waitForFunction(() => window.perfTrip.ready, null, { timeout: 30_000 });
+    if (name === 'open') await page.keyboard.press('Escape');
     await page.waitForTimeout(1200);
     const { from, swapped, ready, long } = await page.evaluate(() => ({ ...window.perfTrip, long: window.perfSeen.long }));
     return {
