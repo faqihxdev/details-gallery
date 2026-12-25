@@ -240,6 +240,8 @@
   }
 
   const onHide = () => document.hidden && handOver();
+  /** On the way to another page. Scrolling on would move that page too. */
+  const onAway = () => handOver();
 
   const HOVERS = ['move', 'over', 'out', 'enter', 'leave'].flatMap((name) => [`pointer${name}`, `mouse${name}`]);
   const LISTENERS: [string, (event: Event) => void][] = [
@@ -248,6 +250,7 @@
     ['dragenter', onPress],
     ['keydown', onKey],
     ['visibilitychange', onHide],
+    ['astro:before-preparation', onAway],
     ...HOVERS.map((name): [string, (event: Event) => void] => [name, onHover]),
   ];
 
