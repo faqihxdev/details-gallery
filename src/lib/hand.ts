@@ -382,18 +382,6 @@ export class Hand {
     if (!this.touch) this.#travel();
   }
 
-  /** Clicks a one-line text field after its first `offset` characters, low enough to leave them in view. */
-  async caret(target: Target, offset: number): Promise<void> {
-    const field = this.find(target);
-    if (!(field instanceof HTMLInputElement)) throw new Error(`${String(target)} is not a text field`);
-    await this.move(field, { at: [0, 0.85], by: [this.#widthOf(field, offset), 0] });
-    await this.wait(110);
-    await this.press();
-    await this.release();
-    field.setSelectionRange(offset, offset);
-    await this.wait(200);
-  }
-
   /** Types into whatever has focus, one key at a time. */
   async type(text: string, pace = 70): Promise<void> {
     // The pointer is out of the way of the words until it moves again, as it is on a computer.
@@ -406,18 +394,17 @@ export class Hand {
     }
   }
 
-  /** Pastes text or a file into whatever has focus. The visitor's own clipboard is never read or changed. */
-  async paste(what: string | File): Promise<void> {
+  /** Pastes text into whatever has focus. The visitor's own clipboard is never read or changed. */
+  async paste(text: string): Promise<void> {
     const mac = navigator.platform.startsWith('Mac');
     const clipboardData = new DataTransfer();
-    if (typeof what === 'string') clipboardData.setData('text/plain', what);
-    else clipboardData.items.add(what);
+    clipboardData.setData('text/plain', text);
     this.#draw.shown = true;
     this.#draw.key = this.touch ? 'Paste' : mac ? '⌘ V' : 'Ctrl V';
     await this.wait(still() ? 0 : 400);
     const el = this.#focused();
     const free = el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, composed: true, clipboardData }));
-    if (free && typeof what === 'string') this.#edit(el, 'insertFromPaste', what);
+    if (free) this.#edit(el, 'insertFromPaste', text);
     await this.wait(400);
     this.#draw.key = '';
   }
@@ -768,21 +755,6 @@ export class Hand {
     }
   }
 
-  /** How far into a field its first `offset` characters reach, in px. */
-  #widthOf(field: HTMLInputElement, offset: number): number {
-    const style = getComputedStyle(field);
-    const text = document.createElement('span');
-    text.textContent = field.value.slice(0, offset);
-    Object.assign(text.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre' });
-    for (const name of ['font', 'font-variant-numeric', 'font-feature-settings', 'letter-spacing']) {
-      text.style.setProperty(name, style.getPropertyValue(name));
-    }
-    document.body.append(text);
-    const { width } = text.getBoundingClientRect();
-    text.remove();
-    return parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft) + width;
-  }
-
   #keyEvent(type: string, el: Element, key: string, init: KeyboardEventInit = {}): boolean {
     this.#keyed = true;
     const code = /^[a-z]$/i.test(key) ? `Key${key.toUpperCase()}` : key === ' ' ? 'Space' : key;
@@ -793,16 +765,16 @@ export class Hand {
   #edit(el: Element, inputType: string, data: string): void {
     if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) || el.readOnly) return;
     const send = (type: string) =>
-      el.dispatchEvent(new InputEvent(type, { bubbles: true, cancelable: type === 'beforeinput', composed: true, inputType, data: data || null }));
+      el.dispatchEvent(new InputEvent(type, { bubbles: true, cancelable: type === 'beforeinput', composed: true, inputType, data }));
     if (!send('beforeinput')) return;
     const { selectionStart: start, selectionEnd: end, value, maxLength } = el;
     if (start === null || end === null) {
       // A number or email field does not say where its caret is, so it is taken to be at the end.
-      el.value = data ? value + data : value.slice(0, -1);
+      el.value = value + data;
     } else {
       const fits = maxLength < 0 ? data : data.slice(0, Math.max(0, maxLength - value.length + end - start));
-      if (data && !fits) return;
-      el.setRangeText(fits, data || start < end ? start : Math.max(0, start - 1), end, 'end');
+      if (!fits) return;
+      el.setRangeText(fits, start, end, 'end');
     }
     send('input');
   }
@@ -813,8 +785,6 @@ export class Hand {
       const stops = [...this.root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((one) => one.tabIndex >= 0 && one.checkVisibility());
       const next = stops[stops.indexOf(el as HTMLElement) + (shiftKey ? -1 : 1)];
       if (next) this.#focus(next);
-    } else if (key === 'Backspace') {
-      this.#edit(el, 'deleteContentBackward', '');
     } else if (key === 'Enter' && el instanceof HTMLElement) {
       if (el.matches('button, a[href], summary')) el.click();
       else if (el instanceof HTMLTextAreaElement) this.#edit(el, 'insertLineBreak', '\n');

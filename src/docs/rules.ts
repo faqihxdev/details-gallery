@@ -129,4 +129,36 @@ export const RULES: readonly Rule[] = [
       'Show a long reference, card or account number in groups of three or four, spaced with CSS margins so that a copy has no spaces in it. Accept the spaces when someone types it back.',
     dontRule: 'Print twelve digits in one run, which people lose their place in when they read it out or check it.',
   },
+  {
+    title: 'Steady caret',
+    group: 'Forms and fields',
+    doRule:
+      'Count the digits before the caret, reformat, then put the caret after the same number of digits. Let Backspace and Delete next to a separator remove the digit beyond it.',
+    dontRule:
+      'Write the reformatted value back and leave the caret wherever the browser puts it, which is the end, or let Backspace delete a separator that formatting puts straight back.',
+  },
+  {
+    title: 'Paste to attach',
+    group: 'Forms and fields',
+    doRule:
+      'On paste, if clipboardData.files holds an image and getData("text/plain") is empty, call preventDefault(), run the file picker’s type and size checks, and attach it with a thumbnail and Remove. Keep the Attach button.',
+    dontRule:
+      'Leave a pasted image ignored, or attach every image a paste holds: cells copied from Excel bring a picture of themselves, so the person’s text would arrive as a screenshot.',
+  },
+  {
+    title: 'Scroll edge shadows',
+    group: 'Pages, lists and search',
+    doRule:
+      'Shade each edge of a sideways-scrolling row or table while more lies past it, and drop the shade at that end: use animation-timeline: scroll(), or on scroll and resize compare scrollLeft, clientWidth and scrollWidth.',
+    dontRule:
+      'Hide the scrollbar on a chip row, carousel or wide table and leave nothing at its edges, so a row that ends in the gap between two items looks complete.',
+  },
+  {
+    title: 'Fast starts',
+    group: 'Motion',
+    doRule:
+      'Give whatever arrives or answers a press an ease-out that starts at full speed, such as cubic-bezier(0.22, 1, 0.36, 1). A panel opens in about 300 ms and closes in 200. Keep ease-in-out for things that move between two places on screen.',
+    dontRule:
+      'Use ease-in, or one ease-in-out for everything: the first moments then show almost nothing. Tailwind’s transition classes start slowly too unless you add ease-out. Don’t stretch the time to show off the curve.',
+  },
 ];
