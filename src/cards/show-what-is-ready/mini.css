@@ -1,0 +1,93 @@
+/* Show what is ready: a screen of four parts fills in one part at a time, and the pointer presses
+   the button in the first while the last is still a placeholder. */
+.pm-mini.mini-show-what-is-ready { --dur: 6.4s; }
+.pm-mini.mini-show-what-is-ready .pg { left: 1.9em; top: 2.2em; width: 14em; height: 15.8em; overflow: hidden; }
+.pm-mini.mini-show-what-is-ready .hd { left: 0.9em; top: 0.95em; width: 3.2em; height: 0.52em; border-radius: 999px; background: var(--mini-ink); }
+
+.pm-mini.mini-show-what-is-ready .dv { left: 0; width: 14em; height: 0.07em; background: var(--mini-line); }
+.pm-mini.mini-show-what-is-ready .dv:nth-of-type(1) { top: 2.4em; }
+.pm-mini.mini-show-what-is-ready .dv:nth-of-type(2) { top: 6.2em; }
+.pm-mini.mini-show-what-is-ready .dv:nth-of-type(3) { top: 10em; }
+.pm-mini.mini-show-what-is-ready .dv.up { left: 7em; top: 6.2em; width: 0.07em; height: 3.8em; }
+
+.pm-mini.mini-show-what-is-ready .pt { left: 0; width: 14em; height: 3.8em; }
+.pm-mini.mini-show-what-is-ready .m { top: 2.4em; }
+.pm-mini.mini-show-what-is-ready .w,
+.pm-mini.mini-show-what-is-ready .g { top: 6.2em; width: 7em; }
+.pm-mini.mini-show-what-is-ready .g { left: 7em; }
+.pm-mini.mini-show-what-is-ready .k { top: 10em; height: 5.8em; }
+
+.pm-mini.mini-show-what-is-ready .pt b { border-radius: 999px; background: #e3e8ef; }
+.pm-mini.mini-show-what-is-ready .l1 { left: 0.9em; top: 1.15em; width: 4.6em; height: 0.56em; }
+.pm-mini.mini-show-what-is-ready .l2 { left: 0.9em; top: 2.25em; width: 3.4em; height: 0.46em; }
+.pm-mini.mini-show-what-is-ready .pt .bt { left: 9.3em; top: 0.9em; width: 3.8em; height: 2em; border-radius: 0.55em; }
+.pm-mini.mini-show-what-is-ready .ic { left: 0.9em; top: 0.9em; width: 2em; height: 2em; }
+.pm-mini.mini-show-what-is-ready .w .l1,
+.pm-mini.mini-show-what-is-ready .g .l1 { left: 3.4em; top: 1.2em; width: 1.8em; height: 0.52em; }
+.pm-mini.mini-show-what-is-ready .w .l2,
+.pm-mini.mini-show-what-is-ready .g .l2 { left: 3.4em; top: 2.25em; width: 2.6em; height: 0.44em; }
+.pm-mini.mini-show-what-is-ready .g .l1 { width: 2.4em; }
+.pm-mini.mini-show-what-is-ready .k .l1 { top: 2em; width: 3.8em; }
+.pm-mini.mini-show-what-is-ready .k .l2 { top: 3.1em; width: 2.4em; }
+.pm-mini.mini-show-what-is-ready .br { bottom: 0.9em; width: 0.9em; height: 2em; }
+.pm-mini.mini-show-what-is-ready .br:nth-of-type(3) { left: 6.6em; }
+.pm-mini.mini-show-what-is-ready .br:nth-of-type(4) { left: 8em; }
+.pm-mini.mini-show-what-is-ready .br:nth-of-type(5) { left: 9.4em; }
+.pm-mini.mini-show-what-is-ready .br:nth-of-type(6) { left: 10.8em; }
+.pm-mini.mini-show-what-is-ready .br:nth-of-type(7) { left: 12.2em; }
+
+/* What fills a part lies over its placeholder and fades in. */
+.pm-mini.mini-show-what-is-ready .on { background: #fff; }
+.pm-mini.mini-show-what-is-ready .m.on { animation: pm-show-what-is-ready-m var(--dur) linear infinite; }
+.pm-mini.mini-show-what-is-ready .w.on { animation: pm-show-what-is-ready-w var(--dur) linear infinite; }
+.pm-mini.mini-show-what-is-ready .g.on { animation: pm-show-what-is-ready-g var(--dur) linear infinite; }
+.pm-mini.mini-show-what-is-ready .k.on { animation: pm-show-what-is-ready-k var(--dur) linear infinite; }
+.pm-mini.mini-show-what-is-ready .on .l1 { background: var(--mini-ink); }
+.pm-mini.mini-show-what-is-ready .on .l2 { background: #9aa5b2; }
+.pm-mini.mini-show-what-is-ready .on .bt { background: var(--card-c); }
+.pm-mini.mini-show-what-is-ready .dn { inset: 0; border-radius: inherit; background: var(--card-lo); animation: pm-show-what-is-ready-dn var(--dur) linear infinite; }
+.pm-mini.mini-show-what-is-ready .lb { left: 1.1em; top: 0.77em; width: 1.6em; height: 0.46em; border-radius: 999px; background: #fff; }
+.pm-mini.mini-show-what-is-ready .w.on .ic { background: linear-gradient(140deg, var(--card-hi), var(--card-c)); }
+.pm-mini.mini-show-what-is-ready .g.on .ic { background: color-mix(in srgb, var(--card-c) 22%, #fff); color: var(--card-lo); }
+.pm-mini.mini-show-what-is-ready .g .ico { left: 0.45em; top: 0.45em; width: 1.1em; height: 1.1em; }
+.pm-mini.mini-show-what-is-ready .on .br { background: var(--card-c); }
+.pm-mini.mini-show-what-is-ready .on .br:nth-of-type(3) { height: 1.5em; }
+.pm-mini.mini-show-what-is-ready .on .br:nth-of-type(4) { height: 3em; }
+.pm-mini.mini-show-what-is-ready .on .br:nth-of-type(5) { height: 0.9em; }
+.pm-mini.mini-show-what-is-ready .on .br:nth-of-type(6) { height: 3.8em; }
+.pm-mini.mini-show-what-is-ready .on .br:nth-of-type(7) { height: 1.5em; }
+
+.pm-mini.mini-show-what-is-ready .cur { animation: pm-show-what-is-ready-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+
+@keyframes pm-show-what-is-ready-m {
+  0%, 9% { opacity: 0; }
+  12%, 93% { opacity: 1; }
+  98%, 100% { opacity: 0; }
+}
+@keyframes pm-show-what-is-ready-w {
+  0%, 28% { opacity: 0; }
+  31%, 93% { opacity: 1; }
+  98%, 100% { opacity: 0; }
+}
+@keyframes pm-show-what-is-ready-g {
+  0%, 44% { opacity: 0; }
+  47%, 93% { opacity: 1; }
+  98%, 100% { opacity: 0; }
+}
+@keyframes pm-show-what-is-ready-k {
+  0%, 74% { opacity: 0; }
+  77%, 93% { opacity: 1; }
+  98%, 100% { opacity: 0; }
+}
+@keyframes pm-show-what-is-ready-dn {
+  0%, 22% { opacity: 0; }
+  23.5%, 93% { opacity: 1; }
+  98%, 100% { opacity: 0; }
+}
+@keyframes pm-show-what-is-ready-cur {
+  0%, 10% { transform: translate(9.5em, 15.6em); }
+  20% { transform: translate(12.6em, 6.2em); }
+  22.5% { transform: translate(12.6em, 6.2em) scale(0.86); }
+  25%, 93% { transform: translate(12.6em, 6.2em); }
+  100% { transform: translate(9.5em, 15.6em); }
+}

@@ -20,6 +20,8 @@ const RANKING = [
   'natural-sorting',
   'safe-file-drop',
   'room-for-content',
+  'show-what-is-ready',
+  'show-what-changed',
   'undo-over-confirm',
   'patient-validation',
   'scroll-memory',

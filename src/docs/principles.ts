@@ -56,6 +56,18 @@ export const PRINCIPLES = [
     },
   },
   {
+    slug: 'change-blindness',
+    name: 'Change blindness',
+    who: 'Ronald Rensink, Kevin O’Regan and James Clark',
+    when: '1997',
+    explanation:
+      'People miss a change in plain view when something else happens at the same moment, such as a blank, a flicker or a blink. With a blank of 80 ms between a photo and its altered copy, changes took many seconds to find. Without the blank they took about one. The authors concluded that “attention is required to perceive change”.',
+    source: {
+      name: 'To See or Not to See: The Need for Attention to Perceive Changes in Scenes',
+      href: 'https://www2.psych.ubc.ca/~rensink/publications/download/PsychSci97-RR.pdf',
+    },
+  },
+  {
     slug: 'recognition',
     name: 'Recognition rather than recall',
     ...HEURISTICS,
