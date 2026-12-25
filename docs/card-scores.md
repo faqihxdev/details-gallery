@@ -45,7 +45,7 @@ Losing work scores 4 when an ordinary action loses it (a reload, Back, a timeout
 
 ## In the deck
 
-Scores are the middle of the three models' scores (2026-12-20). Those marked owner from 2026-12-24 (Room for content, Danger apart, Feedback in place, Tactile controls, No hard cuts, Sliding rows and Stretchy edges) are one model's judgement. `RANKING` in `src/cards/deck.ts` and the skill for agents follow this order. The gallery opens with the owner's picks (`FEATURED`: Safe triangle, Not colour alone, Scroll memory, Prefetch on intent, Thumb reach, Skeleton screens, Tooltip warmup), then this order.
+Scores are the middle of the three models' scores (2026-12-20). Those marked owner from 2026-12-24 (Room for content, Danger apart, Feedback in place, Tactile controls, No hard cuts, Sliding rows and Stretchy edges) or 2026-12-25 (Show what is ready, Passing hovers, Quiet the rest and Show what changed) are one model's judgement. `RANKING` in `src/cards/deck.ts` and the skill for agents follow this order. The gallery opens with the owner's picks (`FEATURED`: Safe triangle, Not colour alone, Scroll memory, Prefetch on intent, Thumb reach, Skeleton screens, Tooltip warmup), then this order.
 
 1. **Kept drafts** (Cost 4, Miss 4; Intent): text lost to a reload, Back or a switch of thread has to be written again; many message boxes keep nothing. [GitHub session-resume](https://github.com/github/session-resume)
 2. **Generous hit targets** (Cost 4, Miss 3; Intent): small icons with tiny hit areas get mis-tapped on phones and shut out people with shaky hands; many icon bars still size the target to the glyph.
@@ -99,9 +99,12 @@ Scores are the middle of the three models' scores (2026-12-20). Those marked own
 
 One queue, in the order to build. Every entry passed tests 1 to 4 with Opus 5.5, Gemini 4 Neon and Astra 6.3 (2026-12-20), each voting on its own and then answering the others' reasons where they split, or is the owner's call ("owner"). Tests 5 and 6 are the owner's, applied to the whole queue on 2026-12-22. Scores are Cost·Miss, the middle of the three models' scores. Reach is how many apps have that kind of screen, 2 (several kinds of app) or 3 (most), and breaks ties. One kind of app fails test 6.
 
-The queue is empty.
+1. **Show what is ready** (3·4; Speed; Reach 3; owner): one slow part keeps the whole screen blank when everything is awaited together, so what loaded first cannot be used. Each part shows as it arrives, in the place kept for it.
+2. **Passing hovers** (3·4; Intent; Reach 3; owner): previews and menus that open the moment the pointer touches them pop up all along its way and cover what it was going to. They open where it slows down or stops.
+3. **Quiet the rest** (2·4; Feedback; Reach 2; owner): one line in a chart of six cannot be followed through the tangle. Point at one and the others fade back, in their places.
+4. **Show what changed** (3·4; Feedback; Reach 3; owner): numbers that change while someone looks elsewhere are not seen to have changed. Each changed one glows for a moment.
 
-In reserve: **It follows your hand** (the result changes while the slider moves; most sliders already do) and **Show what just changed** (a changed row glows for a moment). The owner dropped **Zoom where you point** (only maps need it) and **Labels hug their field** (obvious).
+In reserve: **It follows your hand** (the result changes while the slider moves; most sliders already do), **Snap into line** (a dragged event lands on 10:00 and not on 10:07) and **Recent first** (a long list of choices starts with the ones used last). The owner dropped **Zoom where you point** (only maps need it) and **Labels hug their field** (obvious).
 
 ## Trimmed
 
