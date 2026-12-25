@@ -1,8 +1,8 @@
 import type { Play } from '../../lib/hand';
 
-/** Opens one row, sees what its icon does, and opens the other. */
+/** Play is under the glass from the start. This looks at the count, and then at Save. */
 export const play: Play = async (hand) => {
-  await hand.click(hand.find('.row button', 'Download'), { at: [0.8, 0.6] });
-  await hand.wait(900);
-  await hand.click(hand.find('.row button', 'Vinyl'), { at: [0.8, 0.6] });
+  await hand.click('.bag');
+  await hand.wait(1100);
+  await hand.click('.save');
 };

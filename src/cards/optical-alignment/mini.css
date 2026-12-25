@@ -1,46 +1,47 @@
-/* Optical alignment: two rows get more text, and their icons slide down to the middle of it, off the
-   line of their titles. Then the icons go back up, stand on that line and take the card's colour. */
-.pm-mini.mini-optical-alignment { --dur: 6s; }
-.pm-mini.mini-optical-alignment .sur { left: 1.4em; top: 2.1em; width: 15em; height: 16em; }
-.pm-mini.mini-optical-alignment .row { left: 2.6em; width: 12.6em; height: 5.6em; }
-.pm-mini.mini-optical-alignment .one { top: 3.5em; }
-.pm-mini.mini-optical-alignment .two { top: 11.3em; }
-.pm-mini.mini-optical-alignment .rule { left: 2.6em; top: 10em; width: 12.6em; height: 0.09em; background: var(--mini-line); }
-.pm-mini.mini-optical-alignment .title,
-.pm-mini.mini-optical-alignment .more { left: 4.2em; border-radius: 999px; }
-.pm-mini.mini-optical-alignment .title { top: 0.75em; width: 5.6em; height: 0.9em; background: var(--mini-ink); }
-.pm-mini.mini-optical-alignment .two .title { width: 4.2em; }
-.pm-mini.mini-optical-alignment .more {
-  top: 2.7em;
-  width: 8.2em;
-  height: 0.7em;
-  background: var(--mini-muted);
-  animation: pm-optical-alignment-more var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+/* Optical alignment: a play triangle and a button's word stand off the dashed middle of their
+   buttons, then move onto it, and the card's colour fades in. */
+.pm-mini.mini-optical-alignment { --dur: 5s; }
+.pm-mini.mini-optical-alignment .play,
+.pm-mini.mini-optical-alignment .save { border-radius: 999px; background: #7c8794; }
+.pm-mini.mini-optical-alignment .play { left: 4.9em; top: 2.2em; width: 8em; height: 8em; }
+.pm-mini.mini-optical-alignment .save { left: 1.8em; top: 12.2em; width: 14.2em; height: 5.4em; }
+.pm-mini.mini-optical-alignment .play::before,
+.pm-mini.mini-optical-alignment .save::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--card-c);
+  animation: pm-optical-alignment-on var(--dur) linear infinite;
 }
-.pm-mini.mini-optical-alignment .last { top: 4.2em; width: 6.4em; }
-.pm-mini.mini-optical-alignment .line {
-  left: -0.5em;
-  top: 1.15em;
-  width: 4.2em;
-  border-top: 0.12em dashed color-mix(in srgb, var(--card-c) 60%, #fff);
+.pm-mini.mini-optical-alignment .ink { left: 0; top: 0; width: 100%; height: 100%; animation: pm-optical-alignment-triangle var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.pm-mini.mini-optical-alignment .ico { left: 1.75em; top: 1.5em; width: 5em; height: 5em; color: #fff; fill: #fff; stroke-width: 2; }
+.pm-mini.mini-optical-alignment .mark { left: 2.4em; top: 1.2em; width: 3em; height: 3em; fill: none; stroke-width: 2.8; }
+.pm-mini.mini-optical-alignment .word {
+  left: 6.4em;
+  top: 1.9em;
+  width: 5.4em;
+  height: 1.6em;
+  border-radius: 999px;
+  background: #fff;
+  animation: pm-optical-alignment-word var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
-.pm-mini.mini-optical-alignment .slide { left: 0; top: 0; animation: pm-optical-alignment-slide var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-.pm-mini.mini-optical-alignment .ico { left: 0; top: 0; width: 2.4em; height: 2.4em; stroke-width: 2.6; }
-.pm-mini.mini-optical-alignment .off { color: #7c8794; }
-.pm-mini.mini-optical-alignment .on { color: var(--card-c); animation: pm-optical-alignment-on var(--dur) linear infinite; }
+.pm-mini.mini-optical-alignment .axis { border: 0 dashed color-mix(in srgb, var(--card-c) 55%, #fff); }
+.pm-mini.mini-optical-alignment .play .axis { left: calc(50% - 0.07em); top: -0.9em; height: 9.8em; border-left-width: 0.14em; }
+.pm-mini.mini-optical-alignment .save .axis { left: -0.7em; top: calc(50% - 0.07em); width: 15.6em; border-top-width: 0.14em; }
 
-@keyframes pm-optical-alignment-more {
-  0%, 12% { opacity: 0; transform: translateY(-0.6em); }
-  20%, 94% { opacity: 1; transform: none; }
-  98%, 100% { opacity: 0; transform: translateY(-0.6em); }
+@keyframes pm-optical-alignment-triangle {
+  0%, 34% { transform: translateX(-0.75em); }
+  44%, 94% { transform: none; }
+  100% { transform: translateX(-0.75em); }
 }
-@keyframes pm-optical-alignment-slide {
-  0%, 12% { transform: none; }
-  20%, 46% { transform: translateY(1.7em); }
-  56%, 100% { transform: none; }
+@keyframes pm-optical-alignment-word {
+  0%, 34% { transform: translateY(-0.75em); }
+  44%, 94% { transform: none; }
+  100% { transform: translateY(-0.75em); }
 }
 @keyframes pm-optical-alignment-on {
-  0%, 46% { opacity: 0; }
-  54%, 94% { opacity: 1; }
-  98%, 100% { opacity: 0; }
+  0%, 34% { opacity: 0; }
+  44%, 94% { opacity: 1; }
+  100% { opacity: 0; }
 }

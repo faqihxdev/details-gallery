@@ -178,6 +178,14 @@ export const RULES: readonly Rule[] = [
       'Make people find the same choice in a long list every time. Do not sort the whole list by use, take recent choices out of their usual place, reorder a list while it is open, or show private choices on a shared device.',
   },
   {
+    title: 'Icons on the first line',
+    group: 'Pages, lists and search',
+    doRule:
+      'Beside text that can wrap or has a second line, set the row to align-items: flex-start and wrap the icon, checkbox or chevron in a box with display: flex, align-items: center, height: 1lh, flex: none and the title’s font size and line height. Put text of two sizes on align-items: baseline.',
+    dontRule:
+      'Centre an icon on a whole block with align-items: center, so it drifts off its title as the text grows, or fix it with margin-top: 2px, which is wrong at the next text size. Check with the longest text, not only with one line.',
+  },
+  {
     title: 'Even button ends',
     group: 'Buttons and actions',
     doRule:

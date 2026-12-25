@@ -1,7 +1,8 @@
 /** Canvas pixels to one CSS pixel. */
 const DETAIL = 8;
 
-const middle = (box: DOMRect) => box.top + box.height / 2;
+/** The size a letter's height is read at, in px. Small ones are rounded to a whole px, and ones over 256 px come out too tall. */
+const LARGE = 200;
 
 function canvasFor(width: number, height: number): CanvasRenderingContext2D | null {
   const canvas = document.createElement('canvas');
@@ -10,32 +11,43 @@ function canvasFor(width: number, height: number): CanvasRenderingContext2D | nu
   return canvas.getContext('2d', { willReadFrequently: true });
 }
 
-/** Where the first line of an element's text stands in the window: its baseline, and the middle of its capitals. */
-function firstLine(el: HTMLElement): { baseline: number; middle: number } | undefined {
+/** Where a word stands in the part that holds it, in px. */
+export interface Fit {
+  /** How far the middle of its capitals is from the part's middle. Less than 0 is above it. */
+  off: number;
+  /** The space from the part's top to the capitals, and from the baseline to its bottom. */
+  above: number;
+  below: number;
+  /** How far the middle of its first letter is from the part's middle, sideways. */
+  across: number;
+  /** How tall the part is. */
+  height: number;
+}
+
+export function textIn(part: HTMLElement, text: HTMLElement): Fit {
+  const box = part.getBoundingClientRect();
   const range = document.createRange();
-  range.selectNodeContents(el);
-  const line = range.getClientRects()[0];
+  const letters = text.firstChild;
   const ctx = canvasFor(1, 1);
-  if (!line || !ctx) return;
-  const { fontWeight, fontSize, fontFamily } = getComputedStyle(el);
+  if (!ctx || !letters) return { off: 0, above: 0, below: 0, across: 0, height: box.height };
+  range.setStart(letters, 0);
+  range.setEnd(letters, 1);
+  const letter = range.getBoundingClientRect();
+  const { fontWeight, fontSize, fontFamily } = getComputedStyle(text);
   const size = parseFloat(fontSize);
   ctx.font = `${fontWeight} ${size}px ${fontFamily}`;
-  const baseline = line.top + ctx.measureText('H').fontBoundingBoxAscent;
-  // Chrome rounds a letter's height to a whole px, so it is measured large.
-  ctx.font = `${fontWeight} ${size * 10}px ${fontFamily}`;
-  return { baseline, middle: baseline - ctx.measureText('H').actualBoundingBoxAscent / 20 };
-}
-
-/** How far an icon's middle is from the middle of the text's first line, in px. More than 0 is below it. */
-export function offLine(icon: Element, text: HTMLElement): number {
-  const line = firstLine(text);
-  return line ? middle(icon.getBoundingClientRect()) - line.middle : 0;
-}
-
-/** How far the second text's baseline is from the first one's, in px. Less than 0 is above it. */
-export function offBaseline(first: HTMLElement, second: HTMLElement): number {
-  const [a, b] = [firstLine(first), firstLine(second)];
-  return a && b ? b.baseline - a.baseline : 0;
+  // A browser counts the font's ascent in whole px.
+  const baseline = letter.top + Math.round(ctx.measureText('H').fontBoundingBoxAscent);
+  ctx.font = `${fontWeight} ${LARGE}px ${fontFamily}`;
+  const above = baseline - (ctx.measureText('H').actualBoundingBoxAscent * size) / LARGE - box.top;
+  const below = box.bottom - baseline;
+  return {
+    off: (above - below) / 2,
+    above,
+    below,
+    across: letter.left + letter.width / 2 - box.left - box.width / 2,
+    height: box.height,
+  };
 }
 
 /** How far the centre of mass of a filled icon is from the middle of its button, in px. Less than 0 is to the left. */

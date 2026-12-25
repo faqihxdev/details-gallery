@@ -29,6 +29,7 @@
     "@astrojs/svelte": "^9.1.6",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/instrument-sans": "^5.3.0",
+    "@fontsource/league-spartan": "^5.3.1",
     "astro": "^7.4.13",
     "marked": "^18.4.2",
     "svelte": "^5.59.2"
