@@ -1,0 +1,53 @@
+/* Quiet the rest: the pointer lands on one name of five and follows its line back. The other four fade and stay put. */
+.pm-mini.mini-quiet-the-rest { --dur: 6s; }
+.pm-mini.mini-quiet-the-rest .ch { left: 1.3em; top: 1.5em; width: 15.2em; height: 17.4em; }
+.pm-mini.mini-quiet-the-rest .hd { left: 1.1em; top: 1.1em; width: 5.2em; height: 0.5em; border-radius: 999px; background: var(--mini-ink); }
+.pm-mini.mini-quiet-the-rest .rest { inset: 0; animation: pm-quiet-the-rest-fade var(--dur) linear infinite; }
+/* The other names go quieter and stay readable, as they are the way to the next line. */
+.pm-mini.mini-quiet-the-rest .nms { inset: 0; animation: pm-quiet-the-rest-names var(--dur) linear infinite; }
+.pm-mini.mini-quiet-the-rest .l {left: 1.1em; top: 2.4em; width: 8.8em; height: 13.6em; stroke-width: 3.2; }
+.pm-mini.mini-quiet-the-rest .nm { left: 10.7em; width: 2.6em; height: 0.5em; border-radius: 999px; background: #8a96a4; }
+.pm-mini.mini-quiet-the-rest .a { color: #257de0; }
+.pm-mini.mini-quiet-the-rest .b { color: #00b894; }
+.pm-mini.mini-quiet-the-rest .c { color: #f2a600; }
+.pm-mini.mini-quiet-the-rest .d { color: #6a4ce2; }
+.pm-mini.mini-quiet-the-rest .b.nm { width: 3.3em; }
+.pm-mini.mini-quiet-the-rest .d.nm { width: 2.1em; }
+.pm-mini.mini-quiet-the-rest .l.me { color: var(--card-c); stroke-width: 4.2; }
+.pm-mini.mini-quiet-the-rest .nm.me { width: 3em; background: var(--mini-ink); }
+/* The tint behind the name that is pointed at. */
+.pm-mini.mini-quiet-the-rest .chip {
+  left: 10.1em;
+  top: 2.15em;
+  width: 4.2em;
+  height: 1.7em;
+  border-radius: 0.45em;
+  background: color-mix(in srgb, var(--card-c) 20%, #fff);
+  animation: pm-quiet-the-rest-chip var(--dur) linear infinite;
+}
+.pm-mini.mini-quiet-the-rest .cur { animation: pm-quiet-the-rest-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+@keyframes pm-quiet-the-rest-cur {
+  0%, 4% { transform: translate(11.6em, 16.6em); }
+  18%, 30% { transform: translate(12.6em, 4.6em); }
+  37% { transform: translate(10.5em, 4.4em); }
+  47% { transform: translate(8.5em, 7.5em); }
+  57% { transform: translate(6.5em, 10.6em); }
+  68% { transform: translate(4.5em, 16.8em); }
+  77%, 84% { transform: translate(2.5em, 13.7em); }
+  100% { transform: translate(11.6em, 16.6em); }
+}
+@keyframes pm-quiet-the-rest-fade {
+  0%, 18% { opacity: 1; }
+  22%, 86% { opacity: 0.2; }
+  91%, 100% { opacity: 1; }
+}
+@keyframes pm-quiet-the-rest-names {
+  0%, 18% { opacity: 1; }
+  22%, 86% { opacity: 0.55; }
+  91%, 100% { opacity: 1; }
+}
+@keyframes pm-quiet-the-rest-chip {
+  0%, 18% { opacity: 0; }
+  21%, 86% { opacity: 1; }
+  90%, 100% { opacity: 0; }
+}

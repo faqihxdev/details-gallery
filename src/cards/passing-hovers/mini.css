@@ -1,0 +1,161 @@
+/* Passing hovers */
+.pm-mini.mini-passing-hovers { --dur: 6.4s; }
+.pm-mini.mini-passing-hovers .art { left: 1.2em; top: 1.6em; width: 15.4em; height: 17em; }
+.pm-mini.mini-passing-hovers .hd { left: 0.9em; top: 1.05em; width: 8.2em; height: 0.62em; border-radius: 0.31em; background: var(--mini-ink); }
+.pm-mini.mini-passing-hovers .l1,
+.pm-mini.mini-passing-hovers .l2,
+.pm-mini.mini-passing-hovers .l3,
+.pm-mini.mini-passing-hovers .l4,
+.pm-mini.mini-passing-hovers .l5,
+.pm-mini.mini-passing-hovers .k1,
+.pm-mini.mini-passing-hovers .k2 { left: 0.9em; height: 0.46em; border-radius: 0.23em; background: var(--mini-muted); }
+.pm-mini.mini-passing-hovers .l1,
+.pm-mini.mini-passing-hovers .k1 { top: 2.9em; }
+.pm-mini.mini-passing-hovers .l2 { top: 4.4em; width: 13.2em; }
+.pm-mini.mini-passing-hovers .l3 { top: 5.9em; width: 11.6em; }
+.pm-mini.mini-passing-hovers .l4 { top: 7.4em; width: 12.8em; }
+.pm-mini.mini-passing-hovers .l5,
+.pm-mini.mini-passing-hovers .k2 { top: 8.9em; }
+.pm-mini.mini-passing-hovers .l1 { width: 3em; }
+.pm-mini.mini-passing-hovers .l5 { width: 4.3em; }
+.pm-mini.mini-passing-hovers .k1 { left: 4.3em; width: 3.7em; background: var(--card-c); }
+.pm-mini.mini-passing-hovers .k2 { left: 5.6em; width: 3.5em; background: var(--card-c); }
+.pm-mini.mini-passing-hovers .k1::after,
+.pm-mini.mini-passing-hovers .k2::after {
+  content: "";
+  position: absolute;
+  left: calc(100% + 0.4em);
+  top: 0;
+  width: 4.6em;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--mini-muted);
+}
+.pm-mini.mini-passing-hovers .k2::after { width: 2.6em; }
+.pm-mini.mini-passing-hovers .sv {
+  left: 0.9em;
+  top: 11.9em;
+  width: 13.6em;
+  height: 2.5em;
+  border-radius: 0.6em;
+  background: var(--card-c);
+  color: #fff;
+  animation: pm-passing-hovers-sv var(--dur) linear infinite;
+}
+.pm-mini.mini-passing-hovers .sv b {
+  left: 4.4em;
+  top: 1.02em;
+  width: 4.8em;
+  height: 0.46em;
+  border-radius: 0.23em;
+  background: #fff;
+}
+.pm-mini.mini-passing-hovers .tk {
+  left: 2.55em;
+  top: 0.5em;
+  width: 1.5em;
+  height: 1.5em;
+  stroke-width: 3;
+  opacity: 0;
+  animation: pm-passing-hovers-tick var(--dur) linear infinite;
+}
+.pm-mini.mini-passing-hovers .pop {
+  left: 4.6em;
+  top: 5.6em;
+  width: 10.6em;
+  height: 4.1em;
+  z-index: 2;
+  box-shadow:
+    0 0 0 0.07em var(--mini-line),
+    0 0.6em 1.3em rgba(24, 39, 62, 0.22);
+  animation: pm-passing-hovers-pop var(--dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.pm-mini.mini-passing-hovers .pt { left: 0.85em; top: 0.85em; width: 4.2em; height: 0.56em; border-radius: 0.28em; background: var(--mini-ink); }
+.pm-mini.mini-passing-hovers .p1,
+.pm-mini.mini-passing-hovers .p2 { left: 0.85em; height: 0.42em; border-radius: 0.21em; background: var(--mini-muted); }
+.pm-mini.mini-passing-hovers .p1 { top: 2em; width: 8.6em; }
+.pm-mini.mini-passing-hovers .p2 { top: 2.95em; width: 6.4em; }
+.pm-mini.mini-passing-hovers .st {
+  left: 6.5em;
+  top: 3.88em;
+  width: 1.7em;
+  height: 1.7em;
+  border: 0.13em solid var(--card-c);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--card-c) 16%, transparent);
+  opacity: 0;
+  animation: pm-passing-hovers-st var(--dur) linear infinite;
+}
+.pm-mini.mini-passing-hovers .d {
+  width: 0.44em;
+  height: 0.44em;
+  border-radius: 50%;
+  background: var(--card-c);
+  z-index: 3;
+  opacity: 0;
+}
+.pm-mini.mini-passing-hovers .d1 { left: 7.43em; top: 6.01em; animation: pm-passing-hovers-d1 var(--dur) linear infinite; }
+.pm-mini.mini-passing-hovers .d2 { left: 7.73em; top: 7.51em; animation: pm-passing-hovers-d2 var(--dur) linear infinite; }
+.pm-mini.mini-passing-hovers .d3 { left: 8.03em; top: 9.01em; animation: pm-passing-hovers-d3 var(--dur) linear infinite; }
+.pm-mini.mini-passing-hovers .d4 { left: 8.33em; top: 10.51em; animation: pm-passing-hovers-d4 var(--dur) linear infinite; }
+.pm-mini.mini-passing-hovers .d5 { left: 8.63em; top: 12.01em; animation: pm-passing-hovers-d5 var(--dur) linear infinite; }
+.pm-mini.mini-passing-hovers .d6 { left: 8.93em; top: 13.51em; animation: pm-passing-hovers-d6 var(--dur) linear infinite; }
+.pm-mini.mini-passing-hovers .cur { animation: pm-passing-hovers-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+@keyframes pm-passing-hovers-cur {
+  0%, 5% { transform: translate(2.6em, 2.3em); }
+  15%, 43% { transform: translate(7.08em, 4.6em); animation-timing-function: cubic-bezier(0.4, 0, 0.5, 1); }
+  55%, 56% { transform: translate(9.08em, 14.62em); }
+  57% { transform: translate(9.08em, 14.62em) scale(0.86); }
+  59%, 88% { transform: translate(9.08em, 14.62em); }
+  98%, 100% { transform: translate(2.6em, 2.3em); }
+}
+@keyframes pm-passing-hovers-st {
+  0%, 17% { opacity: 0; transform: scale(0.5); }
+  20%, 88% { opacity: 1; transform: none; }
+  92%, 100% { opacity: 0; transform: none; }
+}
+@keyframes pm-passing-hovers-pop {
+  0%, 18% { opacity: 0; transform: translateY(-0.35em); }
+  22%, 63% { opacity: 1; transform: none; }
+  67%, 100% { opacity: 0; transform: translateY(-0.35em); }
+}
+@keyframes pm-passing-hovers-sv {
+  0%, 56% { transform: none; }
+  57.5% { transform: scale(0.96); }
+  59%, 100% { transform: none; }
+}
+@keyframes pm-passing-hovers-tick {
+  0%, 57% { opacity: 0; }
+  59%, 90% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes pm-passing-hovers-d1 {
+  0%, 44.5% { opacity: 0; }
+  45%, 88% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes pm-passing-hovers-d2 {
+  0%, 46.5% { opacity: 0; }
+  47%, 88% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes pm-passing-hovers-d3 {
+  0%, 48.5% { opacity: 0; }
+  49%, 88% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes pm-passing-hovers-d4 {
+  0%, 50.5% { opacity: 0; }
+  51%, 88% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes pm-passing-hovers-d5 {
+  0%, 52.5% { opacity: 0; }
+  53%, 88% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes pm-passing-hovers-d6 {
+  0%, 54% { opacity: 0; }
+  54.5%, 88% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
