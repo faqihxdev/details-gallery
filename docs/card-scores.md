@@ -93,10 +93,11 @@ Scores are the middle of the three models' scores (2026-12-20). Those marked own
 44. **Prefetch on intent** (Cost 2, Miss 3; Speed): a link starts loading while the pointer rests on it, so the page opens at once.
 45. **Steady digits** (Cost 2, Miss 3; Polish): changing numbers use equal-width digits, so a timer or a price does not jitter.
 46. **Early uploads** (Cost 2, Miss 3; Speed): a file starts uploading when it is picked. [Uppy](https://uppy.io/docs/uppy/) waits by default
-47. **Concentric corners** (Cost 1, Miss 4; Polish): a rounded box inside a rounded box has a smaller radius, so the gap stays even.
-48. **Optical alignment** (Cost 1, Miss 4; Polish): an icon or a play triangle is nudged to look centred, not just measure centred.
-49. **Stretchy edges** (Cost 1, Miss 4; Motion; owner): a drag past the last photo that stops dead reads as stuck. It follows with growing resistance and springs back: that is the end, and it heard you.
-50. **Anchored motion** (Cost 1, Miss 3; Feedback): a menu that appears from nowhere is barely noticed; many menus simply fade in.
+47. **Snap into line** (Cost 2, Miss 3; Intent; owner): an event dragged by hand lands on 10:07, or over the end of the one before it. Near a sensible place, it goes there.
+48. **Concentric corners** (Cost 1, Miss 4; Polish): a rounded box inside a rounded box has a smaller radius, so the gap stays even.
+49. **Optical alignment** (Cost 1, Miss 4; Polish): an icon or a play triangle is nudged to look centred, not just measure centred.
+50. **Stretchy edges** (Cost 1, Miss 4; Motion; owner): a drag past the last photo that stops dead reads as stuck. It follows with growing resistance and springs back: that is the end, and it heard you.
+51. **Anchored motion** (Cost 1, Miss 3; Feedback): a menu that appears from nowhere is barely noticed; many menus simply fade in.
 
 ## Candidates
 
@@ -104,7 +105,6 @@ One queue, in the order to build. Every entry passed tests 1 to 4 with Opus 5.5,
 
 1. **Passing hovers** (3·4; Intent; Reach 3; owner): previews and menus that open the moment the pointer touches them pop up all along its way and cover what it was going to. They open where it slows down or stops.
 2. **Quiet the rest** (2·4; Feedback; Reach 2; owner): one line in a chart of six cannot be followed through the tangle. Point at one and the others fade back, in their places.
-3. **Snap into line** (2·3; Intent; Reach 2; owner): an event dragged by hand lands on 10:07, or over the end of the one before it. Near a sensible place, it goes there.
 
 In reserve: **It follows your hand** (the result changes while the slider moves; most sliders already do). The owner dropped **Zoom where you point** (only maps need it) and **Labels hug their field** (obvious).
 

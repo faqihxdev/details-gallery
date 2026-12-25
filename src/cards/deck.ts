@@ -51,6 +51,7 @@ const RANKING = [
   'prefetch-on-intent',
   'steady-digits',
   'early-uploads',
+  'snap-into-line',
   'concentric-corners',
   'optical-alignment',
   'stretchy-edges',
