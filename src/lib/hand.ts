@@ -283,6 +283,26 @@ export class Hand {
     });
   }
 
+  /** Follows a path through points in the window, in px, at an even pace, as a hand traces a line. */
+  async trace(points: readonly { x: number; y: number }[], ms: number): Promise<void> {
+    if (points.length < 2) return;
+    const lengths = points.map(({ x, y }, i) => (i ? Math.hypot(x - points[i - 1].x, y - points[i - 1].y) : 0));
+    const whole = lengths.reduce((sum, length) => sum + length, 0);
+    const heard = !this.touch || this.#pressed !== null || this.#cargo !== null;
+    this.#draw.shown = true;
+    await this.#during(ms, (t) => {
+      let left = whole * t;
+      let to = 1;
+      while (to < points.length - 1 && left > lengths[to]) left -= lengths[to++];
+      const from = points[to - 1];
+      const part = lengths[to] ? Math.min(1, left / lengths[to]) : 1;
+      this.#x = from.x + (points[to].x - from.x) * part;
+      this.#y = from.y + (points[to].y - from.y) * part;
+      if (!still() || this.#pressed || this.#cargo || t === 1) this.#show();
+      if (heard) this.#travel();
+    });
+  }
+
   /** Presses where the pointer is. */
   async press(): Promise<void> {
     const target = document.elementFromPoint(this.#x, this.#y);
