@@ -75,27 +75,28 @@ Scores are the middle of the three models' scores (2026-12-20). Those marked own
 26. **Instant cached views** (Cost 3, Miss 3; Speed): going back to a list shows it at once and refreshes it quietly. [web.dev](https://web.dev/articles/stale-while-revalidate)
 27. **Danger apart** (Cost 3, Miss 3; Intent; owner): Delete beside a button pressed all day is one near miss from a loss. Actions are grouped by kind, and the dangerous one stands apart and looks different.
 28. **Feedback in place** (Cost 3, Miss 3; Feedback; owner): a message in the far corner is missed, and does not say which of ten buttons it answers. The answer appears where the person is already looking, on the control they pressed.
-29. **Busy buttons** (Cost 4, Miss 2; Intent): a second press can pay twice or post twice; most good products already guard against it.
-30. **Delayed spinners** (Cost 2, Miss 4; Feedback): a spinner flashing for a moment makes a fast action feel slow; most spinners appear at once.
-31. **Interruptible motion** (Cost 2, Miss 4; Intent): a panel that finishes its run before reversing feels sluggish; most web animation cannot be reversed from its current speed, even in good products.
-32. **Tooltip warmup** (Cost 2, Miss 4; Intent): waiting again for every neighbouring tooltip is small friction; many tooltip libraries leave grouping out or off.
-33. **Delayed list removal** (Cost 2, Miss 4; Feedback): a ticked item stays in a filtered list for a moment, showing the change took, instead of vanishing and pulling the next row under the pointer. Judgement.
-34. **Middle truncation** (Cost 2, Miss 4; Polish): long file names are cut in the middle, so `…-v1.pdf` and `…-v2.pdf` stay apart. CSS has no way to do it yet; the working group agreed in August 2026 to add one ([CSSWG #3937](https://github.com/w3c/csswg-drafts/issues/3937))
-35. **Flick to dismiss** (Cost 2, Miss 4; Intent): a quick flick closes a sheet even over a short distance. [Vaul](https://emilkowal.ski/ui/building-a-drawer-component)
-36. **Steady accordions** (Cost 2, Miss 4; Layout): when a long section above closes, the header just clicked stays under the pointer. Chrome 159, Firefox 150 and WebKit 27.2 do not hold it for `<details name>`: the header moved by the whole height of the closed answer (measured 2026-12-23).
-37. **Tactile controls** (Cost 2, Miss 4; Motion; owner): a control that gives nothing back on hover or press feels dead, and people wonder if it heard them. Lean, press, spring and pop, as lively as the app calls for, and quicker each time when repeated.
-38. **No hard cuts** (Cost 2, Miss 4; Motion; owner): a picture that opens into its page by cutting to it makes people find their place again. The same thing moves and grows into its new place, and goes back the same way; only different content may cut.
-39. **Sliding rows** (Cost 2, Miss 4; Motion; owner): rows that jump to a new order cannot be followed. They slide, so the eye keeps hold of the one it was on.
-40. **Drag dead zone** (Cost 3, Miss 2; Intent): a click that turns into a small drag can move something by accident; most drag libraries have a threshold, though some need it switched on.
-41. **Optimistic updates** (Cost 2, Miss 3; Feedback): waiting on the server for a like or a tick feels slow; most good products already update at once.
-42. **Contained scroll** (Cost 2, Miss 3; Intent): scrolling past the end of a menu or drawer does not scroll the page behind it. [Chrome](https://developer.chrome.com/blog/overscroll-behavior)
-43. **Prefetch on intent** (Cost 2, Miss 3; Speed): a link starts loading while the pointer rests on it, so the page opens at once.
-44. **Steady digits** (Cost 2, Miss 3; Polish): changing numbers use equal-width digits, so a timer or a price does not jitter.
-45. **Early uploads** (Cost 2, Miss 3; Speed): a file starts uploading when it is picked. [Uppy](https://uppy.io/docs/uppy/) waits by default
-46. **Concentric corners** (Cost 1, Miss 4; Polish): a rounded box inside a rounded box has a smaller radius, so the gap stays even.
-47. **Optical alignment** (Cost 1, Miss 4; Polish): an icon or a play triangle is nudged to look centred, not just measure centred.
-48. **Stretchy edges** (Cost 1, Miss 4; Motion; owner): a drag past the last photo that stops dead reads as stuck. It follows with growing resistance and springs back: that is the end, and it heard you.
-49. **Anchored motion** (Cost 1, Miss 3; Feedback): a menu that appears from nowhere is barely noticed; many menus simply fade in.
+29. **Recent first** (Cost 3, Miss 3; Intent; owner): the same few choices are hunted for in a long list every time. The ones used last stand on top, and the whole list follows.
+30. **Busy buttons** (Cost 4, Miss 2; Intent): a second press can pay twice or post twice; most good products already guard against it.
+31. **Delayed spinners** (Cost 2, Miss 4; Feedback): a spinner flashing for a moment makes a fast action feel slow; most spinners appear at once.
+32. **Interruptible motion** (Cost 2, Miss 4; Intent): a panel that finishes its run before reversing feels sluggish; most web animation cannot be reversed from its current speed, even in good products.
+33. **Tooltip warmup** (Cost 2, Miss 4; Intent): waiting again for every neighbouring tooltip is small friction; many tooltip libraries leave grouping out or off.
+34. **Delayed list removal** (Cost 2, Miss 4; Feedback): a ticked item stays in a filtered list for a moment, showing the change took, instead of vanishing and pulling the next row under the pointer. Judgement.
+35. **Middle truncation** (Cost 2, Miss 4; Polish): long file names are cut in the middle, so `…-v1.pdf` and `…-v2.pdf` stay apart. CSS has no way to do it yet; the working group agreed in August 2026 to add one ([CSSWG #3937](https://github.com/w3c/csswg-drafts/issues/3937))
+36. **Flick to dismiss** (Cost 2, Miss 4; Intent): a quick flick closes a sheet even over a short distance. [Vaul](https://emilkowal.ski/ui/building-a-drawer-component)
+37. **Steady accordions** (Cost 2, Miss 4; Layout): when a long section above closes, the header just clicked stays under the pointer. Chrome 159, Firefox 150 and WebKit 27.2 do not hold it for `<details name>`: the header moved by the whole height of the closed answer (measured 2026-12-23).
+38. **Tactile controls** (Cost 2, Miss 4; Motion; owner): a control that gives nothing back on hover or press feels dead, and people wonder if it heard them. Lean, press, spring and pop, as lively as the app calls for, and quicker each time when repeated.
+39. **No hard cuts** (Cost 2, Miss 4; Motion; owner): a picture that opens into its page by cutting to it makes people find their place again. The same thing moves and grows into its new place, and goes back the same way; only different content may cut.
+40. **Sliding rows** (Cost 2, Miss 4; Motion; owner): rows that jump to a new order cannot be followed. They slide, so the eye keeps hold of the one it was on.
+41. **Drag dead zone** (Cost 3, Miss 2; Intent): a click that turns into a small drag can move something by accident; most drag libraries have a threshold, though some need it switched on.
+42. **Optimistic updates** (Cost 2, Miss 3; Feedback): waiting on the server for a like or a tick feels slow; most good products already update at once.
+43. **Contained scroll** (Cost 2, Miss 3; Intent): scrolling past the end of a menu or drawer does not scroll the page behind it. [Chrome](https://developer.chrome.com/blog/overscroll-behavior)
+44. **Prefetch on intent** (Cost 2, Miss 3; Speed): a link starts loading while the pointer rests on it, so the page opens at once.
+45. **Steady digits** (Cost 2, Miss 3; Polish): changing numbers use equal-width digits, so a timer or a price does not jitter.
+46. **Early uploads** (Cost 2, Miss 3; Speed): a file starts uploading when it is picked. [Uppy](https://uppy.io/docs/uppy/) waits by default
+47. **Concentric corners** (Cost 1, Miss 4; Polish): a rounded box inside a rounded box has a smaller radius, so the gap stays even.
+48. **Optical alignment** (Cost 1, Miss 4; Polish): an icon or a play triangle is nudged to look centred, not just measure centred.
+49. **Stretchy edges** (Cost 1, Miss 4; Motion; owner): a drag past the last photo that stops dead reads as stuck. It follows with growing resistance and springs back: that is the end, and it heard you.
+50. **Anchored motion** (Cost 1, Miss 3; Feedback): a menu that appears from nowhere is barely noticed; many menus simply fade in.
 
 ## Candidates
 
@@ -104,7 +105,6 @@ One queue, in the order to build. Every entry passed tests 1 to 4 with Opus 5.5,
 1. **Passing hovers** (3·4; Intent; Reach 3; owner): previews and menus that open the moment the pointer touches them pop up all along its way and cover what it was going to. They open where it slows down or stops.
 2. **Quiet the rest** (2·4; Feedback; Reach 2; owner): one line in a chart of six cannot be followed through the tangle. Point at one and the others fade back, in their places.
 3. **Snap into line** (2·3; Intent; Reach 2; owner): an event dragged by hand lands on 10:07, or over the end of the one before it. Near a sensible place, it goes there.
-4. **Recent first** (3·3; Intent; Reach 3; owner): the same few choices are hunted for in a long list every time. The ones used last stand on top, and the whole list follows.
 
 In reserve: **It follows your hand** (the result changes while the slider moves; most sliders already do). The owner dropped **Zoom where you point** (only maps need it) and **Labels hug their field** (obvious).
 

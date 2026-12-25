@@ -33,6 +33,7 @@ const RANKING = [
   'instant-cached-views',
   'danger-apart',
   'feedback-in-place',
+  'recent-first',
   'busy-buttons',
   'delayed-spinners',
   'interruptible-motion',
