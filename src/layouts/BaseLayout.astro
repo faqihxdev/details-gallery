@@ -132,6 +132,7 @@ const matStyle = cardTheme
       import { mountDeck, unmountDeck } from '@/lib/deck';
       import { mountPair, unmountPair } from '@/lib/pair';
       import { mountLanguage, unmountLanguage } from '@/lib/language';
+      import { mountMiniatures, unmountMiniatures } from '@/lib/miniatures';
       import { mountScroll, unmountScroll } from '@/lib/scroll';
       import { mountSiteMenu, unmountSiteMenu } from '@/lib/site-menu';
       import { mountSections, unmountSections } from '@/lib/sections';
@@ -151,6 +152,7 @@ const matStyle = cardTheme
         mountDeck();
         mountPair();
         mountLanguage();
+        mountMiniatures();
         mountSiteMenu();
         mountSections();
       };
@@ -168,6 +170,7 @@ const matStyle = cardTheme
         unmountDeck();
         unmountPair();
         unmountLanguage();
+        unmountMiniatures();
         unmountScroll();
       });
       // A jump would add a history entry between a card and its deck, and Astro would load a

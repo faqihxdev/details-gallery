@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
 import sitemap from '@astrojs/sitemap';
 import { deckStyles, firstPaint } from './src/build/first-paint.ts';
+import { handStyles } from './src/build/hand-styles.ts';
 import { modulePreloads } from './src/build/module-preloads.ts';
 import { warmCards } from './src/build/warm-cards.ts';
 
@@ -20,6 +21,7 @@ export default defineConfig({
   },
   integrations: [
     svelte(),
+    handStyles(),
     modulePreloads(),
     firstPaint(),
     warmCards(),

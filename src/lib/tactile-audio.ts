@@ -447,56 +447,6 @@ export function initTactileAudio(): void {
     }
   });
 
-  // --- Pause off-screen card miniatures and lock all visible ones to t=0 ----
-  const ready = new Set<Animation>();
-  const syncReady = () => {
-    // Reading playState after setting a start time forces the browser to restyle.
-    // Timing a paused animation would also make it ignore the CSS that pauses it.
-    const running = Array.from(ready).filter((anim) => anim.playState === 'running' && anim.startTime !== 0);
-    ready.clear();
-    for (const anim of running) anim.startTime = 0;
-  };
-  const syncSimClock = (el: HTMLElement) => {
-    if (typeof el.getAnimations !== 'function') return;
-    for (const anim of el.getAnimations({ subtree: true })) {
-      void anim.ready
-        .then(() => {
-          if (!el.isConnected) return;
-          if (!ready.size) queueMicrotask(syncReady);
-          ready.add(anim);
-        })
-        .catch(noop);
-    }
-  };
-
-  let simObserver: IntersectionObserver | null = null;
-  let observed: HTMLElement | undefined;
-  const observeMiniatures = () => {
-    const sims = document.querySelectorAll<HTMLElement>('.pm-mini');
-    // The first page is set up twice: as this script runs, and again once it has loaded.
-    if (simObserver && observed === sims[0]) return;
-    simObserver?.disconnect();
-    simObserver = null;
-    observed = sims[0];
-    if (sims.length === 0 || typeof IntersectionObserver === 'undefined') return;
-    simObserver = new IntersectionObserver(
-      (entries) => {
-        // Mark them all first: reading a miniature's animations restyles whatever is
-        // unsettled, and marking one in between would unsettle the page each time.
-        const shown: HTMLElement[] = [];
-        for (const entry of entries) {
-          const el = entry.target as HTMLElement;
-          const state = entry.isIntersecting ? 'false' : 'true';
-          if (el.dataset.offscreen !== state) el.dataset.offscreen = state;
-          if (entry.isIntersecting) shown.push(el);
-        }
-        for (const el of shown) syncSimClock(el);
-      },
-      { rootMargin: '64px 0px' },
-    );
-    sims.forEach((sim) => simObserver!.observe(sim));
-  };
-
   const onPageLoad = () => {
     // Kept with the card's place in the history, so it still holds after a reload or Forward.
     if (openedFromDeck) window.history.replaceState({ ...window.history.state, afterDeck: true }, '');
@@ -524,7 +474,6 @@ export function initTactileAudio(): void {
     touchStart = null;
     syncSoundButtons();
     observePair();
-    observeMiniatures();
     if (hasSoundPage()) startWarming();
     else stopAndSleep();
   };

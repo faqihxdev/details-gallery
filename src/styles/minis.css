@@ -16,9 +16,9 @@
   animation-delay: var(--t, 0s) !important;
 }
 
-.pm-mini[data-offscreen="true"] *,
-.pm-mini[data-offscreen="true"] *::before,
-.pm-mini[data-offscreen="true"] *::after {
+.pm-mini:is([data-offscreen="true"], [data-rest="true"]) *,
+.pm-mini:is([data-offscreen="true"], [data-rest="true"]) *::before,
+.pm-mini:is([data-offscreen="true"], [data-rest="true"]) *::after {
   animation-play-state: paused !important;
 }
 

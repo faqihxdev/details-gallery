@@ -61,7 +61,7 @@ function textAt(x: number, y: number): CaretPosition | null {
   return el && getComputedStyle(el).getPropertyValue('-webkit-user-select') !== 'none' ? place : null;
 }
 
-/** Scripted events never match :hover, :active or :focus-visible, so those selectors also answer to these attributes. */
+/** Scripted events never match :hover, :active or :focus-visible, so those selectors also answer to these attributes (rewritten at build time by src/build/hand-styles.ts). */
 const STATES = { hover: 'data-hand-over', active: 'data-hand-down', 'focus-visible': 'data-hand-focus' } as const;
 
 const taught = (selector: string) =>
@@ -69,44 +69,6 @@ const taught = (selector: string) =>
     /:(hover|active|focus-visible)(?![\w-])/g,
     (pseudo, name: keyof typeof STATES) => `:is(${pseudo}, [${STATES[name]}])`,
   );
-
-function* rulesIn(list: CSSRuleList): Generator<CSSRule> {
-  for (const rule of list) {
-    yield rule;
-    if ('cssRules' in rule) yield* rulesIn(rule.cssRules as CSSRuleList);
-  }
-}
-
-function* allRules(): Generator<CSSRule> {
-  for (const sheet of document.styleSheets) {
-    try {
-      yield* rulesIn(sheet.cssRules);
-    } catch {
-      // Another site's sheet, such as an extension's, cannot be read and styles no demo.
-    }
-  }
-}
-
-function teachStyles(): void {
-  for (const rule of allRules()) {
-    if (!(rule instanceof CSSStyleRule) || rule.selectorText.includes('data-hand-')) continue;
-    const selector = taught(rule.selectorText);
-    if (selector !== rule.selectorText) rule.selectorText = selector;
-  }
-}
-
-/** Lets a mouse hover on a screen that has none, for as long as the demo runs. Returns the way back. */
-function lendHover(): () => void {
-  const lent: [MediaList, string][] = [];
-  for (const rule of allRules()) {
-    if (!(rule instanceof CSSMediaRule) || !/\(hover: hover\)/.test(rule.media.mediaText)) continue;
-    lent.push([rule.media, rule.media.mediaText]);
-    rule.media.mediaText = rule.media.mediaText.replace(/\((hover: hover|pointer: fine)\)/g, '(min-width: 0px)');
-  }
-  return () => {
-    for (const [media, text] of lent) media.mediaText = text;
-  };
-}
 
 export class Hand {
   side: Side = 'without';
@@ -148,8 +110,10 @@ export class Hand {
     this.#draw = draw;
     this.#signal = signal;
     draw.touch = this.touch;
-    teachStyles();
-    if (!this.touch && noHover) this.#undo.push(lendHover());
+    if (!this.touch && noHover) {
+      document.documentElement.dataset.handHover = '';
+      this.#undo.push(() => delete document.documentElement.dataset.handHover);
+    }
     this.#lendCapture();
     this.#lendStates();
     this.#lendFocus();

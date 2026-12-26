@@ -1054,13 +1054,13 @@ export function mountDeck(): void {
     }
   }
 
-  /** Where the pointer last was, and where it was resting when the hand last turned. */
+  /** Where the pointer last was, and where it was resting when the hand turned or the deck scrolled. */
   let pointerAt: { x: number; y: number } | null = null;
   let restedAt: { x: number; y: number } | null = null;
-  /** False while the pointer is where it rested as the hand turned under it. */
+  /** False while the pointer has stayed within 2 px of where it rested. */
   function points(e: PointerEvent): boolean {
     pointerAt = { x: e.clientX, y: e.clientY };
-    if (restedAt && Math.abs(e.clientX - restedAt.x) < 2 && Math.abs(e.clientY - restedAt.y) < 2) return false;
+    if (restedAt && Math.hypot(e.clientX - restedAt.x, e.clientY - restedAt.y) < 2) return false;
     restedAt = null;
     return true;
   }
@@ -1447,7 +1447,7 @@ export function mountDeck(): void {
   }
 
   /** Where a pointer is on a card, -1 to 1 each way from its centre. */
-  function onCard(c: CardItem, e: PointerEvent) {
+  function onCard(c: CardItem, e: { clientX: number; clientY: number }) {
     const p = c.pose;
     if (!p || !gal) return null;
     const fr = field!.getBoundingClientRect();
@@ -1491,7 +1491,7 @@ export function mountDeck(): void {
     b.dirty = true;
   }
 
-  function aimHover(c: CardItem, e: PointerEvent) {
+  function aimHover(c: CardItem, e: { clientX: number; clientY: number; movementX?: number; movementY?: number }) {
     const at = onCard(c, e);
     const b = c.body;
     if (!at) return;
@@ -1901,6 +1901,71 @@ export function mountDeck(): void {
     measureScroll();
   }
 
+  let scrollQuiet = false;
+
+  /** Lets whatever sits under a resting pointer answer once a scroll has stopped. */
+  function answerPointer() {
+    if (isMobile() || !pointerAt) return;
+    const { x, y } = pointerAt;
+    const hitEl = document.elementFromPoint(x, y);
+    if (!hitEl || !field!.contains(hitEl)) {
+      over = null;
+      if (hovered && !hovered.slot.classList.contains('is-focus') && !gal?.useHand) setHover(null, true);
+      wake();
+      return;
+    }
+    const fr = field!.getBoundingClientRect();
+    over = { x: x - fr.left, y: y - fr.top };
+    const markEl = hitEl.closest<HTMLButtonElement>('.pm-mark');
+    const cardHit = hitEl.closest<HTMLAnchorElement>('.pm-hit');
+    const target = markEl
+      ? cards.find((c) => c.mark === markEl)
+      : cardHit
+        ? cards.find((c) => c.hit === cardHit)
+        : undefined;
+    if (target && target.pose && target.vis) {
+      if (markEl) target.slot.classList.add('is-marking');
+      setHover(target);
+      aimHover(target, { clientX: x, clientY: y });
+    } else if (hovered && !hovered.slot.classList.contains('is-focus') && !gal?.useHand) {
+      setHover(null, true);
+    }
+    wake();
+  }
+
+  const endScroll = () => {
+    stopTimer = 0;
+    coming = 0;
+    if (!isMobile()) {
+      for (const b of bodies) draw(b);
+      if (scrollQuiet) {
+        scrollQuiet = false;
+        if (restedAt) {
+          restedAt = null;
+          answerPointer();
+        }
+      }
+    }
+  };
+
+  const quietForScroll = () => {
+    scrollQuiet = true;
+    if (pointerAt && !restedAt) restedAt = pointerAt;
+    if (over) {
+      over = null;
+      wake();
+    }
+    if (hovered && !hovered.slot.classList.contains('is-focus')) {
+      hovered.slot.classList.remove('is-marking');
+      if (gal?.useHand) letGo(hovered);
+      else setHover(null, true);
+      window.clearTimeout(spotTimer);
+      moveSpot(null);
+    }
+    window.clearTimeout(stopTimer);
+    stopTimer = window.setTimeout(endScroll, 220);
+  };
+
   const keepScroll = () => {
     // A resize can clamp scroll to 0 before the observer re-measures; keep the old anchor for it.
     if (seen && (seen.winW !== window.innerWidth || seen.framed !== framed())) return;
@@ -1910,10 +1975,13 @@ export function mountDeck(): void {
     if (step) cancelLand();
     // A jump has arrived already.
     coming = Math.abs(step) > see().viewH ? 0 : step * 6;
-    // One that stops short sends no last event, and Chrome can send scrollend while it still moves.
+    // One that stops short sends no last event, and Chrome can send scrollend between wheel ticks.
     window.clearTimeout(stopTimer);
-    if (coming) stopTimer = window.setTimeout(keepScroll, 200);
-    if (!isMobile()) for (const b of bodies) draw(b);
+    if (!isMobile()) {
+      if (step) quietForScroll();
+      else if (coming) stopTimer = window.setTimeout(endScroll, 220);
+      for (const b of bodies) draw(b);
+    }
     noteAnchor();
   };
   on(window, 'scroll', keepScroll, { passive: true });
@@ -2119,13 +2187,28 @@ export function mountDeck(): void {
       }
       return;
     }
-    if (isMobile()) return;
-    pointerAt = { x: pe.clientX, y: pe.clientY };
+    if (isMobile() || !points(pe)) return;
     const fr = field!.getBoundingClientRect();
     over = { x: pe.clientX - fr.left, y: pe.clientY - fr.top };
     wake();
   });
+  on(
+    field,
+    'wheel',
+    (e) => {
+      if (isMobile()) return;
+      const we = e as WheelEvent;
+      pointerAt = { x: we.clientX, y: we.clientY };
+      const host = see().framed ? scroller! : document.documentElement;
+      const canMove = we.deltaY > 0 ? host.scrollTop < host.scrollHeight - host.clientHeight - 1 : we.deltaY < 0 && host.scrollTop > 1;
+      // Chrome hit-tests the scrolled cards before the scroll event, so quiet the pointer on the wheel itself.
+      if (canMove && !we.ctrlKey) quietForScroll();
+    },
+    { passive: true },
+  );
   on(field, 'pointerleave', () => {
+    pointerAt = null;
+    restedAt = null;
     if (!over) return;
     over = null;
     wake();
