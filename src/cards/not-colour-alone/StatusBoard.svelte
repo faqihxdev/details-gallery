@@ -123,9 +123,9 @@
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     gap: var(--s-3);
-    padding: var(--s-3) 0 var(--s-2);
+    padding: 0 0 var(--s-2);
   }
 
   .nca-foot {

@@ -475,7 +475,7 @@
     white-space: nowrap;
   }
 
-  /* A fingertip stands in for the thumb when the visitor points with a mouse. */
+  /* A neutral touch ring stands in for the thumb when the visitor points with a mouse. */
   .fd-sheet {
     position: absolute;
     inset: auto 0 0;
@@ -487,7 +487,7 @@
     user-select: none;
     -webkit-user-select: none;
     cursor:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='15' fill='%23edcbb3' fill-opacity='.72' stroke='%23a27d68'/%3E%3C/svg%3E")
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='15' fill='rgba(23,25,28,0.16)' stroke='rgba(23,25,28,0.55)'/%3E%3C/svg%3E")
         17 17,
       grab;
   }

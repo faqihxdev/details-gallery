@@ -284,8 +284,8 @@
   }
 
   .submenu {
-    grid-auto-rows: 1fr;
-    align-content: stretch;
+    grid-auto-rows: 48px;
+    margin-block: -2px;
     overflow: hidden;
   }
 
@@ -353,7 +353,7 @@
     height: 14px;
     opacity: 0.6;
     transition:
-      transform 300ms var(--ease-spring),
+      transform var(--t-settle) var(--ease-spring),
       opacity 110ms ease;
   }
 

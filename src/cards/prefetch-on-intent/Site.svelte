@@ -564,7 +564,19 @@
     gap: var(--s-2) 14px;
   }
 
-  @media (max-width: 440px) {
+  @container (max-width: 310px) {
+    .site {
+      grid-template-columns: 92px minmax(0, 1fr);
+    }
+
+    .link {
+      padding: 0 8px;
+    }
+
+    .page {
+      padding: 14px 12px;
+    }
+
     .ui-stats {
       column-gap: 10px;
     }

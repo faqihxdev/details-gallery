@@ -527,14 +527,16 @@
   .bcp-viewer-bar {
     top: 0;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    padding: 0 0 10px 12px;
-    background: linear-gradient(rgba(10, 12, 16, 0.74) 44px, rgba(10, 12, 16, 0));
+    min-height: 76px;
+    padding: 0 0 32px 12px;
+    background: linear-gradient(rgb(10 12 16 / 0.72), rgb(10 12 16 / 0.5) 40%, transparent);
   }
 
   .bcp-count {
     font-size: var(--fs-label);
+    line-height: 44px;
     font-variant-numeric: tabular-nums;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
   }
@@ -576,8 +578,11 @@
 
   .bcp-caption {
     bottom: 0;
-    padding: 18px 12px 8px;
-    background: linear-gradient(rgba(10, 12, 16, 0), rgba(10, 12, 16, 0.74) 14px);
+    display: flex;
+    align-items: flex-end;
+    min-height: 76px;
+    padding: 36px 12px 10px;
+    background: linear-gradient(to top, rgb(10 12 16 / 0.72), rgb(10 12 16 / 0.5) 40%, transparent);
     font-size: var(--fs-small);
   }
 

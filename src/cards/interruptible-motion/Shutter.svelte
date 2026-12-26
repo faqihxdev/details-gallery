@@ -178,25 +178,23 @@
   <div class="ui-meter-gap" aria-hidden="true"></div>
 {/if}
 
-<div class="actions">
-  <button
-    type="button"
-    class="ui-btn ui-btn-primary toggle"
-    aria-label={isSpring ? 'Toggle panel, interruptible' : 'Toggle panel, locked'}
-    aria-pressed={open}
-    bind:this={keyEl}
-    onclick={toggle}
-  >
-    Toggle
-  </button>
+<button
+  type="button"
+  class="ui-btn ui-btn-primary toggle"
+  aria-label={isSpring ? 'Toggle panel, interruptible' : 'Toggle panel, locked'}
+  aria-pressed={open}
+  bind:this={keyEl}
+  onclick={toggle}
+>
+  Toggle
+</button>
 
-  <p class="ui-stats">
-    <span class="ui-stat">
-      {isSpring ? 'Reversals' : 'Ignored clicks'}
-      <span class="ui-count" class:is-ok={isSpring && count > 0} class:is-error={!isSpring && count > 0}>{count}</span>
-    </span>
-  </p>
-</div>
+<p class="ui-stats">
+  <span class="ui-stat">
+    {isSpring ? 'Reversals' : 'Ignored clicks'}
+    <span class="ui-count" class:is-ok={isSpring && count > 0} class:is-error={!isSpring && count > 0}>{count}</span>
+  </span>
+</p>
 
 <p
   class="ui-hint"
@@ -333,15 +331,7 @@
     text-align: right;
   }
 
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px 14px;
-  }
-
   .toggle {
-    flex: 1 1 130px;
+    width: 100%;
   }
 </style>

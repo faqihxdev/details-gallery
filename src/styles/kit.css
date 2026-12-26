@@ -6,6 +6,8 @@
   --ui-focus: var(--ui-ink);
   --ui-focus-halo: color-mix(in srgb, var(--ui-focus) 14%, transparent);
   --ui-error-halo: color-mix(in srgb, var(--ui-error) 18%, transparent);
+  --well-pad: 6px;
+  container-type: inline-size;
   font-size: var(--fs-body);
   line-height: 1.5;
 }

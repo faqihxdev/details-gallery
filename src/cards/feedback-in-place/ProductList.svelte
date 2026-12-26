@@ -253,7 +253,7 @@
   }
 
   .shop-title {
-    padding-inline: 2px;
+    padding-inline: 0;
     font-weight: 600;
     letter-spacing: -0.016em;
   }
@@ -306,7 +306,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--s-3);
-    padding: 0 6px 0 14px;
+    padding: 0 var(--well-pad) 0 14px;
   }
 
   .row + .row {

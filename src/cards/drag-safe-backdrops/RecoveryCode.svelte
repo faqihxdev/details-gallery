@@ -296,14 +296,17 @@
         <circle class="dsb-from" cx={press.from.x} cy={press.from.y} r="4" />
         <circle class="dsb-to" cx={press.to.x} cy={press.to.y} r="7" />
       </svg>
+      {@const stageBox = stageEl?.getBoundingClientRect()}
+      {@const wellBox = press.inside && open ? wellEl?.getBoundingClientRect() : undefined}
       {@const right = press.from.x > stageWidth / 2}
       <span
         class="dsb-mark-label"
-        class:is-right={right}
-        class:is-below={press.from.y < 36}
+        class:is-in-strip={Boolean(wellBox && stageBox)}
+        class:is-right={!wellBox && right}
+        class:is-below={!wellBox && press.from.y < 36}
         aria-hidden="true"
-        style:left={`${right ? Math.min(press.from.x, stageWidth - 16) : Math.max(press.from.x, 16)}px`}
-        style:top={`${press.from.y}px`}
+        style:left={`${wellBox && stageBox ? wellBox.left - stageBox.left : right ? Math.min(press.from.x, stageWidth - 16) : Math.max(press.from.x, 16)}px`}
+        style:top={`${wellBox && stageBox ? wellBox.bottom - stageBox.top + 22 : press.from.y}px`}
       >
         {press.inside ? 'Pressed in the dialog' : 'Pressed on the shade'}
       </span>
@@ -372,7 +375,7 @@
     align-items: center;
     gap: 10px;
     min-height: 58px;
-    padding: 0 var(--s-2) 0 14px;
+    padding: 0 var(--well-pad) 0 14px;
   }
 
   .dsb-row + .dsb-row {
@@ -531,6 +534,10 @@
 
   .dsb-mark-label.is-right.is-below {
     transform: translate(calc(-100% + 12px), 9px);
+  }
+
+  .dsb-mark-label.is-in-strip {
+    transform: none;
   }
 
   @keyframes dsb-fade {

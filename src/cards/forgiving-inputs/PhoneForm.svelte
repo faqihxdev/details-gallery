@@ -58,6 +58,7 @@
 </script>
 
 <form class="phone-form" novalidate onsubmit={onSubmit}>
+  <p class="pf-title">Delivery</p>
   <label class="ui-label" for={id}>Phone number</label>
   <input
     class="ui-field field"
@@ -97,9 +98,17 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    justify-content: center;
+    justify-content: flex-start;
     flex: 1;
-    padding-top: 28px;
+    padding-top: 0;
+  }
+
+  .pf-title {
+    margin-bottom: var(--s-3);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.016em;
+    line-height: 1.35;
   }
 
   .field {

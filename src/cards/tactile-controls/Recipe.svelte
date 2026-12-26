@@ -254,6 +254,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--s-3);
+    padding-right: 14px;
   }
 
   .dish {
@@ -495,7 +496,7 @@
     transform: scale(calc(1 - var(--shrunk) * var(--fresh)));
     transition:
       transform var(--back) var(--pop),
-      opacity 90ms ease;
+      opacity var(--t-press) ease;
   }
 
   .is-tactile .heart[aria-pressed='true'] .heart-fill,
@@ -504,7 +505,7 @@
   }
 
   .is-tactile .box svg {
-    transition: opacity 90ms ease;
+    transition: opacity var(--t-press) ease;
   }
 
   /* The tick is drawn from its short end. */
@@ -599,7 +600,7 @@
   }
 
   .ui-meter-fill {
-    transition: transform var(--t-settle) var(--ease-settle);
+    transition: transform var(--t-quick) ease-out;
   }
 
   .ui-meter-value {

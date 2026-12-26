@@ -27,6 +27,7 @@
   let keys = $state(0);
   let flagged = $state(0);
   let said = $state('');
+  let lastChecked: string | null = null;
 
   const patient = $derived(mode === 'patient');
   const fieldId = $derived(`pv-${mode}`);
@@ -70,12 +71,15 @@
 
     if (status !== 'error') {
       if (status === 'ok' && !valid) setStatus('quiet');
+      if (!filled) lastChecked = null;
       activity = 'waiting';
     } else if (valid) {
       setStatus('ok');
+      lastChecked = value;
       activity = 'fixed';
     } else if (!filled) {
       setStatus('quiet');
+      lastChecked = null;
       activity = 'waiting';
     } else {
       activity = 'fixing';
@@ -89,10 +93,13 @@
   function settle(how: 'left' | 'entered') {
     if (!patient) return;
     if (value.trim() === '') {
+      lastChecked = null;
       setStatus('quiet');
       activity = 'waiting';
       return;
     }
+    if (value === lastChecked) return;
+    lastChecked = value;
     setStatus(isEmail(value) ? 'ok' : 'error');
     activity = how;
   }
@@ -104,6 +111,7 @@
 </script>
 
 <form class="bed" novalidate onsubmit={onSubmit}>
+  <p class="pv-title">Sign up</p>
   <label class="ui-label" for={fieldId}>Email address</label>
   <input
     class="ui-field field"
@@ -170,8 +178,16 @@
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    padding: var(--s-4) 0 var(--s-2);
+    justify-content: flex-start;
+    padding: 0 0 var(--s-2);
+  }
+
+  .pv-title {
+    margin-bottom: var(--s-3);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.016em;
+    line-height: 1.35;
   }
 
   .field {

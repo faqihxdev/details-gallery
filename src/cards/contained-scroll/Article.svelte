@@ -399,7 +399,16 @@
     overflow: hidden;
     border-radius: var(--r-well);
     background: var(--ui-surface);
-    box-shadow: 0 0 0 1px var(--ui-line);
+  }
+
+  .frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+    pointer-events: none;
   }
 
   .article,
@@ -453,8 +462,8 @@
     background: linear-gradient(to top, var(--ui-surface), transparent);
   }
 
-  .article.is-above ~ .fade-top,
-  .article.is-below ~ .fade-bottom {
+  .article:global(.is-above) ~ .fade-top,
+  .article:global(.is-below) ~ .fade-bottom {
     opacity: 1;
   }
 
@@ -467,7 +476,7 @@
     justify-content: space-between;
     gap: var(--s-2);
     height: 52px;
-    padding: 0 6px 0 14px;
+    padding: 0 var(--well-pad) 0 14px;
     border-bottom: 1px solid var(--ui-line);
     background: var(--ui-surface);
   }

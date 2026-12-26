@@ -397,7 +397,7 @@
     justify-content: space-between;
     gap: var(--s-3);
     height: 46px;
-    padding: 0 var(--s-1) 0 14px;
+    padding: 0 var(--well-pad) 0 14px;
     border-bottom: 1px solid var(--ui-line);
   }
 

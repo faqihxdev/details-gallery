@@ -643,6 +643,11 @@
     border-top: 0;
   }
 
+  .notes-foot.has-removed .notes-status {
+    align-self: center;
+    min-height: 0;
+  }
+
   .notes-reset {
     justify-self: end;
   }

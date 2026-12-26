@@ -289,7 +289,13 @@
 {#if keeps}
   <div class="ui-meter kd-meter" class:is-off={!showState}>
     <span class="ui-meter-dot" class:is-lit={storedHere}></span>
-    <span class="ui-meter-label">{storedHere ? 'Saved on this device' : 'Nothing saved here'}</span>
+    <span class="ui-meter-label">
+      {#if storedHere}
+        <span class="kd-wide">Saved on this device</span><span class="kd-narrow">Saved here</span>
+      {:else}
+        <span class="kd-wide">Nothing saved here</span><span class="kd-narrow">Nothing saved</span>
+      {/if}
+    </span>
     <span class="ui-meter-value kd-meter-value">
       {storedCount} {storedCount === 1 ? 'draft' : 'drafts'} stored
     </span>
@@ -339,7 +345,7 @@
     flex: none;
     display: flex;
     gap: var(--s-1);
-    padding: var(--s-1);
+    padding: calc(var(--well-pad) - 1px);
     border-bottom: 1px solid var(--ui-line);
   }
 
@@ -520,6 +526,20 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+
+  .kd-narrow {
+    display: none;
+  }
+
+  @container (max-width: 310px) {
+    .kd-wide {
+      display: none;
+    }
+
+    .kd-narrow {
+      display: inline;
+    }
   }
 
   .kd-meter-value {

@@ -370,7 +370,7 @@
     flex-direction: column;
     justify-content: flex-start;
     min-height: 236px;
-    padding: var(--s-2) 0 var(--s-2);
+    padding: 0 0 var(--s-2);
   }
 
   .post {

@@ -22,6 +22,7 @@
   let fieldEl: HTMLTextAreaElement | undefined = $state();
   let scrollEl: HTMLDivElement | undefined = $state();
   let value = $state('');
+  let savedBio = $state('');
   let pasted = $state(0);
   let lost = $state(0);
   let lastCut = $state<Cut | null>(null);
@@ -153,6 +154,7 @@
       return;
     }
     const cut = !keeps && cutHere;
+    savedBio = value.trim();
     outcome = cut
       ? { text: `Saved, ending “${ending(value)}”. The rest was cut without a word.`, tone: 'miss' }
       : { text: savedText(length), tone: keeps ? 'hit' : undefined };
@@ -164,6 +166,7 @@
 </script>
 
 <form class="bed" novalidate onsubmit={onSubmit}>
+  <p class="sl-title">Your profile</p>
   <div class="sl-head">
     <label class="ui-label" for={`${uid}-field`}>Bio</label>
     <span class="ui-help" id={`${uid}-help`}>Up to {LIMIT} characters</span>
@@ -172,7 +175,7 @@
   <div class="sl-box ui-field-box" class:is-invalid={invalid}>
     <div class="sl-scroll ui-scroll" bind:this={scrollEl} use:scrollFade={value}>
       <div class="sl-inner">
-        <div class="sl-mirror" aria-hidden="true">{#if keeps}{within}{#if over > 0}<span class="sl-cut" class:is-shown={showState}></span><mark>{beyond}</mark>{/if}{:else}{value}{/if}{LAST_LINE}</div>
+        <div class="sl-mirror" aria-hidden="true">{#if keeps}{within}{#if over > 0}<mark>{beyond}</mark>{/if}{:else}{value}{/if}{LAST_LINE}</div>
         <textarea
           class="sl-field"
           id={`${uid}-field`}
@@ -204,6 +207,19 @@
       </p>
     {/if}
     <button type="submit" class="ui-btn ui-btn-sm ui-btn-primary">Save</button>
+  </div>
+
+  <div class="sl-profile ui-well" aria-live="off">
+    <div class="sl-profile-head">
+      <span class="sl-avatar" aria-hidden="true">ML</span>
+      <span class="sl-who">
+        <span class="sl-name">Mina Lin</span>
+        <span class="sl-handle">@mina</span>
+      </span>
+    </div>
+    <p class="sl-bio" class:is-empty={!savedBio}>
+      {savedBio || 'Your saved bio appears here.'}
+    </p>
   </div>
   <p class="vh" role="status">{said}</p>
 </form>
@@ -242,9 +258,17 @@
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     gap: var(--s-2);
-    padding: var(--s-3) 0 var(--s-2);
+    padding: 0 0 var(--s-2);
+  }
+
+  .sl-title {
+    margin-bottom: var(--s-1);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.016em;
+    line-height: 1.35;
   }
 
   .sl-head {
@@ -308,21 +332,6 @@
     -webkit-box-decoration-break: clone;
   }
 
-  .sl-cut {
-    position: relative;
-  }
-
-  .sl-cut.is-shown::before {
-    content: '';
-    position: absolute;
-    left: -1px;
-    top: -0.05em;
-    width: 2px;
-    height: 1.3em;
-    border-radius: 1px;
-    background: var(--ui-error);
-  }
-
   .sl-field {
     position: absolute;
     inset: 0;
@@ -344,6 +353,61 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--s-3);
+  }
+
+  .sl-profile {
+    display: grid;
+    gap: 6px;
+    margin-top: var(--s-2);
+    padding: 10px 12px;
+  }
+
+  .sl-profile-head {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+
+  .sl-avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--ui-accent-strong);
+    color: var(--ui-accent-ink);
+    font-size: var(--fs-micro);
+    font-weight: 700;
+  }
+
+  .sl-who {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .sl-name {
+    font-size: var(--fs-small);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .sl-handle {
+    color: var(--ui-muted);
+    font-size: var(--fs-label);
+  }
+
+  .sl-bio {
+    min-height: 2.8em;
+    font-size: var(--fs-small);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .sl-bio.is-empty {
+    color: var(--ui-muted);
   }
 
   .sl-count {

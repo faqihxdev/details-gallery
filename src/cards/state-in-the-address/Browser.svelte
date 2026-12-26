@@ -192,10 +192,20 @@
 
 <style>
   .frame {
+    position: relative;
     overflow: hidden;
     border-radius: var(--r-well);
     background: var(--ui-surface);
-    box-shadow: 0 0 0 1px var(--ui-line);
+  }
+
+  .frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+    pointer-events: none;
   }
 
   .people,
@@ -239,7 +249,8 @@
   }
 
   .opt[aria-pressed='true'] {
-    background: color-mix(in srgb, var(--ui-accent-vivid) 12%, var(--ui-surface));
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 1px var(--ui-line);
     color: var(--ui-accent-ink);
   }
 
@@ -276,7 +287,7 @@
   }
 
   .reload svg.is-turning {
-    animation: sa-turn 480ms var(--ease-settle);
+    animation: sa-turn var(--t-spring) var(--ease-settle);
   }
 
   .address {
@@ -419,7 +430,15 @@
     outline-offset: -2px;
   }
 
-  @media (max-width: 440px) {
+  @container (max-width: 330px) {
+    .controls {
+      gap: 6px;
+    }
+
+    .opt {
+      padding: 0 6px;
+    }
+
     .sort-label {
       position: absolute;
       width: 1px;
@@ -427,11 +446,21 @@
       overflow: hidden;
       clip-path: inset(50%);
     }
+
+    select {
+      padding: 0 24px 0 9px;
+    }
   }
 
-  /* 16 px, so a phone does not zoom in when the select takes focus. */
+  /* 16 px on select so a phone does not zoom on focus; pills step up beside it. */
   @media (hover: none) {
+    .opt {
+      padding: 0 8px;
+      font-size: var(--fs-small);
+    }
+
     select {
+      padding: 0 24px 0 9px;
       font-size: 1rem;
     }
   }

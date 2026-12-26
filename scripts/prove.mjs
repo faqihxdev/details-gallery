@@ -154,7 +154,7 @@ function findSidewaysCuts() {
       const el = node.parentElement;
       if (!el || el.closest('.vh, [aria-hidden="true"]')) continue;
       const cs = getComputedStyle(el);
-      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') continue;
+      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0' || cs.clipPath === 'inset(50%)') continue;
       let ellipsised = false;
       for (let ancestor = el; ancestor && ancestor !== win; ancestor = ancestor.parentElement) {
         if (getComputedStyle(ancestor).textOverflow === 'ellipsis') {
