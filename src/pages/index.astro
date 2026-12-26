@@ -214,6 +214,12 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
         if (pills.some((pill) => pill.dataset.cat === category)) {
           for (const pill of pills) pill.setAttribute('aria-pressed', String(pill.dataset.cat === category));
         }
+        if (params.get('mode') === 'hand') {
+          document.documentElement.dataset.mode = 'hand';
+          for (const btn of document.querySelectorAll('button[data-mode]')) {
+            btn.setAttribute('aria-pressed', String(btn.dataset.mode === 'hand'));
+          }
+        }
         if (query || category) document.documentElement.dataset.filtering = '';
       }
     </script>

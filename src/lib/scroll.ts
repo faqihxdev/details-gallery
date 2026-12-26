@@ -413,7 +413,7 @@ export function mountScroll(): void {
     mat?.addEventListener(
       'wheel',
       (e) => {
-        if (e.ctrlKey || !(e.target instanceof Element) || e.target.closest('[data-pm-scroll]')) return;
+        if (e.defaultPrevented || e.ctrlKey || !(e.target instanceof Element) || e.target.closest('[data-pm-scroll]')) return;
         const notes = e.target.closest('.pm-notes')?.querySelector<HTMLElement>('[data-pm-scroll]');
         const target = notes ?? inside();
         if (!target) return;

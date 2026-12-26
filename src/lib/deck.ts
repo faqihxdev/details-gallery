@@ -817,7 +817,7 @@ export function mountDeck(): void {
       phoneFirst = null,
     } = opts;
     if (isMobile()) {
-      field!.removeEventListener('wheel', wheelHand);
+      wheelHost.removeEventListener('wheel', wheelHand);
       dealPhone(order, instant || reduce, phoneFirst);
       return 0;
     }
@@ -1036,10 +1036,12 @@ export function mountDeck(): void {
     }
   }
 
+  const wheelHost = field.closest<HTMLElement>('.pm-mat') ?? field;
+
   function drawPager(L: ReturnType<typeof computeLayout>) {
     const paged = L.pagerY !== null;
-    if (paged) field!.addEventListener('wheel', wheelHand, { passive: false });
-    else field!.removeEventListener('wheel', wheelHand);
+    if (paged) wheelHost.addEventListener('wheel', wheelHand, { passive: false });
+    else wheelHost.removeEventListener('wheel', wheelHand);
     field!.classList.toggle('is-paged', paged);
     if (!pagerEl) return;
     pagerEl.hidden = !paged;
@@ -1936,6 +1938,13 @@ export function mountDeck(): void {
   let wheelRun = 0;
   function wheelHand(we: WheelEvent) {
     if (!gal || we.ctrlKey) return;
+    if (we.target instanceof Element) {
+      if (we.target.closest('.pm-site-menu')) return;
+      const sideScroll = we.target.closest<HTMLElement>('[data-pm-scroll="x"]');
+      if (sideScroll && Math.abs(we.deltaX) > Math.abs(we.deltaY) && sideScroll.scrollWidth - sideScroll.clientWidth > 1) {
+        return;
+      }
+    }
     const unit = we.deltaMode === 1 ? 32 : 1;
     const tall = scroller ? scroller.scrollHeight - scroller.clientHeight > 1 : false;
     const across = Math.abs(we.deltaX) > Math.abs(we.deltaY) ? we.deltaX : we.shiftKey || !tall ? we.deltaY : 0;
@@ -1954,7 +1963,7 @@ export function mountDeck(): void {
     wheelRun -= steps * 90;
     if (turnHand(clamp(steps, -2, 2))) knowHand();
   }
-  listeners.push(() => field.removeEventListener('wheel', wheelHand));
+  listeners.push(() => wheelHost.removeEventListener('wheel', wheelHand));
 
   // A finger drags the hand sideways with inertia. The tap that would follow such a drag opens nothing.
   let swipe: {
@@ -2132,6 +2141,7 @@ export function mountDeck(): void {
     };
     note('cat', filter === 'All' ? '' : filter);
     note('q', searchInput?.value.trim() ?? '');
+    note('mode', mode === 'hand' ? 'hand' : '');
     if (url.search !== window.location.search) history.replaceState(history.state, '', url);
   }
 
@@ -2230,6 +2240,7 @@ export function mountDeck(): void {
     } catch {
       // Storage blocked
     }
+    noteView();
     segButtons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === next ? 'true' : 'false'));
     setHover(null, true);
     restHand();
@@ -2373,6 +2384,16 @@ export function mountDeck(): void {
   };
 
   if (searchInput && searchBox) {
+    // Text inputs match :focus-visible on mouse clicks too, so track pointer presses to keep the keyboard ring for keyboard focus only.
+    let searchFromPointer = false;
+    on(searchBox, 'pointerdown', () => {
+      searchFromPointer = true;
+      searchBox.classList.remove('is-kbd-focus');
+    });
+    on(searchInput, 'focus', () => {
+      searchBox.classList.toggle('is-kbd-focus', !searchFromPointer);
+      searchFromPointer = false;
+    });
     on(searchInput, 'input', () => {
       searchBox.classList.toggle('has-value', Boolean(searchInput.value));
       window.clearTimeout(searchTimer);
@@ -2404,11 +2425,13 @@ export function mountDeck(): void {
       }
     });
     on(searchInput, 'blur', () => {
+      searchBox.classList.remove('is-kbd-focus');
       if (!tokens.length && hovered && !hovered.hit.matches(':hover') && !gal?.useHand) setHover(null, true);
     });
     for (const el of clearEls) {
-      on(el, 'click', () => {
+      on(el, 'click', (e) => {
         playTactile(el, 'press');
+        searchFromPointer = (e as MouseEvent).detail !== 0;
         searchInput.value = '';
         searchNow();
         searchInput.focus();
