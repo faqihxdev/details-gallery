@@ -2533,6 +2533,10 @@ html[data-flight="deal"]::view-transition-old(card) {
   .pm-mat > .pm-notes[hidden] {
     margin-bottom: calc(var(--gutter) + 48px);
   }
+
+  .pm-chip.pm-turn {
+    background: var(--mat-panel);
+  }
 }
 
 /* ---------- Forced colours: real borders and system colours for every control on the mat ---------- */
