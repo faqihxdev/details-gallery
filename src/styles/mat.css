@@ -2144,3 +2144,162 @@ html[data-flight="deal"]::view-transition-old(card) {
     translate: none;
   }
 }
+
+/* ---------- Forced colours: real borders and system colours for every control on the mat ---------- */
+@media (forced-colors: active) {
+  .pm-mat {
+    background: Canvas;
+    box-shadow: none;
+  }
+
+  .pm-panel,
+  .pm-site-menu {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .pm-pill,
+  .pm-chip,
+  .pm-seg {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    box-shadow: none;
+  }
+
+  .pm-pill-n,
+  .pm-pill-marks:not(.has-marks) span {
+    opacity: 1;
+  }
+
+  .pm-pill[aria-pressed="true"],
+  .pm-chip[aria-expanded="true"],
+  .pm-chip[aria-current],
+  .pm-mark-chip[aria-pressed="true"],
+  .pm-seg button[aria-pressed="true"],
+  .pm-brand-btn[aria-expanded="true"],
+  .pm-site-menu a[aria-current="page"],
+  .pm-site-menu .pm-site-menu-sections a[aria-current] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .pm-mark-chip[aria-pressed="true"] svg {
+    fill: HighlightText;
+    stroke: HighlightText;
+    filter: none;
+  }
+
+  .pm-brand-btn[aria-expanded="true"] svg,
+  .pm-site-menu a[aria-current="page"] .pm-site-menu-icon {
+    stroke: HighlightText;
+  }
+
+  .pm-site-menu a[aria-current="page"] .pm-site-menu-title {
+    color: HighlightText;
+  }
+
+  .pm-seg {
+    background: Canvas;
+  }
+
+  .pm-seg-thumb {
+    display: none;
+  }
+
+  .pm-seg button {
+    color: ButtonText;
+  }
+
+  .pm-chip:disabled,
+  .pm-chip[aria-disabled="true"] {
+    border-color: GrayText;
+    color: GrayText;
+    opacity: 1;
+  }
+
+  .pm-sound[aria-pressed="true"] {
+    border: 2px solid Highlight;
+  }
+
+  .pm-sound-led {
+    forced-color-adjust: none;
+    width: 7px;
+    height: 7px;
+    border: 1px solid Highlight;
+    background: Highlight;
+    box-shadow: none;
+  }
+
+  .pm-sound[aria-pressed="false"] .pm-sound-led {
+    border-color: ButtonText;
+    background: Canvas;
+  }
+
+  .pm-deckico i {
+    forced-color-adjust: none;
+    background: Canvas;
+    border: 1px solid ButtonText;
+    box-shadow: none;
+    filter: none;
+  }
+
+  .pm-search {
+    border: 1.5px solid FieldText;
+    background: Field;
+    color: FieldText;
+    box-shadow: none;
+  }
+
+  .pm-search input {
+    color: FieldText;
+  }
+
+  .pm-search-clear {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
+  .pm-title::before {
+    forced-color-adjust: none;
+    background: Highlight;
+    box-shadow: none;
+  }
+
+  .pm-thumb {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .pm-sections {
+    background: Canvas;
+    border-top: 1px solid CanvasText;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .pm-edge {
+    display: none;
+  }
+
+  .pm-empty {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+}
+
+@media (forced-colors: active) and (max-width: 619px) {
+  .pm-bar.pm-bar-deck .pm-bar-mid {
+    background: Canvas;
+    border-top: 1px solid CanvasText;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}

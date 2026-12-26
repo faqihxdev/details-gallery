@@ -1174,3 +1174,188 @@
     animation: none;
   }
 }
+
+/* ---------- Forced colours: cards, Notes and tray controls ---------- */
+@media (forced-colors: active) {
+  .pm-pair::before,
+  .pm-pair::after {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+
+  .pm-pair-card,
+  .pm-without,
+  .pm-with {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .pm-with {
+    border-width: 2px;
+    border-color: Highlight;
+  }
+
+  .pm-card-grain,
+  .pm-card-line,
+  .pm-with .pm-foil-base,
+  .pm-with .pm-foil-tex,
+  .pm-with .pm-foil-glare {
+    display: none;
+  }
+
+  .pm-window,
+  .pm-with .pm-window {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .pm-pair-name {
+    color: CanvasText;
+    text-shadow: none;
+  }
+
+  .pm-scroll[data-more-bottom] .pm-without .pm-pair-name,
+  .pm-scroll[data-more-bottom] .pm-with .pm-pair-name {
+    background: Canvas;
+    border-top: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .pm-without .pm-pip {
+    border: 2px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .pm-with .pm-pip {
+    forced-color-adjust: none;
+    background: Highlight;
+    filter: none;
+  }
+
+  .pm-switch {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    box-shadow: none;
+  }
+
+  .pm-switch-track {
+    forced-color-adjust: none;
+    border: 1px solid ButtonText;
+    background: Canvas;
+    box-shadow: none;
+  }
+
+  .pm-switch-track::after {
+    forced-color-adjust: none;
+    top: 1px;
+    left: 1px;
+    background: ButtonText;
+    box-shadow: none;
+  }
+
+  .pm-switch input:checked + .pm-switch-track {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  .pm-switch input:checked + .pm-switch-track::after {
+    background: HighlightText;
+  }
+
+  .pm-play {
+    border: 2px solid ButtonText;
+  }
+
+  .pm-play:not([data-state="idle"]) {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .pm-tray-field output {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+
+  .pm-tray-field input[type="range"]::-webkit-slider-runnable-track {
+    forced-color-adjust: none;
+    border: 1px solid ButtonText;
+    background:
+      linear-gradient(90deg, Highlight, Highlight) 0 0 /
+        calc(var(--thumb-w) / 2 + (100% - var(--thumb-w)) * var(--p, 0.4)) 100% no-repeat,
+      Canvas;
+    box-shadow: none;
+  }
+
+  .pm-tray-field input[type="range"]::-moz-range-track {
+    forced-color-adjust: none;
+    border: 1px solid ButtonText;
+    background:
+      linear-gradient(90deg, Highlight, Highlight) 0 0 /
+        calc(var(--thumb-w) / 2 + (100% - var(--thumb-w)) * var(--p, 0.4)) 100% no-repeat,
+      Canvas;
+    box-shadow: none;
+  }
+
+  .pm-tray-field input[type="range"]::-webkit-slider-thumb {
+    forced-color-adjust: none;
+    border: 2px solid CanvasText;
+    background: Highlight;
+    box-shadow: none;
+  }
+
+  .pm-tray-field input[type="range"]::-moz-range-thumb {
+    forced-color-adjust: none;
+    border: 2px solid CanvasText;
+    background: Highlight;
+    box-shadow: none;
+  }
+
+  .pm-tray-check input {
+    -webkit-appearance: auto;
+    appearance: auto;
+    background: none;
+    box-shadow: none;
+  }
+
+  .pm-tray-check input::after {
+    display: none;
+  }
+
+  .pm-notes {
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .pm-notes-body {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .pm-notes-rules dt {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+
+  .pm-notes-rules dt.is-do {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .pm-notes-part {
+    border-top-color: CanvasText;
+  }
+}

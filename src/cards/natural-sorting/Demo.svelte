@@ -229,4 +229,15 @@
     box-shadow: inset 0 0 0 2px var(--mat-focus);
     outline: 2px solid transparent;
   }
+
+  @media (forced-colors: active) {
+    .ns-field {
+      height: 36px;
+      margin-block: 0;
+      border: 1.5px solid FieldText;
+      background: Field;
+      color: FieldText;
+      box-shadow: none;
+    }
+  }
 </style>

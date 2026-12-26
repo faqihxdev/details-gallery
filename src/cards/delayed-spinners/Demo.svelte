@@ -82,6 +82,15 @@
     outline-offset: 2px;
   }
 
+  @media (forced-colors: active) {
+    .ds-choice:has(input:checked) {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
   @media (max-width: 619px) {
     .ds-choices {
       flex: 1 0 auto;
