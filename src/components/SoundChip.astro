@@ -14,7 +14,7 @@ const { compact = false, icon = false } = Astro.props;
   class:list={['pm-chip', 'pm-sound', compact && 'pm-chip-compact', icon && 'pm-chip-icon']}
   data-sound-toggle
   aria-pressed="true"
-  title={icon ? 'Sound' : undefined}
+  title={icon || compact ? 'Sound' : undefined}
 >
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
@@ -23,3 +23,29 @@ const { compact = false, icon = false } = Astro.props;
   <span>Sound</span>
   <span class="pm-sound-led" aria-hidden="true"></span>
 </button>
+{/* Reflect a saved mute choice before first paint so the LED never flashes green. */}
+<script is:inline>
+  try {
+    if (localStorage.getItem('dg-tactile-sound') === 'off') {
+      const btn = document.currentScript?.previousElementSibling;
+      if (btn?.matches('[data-sound-toggle]')) btn.setAttribute('aria-pressed', 'false');
+    }
+  } catch {}
+</script>
+<style is:inline>
+  @media (forced-colors: active) {
+    .pm-sound-led {
+      forced-color-adjust: none;
+      box-sizing: border-box;
+      background: Highlight;
+      border: 1px solid ButtonText;
+      box-shadow: none;
+      transition: none;
+    }
+
+    .pm-sound[aria-pressed='false'] .pm-sound-led {
+      background: transparent;
+      border: 1.5px solid GrayText;
+    }
+  }
+</style>
