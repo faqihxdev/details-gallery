@@ -1395,7 +1395,19 @@ html::-webkit-scrollbar,
 }
 
 .pm-mat {
-  --bar-h: 0px;
+  --bar-h: 76px;
+}
+
+@media (max-width: 719px) {
+  .pm-mat:has(.pm-bar-card) {
+    --bar-h: 114px;
+  }
+}
+
+@media (max-width: 619px) {
+  .pm-mat:has(.pm-bar-card) {
+    --bar-h: 64px;
+  }
 }
 
 .pm-scroll {

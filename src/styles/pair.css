@@ -24,6 +24,7 @@
   flex-direction: column;
   width: 100%;
   min-width: 0;
+  transition: transform var(--t-settle) var(--ease-settle);
 }
 
 /* The space over the tray, between the tray and its pair, and under the pair is shared out
@@ -908,14 +909,14 @@
   }
 }
 
-/* ---------- Notes: the rule and accessibility notes, over the pair ---------- */
+/* ---------- Notes: laid beside the pair where there is room, under the bar elsewhere ---------- */
 .pm-notes {
   position: absolute;
   z-index: 50;
-  top: 76px;
-  right: 28px;
-  width: min(520px, calc(100% - 36px));
-  max-height: min(74dvh, 640px);
+  top: calc(var(--bar-h, 76px) + 4px);
+  right: var(--s-6);
+  width: min(520px, calc(100% - 2 * var(--s-6)));
+  max-height: min(calc(100dvh - 2 * var(--mat-margin) - var(--bar-h, 76px) - var(--rim-in) - var(--s-4) - 4px), 860px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -923,7 +924,7 @@
   backdrop-filter: blur(22px) saturate(150%);
   opacity: 0;
   transform: translateY(-6px) scale(0.985);
-  transform-origin: 100% 0;
+  transform-origin: calc(100% - 76px) 0;
   transition:
     opacity 160ms ease,
     transform var(--t-settle) var(--ease-settle);
@@ -933,7 +934,30 @@
   .pm-notes {
     right: var(--gutter);
     width: calc(100% - 2 * var(--gutter));
-    top: calc(var(--gutter) + 50px);
+    transform-origin: calc(100% - 64px) 0;
+  }
+}
+
+@media (max-width: 619px) {
+  .pm-notes {
+    max-height: calc(100dvh - var(--bar-h, 64px) - var(--gutter) - 56px);
+  }
+}
+
+/* Where the mat is wide enough, Notes sits beside the pair so the rule can be read while the card is tried. */
+@media (min-width: 87.5em) and (min-height: 600px) {
+  .pm-mat {
+    --notes-w: clamp(416px, calc(100vw - 980px), 460px);
+  }
+
+  .pm-notes {
+    width: var(--notes-w);
+    transform: translateX(18px);
+    transform-origin: 100% 50%;
+  }
+
+  .pm-mat:has(.pm-notes.is-open) .pm-pair-main .pm-set {
+    transform: translateX(calc((var(--notes-w) + 28px) / -2));
   }
 }
 
@@ -967,6 +991,12 @@
   );
 }
 
+.pm-notes-body:focus-visible {
+  outline: 2px solid var(--mat-focus);
+  outline-offset: -4px;
+  border-radius: var(--r-panel);
+}
+
 .pm-notes-head {
   display: flex;
   align-items: center;
@@ -996,6 +1026,7 @@
   border-radius: var(--r-chip);
   font-size: var(--fs-micro);
   font-weight: 700;
+  text-align: center;
   white-space: nowrap;
 }
 
