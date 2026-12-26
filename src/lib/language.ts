@@ -64,14 +64,15 @@ export function mountLanguage(): void {
           btn.tabIndex = on ? 0 : -1;
         });
         if (group.dataset.on) group.dataset.on = String(buttons.indexOf(picked) + 1);
-        playTactile(picked, 'select');
         return;
       }
 
       const toggle = target.closest<HTMLElement>('[data-dl-toggle]');
       if (toggle) {
         const attr = toggle.dataset.dlToggle!;
-        toggle.setAttribute(attr, String(toggle.getAttribute(attr) !== 'true'));
+        const next = toggle.getAttribute(attr) !== 'true';
+        toggle.setAttribute(attr, String(next));
+        if (attr === 'aria-expanded') playTactile(toggle, next ? 'sheet' : 'tidy');
         return;
       }
 
@@ -79,7 +80,6 @@ export function mountLanguage(): void {
       if (play) {
         const eases = root.querySelector<HTMLElement>('[data-dl-eases]');
         eases?.classList.toggle('is-on');
-        playTactile(play, 'press');
       }
     },
     { signal },

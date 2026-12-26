@@ -94,7 +94,7 @@
     const late = joined && !down && !failed;
     if (!joined) note = result;
     void say(late ? 'The rest of Today loaded.' : result.text);
-    if (byHand && stageEl) playTactile(stageEl, result.tone === 'miss' ? 'miss' : 'select', result.tone === 'miss' ? 0.7 : 0.9);
+    if (byHand && stageEl && result.tone === 'miss') playTactile(stageEl, 'dud', { level: -3.1 });
   }
 
   async function load(pressed: boolean) {

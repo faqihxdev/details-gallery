@@ -104,7 +104,7 @@
     if (why.kind !== 'shade') press = null;
     window.getSelection()?.removeAllRanges();
     fingerSelect = null;
-    if (stageEl) playTactile(stageEl, why.kind === 'dropped' ? 'miss' : 'panel-close', 0.5);
+    if (stageEl) playTactile(stageEl, why.kind === 'dropped' ? 'dud' : 'tidy', { level: -6 });
     say(hint ? `Dialog closed. ${hint.text}` : 'Dialog closed.');
     await tick();
     if (hadFocus) showEl?.focus();
@@ -116,7 +116,7 @@
     outcome = null;
     press = null;
     statusText = '';
-    if (stageEl) playTactile(stageEl, 'panel-open', 0.45);
+    if (stageEl) playTactile(stageEl, 'sheet', { level: -6.9 });
     await tick();
     dialogEl?.focus();
   }
@@ -124,7 +124,6 @@
   function keep(text: string) {
     outcome = { kind: 'kept', picked: text };
     settled += 1;
-    if (stageEl) playTactile(stageEl, 'select', 0.4);
     say(hint?.text ?? '');
   }
 

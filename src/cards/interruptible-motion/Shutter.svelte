@@ -81,7 +81,7 @@
     if (done) {
       frame = 0;
       moving = false;
-      if (shutterEl) playTactile(shutterEl, 'drop', 0.55);
+      if (shutterEl) playTactile(shutterEl, 'tuck', { level: -5.2 });
       return;
     }
     frame = requestAnimationFrame(step);
@@ -112,14 +112,14 @@
       count += 1;
       statusState = 'miss';
       statusText = `Press ignored at ${at}%. Locked until it stops.`;
-      if (keyEl) playTactile(keyEl, 'miss');
+      if (keyEl) playTactile(keyEl, 'dud');
       return;
     }
     if (moving) {
       count += 1;
       statusState = 'hit';
       statusText = `Reversed at ${at}% without stopping.`;
-      if (keyEl) playTactile(keyEl, 'detent', 0.9);
+      if (keyEl) playTactile(keyEl, 'notch', { level: -0.9 });
     }
 
     open = !open;

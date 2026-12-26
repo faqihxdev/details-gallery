@@ -74,7 +74,7 @@
     cutHere = true;
     lastCut = lastCut && lastCut.via === 'type' && via === 'type' ? { n: lastCut.n + n, via } : { n, via };
     outcome = null;
-    if (fieldEl) playTactile(fieldEl, 'miss', 0.8);
+    if (fieldEl) playTactile(fieldEl, 'dud', { level: -1.9 });
     sayLater(() => hint.text);
   }
 
@@ -106,8 +106,7 @@
     const before = Math.max(0, previous - LIMIT);
     if (over > 0) wasOver = true;
     if (over === 0) invalid = false;
-    if (fieldEl && before === 0 && over > 0) playTactile(fieldEl, 'detent', 0.8);
-    else if (fieldEl && before > 0 && over === 0) playTactile(fieldEl, 'select', 0.5);
+    if (fieldEl && before === 0 && over > 0) playTactile(fieldEl, 'notch', { level: -1.9 });
     sayLater(() => countText(length));
   }
 
@@ -150,7 +149,7 @@
       outcome = { text: `Asked you to trim ${characters(over)} before saving, and cut nothing itself.`, tone: 'hit' };
       sayNow(`Not saved. Your bio is ${characters(over)} too long.`);
       if (el) {
-        playTactile(el, 'miss', 0.8);
+        playTactile(el, 'dud', { level: -1.9 });
         el.focus();
         el.setSelectionRange(el.value.length, el.value.length);
       }
@@ -166,7 +165,7 @@
       ? { text: `Saved, ending “${ending(value)}”. The rest was cut without a word.`, tone: 'miss' }
       : { text: savedText(length), tone: keeps ? 'hit' : undefined };
     sayNow(outcome.text);
-    if (el) playTactile(el, cut ? 'miss' : 'select', cut ? 0.8 : 1);
+    if (el && cut) playTactile(el, 'dud', { level: -1.9 });
   }
 
   onMount(() => {

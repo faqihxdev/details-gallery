@@ -65,7 +65,7 @@
     } else {
       said = result;
     }
-    if (buttonEl) playTactile(buttonEl, marks ? 'select' : 'miss', 0.7);
+    if (buttonEl && !marks) playTactile(buttonEl, 'dud', { level: -3.1 });
   }
 
   onDestroy(() => clearTimeout(fetchTimer));

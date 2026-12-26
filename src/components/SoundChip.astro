@@ -23,3 +23,20 @@ const { compact = false, icon = false } = Astro.props;
   <span>Sound</span>
   <span class="pm-sound-led" aria-hidden="true"></span>
 </button>
+{/* Reflect a saved mute choice before first paint so the LED never flashes green. */}
+<script is:inline>
+  try {
+    if (localStorage.getItem('dg-tactile-sound') === 'off') {
+      const btn = document.currentScript?.previousElementSibling;
+      if (btn?.matches('[data-sound-toggle]')) btn.setAttribute('aria-pressed', 'false');
+    }
+  } catch {}
+</script>
+<style is:inline>
+  @media (forced-colors: active) {
+    /* Chromium stalls transitioning between system colours (Highlight to Canvas). */
+    .pm-sound-led {
+      transition: none;
+    }
+  }
+</style>

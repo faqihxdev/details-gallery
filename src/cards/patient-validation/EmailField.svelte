@@ -53,8 +53,7 @@
     status = next;
     said = next === 'error' ? ERROR_TEXT : next === 'ok' ? OK_TEXT : '';
     if (!inputEl) return;
-    if (next === 'error') playTactile(inputEl, 'miss', 0.8);
-    else if (next === 'ok') playTactile(inputEl, 'select');
+    if (next === 'error') playTactile(inputEl, 'dud', { level: -1.9 });
   }
 
   function onType() {
