@@ -485,13 +485,14 @@ export function mountDeck(): void {
 
     const sh = `${(L * 0.25).toFixed(1)},${(L * 0.95).toFixed(1)},${(1 + L * 0.003).toFixed(3)},${clamp(1 - L * 0.022, 0.4, 1).toFixed(2)}`;
     if (sh !== b.lastS) {
+      // It falls away from the lamp, down and a little to the right.
+      const side = b.h * 0.007;
       const base = b.h * 0.025;
-      // A shadow lying still is drawn into the mat. Only a moving one needs a layer of its
-      // own, and a layer with a blur is blurred again on every frame the deck draws.
+      // A shadow lying still is drawn into the mat. Only a moving one needs a layer of its own.
       b.shadow.style.transform =
         Math.abs(L) < 0.05
-          ? `translate(0px,${base.toFixed(1)}px)`
-          : `translate3d(${(L * 0.25).toFixed(1)}px,${(base + L * 0.95).toFixed(1)}px,0) scale(${(1 + L * 0.003).toFixed(3)})`;
+          ? `translate(${side.toFixed(1)}px,${base.toFixed(1)}px)`
+          : `translate3d(${(side + L * 0.25).toFixed(1)}px,${(base + L * 0.95).toFixed(1)}px,0) scale(${(1 + L * 0.003).toFixed(3)})`;
       b.shadow.style.opacity = clamp(1 - L * 0.022, 0.4, 1).toFixed(2);
       b.lastS = sh;
     }

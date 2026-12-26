@@ -74,8 +74,8 @@
   --gutter: 16px;
 
   /* Depth */
-  --shadow-card: 0 22px 42px rgba(0, 0, 0, 0.5);
-  --shadow-panel: inset 0 0 0 1px var(--mat-panel-line), 0 18px 44px rgba(0, 0, 0, 0.5);
+  --shadow-card: 5px 22px 42px rgba(0, 0, 0, 0.5);
+  --shadow-panel: inset 0 0 0 1px var(--mat-panel-line), 4px 18px 44px rgba(0, 0, 0, 0.5);
 
   /* Motion */
   --t-press: 60ms;
