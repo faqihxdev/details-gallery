@@ -19,6 +19,7 @@ const HELP = `Measures the built site in headless Chrome, as a mid-range phone o
 
 Run pnpm build first, and keep the machine quiet. In a comparison A is dist and B is the other build,
 and a difference is marked only when its interval leaves out zero.
+Phone and sharp launch Chrome at true 2x density (--force-device-scale-factor=2), so older baselines no longer compare.
 Set CHROME_PATH to use a browser other than the installed Chrome.`;
 
 const { values, positionals } = parseArgs({
@@ -69,6 +70,7 @@ const TYPES = {
   '.woff': 'font/woff',
   '.jpg': 'image/jpeg',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.txt': 'text/plain; charset=utf-8',
   '.md': 'text/plain; charset=utf-8',
   '.xml': 'application/xml',
@@ -136,11 +138,22 @@ const atRest = () =>
 
 const blocked = (long, from = 0, to = Infinity) => long.reduce((sum, [at, took]) => sum + (at >= from && at < to ? Math.max(0, took - 50) : 0), 0);
 
-const browser = await chromium.launch({
-  ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
-  args: ['--enable-gpu', '--use-angle=d3d11'].slice(0, process.platform === 'win32' ? 2 : 1),
-});
-const control = await browser.newBrowserCDPSession();
+let browser;
+let control;
+
+async function launch(profile) {
+  const scale = profile.context.deviceScaleFactor ?? 1;
+  // Playwright's deviceScaleFactor alone still draws at 1x on the compositor; launch Chrome at the profile's true density.
+  const args = [
+    ...['--enable-gpu', '--use-angle=d3d11'].slice(0, process.platform === 'win32' ? 2 : 1),
+    `--force-device-scale-factor=${scale}`,
+  ];
+  browser = await chromium.launch({
+    ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
+    args,
+  });
+  control = await browser.newBrowserCDPSession();
+}
 
 /** Seconds of processor time that Chrome's processes have used, all but the browser's own. */
 async function processors() {
@@ -414,44 +427,49 @@ const builds = [{ name: 'A', dist: join(root, 'dist') }, ...(values.against ? [{
 for (const build of builds) build.server = await serve(build.dist);
 
 const all = [];
+console.log('Note: phone and sharp run at true 2x density; older baselines no longer compare.');
 try {
   for (const profileName of profiles) {
     const profile = PROFILES[profileName];
-    const floor = await emptyPage(profile);
-    for (const caseName of wanted) {
-      for (const path of CASES[caseName].pages) {
-        const runs = Object.fromEntries(builds.map(({ name }) => [name, []]));
-        // The first turn only warms the browser.
-        for (let turn = -1; turn < RUNS; turn++) {
-          for (const build of turn % 2 ? builds : builds.toReversed()) {
-            const tab = { ...(await open(profile, build.server.origin)), floor };
-            try {
-              const result = await CASES[caseName].run(tab, { path, phone: profileName === 'phone' });
-              if (turn >= 0) runs[build.name].push(result);
-            } finally {
-              await tab.context.close();
+    await launch(profile);
+    try {
+      const floor = await emptyPage(profile);
+      for (const caseName of wanted) {
+        for (const path of CASES[caseName].pages) {
+          const runs = Object.fromEntries(builds.map(({ name }) => [name, []]));
+          // The first turn only warms the browser.
+          for (let turn = -1; turn < RUNS; turn++) {
+            for (const build of turn % 2 ? builds : builds.toReversed()) {
+              const tab = { ...(await open(profile, build.server.origin)), floor };
+              try {
+                const result = await CASES[caseName].run(tab, { path, phone: profileName === 'phone' });
+                if (turn >= 0) runs[build.name].push(result);
+              } finally {
+                await tab.context.close();
+              }
             }
           }
-        }
-        all.push({ profile: profileName, case: caseName, page: path, runs });
-        console.log(`\n${profileName} · ${caseName} · ${path}`);
-        for (const metric of Object.keys(runs.A[0])) {
-          const a = runs.A.map((run) => run[metric]);
-          let line = `  ${metric.padEnd(34)} ${show(middle(a)).padStart(8)}  ±${spread(a).toFixed(0)}%`;
-          if (runs.B) {
-            const b = runs.B.map((run) => run[metric]);
-            const [low, high] = interval(b.map((value, i) => value - a[i]));
-            const clear = low > 0 || high < 0;
-            const change = middle(a) ? ((middle(b) - middle(a)) / middle(a)) * 100 : 0;
-            line += `  → ${show(middle(b)).padStart(8)}  ${change > 0 ? '+' : ''}${change.toFixed(0)}%  [${show(low)}, ${show(high)}]${clear ? '  *' : ''}`;
+          all.push({ profile: profileName, case: caseName, page: path, runs });
+          console.log(`\n${profileName} · ${caseName} · ${path}`);
+          for (const metric of Object.keys(runs.A[0])) {
+            const a = runs.A.map((run) => run[metric]);
+            let line = `  ${metric.padEnd(34)} ${show(middle(a)).padStart(8)}  ±${spread(a).toFixed(0)}%`;
+            if (runs.B) {
+              const b = runs.B.map((run) => run[metric]);
+              const [low, high] = interval(b.map((value, i) => value - a[i]));
+              const clear = low > 0 || high < 0;
+              const change = middle(a) ? ((middle(b) - middle(a)) / middle(a)) * 100 : 0;
+              line += `  → ${show(middle(b)).padStart(8)}  ${change > 0 ? '+' : ''}${change.toFixed(0)}%  [${show(low)}, ${show(high)}]${clear ? '  *' : ''}`;
+            }
+            console.log(line);
           }
-          console.log(line);
         }
       }
+    } finally {
+      await browser.close();
     }
   }
 } finally {
-  await browser.close();
   for (const { server } of builds) server.close();
 }
 if (values.json) writeFileSync(values.json, JSON.stringify(all));

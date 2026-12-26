@@ -195,6 +195,13 @@
   }
 
   function onWindowKeydown(e: KeyboardEvent) {
+    if (asking) {
+      if (e.key === 'Escape' && !e.defaultPrevented) {
+        e.preventDefault();
+        void cancel();
+      }
+      return;
+    }
     if (!isUndo || trash.length === 0) return;
     if (e.key.toLowerCase() !== 'z' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
     if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) {

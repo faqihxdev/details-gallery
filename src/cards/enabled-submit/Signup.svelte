@@ -282,14 +282,14 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    gap: var(--s-2);
+    gap: 6px;
   }
 
   .intro {
     display: grid;
     align-content: start;
     gap: 2px;
-    min-height: 70px;
+    min-height: 56px;
   }
 
   .intro-title {
@@ -301,12 +301,12 @@
 
   .form {
     display: grid;
-    gap: var(--s-2);
+    gap: 6px;
   }
 
   .field {
     display: grid;
-    gap: 6px;
+    gap: 4px;
   }
 
   .field-head {
@@ -347,8 +347,8 @@
     align-items: start;
     align-content: start;
     gap: 2px var(--s-3);
-    min-height: 56px;
-    padding-top: 11px;
+    min-height: 48px;
+    padding-top: 5px;
   }
 
   .check input {
@@ -427,8 +427,8 @@
     display: grid;
     align-content: start;
     gap: 2px;
-    min-height: 70px;
-    padding: 10px 14px;
+    min-height: 56px;
+    padding: 7px 12px;
     border-radius: var(--r-well);
     background: color-mix(in srgb, var(--ui-error) 5%, var(--ui-surface));
     box-shadow: inset 0 0 0 2px var(--ui-error);
@@ -443,7 +443,7 @@
   .summary-title {
     font-size: var(--fs-small);
     font-weight: 700;
-    line-height: 1.4;
+    line-height: 1.3;
   }
 
   .summary-list {
@@ -454,7 +454,7 @@
   .summary-fixed {
     display: flex;
     align-items: center;
-    min-height: 28px;
+    min-height: 22px;
     font-size: var(--fs-small);
     font-weight: 600;
     line-height: 1.3;

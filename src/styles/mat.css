@@ -1530,17 +1530,40 @@ html::-webkit-scrollbar,
   display: none;
 }
 
+/* Each bar's real height: lib/scroll.ts writes it only where it differs, and that restyles the whole page. */
 .pm-mat {
   --bar-h: 76px;
 }
 
-@media (max-width: 719px) {
+@media (max-width: 87.4em) {
+  .pm-mat:has(.pm-bar-deck) {
+    --bar-h: 129px;
+  }
+}
+
+@media (max-width: 60em) {
+  .pm-mat:has(.pm-bar-card) {
+    --bar-h: 122px;
+  }
+}
+
+@media (max-width: 720px) {
+  .pm-mat {
+    --bar-h: 68px;
+  }
+
+  .pm-mat:has(.pm-bar-deck) {
+    --bar-h: 121px;
+  }
+
   .pm-mat:has(.pm-bar-card) {
     --bar-h: 114px;
   }
 }
 
 @media (max-width: 619px) {
+  .pm-mat,
+  .pm-mat:has(.pm-bar-deck),
   .pm-mat:has(.pm-bar-card) {
     --bar-h: 64px;
   }
@@ -1561,11 +1584,6 @@ html::-webkit-scrollbar,
   body {
     height: 100dvh;
     overflow: hidden;
-  }
-
-  /* The bar's usual height, so nothing moves when the script confirms it. */
-  .pm-mat {
-    --bar-h: 76px;
   }
 
   .pm-mat {
@@ -1594,19 +1612,6 @@ html::-webkit-scrollbar,
     );
     -webkit-mask-image: var(--fade-mask);
     mask-image: var(--fade-mask);
-  }
-}
-
-/* The bar has two rows at these widths. */
-@media (min-width: 720px) and (max-width: 60em) and (min-height: 600px) {
-  .pm-mat:has(.pm-bar-card) {
-    --bar-h: 122px;
-  }
-}
-
-@media (min-width: 720px) and (max-width: 87.4em) and (min-height: 600px) {
-  .pm-mat:has(.pm-bar-deck) {
-    --bar-h: 129px;
   }
 }
 
@@ -2508,6 +2513,7 @@ html[data-flight="deal"]::view-transition-old(card) {
   .pm-mat > .pm-notes[hidden] {
     display: block;
     position: static;
+    z-index: auto;
     order: 2;
     width: min(924px, calc(100% - 2 * var(--gutter)));
     max-height: none;
@@ -2520,6 +2526,16 @@ html[data-flight="deal"]::view-transition-old(card) {
     overflow: visible;
     -webkit-mask-image: none;
     mask-image: none;
+  }
+}
+
+@media (scripting: none) and (max-width: 619px) {
+  .pm-mat > .pm-notes[hidden] {
+    margin-bottom: calc(var(--gutter) + 48px);
+  }
+
+  .pm-chip.pm-turn {
+    background: var(--mat-panel);
   }
 }
 
