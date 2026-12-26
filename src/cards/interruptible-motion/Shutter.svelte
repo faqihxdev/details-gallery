@@ -211,7 +211,7 @@
   .stage {
     position: relative;
     flex: 1 1 auto;
-    min-height: 172px;
+    min-height: 132px;
     overflow: hidden;
   }
 
