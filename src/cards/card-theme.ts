@@ -38,12 +38,12 @@ export const CATEGORY_FINISH: Record<CardCategory, Finish> = {
 };
 
 export const FINISH_NOTE: Record<Finish, string> = {
-  rainbow: 'Diagonal prism over fine grooves',
-  diamond: 'Faceted sparkle',
-  cosmos: 'Star field over a nebula sweep',
-  beam: 'Vertical pinstripes with a scanning beam',
-  silk: 'Brushed diagonal sheen',
-  shards: 'Cracked-ice mosaic',
+  rainbow: 'A guilloche rosette, as on a banknote',
+  diamond: 'Rows of cut studs',
+  cosmos: 'A star chart',
+  beam: 'The sunrays of a watch dial',
+  silk: 'Watered silk',
+  shards: 'Cracked ice',
 };
 
 /**
