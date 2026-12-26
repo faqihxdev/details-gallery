@@ -1787,10 +1787,45 @@ html[data-flight="home"]::view-transition-old(card):only-child {
   }
 }
 
-/* The deck is where it was left, or as near to that as shows the whole card (deck.ts): one that
-   lies partly under the bar would be cut off as it lands. */
+/* Clear of the fades at the mat's edges, for a deck that opens at one of its cards. */
 .pm-slot {
   scroll-margin-block: calc(var(--fade-size) + 8px);
+}
+
+/* A card can come home to a place that is partly under the bar or off the edge of the mat. The
+   deck's own fades hold it in there: those of the scroll area, whose mask flight.ts copies, or
+   those at the window's edges where the page itself scrolls. */
+@media (min-width: 720px) and (min-height: 600px) {
+  .pm-scroll:has([data-pm-field]) {
+    view-transition-name: mat;
+    view-transition-group: contain;
+  }
+
+  @supports (view-transition-group: contain) {
+    html[data-flight="home"]::view-transition-image-pair(card) {
+      animation: pm-flight-join 500ms cubic-bezier(0.25, 0.1, 0.2, 1) both;
+    }
+  }
+}
+
+@media (max-width: 719px), (max-height: 599px) {
+  body:has(.pm-bar-deck) .pm-edge-top {
+    view-transition-name: edge-top;
+  }
+
+  body:has(.pm-bar-deck) .pm-edge-bottom {
+    view-transition-name: edge-bottom;
+  }
+
+  ::view-transition-group(edge-top),
+  ::view-transition-group(edge-bottom) {
+    z-index: 10;
+  }
+
+  ::view-transition-new(edge-top):only-child,
+  ::view-transition-new(edge-bottom):only-child {
+    animation: none;
+  }
 }
 
 /* Discard and draw: every other card. */
@@ -1936,28 +1971,11 @@ html[data-flight="deal"]::view-transition-old(card) {
     view-transition-name: sections;
   }
 
-  /* The deck has no bar that stays put, so a flight back to it is only held in at the foot,
-     under the deck's own fade. A card can land there, so half of it in sight is enough. */
-  .pm-slot {
-    scroll-margin-bottom: -110px;
-  }
-
+  /* The deck has no bar that stays put, so nothing here holds in a flight back to it. */
   html[data-flight="home"]::view-transition-group-children(pair) {
     overflow: visible;
     -webkit-mask-image: none;
     mask-image: none;
-  }
-
-  body:has(.pm-bar-deck) .pm-edge-bottom {
-    view-transition-name: foot;
-  }
-
-  ::view-transition-group(foot) {
-    z-index: 10;
-  }
-
-  ::view-transition-new(foot):only-child {
-    animation: none;
   }
 
   ::view-transition-group(bar),
@@ -1996,8 +2014,6 @@ html[data-flight="deal"]::view-transition-old(card) {
     animation-delay: 110ms;
   }
 
-  /* A card from the deck joins the pair's group in the air, and its start is then counted from
-     the pair's corner and not the screen's. This takes the difference (flight.ts) off again. */
   @supports (view-transition-group: contain) {
     html[data-flight="flip"]::view-transition-image-pair(card) {
       animation: pm-flight-join 540ms var(--ease-settle) both;
@@ -2005,6 +2021,8 @@ html[data-flight="deal"]::view-transition-old(card) {
   }
 }
 
+/* A card that joins the group of something that scrolls in the air has its start counted from
+   that group's corner and not the screen's. This takes the difference (flight.ts) off again. */
 @keyframes pm-flight-join {
   from {
     transform: translate(var(--join-x, 0), var(--join-y, 0));

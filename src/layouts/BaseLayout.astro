@@ -129,7 +129,6 @@ const matStyle = cardTheme
 
       initTextures();
       initTactileAudio();
-      initFlight();
       initWarm();
 
       // On a direct visit Astro waits for window load. The module already has the whole body.
@@ -174,6 +173,8 @@ const matStyle = cardTheme
       );
       // Before the browser takes its picture of the new page, which is what a card flies over.
       document.addEventListener('astro:after-swap', boot);
+      // It measures the page once that is laid out.
+      initFlight();
       boot();
     </script>
   </body>

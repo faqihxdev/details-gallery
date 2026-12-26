@@ -105,8 +105,13 @@ function chart(vectors: Vectors): void {
       `html::view-transition-old(${name}),html::view-transition-new(${name}){--fly-x:${v.x.toFixed(0)}px;--fly-y:${v.y.toFixed(0)}px}`,
     );
   }
-  const pair = document.querySelector('.pm-pair-main .pm-pair')?.getBoundingClientRect();
-  if (pair) rules.push(`html::view-transition-image-pair(card){--join-x:${-pair.left}px;--join-y:${-pair.top}px}`);
+  // A flight that ends inside something that scrolls is held in by it (mat.css).
+  const room = document.querySelector('.pm-pair-main .pm-pair, .pm-scroll:has([data-pm-field])');
+  if (room) {
+    const { left, top } = room.getBoundingClientRect();
+    rules.push(`html::view-transition-image-pair(card){--join-x:${-left}px;--join-y:${-top}px}`);
+    rules.push(`html::view-transition-group-children(mat){mask-image:${getComputedStyle(room).maskImage}}`);
+  }
   routes.replaceSync(rules.join(''));
 }
 

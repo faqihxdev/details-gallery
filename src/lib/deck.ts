@@ -2581,9 +2581,14 @@ export function mountDeck(): void {
   };
   if ((lying || savedDeckTop) && !isMobile()) settle();
   if (shown) {
-    shown.slot.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-    if (isMobile()) applyLayout({ instant: true });
-    else settle();
+    const { top, bottom } = shown.slot.getBoundingClientRect();
+    // A deck come back to stays where it was left while any of the card is in sight. One whose
+    // address names the card shows all of it.
+    if (bottom < 60 || top > window.innerHeight || window.location.hash === `#card-${shown.slug}`) {
+      shown.slot.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      if (isMobile()) applyLayout({ instant: true });
+      else settle();
+    }
   }
   measureScroll();
   const quietBoot =
