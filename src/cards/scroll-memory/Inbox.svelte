@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
+  import { scrollFade } from '../../lib/scroll-fade';
   import { playTactile } from '../../lib/tactile-audio';
   import { MESSAGES } from './messages';
 
@@ -166,7 +167,7 @@
         </button>
         <span class="sm-bar-note">{(openIndex ?? 0) + 1} of {MESSAGES.length}</span>
       </div>
-      <div class="sm-detail-body sm-scroll">
+      <div class="sm-detail-body sm-scroll ui-scroll" use:scrollFade>
         <p class="sm-detail-subject">{opened.subject}</p>
         <p class="sm-detail-from">{opened.from} · {opened.when}</p>
         <p class="sm-detail-text">{opened.body}</p>
@@ -178,7 +179,7 @@
         <span class="sm-bar-title">Inbox</span>
         <span class="sm-bar-note">{MESSAGES.length} messages</span>
       </div>
-      <ul class="sm-list sm-scroll" aria-label="Inbox" bind:this={listEl} onscroll={onScroll}>
+      <ul class="sm-list sm-scroll ui-scroll" aria-label="Inbox" bind:this={listEl} use:scrollFade onscroll={onScroll}>
         {#each MESSAGES as message, index (message.id)}
           <li class="sm-item">
             <button
@@ -259,7 +260,7 @@
     min-height: var(--sm-min);
     padding: 1px;
     overflow: hidden;
-    --sm-min: 262px;
+    --sm-min: 254px;
   }
 
   /* On a framed mat the stage takes the height the card has left, so it can start lower. */
@@ -323,32 +324,8 @@
   }
 
   .sm-scroll {
-    --sm-thumb: color-mix(in srgb, var(--ui-ink) 28%, transparent);
     overflow-y: auto;
     overscroll-behavior: contain;
-  }
-
-  @supports not selector(::-webkit-scrollbar) {
-    .sm-scroll {
-      scrollbar-width: thin;
-      scrollbar-color: var(--sm-thumb) transparent;
-    }
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .sm-scroll::-webkit-scrollbar {
-      width: 10px;
-    }
-
-    .sm-scroll::-webkit-scrollbar-thumb {
-      border: 3px solid transparent;
-      border-radius: var(--r-pill);
-      background: var(--sm-thumb) padding-box;
-    }
-
-    .sm-scroll::-webkit-scrollbar-thumb:hover {
-      background: color-mix(in srgb, var(--ui-ink) 46%, transparent) padding-box;
-    }
   }
 
   .sm-item + .sm-item {
@@ -361,7 +338,7 @@
     gap: var(--s-3);
     width: 100%;
     height: 50px;
-    padding: 0 var(--s-3) 0 14px;
+    padding: 0 14px;
     border: 0;
     background: transparent;
     color: var(--ui-ink);

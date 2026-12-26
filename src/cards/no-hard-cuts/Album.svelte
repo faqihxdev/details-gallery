@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, tick } from 'svelte';
   import { prefersReducedMotion } from 'svelte/motion';
+  import { scrollFade } from '../../lib/scroll-fade';
   import { playTactile } from '../../lib/tactile-audio';
   import { coverScale, distance, isSettled, place, pullFor, stepSpring, type Body, type Rect } from './flight';
   import Picture from './Picture.svelte';
@@ -331,7 +332,7 @@
   </div>
 
   <div class="view" bind:this={viewEl}>
-    <ul class="grid" aria-label="Our trip" inert={openIndex !== null} bind:this={gridEl}>
+    <ul class="grid ui-scroll" aria-label="Our trip" inert={openIndex !== null} bind:this={gridEl} use:scrollFade>
       {#each PICTURES as picture, index (picture.name)}
         <li>
           <button
@@ -468,12 +469,7 @@
     padding: 10px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: none;
     list-style: none;
-  }
-
-  .grid::-webkit-scrollbar {
-    display: none;
   }
 
   .tile {

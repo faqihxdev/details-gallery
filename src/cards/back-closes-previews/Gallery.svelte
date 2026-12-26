@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
+  import { scrollFade } from '../../lib/scroll-fade';
   import { playTactile } from '../../lib/tactile-audio';
   import Scene from './Scene.svelte';
   import { ALBUMS, HOST, START, entryLabel, entryPath, photos, type Entry, type Mode } from './albums';
@@ -201,7 +202,13 @@
 
       <div class="bcp-view">
         {#key pageKey}
-          <div class="bcp-page" class:is-forward={travel === 'forward'} class:is-back={travel === 'back'} inert={!!shown}>
+          <div
+            class="bcp-page ui-scroll"
+            class:is-forward={travel === 'forward'}
+            class:is-back={travel === 'back'}
+            inert={!!shown}
+            use:scrollFade
+          >
             {#if album === null}
               <h2 class="bcp-title" id={`${uid}-title`} tabindex="-1" bind:this={headingEl}>Albums</h2>
               <ul class="bcp-albums" aria-labelledby={`${uid}-title`}>

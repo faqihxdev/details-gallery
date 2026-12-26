@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, tick } from 'svelte';
+  import { scrollFade } from '../../lib/scroll-fade';
   import { playTactile } from '../../lib/tactile-audio';
   import { MEMORY, THREADS, characters, drafts, threadOf, type Mode, type Outcome } from './threads';
 
@@ -239,7 +240,7 @@
   </div>
 
   <div class="kd-panel" role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-tab-${thread}`}>
-    <ol class="kd-log" aria-label={`Messages with ${current.name}`} bind:this={logEl}>
+    <ol class="kd-log ui-scroll" aria-label={`Messages with ${current.name}`} bind:this={logEl} use:scrollFade>
       <li class="kd-msg">
         <span class="kd-from">{current.from}</span>
         <span class="kd-bubble">{current.message}</span>
@@ -254,18 +255,21 @@
 
     <form class="kd-compose" onsubmit={onSubmit}>
       <label class="vh" for={`${uid}-field`}>Reply to {current.name}</label>
-      <textarea
-        class="kd-field"
-        id={`${uid}-field`}
-        rows="2"
-        placeholder={`Reply to ${current.name}`}
-        autocomplete="off"
-        enterkeyhint="enter"
-        bind:this={fieldEl}
-        bind:value={text}
-        oninput={onInput}
-        onkeydown={onFieldKeydown}
-      ></textarea>
+      <div class="kd-field-box ui-field-box">
+        <textarea
+          class="kd-field ui-scroll"
+          id={`${uid}-field`}
+          rows="2"
+          placeholder={`Reply to ${current.name}`}
+          autocomplete="off"
+          enterkeyhint="enter"
+          bind:this={fieldEl}
+          bind:value={text}
+          use:scrollFade={text}
+          oninput={onInput}
+          onkeydown={onFieldKeydown}
+        ></textarea>
+      </div>
       <div class="kd-foot">
         <span class="kd-note" aria-hidden="true">
           {#if keeps && note}
@@ -464,21 +468,26 @@
     border-radius: 0 0 calc(var(--r-well) - 1px) calc(var(--r-well) - 1px);
   }
 
+  .kd-field-box {
+    border-radius: var(--r-control);
+    background: var(--ui-sunken);
+    transition: box-shadow var(--t-quick) ease;
+  }
+
   .kd-field {
     display: block;
     width: 100%;
     min-height: 3.2em;
     padding: 8px 10px;
     border: 0;
-    border-radius: var(--r-control);
-    background: var(--ui-sunken);
+    border-radius: inherit;
+    background: transparent;
     color: var(--ui-ink);
     font: inherit;
     font-size: 1rem;
     line-height: 1.4;
     resize: none;
     caret-color: var(--ui-accent);
-    transition: box-shadow var(--t-quick) ease;
   }
 
   .kd-field::placeholder {
@@ -529,7 +538,7 @@
     }
 
     .kd-tab,
-    .kd-field {
+    .kd-field-box {
       transition: none;
     }
   }

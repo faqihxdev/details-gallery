@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import { scrollFade } from '../../lib/scroll-fade';
   import { playTactile } from '../../lib/tactile-audio';
   import { LIMIT, SAY_MS, asTyped, characters, count, countText, ending, savedText, splitAt, type Mode } from './bio';
 
@@ -26,8 +27,6 @@
   let lastCut = $state<Cut | null>(null);
   /** Whether the text in the field is missing something the field cut. */
   let cutHere = $state(false);
-  let moreAbove = $state(false);
-  let moreBelow = $state(false);
   let wasOver = $state(false);
   let invalid = $state(false);
   let outcome = $state<{ text: string; tone?: Tone } | null>(null);
@@ -78,19 +77,11 @@
     sayLater(() => hint.text);
   }
 
-  function readEdges() {
-    const el = scrollEl;
-    if (!el) return;
-    moreAbove = el.scrollTop > 1;
-    moreBelow = el.scrollTop + el.clientHeight < el.scrollHeight - 1;
-  }
-
   /** Typing at the end keeps the whole last line and its marks in view, not just the caret. */
   async function followEnd() {
     await tick();
     const el = scrollEl;
     if (el && fieldEl && fieldEl.selectionEnd === fieldEl.value.length) el.scrollTop = el.scrollHeight;
-    readEdges();
   }
 
   /** Bookkeeping after the value changed, by a key or a paste. */
@@ -169,10 +160,7 @@
     if (el) playTactile(el, cut ? 'miss' : 'select', cut ? 0.8 : 1);
   }
 
-  onMount(() => {
-    readEdges();
-    return () => clearTimeout(sayTimer);
-  });
+  onMount(() => () => clearTimeout(sayTimer));
 </script>
 
 <form class="bed" novalidate onsubmit={onSubmit}>
@@ -182,7 +170,7 @@
   </div>
 
   <div class="sl-box ui-field-box" class:is-invalid={invalid}>
-    <div class="sl-scroll" class:is-above={moreAbove} class:is-below={moreBelow} bind:this={scrollEl} onscroll={readEdges}>
+    <div class="sl-scroll ui-scroll" bind:this={scrollEl} use:scrollFade={value}>
       <div class="sl-inner">
         <div class="sl-mirror" aria-hidden="true">{#if keeps}{within}{#if over > 0}<span class="sl-cut" class:is-shown={showState}></span><mark>{beyond}</mark>{/if}{:else}{value}{/if}{LAST_LINE}</div>
         <textarea
@@ -275,28 +263,10 @@
     transition: box-shadow var(--t-quick) ease;
   }
 
-  /* Nothing has a scrollbar: where there is more to see, the text fades out at that edge. */
   .sl-scroll {
-    --sl-fade-top: 0px;
-    --sl-fade-bottom: 0px;
     max-height: calc(6 * 1.5em + 24px);
     overflow-y: auto;
     border-radius: inherit;
-    scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--sl-fade-top), #000 calc(100% - var(--sl-fade-bottom)), transparent);
-    mask-image: linear-gradient(to bottom, transparent, #000 var(--sl-fade-top), #000 calc(100% - var(--sl-fade-bottom)), transparent);
-  }
-
-  .sl-scroll::-webkit-scrollbar {
-    display: none;
-  }
-
-  .sl-scroll.is-above {
-    --sl-fade-top: 22px;
-  }
-
-  .sl-scroll.is-below {
-    --sl-fade-bottom: 22px;
   }
 
   .sl-inner {

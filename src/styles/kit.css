@@ -100,6 +100,43 @@
   box-shadow: inset 0 0 0 1px var(--ui-line);
 }
 
+/* ---------- Scroll: no scrollbar; content fades out over the last 28 px where there is more ---------- */
+.ui-scroll {
+  --scroll-fade: 28px;
+  --scroll-fade-top: 0px;
+  --scroll-fade-bottom: 0px;
+  scrollbar-width: none;
+}
+
+.ui-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.ui-scroll:is(.is-above, .is-below) {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 min(var(--scroll-fade-top), 30%),
+    #000 calc(100% - min(var(--scroll-fade-bottom), 30%)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 min(var(--scroll-fade-top), 30%),
+    #000 calc(100% - min(var(--scroll-fade-bottom), 30%)),
+    transparent
+  );
+}
+
+.ui-scroll.is-above {
+  --scroll-fade-top: var(--scroll-fade);
+}
+
+.ui-scroll.is-below {
+  --scroll-fade-bottom: var(--scroll-fade);
+}
+
 /* ---------- Button ---------- */
 .ui-btn {
   position: relative;
