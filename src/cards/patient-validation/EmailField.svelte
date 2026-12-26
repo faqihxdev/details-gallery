@@ -31,7 +31,7 @@
   const patient = $derived(mode === 'patient');
   const fieldId = $derived(`pv-${mode}`);
   const messageId = $derived(`pv-${mode}-message`);
-  const times = $derived(`${flagged} ${flagged === 1 ? 'time' : 'times'}`);
+  const times = $derived(`${flagged}\u00a0${flagged === 1 ? 'time' : 'times'}`);
 
   const hint = $derived.by((): { text: string; tone?: 'hit' | 'miss' } => {
     if (keys === 0) return { text: '' };

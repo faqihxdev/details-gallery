@@ -95,8 +95,8 @@
     if (!opening) result = { text: `Closed “${title}”` };
     else if (!closed) result = { text: `Opened “${title}” Nothing above it closed, so nothing moved.` };
     else if (!by) result = { text: `“${title}” stayed where you pressed it.`, tone: 'hit' };
-    else if (steady && atTop) result = { text: `“${title}” moved ${by} px, because the page reached its top.` };
-    else result = { text: `“${title}” moved ${by} px up${gone ? ', out of view' : ''}.`, tone: 'miss' };
+    else if (steady && atTop) result = { text: `“${title}” moved ${by}\u00a0px, because the page reached its top.` };
+    else result = { text: `“${title}” moved ${by}\u00a0px up${gone ? ', out of view' : ''}.`, tone: 'miss' };
   }
 
   function use() {

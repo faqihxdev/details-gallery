@@ -205,7 +205,7 @@
   {:else}
     {inPlace
       ? '“Added” showed on the button you pressed.'
-      : `“Added” showed ${distance} px from the button you pressed.`}
+      : `“Added” showed ${distance}\u00a0px from the button you pressed.`}
   {/if}
 </p>
 

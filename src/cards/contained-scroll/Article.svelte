@@ -70,7 +70,7 @@
   const result = $derived.by((): Note | null => {
     if (slid !== 0) {
       const places = slidFrom === reading ? '' : `, from ${monthAt(slidFrom)} to ${monthAt(reading)}`;
-      return { text: `The list ran out, so the article moved ${Math.abs(slid)} px${places}.`, tone: 'miss' };
+      return { text: `The list ran out, so the article moved ${Math.abs(slid)}\u00a0px${places}.`, tone: 'miss' };
     }
     if (past && contained) {
       return { text: `The list stopped at its ${past}, and the article stayed at ${monthAt(reading)}.`, tone: 'hit' };

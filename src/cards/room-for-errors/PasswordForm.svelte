@@ -67,7 +67,7 @@
     switch (outcome.kind) {
       case 'lost':
         return {
-          text: `No click: Save moved ${Math.abs(outcome.moved)} px ${outcome.moved > 0 ? 'down' : 'up'} as you pressed, so the click went to the form.`,
+          text: `No click: Save moved ${Math.abs(outcome.moved)}\u00a0px ${outcome.moved > 0 ? 'down' : 'up'} as you pressed, so the click went to the form.`,
           tone: 'miss',
         };
       case 'off':

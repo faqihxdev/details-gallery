@@ -20,7 +20,7 @@ export const SLOW = { min: 1500, max: 6000, step: 500, initial: 3000 } as const;
 /** Hours in meetings, Monday to Friday. */
 export const WEEK = [2, 4, 1, 5, 2] as const;
 
-export const seconds = (ms: number): string => `${(ms / 1000).toFixed(1)} s`;
+export const seconds = (ms: number): string => `${(ms / 1000).toFixed(1)}\u00a0s`;
 
 /** A request that takes `ms`. It rejects when it fails, and when the signal stops it. */
 export function request(ms: number, fails: boolean, signal: AbortSignal): Promise<void> {

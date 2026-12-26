@@ -216,14 +216,14 @@
     if (flicked) flicks += 1;
     if (lost) ignored += 1;
 
-    const pace = `${Math.abs(speed)} px/s`;
-    if (lost && down) say(`Flicked down at ${pace}, but let go ${short} px short of half way, so it sprang back.`, 'miss');
+    const pace = `${Math.abs(speed)}\u00a0px/s`;
+    if (lost && down) say(`Flicked down at ${pace}, but let go ${short}\u00a0px short of half way, so it sprang back.`, 'miss');
     else if (lost) say(`Flicked back up at ${pace}, but let go past half way, so it closed.`, 'miss');
-    else if (readsSpeed && flicked && down) say(`Flicked down at ${pace}, so it closed after ${pulled} px.`, 'hit');
+    else if (readsSpeed && flicked && down) say(`Flicked down at ${pace}, so it closed after ${pulled}\u00a0px.`, 'hit');
     else if (readsSpeed && flicked) say(`Flicked back up at ${pace}, so it stayed open.`, 'hit');
     else if (closes) say('Dragged past half way, so it closed.');
     else if (y <= 0) say('Pulled up, but it was already open.');
-    else say(`Let go ${short} px short of half way, so it went back.`);
+    else say(`Let go ${short}\u00a0px short of half way, so it went back.`);
 
     if (stageEl) playTactile(stageEl, lost ? 'miss' : closes ? 'panel-close' : 'drop');
   }

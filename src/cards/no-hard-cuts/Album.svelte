@@ -206,7 +206,7 @@
     } else {
       jumps += 1;
       tone = 'miss';
-      result = `${name} jumped ${Math.round(distance(homeOf(index), hero))} px to the page in one frame.`;
+      result = `${name} jumped ${Math.round(distance(homeOf(index), hero))}\u00a0px to the page in one frame.`;
       cut();
     }
     backEl?.focus({ preventScroll: true });
@@ -235,7 +235,7 @@
     } else {
       jumps += 1;
       tone = 'miss';
-      result = `${name} jumped ${jump} px back to its place in one frame.`;
+      result = `${name} jumped ${jump}\u00a0px back to its place in one frame.`;
       cut();
     }
 

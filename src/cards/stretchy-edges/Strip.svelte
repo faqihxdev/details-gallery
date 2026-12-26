@@ -233,9 +233,9 @@
       say(`Photo ${to + 1} of ${PHOTOS.length}: ${PHOTOS[to].name}.`);
     } else if (gives) {
       const back = prefersReducedMotion.current ? 'went back' : 'sprang back';
-      say(`Pulled ${pulled} px past ${where}. It gave ${moved} px and ${back}.`, 'hit');
+      say(`Pulled ${pulled}\u00a0px past ${where}. It gave ${moved}\u00a0px and ${back}.`, 'hit');
     } else {
-      say(`Pulled ${pulled} px past ${where}. Nothing moved.`, 'miss');
+      say(`Pulled ${pulled}\u00a0px past ${where}. Nothing moved.`, 'miss');
     }
   }
 

@@ -65,4 +65,4 @@ export const nameOf = (view: View) => `${labelOf(LEVELS, view.level)}, ${labelOf
 /** How many choices differ between two views. */
 export const changes = (a: View, b: View) => Number(a.level !== b.level) + Number(a.sort !== b.sort);
 
-export const choices = (count: number) => (count === 1 ? '1 choice' : `${count} choices`);
+export const choices = (count: number) => (count === 1 ? '1\u00a0choice' : `${count}\u00a0choices`);

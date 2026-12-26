@@ -40,7 +40,7 @@
   );
 
   const rowEl = (index: number) => listEl?.querySelectorAll<HTMLButtonElement>('.sm-row')[index];
-  const rows = (count: number) => (count === 1 ? '1 row' : `${count} rows`);
+  const rows = (count: number) => (count === 1 ? '1\u00a0row' : `${count}\u00a0rows`);
 
   $effect(() => {
     const el = listEl;
