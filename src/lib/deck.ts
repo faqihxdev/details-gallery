@@ -385,6 +385,8 @@ export function mountDeck(): void {
   let mode: 'spread' | 'hand' = initialMode;
   /** Which card of those dealt is first in the hand. */
   let handAt = 0;
+  /** Fractional hand position while a finger is dragging the fan on touch. */
+  let handDrag: number | null = null;
   try {
     handAt = Math.max(0, parseInt(sessionStorage.getItem(HAND_STORAGE_KEY) || '0', 10) || 0);
   } catch {
@@ -767,10 +769,11 @@ export function mountDeck(): void {
       };
       // A card outside the hand lies off the mat, past the end of the fan it is nearer.
       const off = (j: number, x: number): Pose => ({ ...onArc(j), x });
+      const at = handDrag !== null ? handDrag : handAt;
       vis.forEach((c, k) => {
-        const j = k - handAt;
-        if (j >= 0 && j < m) poses.set(c, onArc(j));
-        else away.set(c, j < 0 ? off(-2, -cw) : off(m + 1, W + cw));
+        const j = k - at;
+        if (j > -1 && j < m) poses.set(c, onArc(j));
+        else away.set(c, j <= -1 ? off(-2, -cw) : off(m + 1, W + cw));
       });
       if (m) {
         const aMax = (step * (m - 1)) / 2;
@@ -955,7 +958,10 @@ export function mountDeck(): void {
       const newStep = newcomers.length > 1 ? Math.min(stagger, Math.floor(budget / (newcomers.length - 1))) : 0;
       for (const { c, p, k } of newcomers) {
         const b = c.body;
-        if (from && b.o < 0.05) placeBody(b, { x: from.x, y: from.y, r: k % 2 ? 12 : -12, s: 0.2 });
+        if (from && (b.o < 0.05 || unseen(b.y.x))) {
+          b.o = b.ot = 0;
+          placeBody(b, { x: from.x, y: from.y, r: k % 2 ? 12 : -12, s: 0.2 });
+        }
         const hitEl = c.hit;
         const pitchAmount = 0.88 + (k / Math.max(1, L.n - 1)) * 0.26;
         b.q = {
@@ -974,7 +980,10 @@ export function mountDeck(): void {
       for (const { c, p, k } of dealt) {
         const b = c.body;
         const T = { x: p.x, y: p.y, r: p.r, s: 1, o: 1 };
-        if (from && b.o < 0.05) placeBody(b, { x: from.x, y: from.y, r: k % 2 ? 12 : -12, s: 0.2 });
+        if (from && (b.o < 0.05 || unseen(b.y.x))) {
+          b.o = b.ot = 0;
+          placeBody(b, { x: from.x, y: from.y, r: k % 2 ? 12 : -12, s: 0.2 });
+        }
         if (stagger || delay0) {
           const hitEl = c.hit;
           const pitchAmount = 0.88 + (k / Math.max(1, L.n - 1)) * 0.26;
@@ -992,7 +1001,7 @@ export function mountDeck(): void {
     }
 
     // A hand always shows one card: the last one pointed at, or else the one in the middle.
-    if (L.useHand && !hovered?.pose) {
+    if (L.useHand && handDrag === null && !hovered?.pose) {
       const held = visible().filter((c) => c.pose);
       const middle = held[Math.floor((held.length - 1) / 2)];
       if (middle) setHover(middle, true, true);
@@ -1053,10 +1062,11 @@ export function mountDeck(): void {
     pagerEl.style.top = `${Math.round(L.pagerY!)}px`;
     // On a mat too low for the hand, a wheel scrolls the mat instead. The class fades the hint out.
     if (hintEl && !hintEl.classList.contains('is-done')) hintEl.hidden = known || (see().framed && L.H > see().minH + 1);
-    if (pagerAt) pagerAt.textContent = `${handAt + 1}–${handAt + L.shown} of ${L.n}`;
+    const shownAt = clamp(Math.round(handDrag ?? handAt), 0, Math.max(0, L.n - L.shown));
+    if (pagerAt) pagerAt.textContent = `${shownAt + 1}–${shownAt + L.shown} of ${L.n}`;
     for (const btn of pagerButtons) {
       const by = Number(btn.dataset.pmPage);
-      btn.setAttribute('aria-disabled', String(by < 0 ? handAt === 0 : handAt + L.shown >= L.n));
+      btn.setAttribute('aria-disabled', String(by < 0 ? shownAt === 0 : shownAt + L.shown >= L.n));
     }
   }
 
@@ -1079,6 +1089,7 @@ export function mountDeck(): void {
     const next = clamp(handAt + by, 0, L.n - L.shown);
     if (next === handAt) return false;
     cancelLand();
+    handDrag = null;
     handAt = next;
     try {
       sessionStorage.setItem(HAND_STORAGE_KEY, String(handAt));
@@ -1109,6 +1120,7 @@ export function mountDeck(): void {
 
   function restHand() {
     handAt = 0;
+    handDrag = null;
     try {
       sessionStorage.removeItem(HAND_STORAGE_KEY);
     } catch {
@@ -1676,8 +1688,11 @@ export function mountDeck(): void {
     showCount();
   }
 
+  const activeTokens = new Map<CardItem, () => void>();
+
   /** A small ribbon leaves the card for the pill, which is where bookmarked cards are found. */
   function sendRibbon(c: CardItem, done: () => void) {
+    activeTokens.get(c)?.();
     const ribbon = c.slot.querySelector<HTMLElement>('.pm-ribbon');
     if (reduce || !ribbon || !marksPill) {
       done();
@@ -1703,7 +1718,7 @@ export function mountDeck(): void {
 
     // Across at an even pace and up quickly, which bends the path into an arc.
     const duration = clamp(Math.hypot(dx, dy) * 0.5 + 300, 380, 640);
-    token.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${dx.toFixed(1)}px)` }], {
+    const slide = token.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${dx.toFixed(1)}px)` }], {
       duration,
       easing: 'cubic-bezier(0.45, 0, 0.55, 1)',
       fill: 'forwards',
@@ -1716,11 +1731,23 @@ export function mountDeck(): void {
       ],
       { duration, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'forwards' },
     );
+    let cancelled = false;
+    const cancel = () => {
+      if (cancelled) return;
+      cancelled = true;
+      activeTokens.delete(c);
+      slide.cancel();
+      flight.cancel();
+      token.remove();
+    };
+    activeTokens.set(c, cancel);
     const land = () => {
+      if (cancelled) return;
+      activeTokens.delete(c);
       token.remove();
       if (!destroyed) done();
     };
-    flight.finished.then(land, land);
+    flight.finished.then(land, cancel);
   }
 
   function redealMarks() {
@@ -1758,8 +1785,12 @@ export function mountDeck(): void {
       wake();
     }
 
-    if (c.marked) sendRibbon(c, () => showCount(true));
-    else showCount(true);
+    if (c.marked) {
+      sendRibbon(c, () => showCount(true));
+    } else {
+      activeTokens.get(c)?.();
+      showCount(true);
+    }
 
     // Among the bookmarked cards, one that loses its ribbon leaves once the ribbon has gone.
     if (filter !== 'Bookmarked') return;
@@ -1940,32 +1971,105 @@ export function mountDeck(): void {
   }
   listeners.push(() => field.removeEventListener('wheel', wheelHand));
 
-  // A finger drags the hand sideways. The tap that would follow such a drag opens nothing.
-  let swipe: { id: number; x: number; y: number; turned: number; on: boolean } | null = null;
+  // A finger drags the hand sideways with inertia. The tap that would follow such a drag opens nothing.
+  let swipe: {
+    id: number;
+    x: number;
+    y: number;
+    startAt: number;
+    lastX: number;
+    lastT: number;
+    vx: number;
+    stepPx: number;
+    lastNotch: number;
+    on: boolean;
+  } | null = null;
   let swipedAt = -Infinity;
   on(field, 'pointerdown', (e) => {
     const pe = e as PointerEvent;
-    swipe = pe.pointerType === 'touch' && gal?.useHand && gal.pagerY !== null ? { id: pe.pointerId, x: pe.clientX, y: pe.clientY, turned: 0, on: false } : null;
+    if (pe.pointerType !== 'touch' || !gal?.useHand || gal.pagerY === null) {
+      swipe = null;
+      return;
+    }
+    const stepPx = Math.max(40, gal.spacing * 0.85);
+    swipe = {
+      id: pe.pointerId,
+      x: pe.clientX,
+      y: pe.clientY,
+      startAt: handAt,
+      lastX: pe.clientX,
+      lastT: performance.now(),
+      vx: 0,
+      stepPx,
+      lastNotch: handAt,
+      on: false,
+    };
   });
   on(field, 'pointermove', (e) => {
     const pe = e as PointerEvent;
     if (!swipe || pe.pointerId !== swipe.id || !gal) return;
     const dx = pe.clientX - swipe.x;
-    if (!swipe.on && (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(pe.clientY - swipe.y))) return;
-    swipe.on = true;
-    const want = -Math.round(dx / Math.max(40, gal.spacing * 0.8));
-    if (want !== swipe.turned && turnHand(want - swipe.turned)) {
+    if (!swipe.on) {
+      if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(pe.clientY - swipe.y)) return;
+      swipe.on = true;
+      cancelLand();
+      if (touched) {
+        touched.body.foil.t = 0;
+        touched.body.pop.t = 0;
+        touched = null;
+      }
+      setHover(null, true);
       knowHand();
-      swipe.turned = want;
-      swipedAt = performance.now();
     }
+    const now = performance.now();
+    const dtMs = Math.max(4, now - swipe.lastT);
+    const instV = (pe.clientX - swipe.lastX) / dtMs;
+    swipe.vx = swipe.vx * 0.5 + instV * 0.5;
+    swipe.lastX = pe.clientX;
+    swipe.lastT = now;
+
+    const maxAt = Math.max(0, gal.n - gal.shown);
+    const raw = swipe.startAt - dx / swipe.stepPx;
+    const pos = raw < 0 ? raw * 0.28 : raw > maxAt ? maxAt + (raw - maxAt) * 0.28 : raw;
+    handDrag = reduce ? clamp(Math.round(pos), 0, maxAt) : pos;
+
+    const notch = clamp(Math.round(handDrag), 0, maxAt);
+    if (notch !== swipe.lastNotch) {
+      const dir = notch > swipe.lastNotch ? 1 : -1;
+      swipe.lastNotch = notch;
+      if (now - lastTurnSound > 65) {
+        lastTurnSound = now;
+        playTactile(field!, 'card-flick', dir > 0 ? 1.04 : 0.94, panOfX(gal.W / 2));
+      }
+    }
+    swipedAt = now;
+    applyLayout();
   });
-  for (const name of ['pointerup', 'pointercancel']) {
-    on(field, name, () => {
-      if (swipe?.on) swipedAt = performance.now();
-      swipe = null;
-    });
-  }
+  const endSwipe = (e: Event, cancel: boolean) => {
+    const pe = e as PointerEvent;
+    if (!swipe || pe.pointerId !== swipe.id) return;
+    const s = swipe;
+    swipe = null;
+    if (!s.on || !gal) return;
+    const maxAt = Math.max(0, gal.n - gal.shown);
+    const recent = performance.now() - s.lastT < 90;
+    const coast = !cancel && recent && !reduce ? clamp((-s.vx * 210) / s.stepPx, -8, 8) : 0;
+    const target = clamp(Math.round((handDrag ?? handAt) + coast), 0, maxAt);
+    handDrag = null;
+    handAt = target;
+    try {
+      sessionStorage.setItem(HAND_STORAGE_KEY, String(handAt));
+    } catch {
+      // Storage blocked
+    }
+    swipedAt = performance.now();
+    if (Math.abs(coast) >= 2 && !cancel) {
+      playTactile(field!, 'card-riffle', coast > 0 ? 1.04 : 0.94, panOfX(gal.W / 2));
+    }
+    applyLayout(Math.abs(coast) >= 2 ? { stagger: 12 } : {});
+  };
+  on(window, 'pointerup', (e) => endSwipe(e, false));
+  on(window, 'pointercancel', (e) => endSwipe(e, true));
   on(
     field,
     'click',
@@ -2223,8 +2327,8 @@ export function mountDeck(): void {
       lastRiffle = now;
       playTactile(searchBox ?? field!, 'card-riffle', 0.8, panOfX(pt.x));
     }
-    // The best match sits raised, ready for Enter.
-    if (tokens.length && list[0] && !isMobile()) setHover(list[0], true);
+    // The best match sits raised, ready for Enter, without dimming the rest of the results.
+    if (tokens.length && list[0] && !isMobile()) setHover(list[0], true, true);
   }
 
   function step(by: number) {
@@ -2525,6 +2629,7 @@ export function mountDeck(): void {
     window.clearTimeout(landTimer);
     window.clearTimeout(marksTimer);
     stopMarks();
+    for (const cancel of Array.from(activeTokens.values())) cancel();
     for (const token of Array.from(document.querySelectorAll('.pm-token'))) token.remove();
     for (const timer of phoneTimers) window.clearTimeout(timer);
     settlePhone();
