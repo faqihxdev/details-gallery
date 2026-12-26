@@ -55,6 +55,8 @@ export function initPile(): void {
 
   let pendingSteps: number | null = null;
   let pendingReturnSlug: string | null = null;
+  /** The address has moved but the deck is not here yet. A second press would find no steps left and lose the pile. */
+  let returning = false;
 
   document.addEventListener('astro:before-swap', ({ from, to, navigationType, newDocument }) => {
     let nextSteps = 0;
@@ -93,11 +95,16 @@ export function initPile(): void {
       if (!navigator.onLine || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       const back = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('[data-back-to-deck]') : null;
       if (!back) return;
+      if (returning) {
+        e.preventDefault();
+        return;
+      }
       const slug = back.dataset.backToDeck || null;
       const steps = readSteps(window.history.state);
       if (steps > 0) {
         e.preventDefault();
         pendingReturnSlug = slug;
+        returning = true;
         window.history.go(-steps);
       } else if (slug) {
         pendingReturnSlug = slug;
@@ -106,7 +113,13 @@ export function initPile(): void {
     { capture: true },
   );
 
+  // A page the browser kept comes back with its variables as they were.
+  window.addEventListener('pageshow', () => {
+    returning = false;
+  });
+
   document.addEventListener('astro:page-load', () => {
+    returning = false;
     const slug = pendingReturnSlug;
     pendingReturnSlug = null;
     if (window.location.pathname !== '/' || !slug) return;

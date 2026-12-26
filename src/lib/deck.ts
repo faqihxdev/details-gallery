@@ -1617,7 +1617,8 @@ export function mountDeck(): void {
     on(c.hit, 'pointerleave', (e) => {
       // The ribbon is part of the card: a pointer that moves onto it has not left.
       if (c.mark && (e as PointerEvent).relatedTarget === c.mark) return;
-      if (!c.slot.classList.contains('is-focus')) letGo(c);
+      // Cards passing under a resting pointer change nothing until the deck stops, or its shade would flash at each turn of the wheel.
+      if (!scrollQuiet && !c.slot.classList.contains('is-focus')) letGo(c);
     });
     on(c.hit, 'focus', () => {
       if (!c.hit.matches(':focus-visible')) return;
@@ -2026,10 +2027,9 @@ export function mountDeck(): void {
       for (const b of bodies) draw(b);
       if (scrollQuiet) {
         scrollQuiet = false;
-        if (restedAt) {
-          restedAt = null;
-          answerPointer();
-        }
+        restedAt = null;
+        if (pointerAt) answerPointer();
+        else if (hovered && !hovered.slot.classList.contains('is-focus') && !gal?.useHand) setHover(null, true);
       }
     }
   };
@@ -2040,13 +2040,6 @@ export function mountDeck(): void {
     if (over) {
       over = null;
       wake();
-    }
-    if (hovered && !hovered.slot.classList.contains('is-focus')) {
-      hovered.slot.classList.remove('is-marking');
-      if (gal?.useHand) letGo(hovered);
-      else setHover(null, true);
-      window.clearTimeout(spotTimer);
-      moveSpot(null);
     }
     window.clearTimeout(stopTimer);
     stopTimer = window.setTimeout(endScroll, 220);
