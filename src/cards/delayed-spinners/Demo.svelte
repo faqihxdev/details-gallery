@@ -108,14 +108,13 @@
     .ds-choices .pm-tray-list {
       flex: 1 0 auto;
       flex-wrap: nowrap;
-      gap: 8px;
+      gap: 3px;
     }
 
     .ds-choice {
       flex: 1 0 auto;
       justify-content: center;
-      min-width: 44px;
-      padding: 0 10px;
+      padding: 0 5px;
       font-size: var(--fs-micro);
     }
   }

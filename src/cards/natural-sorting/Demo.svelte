@@ -95,14 +95,14 @@
         maxlength="40"
         bind:value={draft}
       />
-      <button type="submit" class="pm-chip ns-go">
+      <button type="submit" class="pm-chip ns-go" title="Add">
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d="M8 3v10M3 8h10" />
         </svg>
         Add
       </button>
     </form>
-    <button type="button" class="pm-chip" onclick={reset}>
+    <button type="button" class="pm-chip" title="Reset both" onclick={reset}>
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.6v2.8h-2.8" />
       </svg>
@@ -160,9 +160,8 @@
 
   @media (max-width: 619px) {
     .ns-add {
-      flex: 1 0 auto;
+      flex: 1 1 0;
       flex-wrap: nowrap;
-      gap: 8px;
     }
 
     .ns-add label {
@@ -174,8 +173,8 @@
     }
 
     .ns-field {
-      flex: 1 0 120px;
-      width: 120px;
+      flex: 1 1 0;
+      width: 0;
     }
 
     .ns-field::placeholder {
@@ -184,9 +183,12 @@
     }
 
     .ns-go {
-      min-width: 44px;
-      padding: 0 10px;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      gap: 0;
       justify-content: center;
+      font-size: 0;
     }
   }
 

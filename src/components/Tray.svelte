@@ -179,6 +179,11 @@
   }
 
   onMount(() => {
+    // Chips that fold to an icon on a phone keep a tooltip alongside their text label.
+    for (const chip of trayEl?.querySelectorAll<HTMLElement>(':scope > .pm-chip:not([title]), form > .pm-chip:not([title])') ?? []) {
+      const text = chip.textContent?.replace(/\s+/g, ' ').trim();
+      if (text) chip.title = text;
+    }
     if (!auto || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const waiting = new AbortController();
     const { signal } = waiting;
