@@ -262,6 +262,7 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
               <a
                 class="pm-mobile-link"
                 href={`/details/${card.slug}`}
+                draggable="false"
                 aria-label={`${card.title}, ${card.category}`}
               />
               <button
@@ -308,7 +309,7 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
         style={`--i:${DECK.length};`}
       >
         <div class="pm-shadow" aria-hidden="true" />
-        <a class="pm-mobile-link" href="/skill" aria-label={SKILL_LABEL} />
+        <a class="pm-mobile-link" href="/skill" draggable="false" aria-label={SKILL_LABEL} />
         <div class="pm-float">
           <div class="pm-card pm-card-skill" data-finish="prism">
             <div class="pm-art" aria-hidden="true">
@@ -355,6 +356,7 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
               class="pm-hit"
               href={`/details/${card.slug}`}
               data-deck-slug={card.slug}
+              draggable="false"
               aria-label={`${card.title}, ${card.category}`}
             />
             <span class="pm-mark-box">
@@ -369,7 +371,7 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
           </>
         ))
       }
-      <a class="pm-hit" href="/skill" data-deck-slug="skill" aria-label={SKILL_LABEL} />
+      <a class="pm-hit" href="/skill" data-deck-slug="skill" draggable="false" aria-label={SKILL_LABEL} />
     </div>
 
     <div class="pm-pager" data-pm-pager role="group" aria-label="Cards in the hand" hidden>

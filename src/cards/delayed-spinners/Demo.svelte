@@ -79,7 +79,16 @@
 
   .ds-choice:has(input:focus-visible) {
     outline: 2px solid var(--mat-focus);
-    outline-offset: 2px;
+    outline-offset: 3px;
+  }
+
+  @media (forced-colors: active) {
+    .ds-choice:has(input:checked) {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
   }
 
   @media (max-width: 619px) {
@@ -99,13 +108,14 @@
     .ds-choices .pm-tray-list {
       flex: 1 0 auto;
       flex-wrap: nowrap;
-      gap: 3px;
+      gap: 8px;
     }
 
     .ds-choice {
       flex: 1 0 auto;
       justify-content: center;
-      padding: 0 5px;
+      min-width: 44px;
+      padding: 0 10px;
       font-size: var(--fs-micro);
     }
   }

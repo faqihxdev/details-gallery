@@ -160,8 +160,9 @@
 
   @media (max-width: 619px) {
     .ns-add {
-      flex: 1 1 0;
+      flex: 1 0 auto;
       flex-wrap: nowrap;
+      gap: 8px;
     }
 
     .ns-add label {
@@ -173,8 +174,8 @@
     }
 
     .ns-field {
-      flex: 1 1 0;
-      width: 0;
+      flex: 1 0 120px;
+      width: 120px;
     }
 
     .ns-field::placeholder {
@@ -183,11 +184,9 @@
     }
 
     .ns-go {
-      width: 36px;
-      padding: 0;
-      gap: 0;
+      min-width: 44px;
+      padding: 0 10px;
       justify-content: center;
-      font-size: 0;
     }
   }
 
@@ -228,5 +227,16 @@
   .ns-field:focus-visible {
     box-shadow: inset 0 0 0 2px var(--mat-focus);
     outline: 2px solid transparent;
+  }
+
+  @media (forced-colors: active) {
+    .ns-field {
+      height: 36px;
+      margin-block: 0;
+      border: 1.5px solid FieldText;
+      background: Field;
+      color: FieldText;
+      box-shadow: none;
+    }
   }
 </style>
