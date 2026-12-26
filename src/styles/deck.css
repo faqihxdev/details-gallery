@@ -405,7 +405,7 @@ html[data-filtering] .pm-field:not([data-watched]) {
   z-index: 6;
   border-radius: inherit;
   pointer-events: none;
-  background: rgba(0, 0, 0, 0.42);
+  background: rgba(0, 0, 0, 0.24);
   opacity: 0;
   transition: opacity 0.3s var(--ease-settle);
 }
