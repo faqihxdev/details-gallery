@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte';
+  import { onDestroy, tick } from 'svelte';
   import Picture from '../../components/Picture.svelte';
+  import { playTactile } from '../../lib/tactile-audio';
   import { NOOK } from './nook';
 
   interface Props {
@@ -80,13 +81,16 @@
       // An answer to an older press says nothing about the latest one.
       if (id !== sent) return;
       answer = failing ? 'failed' : 'saved';
+      if (failing && buttonEl) playTactile(buttonEl, 'dud', { level: -1.9 });
       if (!isOptimistic) {
         clearInterval(clock);
         waited = took;
         if (!failing) change(want);
       } else if (failing) {
+        if (buttonEl) buttonEl.dataset.tactileSkip = 'true';
         shown = confirmed;
         retryTarget = want;
+        void tick().then(() => delete buttonEl?.dataset.tactileSkip);
       }
     }, took);
     timers.add(timer);

@@ -125,7 +125,7 @@
     statusState = 'hit';
     statusText =
       driftPx > 0 ? `Opened ${tile.label}. Ignored ${driftPx} px of drift.` : `Opened ${tile.label}.`;
-    playTactile(el, 'check-on');
+    playTactile(el, 'notch', { size: 0.8, level: 2 });
   }
 
   function drop(tile: Tile, el: Element) {
@@ -136,13 +136,13 @@
       accidents += 1;
       statusState = 'miss';
       statusText = `${tile.label} slid ${Math.max(1, Math.round(maxDrift))} px and never opened.`;
-      playTactile(el, 'miss');
+      playTactile(el, 'dud');
     } else {
       statusState = null;
       statusText = moved
         ? `Moved ${tile.label} to slot ${(move?.to ?? 0) + 1}.`
         : `Put ${tile.label} back.`;
-      playTactile(el, 'drop');
+      playTactile(el, 'tuck');
     }
     commitTimer = window.setTimeout(commit, settleMs());
   }
@@ -216,7 +216,7 @@
       dragging = true;
       move = { id: tile.id, from: press.index, to: press.index };
       ring = 'broken';
-      playTactile(e.currentTarget as Element, 'lift');
+      playTactile(e.currentTarget as Element, 'pick', { level: -4 });
     }
 
     const last = order.length - 1;
@@ -228,7 +228,6 @@
     const to = Math.min(last, Math.max(0, Math.round(press.index + dragX / step)));
     if (move && to !== move.to) {
       move = { ...move, to };
-      playTactile(e.currentTarget as Element, 'select');
     }
   }
 
@@ -279,7 +278,7 @@
     move = { id: tile.id, from, to };
     statusState = null;
     statusText = `Moved ${tile.label} to slot ${to + 1} of ${order.length}.`;
-    playTactile(el, 'drop', 0.7);
+    playTactile(el, 'tuck', { level: -3.1 });
     commitTimer = window.setTimeout(commit, settleMs());
   }
 

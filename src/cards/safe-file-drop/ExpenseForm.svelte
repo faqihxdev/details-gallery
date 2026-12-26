@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, tick } from 'svelte';
-  import { playTactile } from '../../lib/tactile-audio';
+  import { playTactile, type Voice } from '../../lib/tactile-audio';
   import {
     DRAFT,
     carriesFiles,
@@ -56,8 +56,8 @@
 
   const hint = $derived(outcome ? outcomeText(outcome) : null);
 
-  function sound(voice: Parameters<typeof playTactile>[1], gain?: number) {
-    if (stageEl) playTactile(stageEl, voice, gain);
+  function sound(voice: Voice, level?: number) {
+    if (stageEl) playTactile(stageEl, voice, level === undefined ? undefined : { level });
   }
 
   function say(o: Outcome) {
@@ -83,7 +83,7 @@
       receipt = fromFile(file);
       attached += 1;
       say({ kind: 'attached', name: file.name, via: 'drop' });
-      sound('drop', 0.6);
+      sound('tuck', -4.4);
       return;
     }
     if (catches) {
@@ -92,12 +92,12 @@
       caught += 1;
       lastCatch = miss;
       say({ kind: 'caught', name: file.name, miss });
-      sound('drop', 0.6);
+      sound('tuck', -4.4);
       return;
     }
     if (!opensInTab(file.type)) {
       say({ kind: 'downloaded', name: file.name, miss });
-      sound('miss', 0.6);
+      sound('dud', -4.4);
       return;
     }
     // The browser leaves the page for the file. The card draws that, since it cannot really leave.
@@ -106,7 +106,7 @@
     forget();
     opened = { ...fromFile(file), url: file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined };
     say({ kind: 'opened', name: file.name, miss });
-    sound('miss', 0.6);
+    sound('dud', -4.4);
     await tick();
     backEl?.focus();
   }
@@ -120,7 +120,7 @@
     receipt = null;
     say({ kind: 'emptied', fields: replacedFields });
     replacedFields = 0;
-    sound('panel-close', 0.45);
+    sound('tidy', -6.9);
     await tick();
     merchantEl?.focus();
   }
@@ -181,7 +181,7 @@
     receipt = fromFile(file);
     attached += 1;
     say({ kind: 'attached', name: file.name, via: 'picker' });
-    sound('drop', 0.6);
+    sound('tuck', -4.4);
     if (pickerEl) pickerEl.value = '';
   }
 
@@ -529,8 +529,9 @@
     /* Drag events keep their targets in the form, so the overlay adds no enter and leave pairs. */
     pointer-events: none;
     display: grid;
-    place-items: center;
-    padding: 12px;
+    align-content: end;
+    justify-items: center;
+    padding: 12px 12px 62px;
     border-radius: inherit;
     background: color-mix(in srgb, var(--ui-surface) 62%, transparent);
     box-shadow: inset 0 0 0 2px var(--ui-accent-vivid);
@@ -544,7 +545,7 @@
     min-height: 40px;
     padding: 0 16px;
     border-radius: var(--r-pill);
-    background: var(--ui-accent-vivid);
+    background: var(--ui-accent);
     color: #fff;
     font-size: var(--fs-small);
     font-weight: 600;

@@ -42,12 +42,21 @@
 
   function leave(_node: Element, { to }: { to: Tool }) {
     return {
-      duration: prefersReducedMotion.current ? 0 : 200,
+      duration: prefersReducedMotion.current ? 0 : 140,
       easing: cubicOut,
       css: (_t: number, u: number) => {
         const move = to === 'delete' ? `scale(${1 - u * 0.1})` : `translateX(${(to === 'archive' ? -28 : 28) * u}px)`;
-        return `opacity:${1 - u};transform:${move}`;
+        return `z-index:1;background:var(--ui-surface);opacity:${1 - u};transform:${move}`;
       },
+    };
+  }
+
+  function arrive(_node: Element) {
+    return {
+      delay: prefersReducedMotion.current ? 0 : 100,
+      duration: prefersReducedMotion.current ? 0 : 140,
+      easing: cubicOut,
+      css: (t: number) => `opacity:${t}`,
     };
   }
 
@@ -115,10 +124,14 @@
       handled += 1;
     }
 
-    result = outcome(aim, on, subject);
+    result = isApart && slipped && !costly
+      ? on
+        ? `Slipped onto ${TOOLS[on].label}, not Delete. Nothing lost.`
+        : 'Slipped into the gap, not Delete. Nothing lost.'
+      : outcome(aim, on, subject);
     if (costly) tone = 'miss';
-    else tone = slipped ? null : 'hit';
-    if (slipped) playTactile(bar, 'miss');
+    else tone = isApart && slipped ? 'hit' : slipped ? null : 'hit';
+    if (slipped) playTactile(bar, 'dud');
     void say(on ? `${result} Now open: “${message.subject}”, from ${message.from}.` : result);
   }
 
@@ -136,7 +149,7 @@
 
 <div class="stack">
   {#key handled}
-    <article class="message" aria-label="Open message" out:leave={{ to: wentTo }}>
+    <article class="message" aria-label="Open message" in:arrive out:leave={{ to: wentTo }}>
       <div class="head">
         <span class="face" aria-hidden="true">{message.initials}</span>
         <span class="from">{message.from}</span>
@@ -178,9 +191,9 @@
   {#if mark}
     {#key mark.id}
       <svg class="marks" class:is-bad={mark.bad} aria-hidden="true">
-        <line x1={mark.aim.x} y1={mark.aim.y} x2={mark.land.x} y2={mark.land.y} />
-        <circle class="aimed" cx={mark.aim.x} cy={mark.aim.y} r="5" />
-        <circle class="landed" cx={mark.land.x} cy={mark.land.y} r="6" />
+        <line x1={mark.aim.x} y1={-12} x2={mark.land.x} y2={-12} />
+        <circle class="aimed" cx={mark.aim.x} cy={-12} r="4.5" />
+        <circle class="landed" cx={mark.land.x} cy={-12} r="5.5" />
       </svg>
     {/key}
   {/if}
@@ -191,7 +204,10 @@
 
 <p class="ui-stats">
   <span class="ui-stat">Slips <span class="ui-count">{slips}</span></span>
-  <span class="ui-stat">Deleted by mistake <span class="ui-count" class:is-error={lost > 0}>{lost}</span></span>
+  <span class="ui-stat">
+    Deleted by mistake
+    <span class="ui-count" class:is-ok={isApart && presses > 0 && lost === 0} class:is-error={lost > 0}>{lost}</span>
+  </span>
 </p>
 
 <p class="ui-hint" class:is-hit={tone === 'hit'} class:is-miss={tone === 'miss'} aria-hidden={result ? 'true' : undefined}>
@@ -211,7 +227,8 @@
     align-content: start;
     gap: 6px;
     min-height: 148px;
-    padding: 6px 2px 0;
+    padding: 6px 0 18px;
+    background: var(--ui-surface);
   }
 
   .head {

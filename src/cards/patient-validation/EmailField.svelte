@@ -27,11 +27,12 @@
   let keys = $state(0);
   let flagged = $state(0);
   let said = $state('');
+  let lastChecked: string | null = null;
 
   const patient = $derived(mode === 'patient');
   const fieldId = $derived(`pv-${mode}`);
   const messageId = $derived(`pv-${mode}-message`);
-  const times = $derived(`${flagged} ${flagged === 1 ? 'time' : 'times'}`);
+  const times = $derived(`${flagged}\u00a0${flagged === 1 ? 'time' : 'times'}`);
 
   const hint = $derived.by((): { text: string; tone?: 'hit' | 'miss' } => {
     if (keys === 0) return { text: '' };
@@ -53,8 +54,7 @@
     status = next;
     said = next === 'error' ? ERROR_TEXT : next === 'ok' ? OK_TEXT : '';
     if (!inputEl) return;
-    if (next === 'error') playTactile(inputEl, 'miss', 0.8);
-    else if (next === 'ok') playTactile(inputEl, 'select');
+    if (next === 'error') playTactile(inputEl, 'dud', { level: -1.9 });
   }
 
   function onType() {
@@ -63,19 +63,22 @@
     const valid = isEmail(value);
 
     if (!patient) {
-      setStatus(filled && !valid ? 'error' : 'quiet');
+      setStatus(filled ? (valid ? 'ok' : 'error') : 'quiet');
       if (status === 'error') flagged += 1;
       return;
     }
 
     if (status !== 'error') {
       if (status === 'ok' && !valid) setStatus('quiet');
+      if (!filled) lastChecked = null;
       activity = 'waiting';
     } else if (valid) {
       setStatus('ok');
+      lastChecked = value;
       activity = 'fixed';
     } else if (!filled) {
       setStatus('quiet');
+      lastChecked = null;
       activity = 'waiting';
     } else {
       activity = 'fixing';
@@ -89,10 +92,13 @@
   function settle(how: 'left' | 'entered') {
     if (!patient) return;
     if (value.trim() === '') {
+      lastChecked = null;
       setStatus('quiet');
       activity = 'waiting';
       return;
     }
+    if (value === lastChecked) return;
+    lastChecked = value;
     setStatus(isEmail(value) ? 'ok' : 'error');
     activity = how;
   }
@@ -104,6 +110,7 @@
 </script>
 
 <form class="bed" novalidate onsubmit={onSubmit}>
+  <p class="pv-title">Sign up</p>
   <label class="ui-label" for={fieldId}>Email address</label>
   <input
     class="ui-field field"
@@ -136,7 +143,7 @@
 
 {#if patient}
   <div class="ui-meter" class:is-off={!showState}>
-    <span class="ui-meter-dot" class:is-lit={activity === 'fixing'}></span>
+    <span class="ui-meter-dot" class:is-lit={status !== 'quiet'}></span>
     <span class="ui-meter-label">{ACTIVITY[activity]}</span>
   </div>
 {:else}
@@ -170,8 +177,16 @@
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    padding: var(--s-4) 0 var(--s-2);
+    justify-content: flex-start;
+    padding: 0 0 var(--s-2);
+  }
+
+  .pv-title {
+    margin-bottom: var(--s-3);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.016em;
+    line-height: 1.35;
   }
 
   .field {

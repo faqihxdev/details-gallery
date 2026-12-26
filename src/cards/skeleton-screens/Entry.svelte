@@ -161,7 +161,7 @@
     position: absolute;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 260ms ease;
+    transition: opacity var(--t-settle) ease;
   }
 
   .bone-box::after {
@@ -179,7 +179,7 @@
 
   .bone-text,
   .entry-body {
-    transition: color 320ms ease 40ms;
+    transition: color var(--t-settle) ease 40ms;
   }
 
   .entry-lines {
@@ -190,7 +190,7 @@
     overflow: hidden;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 260ms ease;
+    transition: opacity var(--t-settle) ease;
   }
 
   .entry-line {
@@ -210,6 +210,10 @@
 
   .is-loading .bone-box {
     color: transparent;
+  }
+
+  .is-loading .entry-avatar {
+    background: transparent;
   }
 
   .is-loading .bone-box svg {

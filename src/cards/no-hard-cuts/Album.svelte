@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, tick } from 'svelte';
   import { prefersReducedMotion } from 'svelte/motion';
+  import { scrollFade } from '../../lib/scroll-fade';
   import { playTactile } from '../../lib/tactile-audio';
   import { coverScale, distance, isSettled, place, pullFor, stepSpring, type Body, type Rect } from './flight';
   import Picture from '../../components/Picture.svelte';
@@ -206,11 +207,11 @@
     } else {
       jumps += 1;
       tone = 'miss';
-      result = `${name} jumped ${Math.round(distance(homeOf(index), hero))} px to the page in one frame.`;
+      result = `${name} jumped ${Math.round(distance(homeOf(index), hero))}\u00a0px to the page in one frame.`;
       cut();
     }
     backEl?.focus({ preventScroll: true });
-    if (stageEl) playTactile(stageEl, 'panel-open', 0.45);
+    if (stageEl) playTactile(stageEl, 'sheet', { level: -6.9 });
   }
 
   async function back() {
@@ -235,13 +236,13 @@
     } else {
       jumps += 1;
       tone = 'miss';
-      result = `${name} jumped ${jump} px back to its place in one frame.`;
+      result = `${name} jumped ${jump}\u00a0px back to its place in one frame.`;
       cut();
     }
 
     await tick();
     tileEl(index)?.focus({ preventScroll: true });
-    if (stageEl) playTactile(stageEl, 'panel-close', 0.45);
+    if (stageEl) playTactile(stageEl, 'tidy', { level: -6.9 });
   }
 
   /** A different picture is different content, so on both sides it simply takes the last one's place. */
@@ -262,7 +263,6 @@
     measure();
     reveal(index);
     render();
-    if (stageEl) playTactile(stageEl, 'select', 0.6);
   }
 
   function onTileKeydown(e: KeyboardEvent, index: number) {
@@ -331,7 +331,7 @@
   </div>
 
   <div class="view" bind:this={viewEl}>
-    <ul class="grid" aria-label="Our trip" inert={openIndex !== null} bind:this={gridEl}>
+    <ul class="grid ui-scroll" aria-label="Our trip" inert={openIndex !== null} bind:this={gridEl} use:scrollFade>
       {#each PICTURES as picture, index (picture.name)}
         <li>
           <button
@@ -468,12 +468,7 @@
     padding: 10px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: none;
     list-style: none;
-  }
-
-  .grid::-webkit-scrollbar {
-    display: none;
   }
 
   .tile {

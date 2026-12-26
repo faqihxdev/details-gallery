@@ -45,6 +45,14 @@ export function restartOutcome(picked: readonly Service[], down: readonly Servic
       tone: 'hit',
     };
   }
+  if (needless.length === picked.length) {
+    const who =
+      picked.length === 1
+        ? `${picked[0]}, which was up`
+        : `${picked.length === 2 ? 'two' : picked.length} that were up`;
+    const left = missed.length ? ` ${listOf(missed)} ${missed.length === 1 ? 'is' : 'are'} still down.` : '';
+    return { text: `Restarted ${who}.${left}`, tone: 'miss' };
+  }
   const problems: string[] = [];
   if (needless.length) problems.push(`${listOf(needless)} ${needless.length === 1 ? 'was' : 'were'} up`);
   if (missed.length) problems.push(`${listOf(missed)} ${missed.length === 1 ? 'is' : 'are'} still down`);

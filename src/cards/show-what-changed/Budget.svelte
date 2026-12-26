@@ -65,7 +65,7 @@
     } else {
       said = result;
     }
-    if (buttonEl) playTactile(buttonEl, marks ? 'select' : 'miss', 0.7);
+    if (buttonEl && !marks) playTactile(buttonEl, 'dud', { level: -3.1 });
   }
 
   onDestroy(() => clearTimeout(fetchTimer));
@@ -145,7 +145,7 @@
   }
 
   .get svg.is-out {
-    animation: swc-turn 700ms linear infinite;
+    animation: swc-turn 760ms linear infinite;
   }
 
   /* Dimmed while it refreshes, as a list that is being fetched again often is. Both windows do it. */
@@ -225,7 +225,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    animation: swc-leave 400ms ease calc(var(--trail) - 400ms) both;
+    animation: swc-leave var(--t-spring) ease calc(var(--trail) - var(--t-spring)) both;
   }
 
   .was {

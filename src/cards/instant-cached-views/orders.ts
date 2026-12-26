@@ -54,7 +54,7 @@ export function fetchOrders(step: number, delay: number, fails: boolean, signal:
 }
 
 /** 14 ms, 1.2 s. */
-export const span = (ms: number): string => (ms < 950 ? `${Math.max(1, Math.round(ms))} ms` : `${(ms / 1000).toFixed(1)} s`);
+export const span = (ms: number): string => (ms < 950 ? `${Math.max(1, Math.round(ms))}\u00a0ms` : `${(ms / 1000).toFixed(1)}\u00a0s`);
 
 /** What a refresh changed, in words. */
 export function news(before: readonly Order[], after: readonly Order[]): string {

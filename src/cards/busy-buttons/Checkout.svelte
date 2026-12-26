@@ -59,7 +59,7 @@
   function receive(duplicate: boolean): Order {
     const order = { id: orders.length + 1, duplicate };
     orders.push(order);
-    if (listEl) playTactile(listEl, 'drop', 0.6);
+    if (listEl) playTactile(listEl, 'tuck', { level: -4.4 });
     return order;
   }
 
@@ -79,7 +79,7 @@
     const now = performance.now();
     if (!buttonEl || now - lastMissAt < MISS_SOUND_GAP_MS) return;
     lastMissAt = now;
-    playTactile(buttonEl, 'miss', 0.5);
+    playTactile(buttonEl, 'dud', { level: -6 });
   }
 
   function sendGuarded() {
@@ -285,6 +285,24 @@
     place-items: center;
     width: 100%;
     touch-action: manipulation;
+    transition:
+      background-color var(--t-settle) ease,
+      box-shadow var(--t-settle) ease,
+      color var(--t-quick) ease,
+      filter var(--t-quick) ease,
+      transform var(--t-spring) var(--ease-pop);
+  }
+
+  .place:active {
+    transform: scale(0.95);
+    transition: transform var(--t-press) var(--ease-press);
+  }
+
+  /* While it is down, the button still reaches as far as it did, so a press at its edge is not lost. */
+  .place:active::after {
+    content: '';
+    position: absolute;
+    inset: -4px -12px;
   }
 
   .face {
@@ -310,27 +328,6 @@
       opacity var(--t-quick) 30ms ease,
       transform var(--t-spring) 30ms var(--ease-spring),
       visibility 0s;
-  }
-
-  .place.is-guarded {
-    transition:
-      background-color var(--t-settle) ease,
-      box-shadow var(--t-settle) ease,
-      color var(--t-quick) ease,
-      filter var(--t-quick) ease,
-      transform var(--t-spring) var(--ease-pop);
-  }
-
-  .place.is-guarded:active {
-    transform: scale(0.95);
-    transition: transform var(--t-press) var(--ease-press);
-  }
-
-  /* While it is down, the button still reaches as far as it did, so a press at its edge is not lost. */
-  .place.is-guarded:active::after {
-    content: '';
-    position: absolute;
-    inset: -4px -12px;
   }
 
   .place.is-guarded.is-busy {
@@ -367,7 +364,7 @@
 
   .face.is-on .tick {
     stroke-dashoffset: 0;
-    transition: stroke-dashoffset var(--t-settle) 80ms var(--ease-settle);
+    transition: stroke-dashoffset var(--t-settle) var(--t-press) var(--ease-settle);
   }
 
   .received {
@@ -481,7 +478,7 @@
       display: none;
     }
 
-    .place.is-guarded:active {
+    .place:active {
       transform: none;
     }
 

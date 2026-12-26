@@ -50,7 +50,15 @@
     }
     if (done) return { text: 'Joined. Every press either said what was missing or sent the form.', tone: 'hit' };
     if (reported.length > 0 && left === 0) return { text: 'All fixed. Press Join the list again.', tone: 'hit' };
-    if (reported.length > 0) return { text: 'Each problem links to its field, and clears once it is fixed.' };
+    if (reported.length > 0) {
+      return {
+        text:
+          reported.length === 1
+            ? 'Said what was missing, and linked straight to it.'
+            : `Listed ${reported.length} problems, each linked to its field.`,
+        tone: 'hit',
+      };
+    }
     return { text: '' };
   });
 
@@ -75,7 +83,6 @@
     await tick();
     if (!doneEl) return;
     doneEl.focus();
-    playTactile(doneEl, 'select');
   }
 
   async function report() {
@@ -84,7 +91,7 @@
     announcement = '';
     await tick();
     summaryEl?.focus();
-    if (buttonEl) playTactile(buttonEl, 'miss', 0.6);
+    if (buttonEl) playTactile(buttonEl, 'dud', { level: -4.4 });
   }
 
   function onSubmit(e: SubmitEvent) {
@@ -274,15 +281,15 @@
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: flex-start;
     gap: var(--s-2);
   }
 
   .intro {
     display: grid;
+    align-content: start;
     gap: 2px;
-    margin-bottom: auto;
-    padding-bottom: var(--s-2);
+    min-height: 70px;
   }
 
   .intro-title {
@@ -337,9 +344,11 @@
     position: relative;
     display: grid;
     grid-template-columns: 22px minmax(0, 1fr);
-    align-items: center;
-    gap: 0 var(--s-3);
-    min-height: 44px;
+    align-items: start;
+    align-content: start;
+    gap: 2px var(--s-3);
+    min-height: 56px;
+    padding-top: 11px;
   }
 
   .check input {
@@ -416,7 +425,9 @@
 
   .summary {
     display: grid;
+    align-content: start;
     gap: 2px;
+    min-height: 70px;
     padding: 10px 14px;
     border-radius: var(--r-well);
     background: color-mix(in srgb, var(--ui-error) 5%, var(--ui-surface));
@@ -476,6 +487,11 @@
   }
 
   @media (pointer: coarse) {
+    .intro,
+    .summary {
+      min-height: 86px;
+    }
+
     .summary-link {
       min-height: 44px;
     }

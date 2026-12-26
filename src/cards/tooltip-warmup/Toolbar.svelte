@@ -53,8 +53,6 @@
     instant = atOnce;
     since = 0;
     named[TOOLS[index].id] = true;
-    const el = toolEl(index);
-    if (el) playTactile(el, 'tip');
   }
 
   // Both bars keep the time. Only the shared one lets a warm group answer at once.
@@ -171,7 +169,7 @@
     const tool = TOOLS[index];
     const on = !pressed[tool.id];
     pressed[tool.id] = on;
-    playTactile(e.currentTarget as Element, on ? 'check-on' : 'check-off');
+    playTactile(e.currentTarget as Element, 'notch', { size: 0.8, level: 2 });
   }
 
   onDestroy(() => {

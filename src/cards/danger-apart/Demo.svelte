@@ -76,6 +76,17 @@
     background: var(--mat-ink);
   }
 
+  @media (forced-colors: active) {
+    .key i {
+      border-color: CanvasText;
+    }
+
+    .key .landed {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+
   /* A phone's one row has room for the key alone. */
   @media (max-width: 619px) {
     .reach {

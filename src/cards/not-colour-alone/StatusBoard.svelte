@@ -35,7 +35,7 @@
     const box = e.currentTarget as HTMLInputElement;
     ticked = box.checked ? SERVICES.filter((s) => s === service || ticked.includes(s)) : ticked.filter((s) => s !== service);
     outcome = null;
-    playTactile(box, box.checked ? 'check-on' : 'check-off');
+    playTactile(box, 'notch', { size: 0.8, level: 2 });
   }
 
   function onSubmit(e: SubmitEvent) {
@@ -51,7 +51,7 @@
     }
     sayNow(result.text);
     const button = e.submitter;
-    if (button && result.tone) playTactile(button, result.tone === 'hit' ? 'select' : 'miss', 0.8);
+    if (button && result.tone && result.tone !== 'hit') playTactile(button, 'dud', { level: -1.9 });
   }
 
   onMount(() => () => clearTimeout(sayTimer));
@@ -96,8 +96,13 @@
 </form>
 
 <p class="ui-stats">
-  <span class="ui-stat">Fixed <span class="ui-count" class:is-ok={fixed > 0}>{fixed}</span></span>
-  <span class="ui-stat">Needless restarts <span class="ui-count" class:is-error={needless > 0}>{needless}</span></span>
+  <span class="ui-stat">Fixed <span class="ui-count">{fixed}</span></span>
+  <span class="ui-stat">
+    Needless restarts
+    <span class="ui-count" class:is-ok={shapes && fixed > 0 && needless === 0} class:is-error={needless > 0}>
+      {needless}
+    </span>
+  </span>
 </p>
 
 <p class="ui-hint" class:is-hit={outcome?.tone === 'hit'} class:is-miss={outcome?.tone === 'miss'}>
@@ -118,9 +123,9 @@
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     gap: var(--s-3);
-    padding: var(--s-3) 0 var(--s-2);
+    padding: 0 0 var(--s-2);
   }
 
   .nca-foot {

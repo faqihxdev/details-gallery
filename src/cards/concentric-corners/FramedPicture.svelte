@@ -33,11 +33,11 @@
   const inner = $derived(drawn?.inner ?? 0);
 
   const result = $derived.by(() => {
-    if (passed && !even) return `The ${side} px ball fits the side, but the gap is ${atCorner} px at the corner, so it comes loose there.`;
-    if (passed) return `The ${side} px ball fits all the way round, corner included.`;
-    if (!even) return `Both corners are ${radius} px, so a gap of ${side} px is ${atCorner} px at the corner.`;
-    if (inner === 0) return `${radius} − ${side} leaves a square inner corner, and the gap is still ${side} px there.`;
-    return `${radius} − ${side} leaves an inner corner of ${inner} px, and the gap is ${side} px all the way round.`;
+    if (passed && !even) return `The ${side}\u00a0px ball fits the side, but the gap is ${atCorner}\u00a0px at the corner, so it comes loose there.`;
+    if (passed) return `The ${side}\u00a0px ball fits all the way round, corner included.`;
+    if (!even) return `Both corners are ${radius}\u00a0px, so a gap of ${side}\u00a0px is ${atCorner}\u00a0px at the corner.`;
+    if (inner === 0) return `${radius} − ${side} leaves a square inner corner, and the gap is still ${side}\u00a0px there.`;
+    return `${radius} − ${side} leaves an inner corner of ${inner}\u00a0px, and the gap is ${side}\u00a0px all the way round.`;
   });
 
   export const reading = (): string => result;

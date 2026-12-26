@@ -71,8 +71,8 @@
     return note;
   });
 
-  function sound(voice: 'select' | 'miss', amount: number) {
-    if (stageEl) playTactile(stageEl, voice, amount);
+  function sound(voice: 'dud', level: number) {
+    if (stageEl) playTactile(stageEl, voice, { level });
   }
 
   /** Until what just changed has been painted, which is by the second frame. A hidden tab draws no frames. */
@@ -174,7 +174,7 @@
     if (mine !== trip) return;
     waited = wait;
     note = resultOf(page, wait, head, ms);
-    sound(note?.tone === 'miss' ? 'miss' : 'select', 0.6);
+    if (note?.tone === 'miss') sound('dud', -4.4);
     said = `${page.title ?? `${page.name} opened`}. ${note?.text}`;
   }
 
@@ -288,21 +288,17 @@
 </div>
 
 <p class="ui-stats">
-  <span class="ui-stat">
-    Early
-    <span class="ui-count" class:is-ok={before >= HEAD_START_MS}>{span(before)}</span>
-  </span>
+  <span class="ui-stat">Unused <span class="ui-count">{unused}</span></span>
   <span class="ui-stat">
     Waited
     <span
       class="ui-count"
-      class:is-ok={waited !== null && waited <= INSTANT_MS}
+      class:is-ok={note?.tone === 'hit' || (waited !== null && waited <= INSTANT_MS)}
       class:is-error={note?.tone === 'miss'}
     >
       {span(waited ?? 0)}
     </span>
   </span>
-  <span class="ui-stat">Unused <span class="ui-count">{unused}</span></span>
 </p>
 
 <p
@@ -519,7 +515,7 @@
   }
 
   .ui-meter-label {
-    min-width: 5.4em;
+    min-width: 6.4em;
   }
 
   .ui-meter-value {
@@ -568,7 +564,19 @@
     gap: var(--s-2) 14px;
   }
 
-  @media (max-width: 440px) {
+  @container (max-width: 310px) {
+    .site {
+      grid-template-columns: 92px minmax(0, 1fr);
+    }
+
+    .link {
+      padding: 0 8px;
+    }
+
+    .page {
+      padding: 14px 12px;
+    }
+
     .ui-stats {
       column-gap: 10px;
     }

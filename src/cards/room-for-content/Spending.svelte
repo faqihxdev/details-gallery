@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import { scrollFade } from '../../lib/scroll-fade';
   import { playTactile } from '../../lib/tactile-audio';
   import { EXTRAS, PAYMENTS, TARGET, travelled, type Mode, type Payment } from './payments';
 
@@ -62,7 +63,7 @@
     sayTimer = window.setTimeout(() => (said = text), 60);
   }
 
-  function pick(e: MouseEvent, payment: Payment) {
+  function pick(_e: MouseEvent, payment: Payment) {
     const screens = travel / (screenEl?.clientHeight || 1);
     travel = 0;
     picked = payment.name;
@@ -72,7 +73,6 @@
       tone: payment.name === TARGET ? (screens <= 1 ? 'hit' : 'miss') : undefined,
     };
     sayNow(outcome.text);
-    playTactile(e.currentTarget as Element, 'select', 0.6);
   }
 
   async function add(e: MouseEvent) {
@@ -80,7 +80,7 @@
     if (extra === EXTRAS.length) {
       outcome = { text: 'Added every sample already. Press Reset both to start again.' };
       sayNow(outcome.text);
-      playTactile(button, 'miss', 0.6);
+      playTactile(button, 'dud', { level: -4.4 });
       return;
     }
     const added = EXTRAS[extra];
@@ -95,7 +95,6 @@
     measure();
     outcome = { text: `Added ${added.name}, ${added.amount}.` };
     sayNow(`${outcome.text} ${count} of ${payments.length} payments in view.`);
-    playTactile(button, 'select');
   }
 
   /** Arrow keys, Home and End move focus along the payments, and the list scrolls to keep up. */
@@ -156,7 +155,7 @@
         <i class="rc-notch" aria-hidden="true"></i>
         {#if plain}{@render head()}{/if}
         <!-- svelte-ignore a11y_no_static_element_interactions -->
-        <div class="rc-scroll" bind:this={scrollEl} onscroll={onScroll} onkeydown={onKeydown}>
+        <div class="rc-scroll ui-scroll" bind:this={scrollEl} use:scrollFade onscroll={onScroll} onkeydown={onKeydown}>
           {#if plain}
             {#each days as { day, items } (day)}
               <p class="rc-day" id={`${uid}-${day}`}>{day}</p>
@@ -186,8 +185,8 @@
       </div>
       {#if plain}
         <ul class="rc-key" aria-hidden={!showKept}>
-          <li><i class="rc-key-gap" aria-hidden="true"></i>Gap between days</li>
-          <li><i class="rc-key-row" aria-hidden="true"></i>44 px to press</li>
+          <li><i class="rc-key-gap" aria-hidden="true"></i>Day gap</li>
+          <li><i class="rc-key-row" aria-hidden="true"></i>44&nbsp;px row</li>
         </ul>
       {/if}
     </div>
@@ -267,7 +266,6 @@
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: none;
   }
 
   .rc-title {
@@ -361,6 +359,10 @@
 
   /* With: one bar, and plain rows grouped by day. */
   .is-plain {
+    .rc-scroll {
+      padding-bottom: 16px;
+    }
+
     .rc-head {
       display: flex;
       flex-wrap: wrap;

@@ -147,7 +147,6 @@
     const to = index + way;
     if (to >= 0 && to <= LAST) {
       settle(to);
-      if (stageEl) playTactile(stageEl, 'select');
       say(`Photo ${to + 1} of ${PHOTOS.length}: ${PHOTOS[to].name}.`);
       return;
     }
@@ -191,7 +190,7 @@
       held = true;
       pulled = 0;
       moved = 0;
-      if (stageEl) playTactile(stageEl, 'lift', 0.6);
+      if (stageEl) playTactile(stageEl, 'pick', { level: -8.4 });
     }
     const free = d.from - (dx - d.way * SLOP);
     const past = outside(free, end());
@@ -226,16 +225,16 @@
     }
     settle(to, at, speed);
     if (d.way === 0) return;
-    if (stageEl) playTactile(stageEl, 'drop');
+    if (stageEl) playTactile(stageEl, 'tuck');
 
     const where = d.pull > 0 ? 'the last photo' : 'the first photo';
     if (Math.abs(d.pull) < LEAST_PULL) {
       say(`Photo ${to + 1} of ${PHOTOS.length}: ${PHOTOS[to].name}.`);
     } else if (gives) {
       const back = prefersReducedMotion.current ? 'went back' : 'sprang back';
-      say(`Pulled ${pulled} px past ${where}. It gave ${moved} px and ${back}.`, 'hit');
+      say(`Pulled ${pulled}\u00a0px past ${where}. It gave ${moved}\u00a0px and ${back}.`, 'hit');
     } else {
-      say(`Pulled ${pulled} px past ${where}. Nothing moved.`, 'miss');
+      say(`Pulled ${pulled}\u00a0px past ${where}. Nothing moved.`, 'miss');
     }
   }
 
@@ -345,7 +344,16 @@
 
 <p class="ui-stats">
   <span class="ui-stat">Past the end <span class="ui-count se-px">{pulled} px</span></span>
-  <span class="ui-stat">Gave <span class="ui-count se-px">{moved} px</span></span>
+  <span class="ui-stat">
+    Gave
+    <span
+      class="ui-count se-px"
+      class:is-ok={gives && (moved > 0 || result?.tone === 'hit')}
+      class:is-error={!gives && ((pulled > 0 && moved === 0) || result?.tone === 'miss')}
+    >
+      {moved} px
+    </span>
+  </span>
 </p>
 
 <p class="ui-hint" class:is-hit={result?.tone === 'hit'} class:is-miss={result?.tone === 'miss'}>

@@ -104,7 +104,7 @@
     if (why.kind !== 'shade') press = null;
     window.getSelection()?.removeAllRanges();
     fingerSelect = null;
-    if (stageEl) playTactile(stageEl, why.kind === 'dropped' ? 'miss' : 'panel-close', 0.5);
+    if (stageEl) playTactile(stageEl, why.kind === 'dropped' ? 'dud' : 'tidy', { level: -6 });
     say(hint ? `Dialog closed. ${hint.text}` : 'Dialog closed.');
     await tick();
     if (hadFocus) showEl?.focus();
@@ -116,7 +116,7 @@
     outcome = null;
     press = null;
     statusText = '';
-    if (stageEl) playTactile(stageEl, 'panel-open', 0.45);
+    if (stageEl) playTactile(stageEl, 'sheet', { level: -6.9 });
     await tick();
     dialogEl?.focus();
   }
@@ -124,7 +124,6 @@
   function keep(text: string) {
     outcome = { kind: 'kept', picked: text };
     settled += 1;
-    if (stageEl) playTactile(stageEl, 'select', 0.4);
     say(hint?.text ?? '');
   }
 
@@ -296,14 +295,17 @@
         <circle class="dsb-from" cx={press.from.x} cy={press.from.y} r="4" />
         <circle class="dsb-to" cx={press.to.x} cy={press.to.y} r="7" />
       </svg>
+      {@const stageBox = stageEl?.getBoundingClientRect()}
+      {@const wellBox = press.inside && open ? wellEl?.getBoundingClientRect() : undefined}
       {@const right = press.from.x > stageWidth / 2}
       <span
         class="dsb-mark-label"
-        class:is-right={right}
-        class:is-below={press.from.y < 36}
+        class:is-in-strip={Boolean(wellBox && stageBox)}
+        class:is-right={!wellBox && right}
+        class:is-below={!wellBox && press.from.y < 36}
         aria-hidden="true"
-        style:left={`${right ? Math.min(press.from.x, stageWidth - 16) : Math.max(press.from.x, 16)}px`}
-        style:top={`${press.from.y}px`}
+        style:left={`${wellBox && stageBox ? wellBox.left - stageBox.left : right ? Math.min(press.from.x, stageWidth - 16) : Math.max(press.from.x, 16)}px`}
+        style:top={`${wellBox && stageBox ? wellBox.bottom - stageBox.top + 22 : press.from.y}px`}
       >
         {press.inside ? 'Pressed in the dialog' : 'Pressed on the shade'}
       </span>
@@ -313,7 +315,7 @@
   <p class="ui-stats">
     <span class="ui-stat">Drags off the dialog <span class="ui-count">{drags}</span></span>
     <span class="ui-stat">
-      {safe ? 'Kept open' : 'Closed by a drag'}
+      {safe ? 'Kept open' : 'Closed'}
       <span class="ui-count" class:is-ok={safe && settled > 0} class:is-error={!safe && settled > 0}>{settled}</span>
     </span>
   </p>
@@ -372,7 +374,7 @@
     align-items: center;
     gap: 10px;
     min-height: 58px;
-    padding: 0 var(--s-2) 0 14px;
+    padding: 0 var(--well-pad) 0 14px;
   }
 
   .dsb-row + .dsb-row {
@@ -531,6 +533,10 @@
 
   .dsb-mark-label.is-right.is-below {
     transform: translate(calc(-100% + 12px), 9px);
+  }
+
+  .dsb-mark-label.is-in-strip {
+    transform: none;
   }
 
   @keyframes dsb-fade {

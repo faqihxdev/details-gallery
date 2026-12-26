@@ -108,12 +108,12 @@
     const el = e.currentTarget as Element;
     if (openIndex === index) {
       closeMenu(false);
-      playTactile(el, 'panel-close', 0.45);
+      playTactile(el, 'tidy', { level: -6.9 });
       return;
     }
     // A click with no pointer behind it came from Enter or Space, so focus moves into the menu.
     openMenu(index, e.detail === 0 ? 0 : null);
-    playTactile(el, 'panel-open', 0.45);
+    playTactile(el, 'sheet', { level: -6.9 });
   }
 
   function onTriggerKeydown(e: KeyboardEvent, index: number) {
@@ -125,7 +125,7 @@
       return;
     }
     openMenu(index, at);
-    playTactile(e.currentTarget as Element, 'panel-open', 0.45);
+    playTactile(e.currentTarget as Element, 'sheet', { level: -6.9 });
   }
 
   function onItemKeydown(e: KeyboardEvent, index: number, k: number) {
@@ -141,8 +141,7 @@
     items[next]?.focus();
   }
 
-  function pick(e: MouseEvent) {
-    playTactile(e.currentTarget as Element, 'select');
+  function pick() {
     closeMenu(true);
   }
 
@@ -161,7 +160,7 @@
     if (triggerEls.some((el) => el?.contains(target))) return;
     const el = triggerEls[openIndex];
     closeMenu(false);
-    if (el) playTactile(el, 'panel-close', 0.45);
+    if (el) playTactile(el, 'tidy', { level: -6.9 });
   }
 
   function onWindowKeydown(e: KeyboardEvent) {
@@ -172,7 +171,7 @@
     if (e.key === 'Tab' && inside) closeMenu(false);
     if (e.key !== 'Escape') return;
     closeMenu(inside);
-    if (el) playTactile(el, 'panel-close', 0.45);
+    if (el) playTactile(el, 'tidy', { level: -6.9 });
   }
 </script>
 
