@@ -2225,6 +2225,7 @@ html[data-flight="deal"]::view-transition-old(card) {
     border-color: Highlight;
     background: Highlight;
     color: HighlightText;
+    box-shadow: none;
   }
 
   .pm-mark-chip[aria-pressed="true"] svg {
