@@ -152,12 +152,12 @@ function chart(kind: Kind, before: Places, after: Places): void {
   routes.replaceSync(rules.join(''));
 }
 
-/** The way through the deck, back or on, that the link at this point goes. */
-const turnAt = (x: number, y: number): string | undefined =>
+/** The link at this point that goes back or on through the deck. */
+const turnAt = (x: number, y: number): HTMLAnchorElement | undefined =>
   Array.from(document.querySelectorAll<HTMLAnchorElement>('.pm-turn')).find((link) => {
     const box = link.getBoundingClientRect();
     return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
-  })?.rel;
+  });
 
 /** While cards are in the air the page is a picture of itself, and a press on it lands on the
  *  root. Such a press ends the flight, and its click goes to what lies there. */
@@ -165,7 +165,8 @@ function passPresses(): void {
   const root = document.documentElement;
   const under = (e: MouseEvent) => document.elementFromPoint(e.clientX, e.clientY);
   let pressed: Element | null = null;
-  let last: { x: number; y: number; at: number; turn?: string } = { x: 0, y: 0, at: -Infinity };
+  let held: HTMLAnchorElement | undefined;
+  let last: { x: number; y: number; at: number; way?: string } = { x: 0, y: 0, at: -Infinity };
   let wheeled = -Infinity;
 
   window.addEventListener(
@@ -174,14 +175,27 @@ function passPresses(): void {
       if (!e.isTrusted) return;
       pressed = null;
       const { clientX: x, clientY: y, timeStamp: at } = e;
-      const turn = turnAt(x, y);
+      held = turnAt(x, y);
+      const way = held?.rel;
       // The second half of a double click was not meant for what has just arrived there. Next
       // pressed twice was.
-      const twice = at - last.at < 500 && Math.hypot(x - last.x, y - last.y) < 24 && (!turn || turn !== last.turn);
-      last = { x, y, at, turn };
+      const twice = at - last.at < 500 && Math.hypot(x - last.x, y - last.y) < 24 && (!way || way !== last.way);
+      last = { x, y, at, way };
       if (!running || e.target !== root || twice) return;
       running.skipTransition();
       pressed = under(e)?.closest('a, button, input, select, textarea, label, summary') ?? null;
+    },
+    { capture: true },
+  );
+  window.addEventListener(
+    'pointerup',
+    (e) => {
+      // A press on Next so soon after the last that the page changes under it gets no click from a mouse.
+      const old = held;
+      held = undefined;
+      if (e.pointerType !== 'mouse' || e.button || old?.isConnected !== false) return;
+      const link = turnAt(e.clientX, e.clientY);
+      if (link?.rel === old.rel) link.dispatchEvent(new MouseEvent('click', e));
     },
     { capture: true },
   );
