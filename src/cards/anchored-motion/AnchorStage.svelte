@@ -165,10 +165,13 @@
   }
 
   function onWindowKeydown(e: KeyboardEvent) {
-    if (e.key !== 'Escape' || openIndex === null) return;
-    const spot = spotEls[openIndex];
+    if (openIndex === null) return;
+    const inside = Boolean(spotEls[openIndex]?.contains(document.activeElement));
     const el = triggerEls[openIndex];
-    closeMenu(Boolean(spot?.contains(document.activeElement)));
+    // From the last control on the page Tab leads out of it, and no element hears that focus came.
+    if (e.key === 'Tab' && inside) closeMenu(false);
+    if (e.key !== 'Escape') return;
+    closeMenu(inside);
     if (el) playTactile(el, 'panel-close', 0.45);
   }
 </script>
