@@ -172,8 +172,13 @@
   }
 
   .pm-card::before,
-  .pm-with::before,
-  .is-lit > :is(.pm-foil-base, .pm-foil-tex) {
+  .pm-with::before {
     display: none;
+  }
+
+  /* Whatever would light the card. */
+  .pm-foil-base,
+  .pm-foil-tex {
+    display: none !important;
   }
 }
