@@ -34,18 +34,9 @@ const { compact = false, icon = false } = Astro.props;
 </script>
 <style is:inline>
   @media (forced-colors: active) {
+    /* Chromium stalls transitioning between system colours (Highlight to Canvas). */
     .pm-sound-led {
-      forced-color-adjust: none;
-      box-sizing: border-box;
-      background: Highlight;
-      border: 1px solid ButtonText;
-      box-shadow: none;
       transition: none;
-    }
-
-    .pm-sound[aria-pressed='false'] .pm-sound-led {
-      background: transparent;
-      border: 1.5px solid GrayText;
     }
   }
 </style>
