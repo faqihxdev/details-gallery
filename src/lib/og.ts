@@ -1,5 +1,5 @@
 /**
- * Share images (1200 by 630), drawn like the site: cards on the stitched felt mat, one
+ * Share images (1200 by 630), drawn like the site: cards on the playmat, one
  * headline, and nothing small enough to need reading. Rendered at build time with Satori.
  */
 import { createHash, randomUUID } from 'node:crypto';
@@ -28,6 +28,7 @@ const JPEG = { quality: 86, mozjpeg: true, chromaSubsampling: '4:4:4' } as const
 const RASTER = { fitTo: { mode: 'width', value: W } } as const;
 const INK = '#f2f8f5';
 const MAT = 'radial-gradient(circle at 50% 38%, #213430 0%, #142320 52%, #0b1412 100%)';
+const RIM = 'repeating-linear-gradient(120deg, #2c3f3a 0px, #2c3f3a 3px, #1a2724 3px, #1a2724 6px)';
 const GREEN: Colours = { hi: '#4fdc9c', c: '#0fae6b', lo: '#067a48' };
 
 let cachedFonts: SatoriFonts | null = null;
@@ -80,10 +81,9 @@ async function cached(drawing: Node, draw: () => Promise<Uint8Array>): Promise<U
 
 async function render(children: Node[]): Promise<Uint8Array> {
   const root = box(
-    { position: 'relative', width: W, height: H, overflow: 'hidden', backgroundImage: MAT, fontFamily: 'Instrument Sans' },
-    // The stitching, two rows of it, as on the mat's edge.
-    box({ position: 'absolute', top: 14, left: 14, right: 14, bottom: 14, borderRadius: 26, border: '2px dashed rgba(200, 228, 214, 0.30)' }),
-    box({ position: 'absolute', top: 23, left: 23, right: 23, bottom: 23, borderRadius: 20, border: '2px dashed rgba(200, 228, 214, 0.14)' }),
+    { position: 'relative', width: W, height: H, overflow: 'hidden', backgroundImage: RIM, fontFamily: 'Instrument Sans' },
+    // The cloth, inside the rim of wound thread.
+    box({ position: 'absolute', top: 14, left: 14, right: 14, bottom: 14, borderRadius: 22, border: '3px solid #0a1110', backgroundImage: MAT }),
     ...children,
   );
   return cached(root, async () => {

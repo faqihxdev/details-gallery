@@ -75,7 +75,7 @@ const PRINCIPLES = [
   },
   {
     title: 'Game outside, product inside.',
-    body: 'Frames, foil and felt come from card games. The window in a card holds plain product UI, so the detail is the only thing on show.',
+    body: 'Frames, foil and the playmat come from card games. The window in a card holds plain product UI, so the detail is the only thing on show.',
   },
   {
     title: 'Colour means With.',
@@ -107,14 +107,13 @@ const TERMS = [
 
 const MAT_TOKENS = [
   ['--mat-bg', 'Table under the mat'],
-  ['--mat-felt-1', 'Felt, lit'],
-  ['--mat-felt-2', 'Felt'],
-  ['--mat-felt-3', 'Felt, edge'],
+  ['--mat-cloth-1', 'Cloth, lit'],
+  ['--mat-cloth-2', 'Cloth'],
+  ['--mat-cloth-3', 'Cloth, edge'],
   ['--mat-edge', 'Past a phone’s mat'],
   ['--mat-ink', 'Titles and names'],
   ['--mat-ink-2', 'Labels and body text'],
   ['--mat-ink-3', 'Secondary text'],
-  ['--mat-thread', 'Stitching'],
   ['--mat-slot', 'Slot outline'],
   ['--mat-glass', 'Chip'],
   ['--mat-panel', 'Panel'],
@@ -270,7 +269,7 @@ const jsonLd = {
   {description}
   canonicalPath="/design-language"
   ogImagePath="/og/design-language.jpg"
-  ogImageAlt="The design language of details.gallery: a black card with four coloured shapes on a felt mat."
+  ogImageAlt="The design language of details.gallery: a black card with four coloured shapes on a playmat."
   keywords={['design language', 'design system', 'design tokens', 'holographic card UI', 'UI kit']}
   {jsonLd}
 >
@@ -341,7 +340,7 @@ const jsonLd = {
       <div class="dl-head">
         <span class="pm-eyebrow is-card">{num('colour')}</span>
         <h2 id="h-colour">Colour</h2>
-        <p>Dark felt outside, light windows inside, and one colour for each card.</p>
+        <p>A dark mat outside, light windows inside, and one colour for each card.</p>
       </div>
 
       <div
@@ -895,9 +894,9 @@ const jsonLd = {
         <div class="pm-panel dl-panel">
           <h3>Edges</h3>
           <ul class="dl-rules">
-            <li>The mat is edged with two rows of stitching, and spacing is measured from them, not from the mat’s edge. The bar’s controls sit the same distance inside them above and to each side.</li>
-            <li>Nothing overlaps the stitching. What fades out at an edge is gone before it gets there, and a row that scrolls sideways comes to rest with its last item in line with the bar.</li>
-            <li>Up to 619 px wide the mat fills the screen with one row of stitching, 5 px from the edge. Content and the bar start 20 px in.</li>
+            <li>The mat is a knit cloth bound with one rim of wound thread, lit from above. Both stay close to the mat’s own colour, so they are seen only when looked for. Spacing is measured from the rim, not from the mat’s edge: the bar’s controls sit the same distance inside it above and to each side.</li>
+            <li>Nothing overlaps the rim. What fades out at an edge is gone before it gets there, and a row that scrolls sideways comes to rest with its last item in line with the bar.</li>
+            <li>Up to 619 px wide the mat fills the screen and its rim is 5 px wide instead of 7.5. Content and the bar start 20 px in.</li>
             <li>On a phone the deck’s pills and a page’s sections run along the foot of the screen, where a thumb reaches them. A card page has its tray there, in one row between the links to the cards either side.</li>
           </ul>
         </div>

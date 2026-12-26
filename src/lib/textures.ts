@@ -1,11 +1,10 @@
 /**
- * Generates deterministic procedural textures (woven neoprene felt + faceted
+ * Generates deterministic procedural textures (the grain of a card + faceted
  * foil masks for diamond, cosmos, and cracked-ice shards) once per session and
  * binds them as CSS custom properties on the elements that draw them. Zero network requests.
  *
  * The properties live in a stylesheet adopted by the document, which outlasts a page change.
- * Setting them restyles those elements alone: the felt is not inherited (see mat.css), and
- * the foil layers are empty. The masks stay unregistered, because Chrome copies the whole
+ * Setting them restyles those elements alone, since all of them are empty. The masks stay unregistered, because Chrome copies the whole
  * image into every element that sets a registered property, each time it is styled.
  */
 
@@ -15,13 +14,13 @@ let generated = false;
  *  read is immediate; drawn on the GPU, it waits for the GPU to hand the pixels back. */
 const READ_BACK: CanvasRenderingContext2DSettings = { willReadFrequently: true };
 
-/** What draws the felt, and what draws the foil masks. */
-const FELT = '.pm-mat,.pm-card-grain';
+/** What draws the grain, and what draws the foil masks. */
+const GRAIN = '.pm-card-grain';
 const FOIL = '.pm-foil-tex';
 
 /** Gives the properties to every page of this document, for as long as it lives. */
 function publish(vars: Map<string, string>): void {
-  const css = [...vars].map(([name, value]) => `${name === '--felt-tile' ? FELT : FOIL}{${name}:${value}}`).join('');
+  const css = [...vars].map(([name, value]) => `${name === '--grain-tile' ? GRAIN : FOIL}{${name}:${value}}`).join('');
   if ('adoptedStyleSheets' in document && 'replaceSync' in CSSStyleSheet.prototype) {
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(css);
@@ -48,10 +47,10 @@ export function initTextures(): void {
   const vars = new Map<string, string>();
   const rnd = makeRng(20261208);
 
-  // 1. Woven dark neoprene felt tile (192x192)
-  const felt = document.createElement('canvas');
-  felt.width = felt.height = 192;
-  const fg = felt.getContext('2d', READ_BACK);
+  // 1. Woven card grain tile (192x192)
+  const grain = document.createElement('canvas');
+  grain.width = grain.height = 192;
+  const fg = grain.getContext('2d', READ_BACK);
   if (fg) {
     const img = fg.createImageData(192, 192);
     for (let y = 0, p = 0; y < 192; y++) {
@@ -66,7 +65,7 @@ export function initTextures(): void {
       }
     }
     fg.putImageData(img, 0, 0);
-    vars.set('--felt-tile', `url(${felt.toDataURL()})`);
+    vars.set('--grain-tile', `url(${grain.toDataURL()})`);
   }
 
   // 2. Diamond prism triangular facets tile (192x192)

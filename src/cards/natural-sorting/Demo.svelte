@@ -220,7 +220,7 @@
       bottom: calc(var(--gutter) + 44px);
       padding: 8px 12px;
       border-radius: var(--r-control);
-      background: var(--mat-felt-2);
+      background: var(--mat-cloth-2);
       box-shadow: inset 0 0 0 1px var(--mat-panel-line);
     }
   }

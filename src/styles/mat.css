@@ -17,12 +17,12 @@ body {
   padding: var(--mat-margin);
 }
 
-/* How far in from the mat's edge its stitching ends. Content keeps clear of this line, and
-   whatever fades out at an edge is gone by the time it gets here. The gutter is where a page's
-   content starts, with room to breathe inside the stitching. */
+/* How far in from the mat's edge its rim ends, with the shade beside it. Content keeps clear of
+   this line, and whatever fades out at an edge is gone by the time it gets here. The gutter is
+   where a page's content starts, with room to breathe inside the rim. */
 :root {
-  --stitch-in: 17px;
-  --gutter: clamp(calc(var(--stitch-in) + 7px), 3vw, 28px);
+  --rim-in: 11px;
+  --gutter: clamp(calc(var(--rim-in) + 13px), 3vw, 28px);
   --mat-margin: 10px;
   /* How long content takes to fade out at an edge with more past it. */
   --fade-size: 28px;
@@ -31,11 +31,11 @@ body {
 }
 
 /* On a narrow screen the mat is the whole screen. Pulling the page past its end shows what is
-   behind it, so there that is the colour of the mat's top edge and the felt seems to go on. */
+   behind it, so there that is close to the mat's own colour and not black. */
 @media (max-width: 619px) {
   :root {
-    --stitch-in: 9px;
-    --gutter: calc(var(--stitch-in) + 11px);
+    --rim-in: 9px;
+    --gutter: calc(var(--rim-in) + 11px);
     --mat-margin: 0px;
   }
 
@@ -52,12 +52,6 @@ body :where(:not(.pm-art *))::selection {
   background: color-mix(in srgb, var(--card-c) 32%, transparent);
 }
 
-/* The felt of lib/textures.ts. Inherited, it would restyle everything inside the mat. */
-@property --felt-tile {
-  syntax: "*";
-  inherits: false;
-}
-
 /* ---------- Surface ---------- */
 .pm-mat {
   position: relative;
@@ -68,83 +62,39 @@ body :where(:not(.pm-art *))::selection {
   border-radius: var(--r-mat);
   overflow: clip;
   background:
-    var(--felt-tile, none) 0 0 / 96px 96px,
-    radial-gradient(120% 85% at 50% 14%, var(--mat-felt-1) 0%, var(--mat-felt-2) 44%, var(--mat-felt-3) 100%);
+    url("../assets/mat/cloth.webp") 0 0 / 60px 60px,
+    radial-gradient(90% 60% at 42% -6%, rgb(190 226 214 / 0.055), transparent 70%),
+    radial-gradient(120% 85% at 46% 12%, var(--mat-cloth-1) 0%, var(--mat-cloth-2) 45%, var(--mat-cloth-3) 100%);
+  /* The light falls off to the corners. Below is the rubber the cloth lies on, and its shadow. */
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    inset 0 0 90px rgba(0, 0, 0, 0.35),
-    0 0 0 1px #0b1110,
-    0 2px 0 #040606,
-    0 18px 40px rgba(0, 0, 0, 0.6);
+    inset 0 0 110px rgb(0 0 0 / 0.38),
+    0 1px 0 #1d2a28,
+    0 3px 0 #0c1211,
+    0 5px 5px rgb(0 0 0 / 0.75),
+    0 18px 40px rgb(0 0 0 / 0.6);
 }
 
 @media (max-width: 619px) {
   .pm-mat {
     --r-mat: 18px;
-    border-radius: 0;
-    box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.35);
+    box-shadow: inset 0 0 90px rgb(0 0 0 / 0.35);
   }
 }
 
-.pm-stitch {
+/* The rim: thread wound over the mat's edge, drawn with its light and shade by scripts/draw-mat.mjs. */
+.pm-mat::before {
+  content: "";
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  box-sizing: border-box;
+  border: 40px solid transparent;
+  border-image: url("../assets/mat/rim.webp") 80 / 40px round;
   pointer-events: none;
-  z-index: 0;
-  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.7));
 }
 
-.pm-stitch rect {
-  fill: none;
-  stroke: var(--mat-thread);
-  stroke-width: 1.5;
-  stroke-dasharray: 7 5;
-  stroke-linecap: round;
-}
-
-.pm-stitch .s1 {
-  x: 8px;
-  y: 8px;
-  width: calc(100% - 16px);
-  height: calc(100% - 16px);
-  rx: 17px;
-}
-
-.pm-stitch .s2 {
-  x: 13px;
-  y: 13px;
-  width: calc(100% - 26px);
-  height: calc(100% - 26px);
-  rx: 12px;
-}
-
-.pm-stitch .seam {
-  x: 10.5px;
-  y: 10.5px;
-  width: calc(100% - 21px);
-  height: calc(100% - 21px);
-  rx: 14.5px;
-  stroke: rgba(0, 0, 0, 0.38);
-  stroke-width: 2;
-  stroke-dasharray: none;
-}
-
-/* Where the mat's gutter is too narrow for two rows of stitches beside the content, the
-   border is one row, close to the edge. */
 @media (max-width: 619px) {
-  .pm-stitch .s1 {
-    x: 5px;
-    y: 5px;
-    width: calc(100% - 10px);
-    height: calc(100% - 10px);
-    rx: calc(var(--r-mat) - 5px);
-  }
-
-  .pm-stitch .s2,
-  .pm-stitch .seam {
-    display: none;
+  .pm-mat::before {
+    border-image-source: url("../assets/mat/rim-phone.webp");
   }
 }
 
@@ -212,7 +162,7 @@ body :where(:not(.pm-art *))::selection {
    the screen is tall enough to stand behind them. */
 @media (max-width: 619px) {
   /* The bar is one row of controls here, so it is only as tall as they are: they sit as
-     far inside the stitching as the cards do, and the cards follow at the grid's own gap. */
+     far inside the rim as the cards do, and the cards follow at the grid's own gap. */
   .pm-bar.pm-bar-deck {
     z-index: 66;
     min-height: 0;
@@ -232,7 +182,7 @@ body :where(:not(.pm-art *))::selection {
   }
 
   .pm-bar.pm-bar-deck .pm-filters {
-    padding-block: 12px calc(var(--stitch-in) + 20px);
+    padding-block: 12px calc(var(--rim-in) + 20px);
   }
 
   /* The pills cover the foot of the screen: a focused card scrolls clear of them, and so
@@ -247,7 +197,7 @@ body :where(:not(.pm-art *))::selection {
   }
 }
 
-/* Up to here the bar's controls sit the same distance inside the stitching above and to
+/* Up to here the bar's controls sit the same distance inside the rim above and to
    each side. They are 36px tall in a 44px row, so the row starts 4px higher. */
 @media (max-width: 720px) {
   .pm-bar {
@@ -307,7 +257,7 @@ body :where(:not(.pm-art *))::selection {
   justify-self: stretch;
   overflow-x: auto;
   scrollbar-width: none;
-  --fade-clear: max(0px, var(--stitch-in) - var(--bar-pad) + var(--mid-out));
+  --fade-clear: max(0px, var(--rim-in) - var(--bar-pad) + var(--mid-out));
   --fade-mask: linear-gradient(
     to right,
     rgb(0 0 0 / calc(1 - var(--fade-left))) 0,
@@ -329,7 +279,7 @@ body :where(:not(.pm-art *))::selection {
   display: flex;
   gap: var(--s-2);
   width: max-content;
-  padding: 12px calc(var(--mid-out) + 2px) calc(var(--stitch-in) + 16px);
+  padding: 12px calc(var(--mid-out) + 2px) calc(var(--rim-in) + 16px);
 }
 
 @media (max-width: 719px), (max-height: 599px) {
@@ -1425,7 +1375,7 @@ html::-webkit-scrollbar,
 }
 
 /* Frame: on a screen with room, the mat fills the window and its contents scroll inside it,
-   so the stitching, the bar and Notes stay put. Phones scroll the page instead.
+   so the rim, the bar and Notes stay put. Phones scroll the page instead.
    The scroll area runs up behind the bar, so a card dealt from the bar is not cut off;
    once scrolled, the top fade keeps content out from under the bar. --bar-h is set by lib/scroll.ts. */
 @media (min-width: 720px) and (min-height: 600px) {
@@ -1459,8 +1409,8 @@ html::-webkit-scrollbar,
       rgb(0 0 0 / calc(1 - var(--fade-top))) 0,
       rgb(0 0 0 / calc(1 - var(--fade-top))) calc(var(--bar-h) - 8px),
       #000 calc(var(--bar-h) + var(--fade-size)),
-      #000 calc(100% - var(--stitch-in) - var(--fade-size)),
-      rgb(0 0 0 / calc(1 - var(--fade-bottom))) calc(100% - var(--stitch-in)),
+      #000 calc(100% - var(--rim-in) - var(--fade-size)),
+      rgb(0 0 0 / calc(1 - var(--fade-bottom))) calc(100% - var(--rim-in)),
       rgb(0 0 0 / calc(1 - var(--fade-bottom))) 100%
     );
     -webkit-mask-image: var(--fade-mask);
@@ -1561,14 +1511,14 @@ html::-webkit-scrollbar,
   opacity: 1;
 }
 
-/* The mat's own thumb runs just inside its stitching, and widens inward. The page's thumb is
+/* The mat's own thumb runs just inside its rim, and widens inward. The page's thumb is
    placed from the window's edge, so it also clears the margin around the mat. */
 .pm-mat > .pm-rail {
-  --thumb-in: var(--stitch-in);
+  --thumb-in: var(--rim-in);
 }
 
 .pm-rail-fixed {
-  --thumb-in: calc(var(--stitch-in) + var(--mat-margin));
+  --thumb-in: calc(var(--rim-in) + var(--mat-margin));
 }
 
 .pm-mat > .pm-rail,
@@ -1576,18 +1526,18 @@ html::-webkit-scrollbar,
   width: calc(var(--thumb-in) + 12px);
 }
 
-/* One row of stitches sits close to the edge, so there every thumb runs just inside it. */
+/* Here the mat has no margin, so every thumb runs just inside its rim. */
 @media (max-width: 619px) {
   .pm-rail {
-    --thumb-in: var(--stitch-in);
+    --thumb-in: var(--rim-in);
     width: 22px;
   }
 }
 
 @media (max-width: 1260px) {
   .pm-bar-deck .pm-bar-mid {
-    /* How far the stitching reaches into the row from each end. */
-    --fade-clear: max(0px, var(--stitch-in) - var(--bar-pad) + var(--mid-out));
+    /* How far the rim reaches into the row from each end. */
+    --fade-clear: max(0px, var(--rim-in) - var(--bar-pad) + var(--mid-out));
     --fade-mask: linear-gradient(
       to right,
       rgb(0 0 0 / calc(1 - var(--fade-left))) 0,

@@ -11,6 +11,7 @@
     "check:code": "astro check --minimumFailingSeverity hint && oxlint && knip",
     "prove": "node scripts/prove.mjs",
     "perf": "node scripts/perf.mjs",
+    "draw:mat": "node scripts/draw-mat.mjs",
     "ship": "pnpm check && pnpm dlx wrangler@4 deploy"
   },
   "keywords": [],

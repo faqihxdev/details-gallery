@@ -138,7 +138,7 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
       // The mat's own thumb is placed from the mat's edge (mat.css), however narrow what scrolls is.
       right = host.classList.contains('pm-mat') ? 0 : b.right - a.right;
     }
-    // A thumb that keeps inside the mat's stitching (mat.css) stops as far above its foot.
+    // A thumb that keeps inside the mat's rim (mat.css) stops as far above its foot.
     // The variable can be a calc(), which only the thumb's own right resolves to pixels.
     if (rail && thumb && scrollable && getComputedStyle(rail).getPropertyValue('--thumb-in')) {
       under += parseFloat(getComputedStyle(thumb).right) || 0;

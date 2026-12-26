@@ -17,11 +17,10 @@
 
   /* Mat: the dark surface and everything that sits directly on it */
   --mat-bg: #070a0a;
-  --mat-felt-1: #1c2a28;
-  --mat-felt-2: #16201f;
-  --mat-felt-3: #101817;
+  --mat-cloth-1: #1e2c2a;
+  --mat-cloth-2: #182221;
+  --mat-cloth-3: #111918;
   --mat-edge: #17201f;
-  --mat-thread: rgba(198, 221, 210, 0.48);
   --mat-slot: rgba(198, 221, 210, 0.3);
   --mat-ink: #f2f8f5;
   --mat-ink-2: #d3e2db;
