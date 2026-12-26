@@ -128,6 +128,11 @@
       const hand = new Hand(drawing, pointer, abort.signal);
       run.hand = hand;
       before?.();
+      const cards = pair();
+      const active = document.activeElement;
+      if (cards?.querySelector('.pm-pair-card:hover') || (active instanceof Node && cards?.contains(active))) {
+        fresh = false;
+      }
       if (by !== 'itself' || !fresh) {
         runs.count += 1;
         await tick();
@@ -192,8 +197,15 @@
       fresh = false;
       waiting.abort();
     };
+    const touched = (event: Event) => {
+      if (!event.isTrusted || !(event.target instanceof Node) || !pair()?.contains(event.target)) return;
+      fresh = false;
+    };
     for (const type of ['pointerdown', 'keydown', 'wheel', 'dragenter']) {
       window.addEventListener(type, begun, { capture: true, passive: true, signal });
+    }
+    for (const type of ['pointerover', 'pointermove', 'focusin', 'keydown']) {
+      window.addEventListener(type, touched, { capture: true, passive: true, signal });
     }
     void startItself(signal);
     return () => waiting.abort();
