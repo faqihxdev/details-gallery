@@ -596,7 +596,7 @@ const jsonLd = {
           <li>Typed characters are short rounded blocks, and the caret is a thin bar in the card’s colour with round ends.</li>
           <li>Tracks, fills and countdowns have round ends. Nothing in a miniature has a square corner.</li>
           <li>An icon is one drawn path with round caps and joins, so its parts cannot drift apart.</li>
-          <li>Only position, scale, rotation, opacity and filters move, because anything else redraws the deck on every frame. A colour or a shadow changes by fading a second layer in over the first. A bar that grows slides out from inside a clip, so its end stays round, and typed characters are a row of equal blocks that steps along in one.</li>
+          <li>Only position, scale, rotation, opacity and filters move, because anything else redraws the deck on every frame. A drawn icon or shape moves inside an HTML wrapper rather than on the SVG itself, so Chrome still keeps it off the main thread on sharp screens. A colour or a shadow changes by fading a second layer in over the first. A bar that grows slides out from inside a clip, so its end stays round, and typed characters are a row of equal blocks that steps along in one.</li>
           <li>A demo starts by itself when a card opens and plays again from Play demo, on the Without card and then the same way on the With card, in 3 to 10 seconds each. The hand is an arrow, or a ring for a finger, and shows the cap of a key it presses. It stops the moment the visitor steps in, and under reduced motion it waits for Play demo and hops instead of gliding.</li>
           <li>Where a pointer appears it is the same arrow on every card. A loop runs about 5 to 7 seconds, and under reduced motion it holds the frame that shows the detail.</li>
         </ul>
@@ -648,7 +648,7 @@ const jsonLd = {
       <ul class="dl-rules dl-note">
         <li>Foil is a printed plate and the light on it. The plate shows on a still card, and only the light moves.</li>
         <li>Light stays within a quarter turn of the card’s own hue, away from yellow. Only rainbow and prism show the whole spectrum, and they leave yellow out.</li>
-        <li>A name keeps 4.5:1 on a still card and 3:1 in full light.</li>
+        <li>The drawing runs on behind a name, which keeps 4.5:1 on a still card and about 3:1 in full light.</li>
         <li>Light does not stop at a card’s edge. A card close to the pointer catches some of it on the side that faces it.</li>
         <li>Under reduced motion the light holds still at half strength.</li>
       </ul>

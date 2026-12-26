@@ -49,6 +49,11 @@
   z-index: 5;
   filter: drop-shadow(0 0.1em 0.12em rgba(0, 0, 0, 0.28));
 }
+.pm-mini .cur svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .pm-mini .cur path {
   fill: #111922;
   stroke: #fff;

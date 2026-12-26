@@ -4,12 +4,17 @@
 .pm-mini.mini-steady-accordions .pg { left: 1.3em; top: 1.5em; width: 15.2em; height: 17.2em; overflow: hidden; }
 .pm-mini.mini-steady-accordions .q { left: 0; width: 100%; height: 2.4em; background: #fff; box-shadow: inset 0 0.07em 0 var(--mini-line); }
 .pm-mini.mini-steady-accordions .q b { left: 1em; top: 0.98em; height: 0.5em; border-radius: 999px; background: var(--mini-ink); }
-.pm-mini.mini-steady-accordions .q svg {
-  position: absolute;
+.pm-mini.mini-steady-accordions .q .ch {
   right: 0.8em;
   top: 0.6em;
   width: 1.2em;
   height: 1.2em;
+}
+.pm-mini.mini-steady-accordions .q svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   fill: none;
   stroke: #8a96a4;
   stroke-width: 2;
@@ -20,13 +25,14 @@
 .pm-mini.mini-steady-accordions .hd { left: 1em; top: 0.9em; width: 5em; height: 0.6em; border-radius: 999px; background: var(--mini-ink); }
 .pm-mini.mini-steady-accordions .up { left: 0; top: 0; width: 100%; height: 6.95em; overflow: hidden; }
 .pm-mini.mini-steady-accordions .in { left: 0; top: 0; width: 100%; height: 15.6em; animation: pm-steady-accordions-in var(--dur) linear infinite; }
-.pm-mini.mini-steady-accordions .was svg { animation: pm-steady-accordions-was var(--dur) linear infinite; }
+.pm-mini.mini-steady-accordions .was .ch { animation: pm-steady-accordions-was var(--dur) linear infinite; }
 .pm-mini.mini-steady-accordions .dn { left: 0; top: 11.7em; width: 100%; height: 5.5em; overflow: hidden; }
 .pm-mini.mini-steady-accordions .dn > .ln { background: color-mix(in srgb, var(--card-c) 55%, #fff); }
 .pm-mini.mini-steady-accordions .rest { left: 0; top: 0; width: 100%; height: 7.2em; background: #fff; animation: pm-steady-accordions-rest var(--dur) linear infinite; }
 .pm-mini.mini-steady-accordions .on { background: color-mix(in srgb, var(--card-c) 24%, #fff); }
 .pm-mini.mini-steady-accordions .on b { background: var(--card-lo); }
-.pm-mini.mini-steady-accordions .on svg { stroke: var(--card-lo); animation: pm-steady-accordions-on var(--dur) linear infinite; }
+.pm-mini.mini-steady-accordions .on .ch { animation: pm-steady-accordions-on var(--dur) linear infinite; }
+.pm-mini.mini-steady-accordions .on svg { stroke: var(--card-lo); }
 .pm-mini.mini-steady-accordions .cur { animation: pm-steady-accordions-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
 
 /* Pressed at 28 %. One answer closes and the other opens from 30 % to 44 %, and both go back from 90 %. */

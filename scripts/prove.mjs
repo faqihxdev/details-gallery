@@ -308,6 +308,39 @@ async function playDemo(page, where, { isMobile }) {
   }
 }
 
+/** Runs in the page on /: whether any animation in the deck animates a transform on an SVG element. */
+async function findSvgTransforms() {
+  const slots = [...document.querySelectorAll('.pm-slot')];
+  const drawn = slots.map((slot) => slot.dataset.drawn);
+  try {
+    for (const slot of slots) slot.dataset.drawn = 'near';
+    // Two frames let Chrome draw every skipped card so its miniature's animations exist.
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const found = new Set();
+    for (const slot of slots) {
+      const mini = slot.querySelector('.pm-mini');
+      if (mini && mini.getAnimations({ subtree: true }).length === 0) {
+        found.add(`${slot.dataset.slug ?? slot.id} has no running miniature animations to check`);
+      }
+    }
+    for (const animation of document.getAnimations()) {
+      const target = animation.effect?.target;
+      if (!(target instanceof SVGElement) || !target.closest('.pm-field')) continue;
+      const frames = animation.effect.getKeyframes();
+      if (!frames.some((frame) => 'transform' in frame || 'translate' in frame || 'rotate' in frame || 'scale' in frame)) continue;
+      const card = target.closest('.pm-slot')?.dataset.slug ?? 'deck';
+      const name = animation.animationName || animation.transitionProperty || 'transform';
+      found.add(`${card} animates a transform on <${target.localName}> (${name})`);
+    }
+    return [...found];
+  } finally {
+    slots.forEach((slot, i) => {
+      if (drawn[i] === undefined) delete slot.dataset.drawn;
+      else slot.dataset.drawn = drawn[i];
+    });
+  }
+}
+
 /** Runs in the page: scrolls the deck to its end, then deals only one category. */
 async function filterFromEnd() {
   const field = document.querySelector('.pm-field');
@@ -365,6 +398,7 @@ async function visit(context, path, view) {
     }
     if (values.play && path.startsWith('/details/')) await playDemo(page, where, view);
     if (path === '/') {
+      for (const what of await page.evaluate(findSvgTransforms)) report(where, what);
       await page.evaluate(filterFromEnd);
       await page.waitForFunction(endsWithCards, null, { timeout: 8_000 }).catch(() => report(where, 'scrolls past the last card, or starts below the first, after a filter'));
     }

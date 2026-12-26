@@ -87,12 +87,12 @@
    stops at a swap. */
 .pm-mini.mini-thumb-reach .th {
   width: 57.6em;
-  overflow: visible;
   transform-origin: 14.1em 15.84em;
   animation:
     pm-thumb-reach-th var(--dur) linear infinite,
     pm-thumb-reach-th-in var(--dur) linear infinite;
 }
+.pm-mini.mini-thumb-reach .th svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .pm-mini.mini-thumb-reach .bend { width: 38.4em; animation-name: pm-thumb-reach-bend, pm-thumb-reach-bend-in; }
 .pm-mini.mini-thumb-reach .nail { fill: rgb(255 255 255 / 42%); stroke: none; }
 @keyframes pm-thumb-reach-th {

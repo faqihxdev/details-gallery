@@ -2,7 +2,7 @@
    ticked before the last word, so Post goes through on the press. */
 .pm-mini.mini-early-uploads { --dur: 6.6s; --still: 0.56; }
 .pm-mini.mini-early-uploads .post { left: 1.2em; top: 1.5em; width: 15.4em; height: 17.2em; }
-.pm-mini.mini-early-uploads svg { position: absolute; stroke-linecap: round; stroke-linejoin: round; }
+.pm-mini.mini-early-uploads .post svg { position: absolute; stroke-linecap: round; stroke-linejoin: round; }
 
 .pm-mini.mini-early-uploads .clip {
   left: 0.9em;
@@ -86,12 +86,17 @@
   background: #fff;
   animation: pm-early-uploads-lb var(--dur) linear infinite;
 }
-.pm-mini.mini-early-uploads .send svg {
+.pm-mini.mini-early-uploads .send .sent {
   left: 1.3em;
   top: 0.15em;
   width: 1.8em;
   height: 1.8em;
   animation: pm-early-uploads-sent var(--dur) linear infinite;
+}
+.pm-mini.mini-early-uploads .send svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .pm-mini.mini-early-uploads .cur { animation: pm-early-uploads-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
 
