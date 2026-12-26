@@ -292,6 +292,14 @@
     color: var(--ui-error);
   }
 
+  :global(.pm-window) .is-danger:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    box-shadow:
+      inset 0 0 0 2px var(--ui-focus),
+      0 0 0 3px var(--ui-focus-halo);
+  }
+
   @media (hover: hover) and (pointer: fine) {
     .is-danger:hover {
       background: color-mix(in srgb, var(--ui-error) 8%, var(--ui-surface));

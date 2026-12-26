@@ -99,7 +99,7 @@
   <ul class="ah-list ui-well" aria-label="Inbox" onfocusin={onFocusIn}>
     {#each messages as m (m.id)}
       <li class="ah-row" class:is-unread={m.unread}>
-        <button type="button" class="ah-open" id={openId(m)} onclick={() => open(m)}>
+        <button type="button" class="ah-open ui-row-focus" id={openId(m)} onclick={() => open(m)}>
           <span class="ah-from">
             {#if m.unread}<i class="ah-dot" aria-hidden="true"></i><span class="vh">Unread, </span>{/if}
             {m.from}
@@ -217,14 +217,14 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Drawn inside the row, since the list clips anything outside it. */
-  .ah-open:focus-visible {
-    outline-offset: -3px;
-    border-radius: var(--r-well);
+  .ah-row:first-child .ah-open {
+    border-top-left-radius: var(--r-well);
+    border-top-right-radius: var(--r-well);
   }
 
-  .ah-empty:focus {
-    outline: none;
+  .ah-row:last-child .ah-open {
+    border-bottom-left-radius: var(--r-well);
+    border-bottom-right-radius: var(--r-well);
   }
 
   .ah-from,
@@ -339,7 +339,7 @@
   }
 
   .ah-act:focus-visible .ah-face {
-    outline: 2px solid var(--ui-accent);
+    outline: 2px solid var(--ui-focus);
     outline-offset: 2px;
     color: var(--ui-ink);
   }

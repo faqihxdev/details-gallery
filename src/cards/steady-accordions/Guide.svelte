@@ -322,7 +322,7 @@
 
   summary:focus-visible {
     outline-offset: -2px;
-    border-radius: var(--r-chip);
+    border-radius: 0;
   }
 
   @media (hover: hover) and (pointer: fine) {

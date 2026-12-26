@@ -410,10 +410,6 @@
     letter-spacing: -0.014em;
   }
 
-  .bcp-title:focus {
-    outline: none;
-  }
-
   .bcp-note,
   .bcp-album-note {
     color: var(--ui-muted);
@@ -628,14 +624,8 @@
   }
 
   .bcp-back:focus-visible,
-  .bcp-album:focus-visible,
-  .bcp-tile:focus-visible {
-    outline: 2px solid var(--ui-accent);
+  .bcp-album:focus-visible {
     outline-offset: -2px;
-  }
-
-  .bcp-tile:focus-visible {
-    outline-offset: 2px;
   }
 
   .bcp-home {

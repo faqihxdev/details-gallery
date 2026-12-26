@@ -415,8 +415,7 @@
   }
 
   .opt:focus-visible,
-  .reload:focus-visible,
-  select:focus-visible {
+  .reload:focus-visible {
     outline-offset: -2px;
   }
 

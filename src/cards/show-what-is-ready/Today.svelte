@@ -405,11 +405,6 @@
     border-left: 1px solid var(--ui-line);
   }
 
-  .part-week:focus-visible {
-    outline-offset: -2px;
-    border-radius: 0 0 var(--r-well) var(--r-well);
-  }
-
   .in {
     flex: 1 1 auto;
     display: flex;

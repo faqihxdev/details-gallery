@@ -491,11 +491,6 @@
     box-shadow: var(--ui-float);
   }
 
-  .tile:focus-visible {
-    outline: 2px solid var(--ui-accent);
-    outline-offset: 2px;
-  }
-
   /* Drawn at true size: its edge is exactly where a press becomes a drag. */
   .zone {
     position: absolute;

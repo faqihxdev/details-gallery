@@ -259,7 +259,6 @@
   }
 
   .icon-btn:focus-visible {
-    outline: 2px solid var(--ui-accent);
     outline-offset: 4px;
   }
 

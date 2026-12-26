@@ -503,11 +503,6 @@
     animation: ddg-rise var(--t-settle) var(--ease-settle) both;
   }
 
-  .ddg-dialog:focus,
-  .ddg-ask:focus {
-    outline: none;
-  }
-
   .ddg-form {
     display: grid;
   }
@@ -537,13 +532,6 @@
 
   .ddg-field::placeholder {
     color: var(--ui-muted);
-  }
-
-  .pm-window .ddg-field:focus-visible {
-    outline: none;
-    box-shadow:
-      inset 0 0 0 2px var(--ui-accent),
-      0 0 0 3px var(--ui-accent-soft);
   }
 
   .ddg-actions {

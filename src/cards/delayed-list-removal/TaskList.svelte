@@ -244,8 +244,8 @@
       <ul class="list" aria-label={view === 'open' ? 'Open tasks' : 'Done tasks'}>
         {#each rows as task (task.id)}
           <li out:leave>
-            <label class="row" class:is-done={task.done}>
-              <input type="checkbox" class="box" data-task={task.id} checked={task.done} onchange={() => toggle(task)} />
+            <label class="row ui-row-focus" class:is-done={task.done}>
+              <input type="checkbox" class="box ui-row-box" data-task={task.id} checked={task.done} onchange={() => toggle(task)} />
               <span class="title">{task.title}</span>
             </label>
           </li>
@@ -385,10 +385,14 @@
     text-decoration: line-through;
   }
 
-  .row:has(:focus-visible) {
-    border-radius: var(--r-well);
-    outline: 2px solid var(--ui-accent);
-    outline-offset: -2px;
+  li:first-child .row {
+    border-top-left-radius: var(--r-well);
+    border-top-right-radius: var(--r-well);
+  }
+
+  li:last-child .row {
+    border-bottom-left-radius: var(--r-well);
+    border-bottom-right-radius: var(--r-well);
   }
 
   .row .box:focus-visible {

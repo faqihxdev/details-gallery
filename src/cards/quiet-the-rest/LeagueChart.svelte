@@ -441,7 +441,7 @@
   }
 
   .qr-name:focus-visible > span:first-child {
-    outline: 2px solid var(--ui-accent);
+    outline: 2px solid var(--ui-focus);
     outline-offset: 2px;
   }
 

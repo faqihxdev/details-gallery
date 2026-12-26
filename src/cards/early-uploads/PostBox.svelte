@@ -403,10 +403,6 @@
     letter-spacing: -0.014em;
   }
 
-  :global(.pm-window) .title:focus-visible {
-    border-radius: 2px;
-  }
-
   .row,
   .add {
     flex: none;
@@ -562,13 +558,6 @@
 
   .caption:read-only {
     color: var(--ui-muted);
-  }
-
-  :global(.pm-window) .caption:focus-visible {
-    outline: none;
-    box-shadow:
-      inset 0 0 0 2px var(--ui-accent),
-      0 0 0 3px var(--ui-accent-soft);
   }
 
   .foot {

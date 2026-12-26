@@ -315,18 +315,6 @@
     height: 44px;
   }
 
-  /* This card’s accent is a red close to the error red, so a focus ring in it would read as an error. */
-  .input:focus-visible:not([aria-invalid='true']) {
-    box-shadow:
-      inset 0 0 0 2px var(--ui-ink),
-      0 0 0 4px color-mix(in srgb, var(--ui-ink) 10%, transparent);
-  }
-
-  .input[aria-invalid='true']:focus-visible,
-  .check input:focus-visible {
-    outline-color: var(--ui-ink);
-  }
-
   .message {
     display: inline-flex;
     align-items: center;
@@ -388,12 +376,6 @@
     opacity: 1;
   }
 
-  .check input[aria-invalid='true'] {
-    box-shadow:
-      inset 0 0 0 2px var(--ui-error),
-      0 0 0 3px color-mix(in srgb, var(--ui-error) 14%, transparent);
-  }
-
   .check-label {
     font-weight: 500;
     line-height: 1.35;
@@ -440,11 +422,6 @@
     background: color-mix(in srgb, var(--ui-error) 5%, var(--ui-surface));
     box-shadow: inset 0 0 0 2px var(--ui-error);
     animation: rise var(--t-settle) var(--ease-settle) both;
-  }
-
-  .summary:focus {
-    outline: 2px solid var(--ui-accent);
-    outline-offset: 2px;
   }
 
   .summary.is-clear {
@@ -514,11 +491,6 @@
     padding: var(--s-4);
     text-align: center;
     animation: rise var(--t-settle) var(--ease-settle) both;
-  }
-
-  .done:focus {
-    outline: 2px solid var(--ui-accent);
-    outline-offset: 2px;
   }
 
   .done-tick {

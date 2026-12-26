@@ -342,7 +342,7 @@
   }
 
   .tool:focus-visible .tool-face {
-    outline: 2px solid var(--ui-accent);
+    outline: 2px solid var(--ui-focus);
     outline-offset: 2px;
   }
 

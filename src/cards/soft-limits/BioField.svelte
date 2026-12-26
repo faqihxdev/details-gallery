@@ -181,7 +181,7 @@
     <span class="ui-help" id={`${uid}-help`}>Up to {LIMIT} characters</span>
   </div>
 
-  <div class="sl-box" class:is-invalid={invalid}>
+  <div class="sl-box ui-field-box" class:is-invalid={invalid}>
     <div class="sl-scroll" class:is-above={moreAbove} class:is-below={moreBelow} bind:this={scrollEl} onscroll={readEdges}>
       <div class="sl-inner">
         <div class="sl-mirror" aria-hidden="true">{#if keeps}{within}{#if over > 0}<span class="sl-cut" class:is-shown={showState}></span><mark>{beyond}</mark>{/if}{:else}{value}{/if}{LAST_LINE}</div>
@@ -299,24 +299,6 @@
     --sl-fade-bottom: 22px;
   }
 
-  .sl-box:focus-within {
-    box-shadow:
-      inset 0 0 0 2px var(--ui-accent),
-      0 0 0 4px var(--ui-accent-soft);
-  }
-
-  .sl-box.is-invalid {
-    box-shadow:
-      inset 0 0 0 2px var(--ui-error),
-      0 0 0 4px color-mix(in srgb, var(--ui-error) 14%, transparent);
-  }
-
-  .sl-box.is-invalid:focus-within {
-    outline: 2px solid var(--ui-accent);
-    outline-offset: 3px;
-    box-shadow: inset 0 0 0 2px var(--ui-error);
-  }
-
   .sl-inner {
     position: relative;
   }
@@ -385,10 +367,6 @@
 
   .sl-field::placeholder {
     color: var(--ui-muted);
-  }
-
-  .sl-field:focus-visible {
-    outline: none;
   }
 
   .sl-row {

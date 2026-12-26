@@ -376,8 +376,18 @@
   }
 
   .sub-item:focus-visible {
-    outline-offset: -3px;
-    border-radius: var(--r-control);
+    outline-offset: -2px;
+    border-radius: 0;
+  }
+
+  .submenu li:first-child .sub-item {
+    border-top-left-radius: var(--r-well);
+    border-top-right-radius: var(--r-well);
+  }
+
+  .submenu li:last-child .sub-item {
+    border-bottom-left-radius: var(--r-well);
+    border-bottom-right-radius: var(--r-well);
   }
 
   .aim {

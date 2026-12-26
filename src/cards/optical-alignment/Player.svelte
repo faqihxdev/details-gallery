@@ -280,15 +280,17 @@
   }
 
   /* The one under the glass. */
-  .bar [aria-pressed='true'] {
-    outline: 2px solid color-mix(in srgb, var(--ui-accent) 72%, var(--ui-surface));
-    outline-offset: 3px;
-  }
-
-  .bar button:focus-visible {
-    outline: 2px solid var(--ui-accent);
-    outline-offset: 2px;
-    box-shadow: 0 0 0 7px var(--ui-accent-strong);
+  .bar [aria-pressed='true']::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -10px;
+    width: 20px;
+    height: 3px;
+    border-radius: var(--r-pill);
+    background: var(--ui-accent);
+    translate: -50% 0;
+    pointer-events: none;
   }
 
   .badge {

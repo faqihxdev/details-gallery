@@ -280,10 +280,6 @@
     min-height: 0;
   }
 
-  .sm-detail:focus {
-    outline: none;
-  }
-
   .has-moved .sm-view {
     animation: sm-enter var(--t-settle) var(--ease-settle) both;
   }
@@ -384,7 +380,12 @@
 
   .sm-row:focus-visible {
     outline-offset: -2px;
-    border-radius: var(--r-chip);
+    border-radius: 0;
+  }
+
+  .sm-item:last-child .sm-row:focus-visible {
+    border-bottom-left-radius: calc(var(--r-well) - 1px);
+    border-bottom-right-radius: calc(var(--r-well) - 1px);
   }
 
   @media (hover: hover) and (pointer: fine) {

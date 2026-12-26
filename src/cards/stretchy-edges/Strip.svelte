@@ -418,6 +418,17 @@
     cursor: grabbing;
   }
 
+  /* Painted over the cropped photo strip so all four sides of the focus line stay visible. */
+  .se-stage:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 2px var(--ui-focus);
+    pointer-events: none;
+  }
+
   /* At rest the place follows from the photo alone, so it is right before the script runs and at any width. */
   .se-strip {
     --view: calc(100cqw - 2 * var(--edge));

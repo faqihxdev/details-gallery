@@ -432,10 +432,6 @@
     animation: dsb-rise var(--t-settle) var(--ease-settle) both;
   }
 
-  .dsb-dialog:focus:not(:focus-visible) {
-    outline: none;
-  }
-
   .dsb-dialog-title {
     font-weight: 600;
     letter-spacing: -0.016em;

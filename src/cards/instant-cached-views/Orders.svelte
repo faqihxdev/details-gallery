@@ -365,11 +365,6 @@
     letter-spacing: -0.014em;
   }
 
-  .title:focus,
-  .is-order:focus {
-    outline: none;
-  }
-
   .state {
     overflow: hidden;
     color: var(--ui-muted);
@@ -422,7 +417,12 @@
 
   .row:focus-visible {
     outline-offset: -2px;
-    border-radius: var(--r-chip);
+    border-radius: 0;
+  }
+
+  li:nth-child(5) .row:focus-visible {
+    border-bottom-left-radius: var(--r-well);
+    border-bottom-right-radius: var(--r-well);
   }
 
   .row:active {

@@ -439,13 +439,6 @@
     caret-color: var(--ui-accent);
   }
 
-  :global(.pm-window) .sfd-input:focus-visible {
-    outline: none;
-    box-shadow:
-      inset 0 0 0 2px var(--ui-accent),
-      0 0 0 3px var(--ui-accent-soft);
-  }
-
   .sfd-zone {
     position: relative;
     display: flex;

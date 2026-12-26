@@ -426,7 +426,7 @@
   }
 
   .row:has(:focus-visible) {
-    outline: 2px solid var(--ui-accent);
+    outline: 2px solid var(--ui-focus);
     outline-offset: -2px;
   }
 

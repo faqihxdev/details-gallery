@@ -437,7 +437,7 @@
   }
 
   .note-delete:focus-visible .note-delete-face {
-    outline: 2px solid var(--ui-accent);
+    outline: 2px solid var(--ui-focus);
     outline-offset: 2px;
     color: var(--ui-error);
   }

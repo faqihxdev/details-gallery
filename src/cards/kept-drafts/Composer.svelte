@@ -485,13 +485,6 @@
     color: var(--ui-muted);
   }
 
-  .pm-window .kd-field:focus-visible {
-    outline: none;
-    box-shadow:
-      inset 0 0 0 2px var(--ui-accent),
-      0 0 0 3px var(--ui-accent-soft);
-  }
-
   .kd-foot {
     display: flex;
     align-items: center;
