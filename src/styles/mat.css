@@ -321,13 +321,6 @@ body :where(:not(.pm-art *))::selection {
     grid-row: 1;
     gap: var(--s-2);
   }
-
-  .pm-bar-read .pm-site-menu {
-    top: calc(100% + 2px);
-    left: auto;
-    right: var(--bar-pad);
-    transform-origin: calc(100% - 58px) 0;
-  }
 }
 
 /* The sections follow the reader (sections.ts). Where the page itself scrolls, the bar goes
@@ -742,6 +735,15 @@ body :where(:not(.pm-art *))::selection {
   );
   -webkit-mask-image: var(--fade-mask);
   mask-image: var(--fade-mask);
+}
+
+@media (max-width: 45em) {
+  .pm-bar.pm-bar-read .pm-site-menu {
+    top: calc(100% + 2px);
+    left: auto;
+    right: var(--bar-pad);
+    transform-origin: calc(100% - 58px) 0;
+  }
 }
 
 .pm-site-menu ul {
@@ -2508,7 +2510,7 @@ html[data-flight="deal"]::view-transition-old(card) {
     mask-image: none;
   }
 
-  .pm-notes[hidden] {
+  .pm-mat > .pm-notes[hidden] {
     display: block;
     position: static;
     order: 2;
