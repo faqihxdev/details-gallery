@@ -6,7 +6,7 @@
  *   home   back to the deck: the With card turns over again and lands in its own place
  *   step   from card to card: the pair on the mat leaves to one side as the next one comes in
  *          from the other, each by the link that names it
- *   away   from a card page to one without cards: the pair flies back to the deck
+ *   away   from a card page to one without that card: the pair flies back to the deck
  *   still  the browser has shown the way itself, as it does for a swipe back, or cannot show
  *          one, so nothing flies
  *
@@ -47,6 +47,8 @@ let running: ViewTransition | null = null;
 let started = false;
 let routes: CSSStyleSheet | null = null;
 
+const noop = (): void => {};
+
 const canFly = (): boolean => 'startViewTransition' in document;
 
 function putDown(): void {
@@ -71,11 +73,25 @@ export const isLanding = (): boolean => 'flight' in document.documentElement.dat
 
 /** Resolves once the cards in the air have landed or left. Anything that would compete with
  *  them for the same frames waits for this. */
-export const whenLanded = (): Promise<void> =>
-  landed.then(
-    () => undefined,
-    () => undefined,
-  );
+export const whenLanded = (): Promise<void> => landed.then(noop, noop);
+
+/** Says ahead when each card in the air touches the mat, on performance.now()'s clock: at the end
+ *  of its drop (mat.css). What `plan` returns is called if the flight is cut short before that. */
+export function onTouchdown(plan: (card: 'with' | 'without', at: number) => () => void): void {
+  const flight = running;
+  flight?.ready.then(() => {
+    for (const drop of document.getAnimations()) {
+      if (!(drop instanceof CSSAnimation) || drop.animationName !== 'pm-flight-drop') continue;
+      const { pseudoElement } = drop.effect as KeyframeEffect;
+      const card = pseudoElement!.includes(`(${FLIES.with})`) ? 'with' : 'without';
+      drop.ready.then(() => {
+        const at = Number(drop.startTime) + Number(drop.effect!.getComputedTiming().endTime);
+        const callOff = plan(card, at);
+        flight.finished.then(() => performance.now() < at && callOff(), callOff);
+      }, noop);
+    }
+  }, noop);
+}
 
 /** The card whose place the deck opens at: the one just closed, or the one the address names
  *  when nothing remembers where the deck was left. */
@@ -236,6 +252,8 @@ export function initFlight(): void {
   });
 
   document.addEventListener('astro:after-swap', () => {
+    // A filter can have taken the closed card off the mat meanwhile.
+    if (kind === 'home' && !flying?.checkVisibility()) document.documentElement.dataset.flight = kind = 'away';
     if (kind && kind !== 'still') chart(kind, left, survey());
     kind = null;
   });

@@ -1767,6 +1767,33 @@ html[data-flight="home"]::view-transition-new(card) {
   }
 }
 
+/* A card in the air is a little nearer, and the last of its way is a drop. Its end is the moment
+   the card touches the mat, which flight.ts takes from here: at 97% of the way, 388 of the
+   flight's 500 ms and 202 of the draw's 380. What is left it slides. */
+html[data-flight="flip"]::view-transition-image-pair(card),
+html[data-flight="home"]::view-transition-image-pair(card) {
+  animation: pm-flight-drop 388ms both;
+}
+
+html[data-flight="flip"]::view-transition-image-pair(plain),
+html[data-flight="step"]::view-transition-image-pair(plain),
+html[data-flight="step"]::view-transition-image-pair(card) {
+  animation: pm-flight-drop 202ms both;
+}
+
+@keyframes pm-flight-drop {
+  from,
+  to {
+    translate: 0 0;
+    scale: 1;
+  }
+  70% {
+    translate: 0 -6px;
+    scale: 1.03;
+    animation-timing-function: ease-in;
+  }
+}
+
 /* Clear of the fades at the mat's edges, for a deck that opens at one of its cards. */
 .pm-slot {
   scroll-margin-block: calc(var(--fade-size) + 8px);
@@ -1783,7 +1810,9 @@ html[data-flight="home"]::view-transition-new(card) {
 
   @supports (view-transition-group: contain) {
     html[data-flight="home"]::view-transition-image-pair(card) {
-      animation: pm-flight-join var(--t-flight) var(--ease-flight) both;
+      animation:
+        pm-flight-drop 388ms both,
+        pm-flight-join var(--t-flight) var(--ease-flight) both;
     }
   }
 }
@@ -1809,10 +1838,10 @@ html[data-flight="home"]::view-transition-new(card) {
 }
 
 /* Discard and draw: every card without a place of its own at the other end, which goes into the
-   bar or comes out of it. So does one that a filter has taken off the mat meanwhile. */
+   bar or comes out of it. */
 html[data-flight]::view-transition-old(plain),
-html:not([data-flight="flip"])::view-transition-old(card):only-child,
-html[data-flight="step"]::view-transition-old(card) {
+html[data-flight="step"]::view-transition-old(card),
+html[data-flight="away"]::view-transition-old(card) {
   animation: pm-flight-discard 200ms var(--ease-leave) both;
 }
 
@@ -1821,6 +1850,7 @@ html[data-flight="step"]::view-transition-new(card) {
   animation: pm-flight-draw 380ms var(--ease-settle) both;
 }
 
+html[data-flight="flip"]::view-transition-image-pair(plain),
 html[data-flight="flip"]::view-transition-new(plain) {
   animation-delay: 120ms;
 }
@@ -1835,10 +1865,12 @@ html[data-flight="step"]::view-transition-old(card) {
   animation-delay: 30ms;
 }
 
+html[data-flight="step"]::view-transition-image-pair(plain),
 html[data-flight="step"]::view-transition-new(plain) {
   animation-delay: 170ms;
 }
 
+html[data-flight="step"]::view-transition-image-pair(card),
 html[data-flight="step"]::view-transition-new(card) {
   animation-delay: 230ms;
 }
@@ -1920,10 +1952,12 @@ html[data-flight="step"]::view-transition-new(card) {
     --fly-size: 1;
   }
 
+  html[data-flight="step"]::view-transition-image-pair(plain),
   html[data-flight="step"]::view-transition-new(plain) {
     animation-delay: 100ms;
   }
 
+  html[data-flight="step"]::view-transition-image-pair(card),
   html[data-flight="step"]::view-transition-new(card) {
     animation-delay: 160ms;
   }
@@ -1952,8 +1986,9 @@ html[data-flight="step"]::view-transition-new(card) {
     view-transition-name: sections;
   }
 
-  /* The deck has no bar that stays put, so nothing here holds in a flight back to it. */
-  html[data-flight="home"]::view-transition-group-children(pair) {
+  /* No other page has this bar, so nothing here holds in a flight that leaves the pair's. */
+  html[data-flight="home"]::view-transition-group-children(pair),
+  html[data-flight="away"]::view-transition-group-children(pair) {
     overflow: visible;
     -webkit-mask-image: none;
     mask-image: none;
@@ -1997,7 +2032,9 @@ html[data-flight="step"]::view-transition-new(card) {
 
   @supports (view-transition-group: contain) {
     html[data-flight="flip"]::view-transition-image-pair(card) {
-      animation: pm-flight-join var(--t-flight) var(--ease-flight) both;
+      animation:
+        pm-flight-drop 388ms both,
+        pm-flight-join var(--t-flight) var(--ease-flight) both;
     }
   }
 

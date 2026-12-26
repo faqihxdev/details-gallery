@@ -7,7 +7,7 @@
 
 import { onActivity, touchActivity } from './activity';
 import { isBookmarked, onBookmarksElsewhere, setBookmark } from './bookmarks';
-import { isLanding, whenLanded } from './flight';
+import { isLanding, onTouchdown, whenLanded } from './flight';
 import { onTilt, tilt } from './tilt';
 import { playTactile } from './tactile-audio';
 
@@ -303,23 +303,9 @@ export function mountPair(): void {
   };
   rmQuery.addEventListener('change', onRmChange);
 
-  // Arrival: a card that flew in lands first, then its foil catches the light.
-  if (!reduce) {
-    const landing = isLanding();
-    if (landing) {
-      window.setTimeout(() => {
-        if (!destroyed && activeWithCard?.isConnected) playTactile(activeWithCard, 'card-thuck', 0.8);
-      }, 400);
-    }
-    window.setTimeout(
-      () => {
-        if (!destroyed && activeWithCard?.isConnected) {
-          playTactile(activeWithCard, 'card-shimmer', 0.85);
-        }
-      },
-      landing ? 520 : 160,
-    );
-  }
+  onTouchdown((card, at) =>
+    playTactile(stage.querySelector(`.pm-${card}`) ?? stage, 'land', { at, level: card === 'with' ? 0 : -5 }),
+  );
 
   activeCleanup = () => {
     destroyed = true;

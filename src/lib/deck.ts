@@ -7,7 +7,7 @@
  */
 
 import { bookmarks, onBookmarksElsewhere, setBookmark } from './bookmarks';
-import { cardToShow, isLanding, takeOff } from './flight';
+import { cardToShow, isLanding, onTouchdown, takeOff } from './flight';
 import { measureScroll, savedDeckTop, scrollFrame } from './scroll';
 import { onTilt, tilt } from './tilt';
 import { panAt, playTactile } from './tactile-audio';
@@ -2589,6 +2589,7 @@ export function mountDeck(): void {
       if (isMobile()) applyLayout({ instant: true });
       else settle();
     }
+    onTouchdown((_, at) => playTactile(shown.slot, 'land', { at, level: -5, size: 0.84 }));
   }
   measureScroll();
   const quietBoot =
