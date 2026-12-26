@@ -21,7 +21,8 @@ html[data-filtering] .pm-field:not([data-watched]) {
 }
 
 .pm-zones,
-.pm-cards {
+.pm-cards,
+.pm-hits {
   pointer-events: none;
 }
 
@@ -94,6 +95,7 @@ html[data-filtering] .pm-field:not([data-watched]) {
   cursor: pointer;
   text-decoration: none;
   display: block;
+  pointer-events: auto;
 }
 
 /* A card that is not dealt leaves no target behind: one left at its old place would keep
@@ -177,11 +179,17 @@ html[data-filtering] .pm-field:not([data-watched]) {
 .pm-pager {
   position: absolute;
   left: 50%;
-  z-index: 3;
+  z-index: 0;
   display: flex;
   align-items: center;
   gap: var(--s-3);
   translate: -50% 0;
+}
+
+@media (min-width: 620px) {
+  .pm-pager:not([hidden]) {
+    animation: pm-under 340ms var(--ease-settle) backwards;
+  }
 }
 
 .pm-pager[hidden] {
@@ -288,6 +296,7 @@ html[data-filtering] .pm-field:not([data-watched]) {
 }
 
 /* A finger dragged sideways across a long hand turns it; up and down still scrolls. */
+.pm-field.is-paged,
 .pm-field.is-paged .pm-hits {
   touch-action: pan-y;
 }
@@ -690,6 +699,11 @@ html[data-filtering] .pm-field:not([data-watched]) {
     transition-property: none;
   }
 
+  .pm-hit.is-raised::before {
+    inset: 0;
+  }
+
+  .pm-pager,
   .pm-hand-hint,
   .pm-wheel::after,
   [data-mode="hand"] .pm-float,
