@@ -8,7 +8,7 @@ The deck is written for the people and agents who build screens, so that they ge
 6. **The idea travels.** The card is the idea, and its demo is the best example of it. It shows one control, but what it teaches holds for others: a change of colour needs a second sign wherever it appears. A detail that only a shop, only a chat or only a drag list needs is not enough.
 7. **You would build the With version.** It is a design to copy as it stands, not a repair to one that was a poor choice to begin with.
 
-A detail that is right and often missed, but does not make a card, is still a rule in the [skill for agents](#agents).
+A detail that is right and often missed, but does not make a card, is still a rule in the <a href="#agents" data-section>skill for agents</a>.
 
 Good products having a detail counts for it, not against it: that is part of what makes them good. Any kind of detail can pass: how input is read, feedback, layout, polish, motion, speed, touch or sound. A detail that teams disagree on can pass too, with the disagreement in its notes.
 
@@ -46,7 +46,7 @@ Every action works from a mouse, a touch screen and a keyboard alike.
 
 ### The floor
 
-Some practices make an app usable by everyone: focus you can see, real buttons, links and labels, a way to move things without dragging, less motion when someone asks for it. Every card assumes them, and the [skill for agents](#agents) lists them as a checklist. One of them can still get a card of its own when it passes the tests.
+Some practices make an app usable by everyone: focus you can see, real buttons, links and labels, a way to move things without dragging, less motion when someone asks for it. Every card assumes them, and the <a href="#agents" data-section>skill for agents</a> lists them as a checklist. One of them can still get a card of its own when it passes the tests.
 
 ### Which details come first
 
