@@ -25,30 +25,6 @@ export interface InternalPlayOptions extends PlayOptions {
   touch?: boolean;
 }
 
-// Temporary compatibility table for deck.ts and pair.ts; deleted in part 2.
-export type LegacyVoice =
-  | 'card-flick'
-  | 'card-riffle'
-  | 'card-thwip'
-  | 'card-thuck'
-  | 'card-shimmer'
-  | 'panel-open'
-  | 'panel-close'
-  | 'lift'
-  | 'drop';
-
-const LEGACY: Record<LegacyVoice, { voice: Voice; level?: number; size?: number; delay?: number } | null> = {
-  'card-flick': { voice: 'edge', level: -3 },
-  'card-riffle': { voice: 'fan', level: -4, size: 0.9 },
-  'card-thwip': { voice: 'pick' },
-  'card-thuck': { voice: 'land' },
-  'card-shimmer': null,
-  'panel-open': { voice: 'sheet', delay: 150 },
-  'panel-close': { voice: 'tidy', delay: 118 },
-  lift: { voice: 'ribbon' },
-  drop: { voice: 'ribbon', size: 1.2, level: -3 },
-};
-
 interface Dice {
   (): number;
   in(lo: number, hi: number): number;
@@ -513,6 +489,8 @@ const toBuffer = (x: Float32Array<ArrayBuffer>, sr: number, ctx?: AudioContext |
 
 interface Plan {
   off: boolean;
+  voice: Voice;
+  explicit: boolean;
   contact: number;
   startAt: number;
   endAt: number;
@@ -575,75 +553,6 @@ export class ClothEngine {
         else this.startWarming(canRun, false);
       },
       { timeout: remaining },
-    );
-  }
-
-  /** Resolves legacy deck.ts / pair.ts voice names until part 2 removes them. */
-  playAny(
-    voice: Voice | LegacyVoice,
-    opts: InternalPlayOptions,
-    isEnabled: () => boolean,
-    existing: AudioContext | null,
-    target: Element | null,
-    reducedMotion: boolean,
-  ): () => void {
-    if (voice in LEGACY) {
-      const mapped = LEGACY[voice as LegacyVoice];
-      if (!mapped) return noop;
-      const at =
-        mapped.delay !== undefined ? performance.now() + (reducedMotion ? 0 : mapped.delay) : opts.at;
-      const cancelMain = this.play(
-        mapped.voice,
-        {
-          ...opts,
-          at,
-          level: (mapped.level ?? 0) + (opts.level ?? 0),
-          size: opts.size ?? mapped.size ?? 1,
-        },
-        isEnabled,
-        existing,
-      );
-      const cancelTuck =
-        voice === 'lift' && target && !reducedMotion ? this.planDeckBookmarkTuck(target, opts, isEnabled, existing) : null;
-      return cancelTuck
-        ? () => {
-            cancelMain();
-            cancelTuck();
-          }
-        : cancelMain;
-    }
-    return this.play(voice as Voice, opts, isEnabled, existing);
-  }
-
-  private planDeckBookmarkTuck(
-    target: Element,
-    opts: InternalPlayOptions,
-    isEnabled: () => boolean,
-    existing: AudioContext | null,
-  ): (() => void) | null {
-    if (!target.matches('.pm-mark, .pm-mobile-mark')) return null;
-    const slug = (target as HTMLElement).dataset.mark;
-    const slot = slug ? document.getElementById(`card-${slug}`) : target.closest('.pm-slot');
-    const ribbon = slot?.querySelector<HTMLElement>('.pm-ribbon');
-    const marksPill = document.querySelector<HTMLElement>('.pm-pill[data-cat="Bookmarked"]');
-    if (!ribbon || !marksPill) return null;
-    const from = ribbon.getBoundingClientRect();
-    const pill = marksPill.getBoundingClientRect();
-    const row = (marksPill.closest<HTMLElement>('[data-pm-scroll]') ?? marksPill.parentElement)?.getBoundingClientRect();
-    if (!row) return null;
-    const fx = from.left + from.width / 2;
-    const fy = from.top + from.height / 2;
-    const px = Math.min(row.right - 12, Math.max(row.left + 12, pill.left + pill.width / 2));
-    const duration = Math.min(640, Math.max(380, Math.hypot(px - fx, pill.top + pill.height / 2 - fy) * 0.5 + 300));
-    return this.play(
-      'tuck',
-      {
-        at: performance.now() + duration,
-        pan: (px / Math.max(1, window.innerWidth) - 0.5) * 0.7,
-        touch: opts.touch,
-      },
-      isEnabled,
-      existing,
     );
   }
 
@@ -741,10 +650,13 @@ export class ClothEngine {
     if (this.ctx && this.ctx.state === 'running') void this.ctx.suspend().catch(noop);
   }
 
-  /** Cancels everything still to come: tab hidden, page left, or muted. */
-  hush(): void {
+  /** Cancels everything still to come; on a page swap (`all = false`), keeps the tap's own sound. */
+  hush(all = true): void {
     const now = this.ctx?.currentTime ?? 0;
     for (const plan of Array.from(this.planned)) {
+      if (!all && !plan.explicit && (plan.voice === 'pick' || plan.voice === 'press' || plan.voice === 'release')) {
+        continue;
+      }
       if (plan.contact > now) plan.cancel();
     }
   }
@@ -793,7 +705,15 @@ export class ClothEngine {
     const size = opts.size ?? 1;
     const pan = opts.pan ?? 0;
 
-    const plan: Plan = { off: false, contact: Infinity, startAt: Infinity, endAt: 0, cancel: noop };
+    const plan: Plan = {
+      off: false,
+      voice,
+      explicit: hasExplicitAt,
+      contact: Infinity,
+      startAt: Infinity,
+      endAt: 0,
+      cancel: noop,
+    };
     this.planned.add(plan);
 
     const buzzMs = opts.touch ? BUZZ[voice] : undefined;

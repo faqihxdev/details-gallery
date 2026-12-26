@@ -7,7 +7,7 @@
  */
 
 import { bookmarks, onBookmarksElsewhere, setBookmark } from './bookmarks';
-import { cardToShow, isLanding, onTouchdown } from './flight';
+import { cardToShow, isLanding, onFlightCue, onTouchdown, reachAt } from './flight';
 import { type Hay, nearestByName, normalise, rankDeck, splitTokens } from './search';
 import { measureScroll, savedDeckTop, scrollFrame } from './scroll';
 import { onTilt, tilt } from './tilt';
@@ -61,7 +61,6 @@ interface QueueTarget {
   o: number;
   hold?: Hold;
   kick?: { vx?: number; vy?: number; vr?: number; hop?: number };
-  fx?: (() => void) | null;
 }
 
 /** How much of a card the browser draws (deck.css): all of it, only what find and Tab need, or nothing. */
@@ -389,11 +388,98 @@ export function mountDeck(): void {
   /** The card the pointer or keyboard is on. While there is one, the other cards' windows hold still, a shade darker. */
   let spot: CardItem | null = null;
   let spotTimer = 0;
-  let landTimer = 0;
-  const cancelLand = () => {
-    if (!landTimer) return;
-    window.clearTimeout(landTimer);
-    landTimer = 0;
+  // Deck sound plans: thinned landings and fans timed from the live springs or WAAPI animations, cancelled on interruption.
+  const deckCancels = new Set<() => void>();
+  const pendingLands = new Map<
+    CardBody,
+    { target: Element; level: number; size: number; pan: number; dist0: number; hop: boolean }
+  >();
+  let phoneSoundGen = 0;
+  let lastEdgeAt = -Infinity;
+  let lastPlannedLandAt = -Infinity;
+  const paceWindow = [1, 1, 1];
+  let paceIdx = 0;
+  let tickPace = 1;
+  const trackCancel = (off: () => void) => {
+    deckCancels.add(off);
+  };
+  const cancelDeckSounds = () => {
+    phoneSoundGen++;
+    lastPlannedLandAt = -Infinity;
+    pendingLands.clear();
+    for (const off of Array.from(deckCancels)) off();
+    deckCancels.clear();
+  };
+  /** Picks which landings in a run sound: at most one per `gap` ms, always the first and the last. */
+  const patter = (times: readonly number[], gap = 70): number[] => {
+    const heard: number[] = [];
+    for (let i = 0; i < times.length; i++) {
+      const t = times[i]!;
+      const last = i === times.length - 1;
+      if (last && heard.length > 1 && t - times[heard[heard.length - 1]!]! < gap * 0.75) heard.pop();
+      if (last || !heard.length || t - times[heard[heard.length - 1]!]! >= gap) heard.push(i);
+    }
+    return heard;
+  };
+  /** Remaining ms until a card's spring crosses 97% of its travel (and returns from its deal hop). */
+  const springHomeMs = (
+    b: CardBody,
+    x0: number,
+    y0: number,
+    tx: number,
+    ty: number,
+    vx0: number,
+    vy0: number,
+    oy0: number,
+    voy0: number,
+    dist0: number,
+    hop: boolean,
+  ): number => {
+    const stop = Math.max(4, dist0 * 0.03);
+    let x = x0;
+    let y = y0;
+    let vx = vx0;
+    let vy = vy0;
+    let oy = oy0;
+    let voy = voy0;
+    if (Math.hypot(x - tx, y - ty) <= stop && (!hop || (voy >= 0 && oy >= -1))) return 0;
+    const h = 0.008;
+    const kx = b.x.k;
+    const dx = b.x.d;
+    const ky = b.y.k;
+    const dy = b.y.d;
+    const ko = b.oy.k;
+    const do_ = b.oy.d;
+    for (let step = 1; step <= 80; step++) {
+      vx += (-kx * (x - tx) - dx * vx) * h;
+      x += vx * h;
+      vy += (-ky * (y - ty) - dy * vy) * h;
+      y += vy * h;
+      if (hop) {
+        voy += (-ko * oy - do_ * voy) * h;
+        oy += voy * h;
+      }
+      if (Math.hypot(x - tx, y - ty) <= stop && (!hop || (voy >= 0 && oy >= -1))) return step * h * 1000;
+    }
+    return 320;
+  };
+  const planPhoneLands = (items: { anim: Animation; slot: HTMLElement }[]) => {
+    if (!items.length || reduce) return;
+    const gen = ++phoneSoundGen;
+    void Promise.allSettled(items.map(({ anim }) => anim.ready)).then(() => {
+      if (destroyed || gen !== phoneSoundGen) return;
+      const ready = items
+        .filter(({ anim }) => anim.playState === 'running' && anim.startTime !== null)
+        .map(({ anim, slot }) => ({ slot, at: Number(anim.startTime) + reachAt(anim, 0.97) }))
+        .sort((a, b) => a.at - b.at);
+      if (!ready.length) return;
+      const heard = patter(ready.map((item) => item.at));
+      heard.forEach((idx, k) => {
+        const item = ready[idx]!;
+        const level = k === heard.length - 1 ? -5 : k === 0 ? -8 : -10;
+        trackCancel(playTactile(item.slot, 'land', { at: item.at, level, size: 0.84 }));
+      });
+    });
   };
   /** First card in sight while scrolled, kept so turning the phone or narrowing the window stays on it. */
   let anchor: { card: CardItem; top: number } | null = null;
@@ -537,8 +623,16 @@ export function mountDeck(): void {
   function tick(now: number) {
     raf = 0;
     if (destroyed) return;
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastTick) / 1000));
+    const rawDt = Math.max(0.001, (now - lastTick) / 1000);
+    const dt = Math.min(0.05, rawDt);
     lastTick = now;
+    if (rawDt < 0.5) {
+      paceWindow[paceIdx] = rawDt > 0.05 ? clamp(rawDt / dt, 1, 4) : 1;
+      paceIdx = (paceIdx + 1) % 3;
+      const [a, b, c] = paceWindow;
+      tickPace = a! + b! + c! - Math.min(a!, b!, c!) - Math.max(a!, b!, c!);
+    }
+    const stalledNow = rawDt > 0.05 && tickPace === 1;
     const decay = Math.exp(-dt * 9);
     ptr.vx *= decay;
     ptr.vy *= decay;
@@ -551,7 +645,6 @@ export function mountDeck(): void {
           const q = b.q;
           b.q = null;
           aimBody(b, q);
-          if (q.fx) q.fx();
         } else {
           busy = true;
         }
@@ -609,6 +702,27 @@ export function mountDeck(): void {
       } else if (b.moving || b.dirty) {
         render(b, true);
         b.moving = false;
+      }
+      if (!b.q && pendingLands.has(b)) {
+        const plan = pendingLands.get(b)!;
+        const remain =
+          springHomeMs(b, b.x.x, b.y.x, b.x.t, b.y.t, b.x.v, b.y.v, b.oy.x, b.oy.v, plan.dist0, plan.hop) * tickPace;
+        if (!moving || (remain <= 170 && !(stalledNow && remain > 100))) {
+          pendingLands.delete(b);
+          const at = now + remain;
+          // If a frame stall bunched queued cards onto one landing, keep the patter floor so they sound as one.
+          if (Math.abs(at - lastPlannedLandAt) >= 65) {
+            lastPlannedLandAt = at;
+            trackCancel(
+              playTactile(plan.target, 'land', {
+                at,
+                level: plan.level,
+                size: plan.size,
+                pan: plan.pan,
+              }),
+            );
+          }
+        }
       }
       b.dirty = false;
     }
@@ -797,7 +911,7 @@ export function mountDeck(): void {
       budget?: number;
       from?: { x: number; y: number } | null;
       hide?: { x: number; y: number } | null;
-      flick?: boolean;
+      sound?: 'deal' | 'fan' | 'page-fan' | 'settle';
       phoneFirst?: Map<CardItem, DOMRect> | null;
     } = {},
   ): number {
@@ -810,12 +924,13 @@ export function mountDeck(): void {
       budget = 0,
       from = null,
       hide = null,
-      flick = false,
+      sound,
       phoneFirst = null,
     } = opts;
+    if (!instant) cancelDeckSounds();
     if (isMobile()) {
       wheelHost.removeEventListener('wheel', wheelHand);
-      dealPhone(order, instant || reduce, phoneFirst);
+      dealPhone(order, instant || reduce, phoneFirst, sound);
       return 0;
     }
 
@@ -907,6 +1022,16 @@ export function mountDeck(): void {
 
     let turn = 0;
     let staySpan = 0;
+    const movers: { c: CardItem; p: Pose; estLand: number; dist0: number; hop: boolean }[] = [];
+    const noteMover = (c: CardItem, p: Pose, launchAt: number, x0: number, y0: number, hop: boolean) => {
+      const dist0 = Math.hypot(p.x - x0, p.y - y0);
+      if (dist0 < 2 && !hop) return;
+      const b = c.body;
+      const estLand =
+        launchAt +
+        springHomeMs(b, x0, y0, p.x, p.y, b.x.v, b.y.v, hop ? 0 : b.oy.x, hop ? -520 : b.oy.v, dist0, hop);
+      movers.push({ c, p, estLand, dist0, hop });
+    };
     if (budget) {
       // Phase 2: cards already on the table slide to their new places first, clearing room for the new deal.
       const movingStayers = stayers.filter(
@@ -924,11 +1049,13 @@ export function mountDeck(): void {
         const b = c.body;
         const T = { x: p.x, y: p.y, r: p.r, s: 1, o: 1 };
         const kick = { vr: (k % 2 ? 1 : -1) * 35 };
+        const launchAt = i === 0 ? now : now + i * stayStep;
+        if (sound) noteMover(c, p, launchAt, b.x.x, b.y.x, false);
         if (i === 0) {
           b.q = null;
           aimBody(b, { ...T, kick });
         } else {
-          b.q = { at: now + i * stayStep, ...T, kick };
+          b.q = { at: launchAt, ...T, kick };
         }
       });
 
@@ -944,17 +1071,16 @@ export function mountDeck(): void {
           b.o = b.ot = 0;
           placeBody(b, { x: from.x, y: from.y, r: k % 2 ? 12 : -12, s: 0.2 });
         }
-        const hitEl = c.hit;
-        const pitchAmount = 0.88 + (k / Math.max(1, L.n - 1)) * 0.26;
+        const launchAt = now + delay0 + newDelay + turn++ * newStep;
+        if (sound) noteMover(c, p, launchAt, b.x.x, b.y.x, Boolean(from));
         b.q = {
-          at: now + delay0 + newDelay + turn++ * newStep,
+          at: launchAt,
           x: p.x,
           y: p.y,
           r: p.r,
           s: 1,
           o: 1,
           kick: { vr: (k % 2 ? 1 : -1) * 70, hop: from ? -520 : 0 },
-          fx: flick ? () => playTactile(hitEl, 'card-flick', pitchAmount, panOfX(p.x)) : null,
         };
       }
     } else {
@@ -967,18 +1093,60 @@ export function mountDeck(): void {
           placeBody(b, { x: from.x, y: from.y, r: k % 2 ? 12 : -12, s: 0.2 });
         }
         if (stagger || delay0) {
-          const hitEl = c.hit;
-          const pitchAmount = 0.88 + (k / Math.max(1, L.n - 1)) * 0.26;
+          const launchAt = now + delay0 + turn++ * stagger;
+          if (sound) noteMover(c, p, launchAt, b.x.x, b.y.x, Boolean(from));
           b.q = {
-            at: now + delay0 + turn++ * stagger,
+            at: launchAt,
             ...T,
             kick: { vr: (k % 2 ? 1 : -1) * 70, hop: from ? -520 : 0 },
-            fx: flick ? () => playTactile(hitEl, 'card-flick', pitchAmount, panOfX(p.x)) : null,
           };
         } else {
+          if (sound) noteMover(c, p, now, b.x.x, b.y.x, false);
           b.q = null;
           aimBody(b, T);
         }
+      }
+    }
+
+    if (sound && !instant && !reduce && movers.length) {
+      movers.sort((a, b) => a.estLand - b.estLand);
+      if (sound === 'deal') {
+        const heard = patter(movers.map((m) => m.estLand));
+        heard.forEach((idx, k) => {
+          const m = movers[idx]!;
+          const level = k === heard.length - 1 ? -5 : k === 0 ? -8 : -10;
+          pendingLands.set(m.c.body, {
+            target: m.c.hit,
+            level,
+            size: 0.84,
+            pan: panOfX(m.p.x),
+            dist0: m.dist0,
+            hop: m.hop,
+          });
+        });
+      } else if (sound === 'settle') {
+        const m = movers[movers.length - 1]!;
+        pendingLands.set(m.c.body, {
+          target: m.c.hit,
+          level: -8,
+          size: 0.84,
+          pan: panOfX(L.W / 2),
+          dist0: m.dist0,
+          hop: m.hop,
+        });
+      } else if (sound === 'fan' || sound === 'page-fan') {
+        const firstSpan = Math.max(0, movers[0]!.estLand - now);
+        const at =
+          sound === 'fan'
+            ? now + Math.min(80, Math.round(firstSpan * 0.35)) * tickPace
+            : now + Math.min(60, Math.round(firstSpan * 0.25)) * tickPace;
+        trackCancel(
+          playTactile(field!, 'fan', {
+            at,
+            pan: panOfX(L.W / 2),
+            ...(sound === 'page-fan' ? { level: -4, size: 0.9 } : {}),
+          }),
+        );
       }
     }
 
@@ -1072,7 +1240,7 @@ export function mountDeck(): void {
     if (!L || !L.useHand || L.pagerY === null) return false;
     const next = clamp(handAt + by, 0, L.n - L.shown);
     if (next === handAt) return false;
-    cancelLand();
+    cancelDeckSounds();
     handDrag = null;
     handAt = next;
     try {
@@ -1084,11 +1252,13 @@ export function mountDeck(): void {
     // The cards slide under a pointer that has not moved, which is not pointing at them.
     restedAt = pointerAt;
     if (!hovered?.slot.classList.contains('is-focus')) setHover(null, true);
-    applyLayout(opts.riffle ? { stagger: 14 } : {});
-    const now = performance.now();
-    if (now - lastTurnSound > 70) {
-      lastTurnSound = now;
-      playTactile(field!, opts.riffle ? 'card-riffle' : 'card-flick', by > 0 ? 1.04 : 0.94, panOfX(L.W / 2));
+    applyLayout(opts.riffle ? { stagger: 14, sound: 'page-fan' } : {});
+    if (!opts.riffle && !reduce) {
+      const now = performance.now();
+      if (now - lastTurnSound > 70) {
+        lastTurnSound = now;
+        playTactile(field!, 'edge', { pan: panOfX(L.W / 2) });
+      }
     }
     if (opts.say && saidEl && gal) saidEl.textContent = `Cards ${handAt + 1} to ${handAt + gal.shown} of ${gal.n}.`;
     return true;
@@ -1139,13 +1309,14 @@ export function mountDeck(): void {
   const easeOf = (name: string, fallback: string) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
 
   function settlePhone() {
+    if (phoneMoves.size) cancelDeckSounds();
     for (const a of phoneMoves) a.cancel();
     phoneMoves.clear();
     for (const done of Array.from(phoneLeaving.values())) done();
     phoneLeaving.clear();
   }
 
-  function movePhone(c: CardItem, frames: Keyframe[], timing: KeyframeAnimationOptions, done?: () => void) {
+  function movePhone(c: CardItem, frames: Keyframe[], timing: KeyframeAnimationOptions, done?: () => void): Animation {
     const a = c.slot.animate(frames, { fill: 'backwards', ...timing });
     phoneMoves.add(a);
     const end = () => {
@@ -1154,6 +1325,7 @@ export function mountDeck(): void {
       a.cancel();
     };
     a.finished.then(end, () => phoneMoves.delete(a));
+    return a;
   }
 
   const drawObserver = new IntersectionObserver(
@@ -1177,7 +1349,12 @@ export function mountDeck(): void {
     return first;
   }
 
-  function dealPhone(order: Map<CardItem, number>, instant: boolean, preFirst?: Map<CardItem, DOMRect> | null) {
+  function dealPhone(
+    order: Map<CardItem, number>,
+    instant: boolean,
+    preFirst?: Map<CardItem, DOMRect> | null,
+    sound?: 'deal' | 'fan' | 'page-fan' | 'settle',
+  ) {
     const vh = window.innerHeight;
     const place = () => {
       for (const c of cards) {
@@ -1249,6 +1426,7 @@ export function mountDeck(): void {
     // One that moves out of sight is put away by the observer, once it is there.
     for (const [c, r] of places) if (isAhead(r, vh)) setDrawn(c.body, 'near');
     let joined = 0;
+    const landingAnims: { anim: Animation; slot: HTMLElement }[] = [];
     for (const [c, last] of places) {
       const was = first.get(c);
       if (was && inSight(was, vh)) {
@@ -1256,14 +1434,15 @@ export function mountDeck(): void {
         const dy = was.top - last.top;
         if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
         setDrawn(c.body, 'near');
-        movePhone(c, [{ translate: `${dx.toFixed(1)}px ${dy.toFixed(1)}px` }, { translate: '0 0' }], {
+        const anim = movePhone(c, [{ translate: `${dx.toFixed(1)}px ${dy.toFixed(1)}px` }, { translate: '0 0' }], {
           duration: 420,
           delay: leavers.length ? 70 : 0,
           easing: settle,
         });
+        landingAnims.push({ anim, slot: c.slot });
       } else if (inSight(last, vh)) {
         const dx = toSide(last);
-        movePhone(
+        const anim = movePhone(
           c,
           [
             { translate: `${dx.toFixed(1)}px 14px`, rotate: `${dx < 0 ? -9 : 9}deg` },
@@ -1271,8 +1450,10 @@ export function mountDeck(): void {
           ],
           { duration: 460, delay: (leavers.length ? 110 : 0) + joined++ * 36, easing: settle },
         );
+        landingAnims.push({ anim, slot: c.slot });
       }
     }
+    if (sound === 'deal') planPhoneLands(landingAnims);
     measureScroll();
   }
 
@@ -1402,7 +1583,6 @@ export function mountDeck(): void {
 
   /** `auto` is for a card the deck raises on its own, like the middle of a hand: it is shown, not singled out. */
   function setHover(c: CardItem | null, quiet = false, auto = false) {
-    if (c && !auto) cancelLand();
     setSpot(auto ? null : c);
     if (hovered === c) return;
     const prev = hovered;
@@ -1437,9 +1617,12 @@ export function mountDeck(): void {
       window.clearTimeout(c.zt);
       c.slot.style.zIndex = '999';
       c.hit.classList.add('is-raised');
-      if (!quiet && gal) {
-        const pitchAmount = 0.86 + (c.k / Math.max(1, gal.n - 1)) * 0.28;
-        playTactile(c.hit, 'card-flick', pitchAmount, panOfX(c.pose.x));
+      if (!quiet && gal?.useHand && !reduce && !c.slot.classList.contains('is-focus')) {
+        const now = performance.now();
+        if (now - lastEdgeAt >= 70) {
+          lastEdgeAt = now;
+          playTactile(c.hit, 'edge', { level: -3, pan: panOfX(c.pose.x) });
+        }
       }
     }
     part();
@@ -1544,7 +1727,7 @@ export function mountDeck(): void {
     on(c.hit, 'focus', () => {
       if (!c.hit.matches(':focus-visible')) return;
       c.slot.classList.add('is-focus');
-      setHover(c);
+      setHover(c, true);
       // No pointer to tilt it, so a focused card turns a little on its own and shows its foil.
       if (!reduce) {
         c.body.ry.t = 3.5;
@@ -1601,8 +1784,9 @@ export function mountDeck(): void {
       });
     }
     on(c.hit, 'click', () => {
-      cancelLand();
-      playTactile(c.hit, 'card-thwip', 1, c.pose ? panOfX(c.pose.x) : undefined);
+      cancelDeckSounds();
+      const isCard = c.hit.getAttribute('href')?.startsWith('/details/');
+      playTactile(c.hit, reduce || !isCard ? 'press' : 'pick', { pan: c.pose ? panOfX(c.pose.x) : undefined });
     });
   }
 
@@ -1685,7 +1869,8 @@ export function mountDeck(): void {
     const row = (marksPill.closest<HTMLElement>('[data-pm-scroll]') ?? filtersEl!).getBoundingClientRect();
     const fx = from.left + from.width / 2;
     const fy = from.top + from.height / 2;
-    const dx = clamp(pill.left + pill.width / 2, row.left + 12, row.right - 12) - fx;
+    const px = clamp(pill.left + pill.width / 2, row.left + 12, row.right - 12);
+    const dx = px - fx;
     const dy = pill.top + pill.height / 2 - fy;
 
     const token = document.createElement('i');
@@ -1714,9 +1899,17 @@ export function mountDeck(): void {
       { duration, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'forwards' },
     );
     let cancelled = false;
+    let cancelTuck: (() => void) | null = null;
+    void flight.ready.then(() => {
+      if (cancelled || destroyed) return;
+      const at = Number(flight.startTime) + Number(flight.effect!.getComputedTiming().endTime);
+      cancelTuck = playTactile(marksPill, 'tuck', { at, pan: panAt(px, window.innerWidth) });
+    });
     const cancel = () => {
       if (cancelled) return;
       cancelled = true;
+      cancelTuck?.();
+      cancelTuck = null;
       activeTokens.delete(c);
       slide.cancel();
       flight.cancel();
@@ -1733,18 +1926,18 @@ export function mountDeck(): void {
   }
 
   function redealMarks() {
-    cancelLand();
+    cancelDeckSounds();
     setHover(null, true);
     recompute();
     announce(true);
     const phoneFirst = capturePhone();
     const pt = pillPoint(marksPill);
-    applyLayout({ stagger: 26, budget: 280, from: pt, hide: pt, phoneFirst });
+    applyLayout({ stagger: 26, budget: 280, from: pt, hide: pt, phoneFirst, sound: 'deal' });
     announce();
   }
 
   function toggleMark(c: CardItem, from: HTMLElement) {
-    cancelLand();
+    cancelDeckSounds();
     const held = document.activeElement === from;
     c.marked = !c.marked;
     setBookmark(c.slug, c.marked);
@@ -1754,7 +1947,10 @@ export function mountDeck(): void {
       const link = from === c.mark ? c.hit : c.slot.querySelector<HTMLElement>('.pm-mobile-link');
       link?.focus({ preventScroll: true });
     }
-    playTactile(from, c.marked ? 'lift' : 'drop', 1, c.pose && !isMobile() ? panOfX(c.pose.x) : undefined);
+    playTactile(from, 'ribbon', {
+      ...(c.marked ? {} : { size: 1.2, level: -3 }),
+      pan: c.pose && !isMobile() ? panOfX(c.pose.x) : undefined,
+    });
     const title = c.slot.dataset.title || 'this card';
     if (saidEl) saidEl.textContent = c.marked ? `Bookmarked ${title}.` : `Removed the bookmark from ${title}.`;
 
@@ -1811,7 +2007,7 @@ export function mountDeck(): void {
       on(mark, 'focus', () => {
         if (!mark.matches(':focus-visible')) return;
         c.slot.classList.add('is-marking');
-        setHover(c);
+        setHover(c, true);
         if (!reduce) {
           c.body.ry.t = -3.5;
           c.body.rx.t = 2.5;
@@ -1972,7 +2168,7 @@ export function mountDeck(): void {
     const before = scrolledY;
     scrolledY = see().framed ? scroller!.scrollTop : window.scrollY;
     const step = scrolledY - before;
-    if (step) cancelLand();
+    if (step) cancelDeckSounds();
     // A jump has arrived already.
     coming = Math.abs(step) > see().viewH ? 0 : step * 6;
     // One that stops short sends no last event, and Chrome can send scrollend between wheel ticks.
@@ -1991,7 +2187,6 @@ export function mountDeck(): void {
   for (const btn of pagerButtons) {
     on(btn, 'click', () => {
       if (btn.getAttribute('aria-disabled') === 'true') return;
-      playTactile(btn, 'press');
       turnHand(Number(btn.dataset.pmPage) * Math.floor(HAND_MAX / 2), { riffle: true, say: true });
     });
   }
@@ -2069,7 +2264,7 @@ export function mountDeck(): void {
     if (!swipe.on) {
       if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(pe.clientY - swipe.y)) return;
       swipe.on = true;
-      cancelLand();
+      cancelDeckSounds();
       if (touched) {
         touched.body.foil.t = 0;
         touched.body.pop.t = 0;
@@ -2092,11 +2287,10 @@ export function mountDeck(): void {
 
     const notch = clamp(Math.round(handDrag), 0, maxAt);
     if (notch !== swipe.lastNotch) {
-      const dir = notch > swipe.lastNotch ? 1 : -1;
       swipe.lastNotch = notch;
-      if (now - lastTurnSound > 65) {
+      if (!reduce && now - lastTurnSound > 70) {
         lastTurnSound = now;
-        playTactile(field!, 'card-flick', dir > 0 ? 1.04 : 0.94, panOfX(gal.W / 2));
+        playTactile(field!, 'edge', { level: -3, pan: panOfX(gal.W / 2) });
       }
     }
     swipedAt = now;
@@ -2120,10 +2314,9 @@ export function mountDeck(): void {
       // Storage blocked
     }
     swipedAt = performance.now();
-    if (Math.abs(coast) >= 2 && !cancel) {
-      playTactile(field!, 'card-riffle', coast > 0 ? 1.04 : 0.94, panOfX(gal.W / 2));
-    }
-    applyLayout(Math.abs(coast) >= 2 ? { stagger: 12 } : {});
+    applyLayout(
+      cancel ? {} : Math.abs(coast) >= 2 ? { stagger: 12, sound: 'page-fan' } : { sound: 'settle' },
+    );
   };
   on(window, 'pointerup', (e) => endSwipe(e, false));
   on(window, 'pointercancel', (e) => endSwipe(e, true));
@@ -2217,7 +2410,10 @@ export function mountDeck(): void {
   // On a phone the link sits inside the card itself.
   on(field, 'click', (e) => {
     const link = e.target instanceof Element ? e.target.closest('.pm-mobile-link') : null;
-    if (link) playTactile(link, 'card-thwip');
+    if (!link) return;
+    cancelDeckSounds();
+    const isCard = link.getAttribute('href')?.startsWith('/details/');
+    playTactile(link, reduce || !isCard ? 'press' : 'pick');
   });
 
   function pillPoint(pill?: HTMLElement | null) {
@@ -2314,7 +2510,7 @@ export function mountDeck(): void {
 
   function refilter(cat: string, quiet = false) {
     if (cat === filter) return;
-    cancelLand();
+    cancelDeckSounds();
     filter = cat;
     noteView();
     setHover(null, true);
@@ -2330,8 +2526,7 @@ export function mountDeck(): void {
       p.setAttribute('aria-pressed', p.dataset.cat === cat ? 'true' : 'false');
     });
     syncRoving(filterButtons, pill);
-    if (!quiet) playTactile(filtersEl!, 'card-riffle', 1, panOfX(pt.x));
-    applyLayout({ stagger: 32, budget: 340, from: pt, hide: pt, flick: !quiet, phoneFirst });
+    applyLayout({ stagger: 32, budget: 340, from: pt, hide: pt, sound: quiet ? undefined : 'deal', phoneFirst });
     announce();
     if (tokens.length && !isMobile()) {
       const top = visible()[0];
@@ -2341,7 +2536,6 @@ export function mountDeck(): void {
 
   for (const btn of filterButtons) {
     on(btn, 'click', () => {
-      playTactile(btn, 'press');
       refilter(btn.dataset.cat || 'All');
     });
   }
@@ -2353,8 +2547,7 @@ export function mountDeck(): void {
   wireRoving(segButtons);
   function setMode(next: 'spread' | 'hand', quiet = false) {
     if (next === mode) return;
-    cancelLand();
-    if (!quiet) playTactile(segEl!, 'card-riffle');
+    cancelDeckSounds();
     mode = next;
     root.dataset.mode = next;
     try {
@@ -2368,7 +2561,7 @@ export function mountDeck(): void {
     setHover(null, true);
     restHand();
     toTop();
-    applyLayout({ stagger: 24, flick: false });
+    applyLayout({ stagger: 24, sound: quiet ? undefined : next === 'hand' ? 'fan' : 'deal' });
   }
 
 
@@ -2452,7 +2645,6 @@ export function mountDeck(): void {
     searchBox?.classList.toggle('has-value', Boolean(searchInput?.value));
   }
 
-  let lastRiffle = -Infinity;
   function search(value: string) {
     const next = splitTokens(value);
     const before = visible().map((c) => c.slug).join(',');
@@ -2466,7 +2658,7 @@ export function mountDeck(): void {
       return;
     }
     announce(true);
-    cancelLand();
+    cancelDeckSounds();
 
     const phoneFirst = capturePhone();
     toTop();
@@ -2475,13 +2667,8 @@ export function mountDeck(): void {
     setHover(null, true);
     restHand();
     const pt = searchPoint();
-    applyLayout({ stagger: 22, budget: 260, from: pt, hide: pt, phoneFirst });
+    applyLayout({ stagger: 22, budget: 260, from: pt, hide: pt, phoneFirst, sound: 'deal' });
     announce();
-    const now = performance.now();
-    if (now - lastRiffle > 220) {
-      lastRiffle = now;
-      playTactile(searchBox ?? field!, 'card-riffle', 0.8, panOfX(pt.x));
-    }
     // The best match sits raised, ready for Enter, without dimming the rest of the results.
     if (tokens.length && list[0] && !isMobile()) setHover(list[0], true, true);
   }
@@ -2492,7 +2679,7 @@ export function mountDeck(): void {
     const at = hovered ? list.indexOf(hovered) : -1;
     const next = list[(at + by + list.length) % list.length];
     reveal(next);
-    setHover(next);
+    setHover(next, true);
   }
 
   // The deck re-deals once typing pauses, so cards do not fly in and out with every letter.
@@ -2585,7 +2772,6 @@ export function mountDeck(): void {
   const inView = new Set<CardItem>();
   const glares = new Map<CardItem, HTMLElement | null>();
   const lit = new Set<CardItem>();
-  const phoneTimers: number[] = [];
   const heights = new Map<CardItem, number>();
   let leaned = false;
   const setLight = (style: CSSStyleDeclaration, px: number, py: number) => {
@@ -2761,19 +2947,28 @@ export function mountDeck(): void {
       else settle();
     }
     onTouchdown((_, at) => playTactile(shown.slot, 'land', { at, level: -5, size: 0.84 }));
+  } else if (isLanding()) {
+    onFlightCue((cue) =>
+      cue.kind === 'away' ? playTactile(brandEl ?? field, 'tuck', { at: cue.at, level: -2 }) : () => {},
+    );
   }
   measureScroll();
   const quietBoot =
     lying || savedDeckTop || params.has('mode') || params.has('hover') || params.has('cat') || tokens.length > 0 || isMobile();
   if (quietBoot) {
-    // The phone deck deals itself in with CSS; this is the sound of it.
+    // The phone deck deals itself in with CSS; time its landings from the running animations.
     if (isMobile() && !lying) {
       // Each shadow lands after its card. A filter can hide the last one in the markup.
       const shadows = firstDeal.flatMap((b) => b.shadow.getAnimations());
       void Promise.allSettled(shadows.map((a) => a.finished)).then(finishDeal);
-      cards.slice(0, 6).forEach((c, k) => {
-        phoneTimers.push(window.setTimeout(() => playTactile(c.slot, 'card-flick', 0.88 + k * 0.05), 70 + k * 45));
+      const dealAnims = firstDeal.flatMap((b) => {
+        const floatEl = b.el.querySelector('.pm-float');
+        const anim = floatEl
+          ?.getAnimations()
+          .find((a) => a instanceof CSSAnimation && a.animationName === 'pm-phone-deal');
+        return anim ? [{ anim, slot: b.el }] : [];
       });
+      planPhoneLands(dealAnims);
     }
   } else {
     const deck = deckPoint();
@@ -2783,13 +2978,7 @@ export function mountDeck(): void {
     }
     const deal = (wait: number) => {
       if (destroyed) return;
-      const turns = applyLayout({ stagger: 42, delay0: wait, from: deck, flick: true });
-      if (!turns) return;
-      // One soft landing once the last card in sight is down.
-      landTimer = window.setTimeout(() => {
-        landTimer = 0;
-        playTactile(field, 'card-thuck', 0.6);
-      }, wait + (turns - 1) * 42 + 380);
+      applyLayout({ stagger: 42, delay0: wait, from: deck, sound: 'deal' });
     };
     deal(110);
   }
@@ -2812,12 +3001,11 @@ export function mountDeck(): void {
   activeCleanup = () => {
     destroyed = true;
     if (raf) cancelAnimationFrame(raf);
-    window.clearTimeout(landTimer);
+    cancelDeckSounds();
     window.clearTimeout(marksTimer);
     stopMarks();
     for (const cancel of Array.from(activeTokens.values())) cancel();
     for (const token of Array.from(document.querySelectorAll('.pm-token'))) token.remove();
-    for (const timer of phoneTimers) window.clearTimeout(timer);
     settlePhone();
     phoneFrame.cancel();
     phoneObserver.disconnect();
