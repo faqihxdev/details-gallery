@@ -114,6 +114,7 @@ const matStyle = cardTheme
 
     <i class="pm-edge pm-edge-top" aria-hidden="true"></i>
     <i class="pm-edge pm-edge-bottom" aria-hidden="true"></i>
+    <p class="pm-offline" role="status" aria-live="polite" data-pm-offline hidden></p>
 
     <script>
       import { initTextures } from '@/lib/textures';
@@ -176,6 +177,49 @@ const matStyle = cardTheme
         const pages = event.target instanceof Element ? event.target.closest<HTMLElement>('.pm-pages-btn') : null;
         if (pages) playTactile(pages, 'press');
       });
+
+      // Keep the current page when offline instead of letting a failed navigation replace the site.
+      let offlineTimer = 0;
+      let hideOfflineTimer = 0;
+      const clearOffline = () => {
+        window.clearTimeout(offlineTimer);
+        window.clearTimeout(hideOfflineTimer);
+        const note = document.querySelector<HTMLElement>('[data-pm-offline]');
+        if (!note) return;
+        note.classList.remove('is-shown');
+        hideOfflineTimer = window.setTimeout(() => {
+          note.hidden = true;
+          note.textContent = '';
+        }, 200);
+      };
+      const showOffline = (from: Element) => {
+        playTactile(from, 'miss');
+        const note = document.querySelector<HTMLElement>('[data-pm-offline]');
+        if (!note) return;
+        window.clearTimeout(offlineTimer);
+        window.clearTimeout(hideOfflineTimer);
+        note.textContent = 'No connection';
+        note.hidden = false;
+        requestAnimationFrame(() => note.classList.add('is-shown'));
+        offlineTimer = window.setTimeout(clearOffline, 2800);
+      };
+      window.addEventListener('online', clearOffline);
+      document.addEventListener(
+        'click',
+        (event) => {
+          if (navigator.onLine) return;
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+          if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+          const url = new URL(link.href, location.href);
+          if (url.origin !== location.origin) return;
+          if (url.pathname === location.pathname && url.search === location.search) return;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          showOffline(link);
+        },
+        { capture: true },
+      );
       document.addEventListener('astro:page-load', boot);
       boot();
     </script>

@@ -2345,6 +2345,52 @@ html[data-flight="deal"]::view-transition-old(card) {
   }
 }
 
+/* Quiet notice shown when an offline press tries to load another page. */
+.pm-offline {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--mat-margin) + var(--rim-in) + 18px);
+  z-index: 75;
+  padding: 7px 14px;
+  border-radius: var(--r-pill);
+  background: var(--mat-panel);
+  box-shadow: var(--shadow-panel);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--mat-ink-2);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-50%, 6px, 0);
+  transition:
+    opacity var(--t-quick) ease,
+    transform var(--t-settle) var(--ease-settle);
+}
+
+.pm-offline[hidden] {
+  display: none;
+}
+
+.pm-offline.is-shown {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+}
+
+@media (max-width: 719px), (max-height: 599px) {
+  body:has(.pm-sections) .pm-offline {
+    bottom: calc(var(--rim-in) + var(--mat-margin) + 74px);
+  }
+}
+
+@media (max-width: 619px) {
+  body:has(.pm-bar-deck, .pm-pair-main) .pm-offline {
+    bottom: calc(var(--rim-in) + 74px);
+  }
+}
+
 /* ---------- Without scripts: hide script-only controls, keep every page reachable, and lay Notes out statically ---------- */
 @media (scripting: none) {
   .pm-ribbon,
@@ -2488,7 +2534,8 @@ html[data-flight="deal"]::view-transition-old(card) {
   }
 
   .pm-panel,
-  .pm-site-menu {
+  .pm-site-menu,
+  .pm-offline {
     background: Canvas;
     color: CanvasText;
     border: 1px solid CanvasText;
