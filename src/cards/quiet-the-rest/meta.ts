@@ -12,6 +12,8 @@ export const meta: CardMeta = {
     'Follow one team through a league chart of six crossing lines. Without, the highlight jumps at every crossing; with, the other five fade and it stands clear.',
   keywords: [
     'chart hover highlight',
+    'graph',
+    'legend',
     'dim other series',
     'inactive series opacity',
     'line chart interaction',

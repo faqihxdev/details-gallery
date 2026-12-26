@@ -816,8 +816,23 @@ body :where(:not(.pm-art *))::selection {
     0 9px 12px rgba(0, 0, 0, 0.42);
   transition:
     transform 160ms var(--ease-bounce),
-    box-shadow var(--t-quick);
+    box-shadow var(--t-quick),
+    opacity var(--t-quick);
   -webkit-tap-highlight-color: transparent;
+}
+
+.pm-pill.is-empty:not([aria-pressed="true"]) {
+  opacity: 0.45;
+}
+
+.pm-pill.is-empty:not([aria-pressed="true"]):focus-visible {
+  opacity: 0.8;
+}
+
+@media (hover: hover) {
+  .pm-pill.is-empty:not([aria-pressed="true"]):hover {
+    opacity: 0.8;
+  }
 }
 
 .pm-pill::after {
@@ -2136,13 +2151,50 @@ html[data-flight="deal"]::view-transition-old(card) {
 .pm-nomatch {
   position: absolute;
   left: 50%;
-  top: 44px;
+  top: max(206px, 50%);
   z-index: 0;
   width: min(calc(100% - 40px), 260px);
-  translate: -50% 0;
+  translate: -50% -50%;
 }
 
 .pm-nomatch[hidden] {
+  display: none;
+}
+
+.pm-nomatch-near,
+.pm-nomarks-hint {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--mat-ink-3);
+}
+
+.pm-nomatch-near[hidden] {
+  display: none;
+}
+
+.pm-nomatch-near a {
+  color: var(--mat-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--mat-ink) 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--t-quick);
+}
+
+@media (hover: hover) {
+  .pm-nomatch-near a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.pm-nomatch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.pm-nomatch-actions [hidden] {
   display: none;
 }
 
@@ -2226,6 +2278,12 @@ html[data-flight="deal"]::view-transition-old(card) {
   .pm-pill-n,
   .pm-pill-marks:not(.has-marks) span {
     opacity: 1;
+  }
+
+  .pm-pill.is-empty:not([aria-pressed="true"]) {
+    opacity: 1;
+    border-color: GrayText;
+    color: GrayText;
   }
 
   .pm-pill:focus-visible::after {

@@ -224,8 +224,14 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
 
     <div class="pm-empty pm-nomatch" data-pm-nomatch hidden>
       <p class="pm-eyebrow">Search</p>
-      <p class="pm-nomatch-text">No card for “<span data-pm-nomatch-q></span>”.</p>
-      <button type="button" class="pm-chip" data-pm-search-clear>Clear search</button>
+      <p class="pm-nomatch-text">No card for “<span data-pm-nomatch-q></span>”<span data-pm-nomatch-in></span>.</p>
+      <p class="pm-nomatch-near" data-pm-nomatch-near hidden>
+        Nearest: <a data-pm-nomatch-link href="/"></a>
+      </p>
+      <div class="pm-nomatch-actions">
+        <button type="button" class="pm-chip" data-pm-show-all hidden></button>
+        <button type="button" class="pm-chip" data-pm-search-clear>Clear search</button>
+      </div>
     </div>
     <div class="pm-empty pm-nomatch" data-pm-nomarks hidden>
       <p class="pm-eyebrow">Bookmarked</p>

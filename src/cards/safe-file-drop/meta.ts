@@ -12,6 +12,7 @@ export const meta: CardMeta = {
     'Drag a receipt onto an expense form and miss the drop zone by a few pixels. One form is replaced by the opened file; the other catches it and keeps what you typed.',
   keywords: [
     'file drop zone',
+    'dropzone',
     'drag and drop file upload',
     'browser opens dropped file',
     'dragover preventDefault',

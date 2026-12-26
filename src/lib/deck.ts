@@ -8,6 +8,7 @@
 
 import { bookmarks, onBookmarksElsewhere, setBookmark } from './bookmarks';
 import { isLanding, takeOff, whenClear, whenLanded } from './flight';
+import { type Hay, nearestByName, normalise, rankDeck, splitTokens } from './search';
 import { measureScroll, savedDeckTop, scrollFrame } from './scroll';
 import { onTilt, tilt } from './tilt';
 import { panAt, playTactile } from './tactile-audio';
@@ -115,22 +116,6 @@ interface CardBody {
   /** Holds opacity solid while a card leaves the mat. */
   hold: Hold;
 }
-
-interface Hay {
-  title: string;
-  titleWords: string[];
-  category: string;
-  keywords: string[];
-  summaryWords: string[];
-}
-
-const normalise = (text: string) =>
-  text
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
 
 interface CardItem {
   slug: string;
@@ -1667,9 +1652,9 @@ export function mountDeck(): void {
   function showCount(bump = false) {
     if (!marksPill || !marksCount) return;
     const n = cards.filter((c) => c.marked).length;
-    marksCount.textContent = String(n);
+    marksCount.style.setProperty('--digits', String(n).length > 1 ? String(String(n).length) : '1');
     marksPill.classList.toggle('has-marks', n > 0);
-    marksPill.setAttribute('aria-label', n === 1 ? 'Bookmarked, 1 card' : `Bookmarked, ${n} cards`);
+    syncPillCounts();
     if (!bump || reduce) return;
     for (const part of Array.from(marksPill.children)) {
       part.animate([{ transform: 'translateY(-3px) scale(1.35)' }, { transform: 'none' }], {
@@ -2180,6 +2165,20 @@ export function mountDeck(): void {
   }
 
   const filterButtons = Array.from(filtersEl.querySelectorAll<HTMLButtonElement>('.pm-pill'));
+  function syncPillCounts() {
+    const searching = tokens.length > 0;
+    for (const pill of filterButtons) {
+      const cat = pill.dataset.cat || 'All';
+      const countSpan = pill.querySelector<HTMLElement>('.pm-pill-n, [data-pm-marks-count]');
+      const inCat = (c: CardItem) => (cat === 'All' ? true : cat === 'Bookmarked' ? c.marked : c.category === cat);
+      const count = cards.filter((c) => inCat(c) && (!searching || c.rank > 0)).length;
+      if (countSpan) countSpan.textContent = String(count);
+      pill.classList.toggle('is-empty', searching && count === 0);
+      const unit = searching ? (count === 1 ? 'match' : 'matches') : count === 1 ? 'card' : 'cards';
+      pill.setAttribute('aria-label', `${cat}, ${count} ${unit}`);
+    }
+  }
+
   function refilter(cat: string, quiet = false) {
     if (cat === filter) return;
     cancelLand();
@@ -2200,6 +2199,10 @@ export function mountDeck(): void {
     if (!quiet) playTactile(filtersEl!, 'card-riffle', 1, panOfX(pt.x));
     applyLayout({ stagger: 32, budget: 340, from: pt, hide: pt, flick: !quiet, phoneFirst });
     announce();
+    if (tokens.length && !isMobile()) {
+      const top = visible()[0];
+      if (top) setHover(top, true, true);
+    }
   }
 
   for (const btn of filterButtons) {
@@ -2208,8 +2211,12 @@ export function mountDeck(): void {
       refilter(btn.dataset.cat || 'All');
     });
   }
-  const showAllEl = field.querySelector<HTMLElement>('[data-pm-show-all]');
-  if (showAllEl) on(showAllEl, 'click', () => refilter('All'));
+  for (const showAllEl of Array.from(field.querySelectorAll<HTMLElement>('[data-pm-show-all]'))) {
+    on(showAllEl, 'click', () => {
+      playTactile(showAllEl, 'press');
+      refilter('All');
+    });
+  }
 
   const segButtons = Array.from(segEl.querySelectorAll<HTMLButtonElement>('button[data-mode]'));
   function setMode(next: 'spread' | 'hand', quiet = false) {
@@ -2237,29 +2244,13 @@ export function mountDeck(): void {
     return tokens.length ? list.sort((a, b) => b.rank - a.rank || a.index - b.index) : list;
   }
 
-  function scoreOf(c: CardItem): number {
-    let total = 0;
-    for (const token of tokens) {
-      const h = c.hay;
-      let s = 0;
-      if (h.title.startsWith(token)) s = 100;
-      else if (h.titleWords.some((w) => w.startsWith(token))) s = 80;
-      else if (h.title.includes(token)) s = 60;
-      else if (h.category.startsWith(token)) s = 50;
-      else if (h.keywords.some((w) => w.startsWith(token))) s = 40;
-      else if (token.length >= 3 && h.summaryWords.some((w) => w.startsWith(token))) s = 20;
-      if (!s) return 0;
-      total += s;
-    }
-    return total;
-  }
-
   function recompute() {
-    for (const c of cards) {
-      c.rank = tokens.length ? scoreOf(c) : 1;
+    const ranks = rankDeck(cards, tokens);
+    cards.forEach((c, i) => {
+      c.rank = ranks[i];
       const dealt = filter === 'All' || (filter === 'Bookmarked' ? c.marked : c.category === filter);
       c.vis = dealt && c.rank > 0;
-    }
+    });
     field!.classList.toggle('is-narrowed', cards.some((c) => !c.vis));
   }
 
@@ -2285,21 +2276,51 @@ export function mountDeck(): void {
       if (noMatchEl && !noMatch) noMatchEl.hidden = true;
       return;
     }
+    syncPillCounts();
+    const allMatches = searching ? cards.filter((c) => c.rank > 0).length : cards.length;
+    const inOther = noMatch && searching && filter !== 'All' && allMatches > 0;
     if (noMarksEl) noMarksEl.hidden = !noMarks;
     if (noMatchEl) {
       noMatchEl.hidden = !noMatch;
       const quoted = noMatchEl.querySelector('[data-pm-nomatch-q]');
       if (quoted) quoted.textContent = searchInput?.value.trim() ?? '';
+      const scope = noMatchEl.querySelector('[data-pm-nomatch-in]');
+      if (scope) scope.textContent = inOther ? ` in ${filter}` : '';
+      const showAll = noMatchEl.querySelector<HTMLButtonElement>('[data-pm-show-all]');
+      if (showAll) {
+        showAll.hidden = !inOther;
+        if (inOther) showAll.textContent = `Show ${allMatches} in All`;
+      }
+      const nearBox = noMatchEl.querySelector<HTMLElement>('[data-pm-nomatch-near]');
+      const nearLink = noMatchEl.querySelector<HTMLAnchorElement>('[data-pm-nomatch-link]');
+      if (nearBox && nearLink) {
+        const near = noMatch && !inOther ? nearestByName(cards, tokens) : null;
+        if (near) {
+          nearLink.textContent = near.slot.dataset.title || near.slug;
+          nearLink.href = near.hit.getAttribute('href') || '/';
+          nearBox.hidden = false;
+        } else {
+          nearBox.hidden = true;
+        }
+      }
     }
     if (countEl) {
-      countEl.textContent = !searching ? '' : n === 0 ? 'No card matches.' : n === 1 ? '1 card.' : `${n} cards.`;
+      countEl.textContent = !searching
+        ? ''
+        : inOther
+          ? `No card in ${filter}. ${allMatches} ${allMatches === 1 ? 'match' : 'matches'} in All.`
+          : n === 0
+            ? 'No card matches.'
+            : n === 1
+              ? '1 card.'
+              : `${n} cards.`;
     }
     searchBox?.classList.toggle('has-value', Boolean(searchInput?.value));
   }
 
   let lastRiffle = -Infinity;
   function search(value: string) {
-    const next = normalise(value).split(' ').filter(Boolean);
+    const next = splitTokens(value);
     const before = visible().map((c) => c.slug).join(',');
     tokens = next;
     noteView();
@@ -2387,6 +2408,7 @@ export function mountDeck(): void {
     });
     for (const el of clearEls) {
       on(el, 'click', () => {
+        playTactile(el, 'press');
         searchInput.value = '';
         searchNow();
         searchInput.focus();
@@ -2544,7 +2566,7 @@ export function mountDeck(): void {
   const reqQuery = searchInput?.value || params.get('q');
   if (reqQuery && searchInput) {
     searchInput.value = reqQuery;
-    tokens = normalise(reqQuery).split(' ').filter(Boolean);
+    tokens = splitTokens(reqQuery);
   }
   noteView();
   readMarks();

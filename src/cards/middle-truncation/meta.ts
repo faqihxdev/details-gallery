@@ -12,6 +12,8 @@ export const meta: CardMeta = {
     'Pick the signed lease from two narrow lists. In one the long names are cut at the end and three read the same; in the other the end stays in view.',
   keywords: [
     'middle truncation',
+    'filename',
+    'filepath',
     'text-overflow ellipsis middle',
     'truncate file name keep extension',
     'ellipsis in the middle CSS',

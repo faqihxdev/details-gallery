@@ -13,6 +13,8 @@ export const meta: CardMeta = {
   keywords: [
     'delayed spinner',
     'loading spinner',
+    'loader',
+    'throbber',
     'loading indicator',
     'spinner flicker',
     'minimum display time',

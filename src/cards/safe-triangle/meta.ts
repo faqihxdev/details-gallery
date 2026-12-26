@@ -15,6 +15,7 @@ export const meta: CardMeta = {
     'safe triangle',
     'menu aim',
     'nested menu UX',
+    'dropdown menu',
     'submenu hover delay',
     'diagonal mouse movement',
     'UI micro-interactions',
