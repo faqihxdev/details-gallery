@@ -13,6 +13,8 @@
  * The Without card is always drawn from the deck and returned to it.
  */
 
+import { navigate } from 'astro:transitions/client';
+
 type Kind = 'flip' | 'home' | 'step' | 'away' | 'still';
 
 const CARD_PATH = /^\/details\/([^/]+)/;
@@ -35,6 +37,9 @@ let way: 'prev' | 'next' = 'next';
 /** The place in the deck whose card is in the air, or about to be. */
 let flying: HTMLElement | null = null;
 let closed: string | null = null;
+/** The link through the deck whose page is on its way, and how many cards beyond that page to go. */
+let turning: HTMLAnchorElement | null = null;
+let beyond = 0;
 /** True when nothing remembers where the page now opening was left. */
 let fresh = false;
 let swiped = false;
@@ -234,10 +239,15 @@ const turnTo = (rel: string): HTMLAnchorElement | null => document.querySelector
  *  root. Such a press ends the flight, and what lies in its place takes it over. */
 function passPresses(): void {
   const root = document.documentElement;
-  /** The last press, the link through the deck it was on, and what took it over in mid-flight. */
-  let press: { x: number; y: number; at: number; turn?: HTMLAnchorElement | null; taker?: Element | null } = { x: 0, y: 0, at: -Infinity };
+  /** The last press: what it hit, the link through the deck it was on, and what took it over in mid-flight. */
+  let press: { x: number; y: number; at: number; hit?: Element; turn?: HTMLAnchorElement | null; taker?: Element | null } = { x: 0, y: 0, at: -Infinity };
   let wheeled = -Infinity;
   const near = (e: MouseEvent): boolean => Math.hypot(e.clientX - press.x, e.clientY - press.y) < 24;
+  /** Clicks what was pressed. A link through the deck goes with its page, and the next page has one in its place. */
+  const click = (e: MouseEvent): void => {
+    const aim = press.taker?.isConnected ? press.taker : press.turn && turnTo(press.turn.rel);
+    if (near(e) && aim && !aim.closest(':disabled')) aim.dispatchEvent(new MouseEvent('click', e));
+  };
 
   window.addEventListener(
     'pointerdown',
@@ -254,11 +264,12 @@ function passPresses(): void {
       // The second half of a double click was not meant for what has just arrived there. Next
       // pressed twice was.
       const twice = at - press.at < 500 && near(e) && (!turn || turn.rel !== press.turn?.rel);
-      press = { x, y, at, turn };
-      if (!running || twice) return;
+      press = { x, y, at, hit: target };
+      if (twice) return;
+      press.turn = turn;
+      if (!running) return;
       running.skipTransition();
-      if (target !== root) return;
-      const taker = document.elementFromPoint(x, y);
+      const taker = target === root && document.elementFromPoint(x, y);
       if (!taker) return;
       press.taker = taker;
       taker.dispatchEvent(new PointerEvent('pointerdown', e));
@@ -275,18 +286,16 @@ function passPresses(): void {
   window.addEventListener(
     'pointerup',
     (e) => {
-      // A press on Next so soon after the last that the page changes under it gets no click from a mouse.
-      if (e.button || e.pointerType === 'touch' || press.turn?.isConnected !== false || !near(e)) return;
-      turnTo(press.turn.rel)?.dispatchEvent(new MouseEvent('click', e));
+      // When what it pressed has gone with its page, a mouse clicks nothing. A finger clicks the root.
+      if (!e.button && e.pointerType !== 'touch' && press.hit?.isConnected === false) click(e);
     },
     { capture: true },
   );
   window.addEventListener(
     'click',
     (e) => {
-      // Pressed on the picture and let go on the page, a mouse clicks what holds both, the root.
-      const { taker } = press;
-      if (e.target === root && taker?.isConnected && near(e) && !taker.closest(':disabled')) taker.dispatchEvent(new MouseEvent('click', e));
+      // A press that begins or ends on the picture clicks the root.
+      if (e.isTrusted && e.target === root) click(e);
     },
     { capture: true },
   );
@@ -313,8 +322,13 @@ export function initFlight(): void {
   window.addEventListener('popstate', (e) => (swiped = e.hasUAVisualTransition), { capture: true });
   passPresses();
 
-  // The card is up off the mat before its page has been asked for, however it was opened.
-  document.addEventListener('astro:before-preparation', ({ from, to, navigationType, signal }) => {
+  document.addEventListener('astro:before-preparation', ({ from, to, navigationType, signal, sourceElement, info }) => {
+    const turn = sourceElement?.closest<HTMLAnchorElement>('.pm-turn') ?? null;
+    // Pressed again before its page is here, a link goes one card beyond it.
+    beyond = turn && turn === turning ? beyond + 1 : Number(info) || 0;
+    turning = turn;
+
+    // The card is up off the mat before its page has been asked for, however it was opened.
     const slug = from.pathname === '/' && CARD_PATH.exec(to.pathname)?.[1];
     if (!slug || (navigationType === 'traverse' && swiped)) return;
     const slot = document.getElementById(`card-${slug}`);
@@ -322,8 +336,19 @@ export function initFlight(): void {
     hold(slot, 'out');
     signal.addEventListener('abort', () => putDown(slot));
   });
+  // A key held down on such a link is one press.
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.repeat && e.key === 'Enter' && e.target instanceof Element && e.target.closest('.pm-turn')) e.preventDefault();
+    },
+    { capture: true },
+  );
   // The browser can keep this page as it was left, and show it again.
-  window.addEventListener('pagehide', () => flying && putDown(flying));
+  window.addEventListener('pagehide', () => {
+    turning = null;
+    if (flying) putDown(flying);
+  });
 
   document.addEventListener('astro:before-swap', ({ from, to, direction, navigationType, newDocument, viewTransition }) => {
     running = viewTransition;
@@ -369,5 +394,9 @@ export function initFlight(): void {
     if (kind === 'home' && !flying?.querySelector('.pm-card')?.checkVisibility()) document.documentElement.dataset.flight = kind = 'away';
     if (kind && kind !== 'still') chart(kind, left, survey());
     kind = null;
+
+    const next = turning && beyond > 0 ? turnTo(turning.rel) : null;
+    turning = null;
+    if (next) void navigate(next.href, { sourceElement: next, info: beyond - 1 });
   });
 }
