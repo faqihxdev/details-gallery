@@ -1,28 +1,37 @@
 <script lang="ts">
+  import Picture from '../../components/Picture.svelte';
+  import { PICTURES } from '../../components/pictures';
   import { playTactile } from '../../lib/tactile-audio';
-  import { PAD_REACH, BAR_ICONS } from './icons';
+  import { PAD_REACH, BAR_ICONS, STAR } from './icons';
 
   interface Props {
     mode: 'tight' | 'padded';
     showPads?: boolean;
   }
 
-  interface Pulse {
+  /** Where a press landed. */
+  interface Mark {
     id: number;
     x: number;
     y: number;
     hit: boolean;
+    /** On the icon itself, which a dot would hide. */
+    direct: boolean;
   }
+
+  /** How many presses stay marked. */
+  const MARKS = 3;
+  const [picture] = PICTURES;
 
   let { mode, showPads = false }: Props = $props();
 
   let pressed = $state<Record<string, boolean>>({});
   let hits = $state(0);
   let misses = $state(0);
-  let pulses = $state<Pulse[]>([]);
+  let marks = $state<Mark[]>([]);
   let statusText = $state('');
   let statusState = $state<'hit' | 'miss' | null>(null);
-  let nextPulseId = 0;
+  let nextMarkId = 0;
 
   const isPadded = $derived(mode === 'padded');
 
@@ -32,13 +41,9 @@
     return Math.hypot(dx, dy);
   }
 
-  function addPulse(bar: HTMLElement, x: number, y: number, hit: boolean) {
+  function addMark(bar: HTMLElement, x: number, y: number, hit: boolean, direct: boolean) {
     const origin = bar.getBoundingClientRect();
-    pulses.push({ id: nextPulseId++, x: x - origin.left, y: y - origin.top, hit });
-  }
-
-  function removePulse(id: number) {
-    pulses = pulses.filter((pulse) => pulse.id !== id);
+    marks = [...marks.slice(1 - MARKS), { id: nextMarkId++, x: x - origin.left, y: y - origin.top, hit, direct }];
   }
 
   function inReach(rect: DOMRect, x: number, y: number, reach: number): boolean {
@@ -92,7 +97,7 @@
         statusState = 'hit';
         statusText = `${icon.label} ${on ? 'on' : 'off'}${off > 0 ? `, ${off} px off the icon` : ''}.`;
         playTactile(buttons[hit], on ? 'check-on' : 'check-off');
-        addPulse(bar, x, y, true);
+        addMark(bar, x, y, true, off === 0);
         return;
       }
 
@@ -110,7 +115,7 @@
       statusState = 'miss';
       statusText = `Missed ${BAR_ICONS[nearest].label} by ${Math.max(1, Math.round(gap))} px.`;
       playTactile(bar, 'miss');
-      addPulse(bar, x, y, false);
+      addMark(bar, x, y, false, false);
     };
 
     document.addEventListener('pointerdown', onPointerDown, { capture: true, passive: true });
@@ -124,40 +129,49 @@
   }
 </script>
 
-<div class="icon-bar-bed">
+<div class="viewer ui-well">
+  <div class="photo" role="img" aria-label={`Drawing: ${picture.name}`}>
+    <div class="art" class:is-flipped={pressed.flip} class:is-zoomed={pressed.zoom}>
+      <Picture {picture} />
+      <div class="night" class:is-on={pressed.night}><Picture {picture} tone="night" /></div>
+    </div>
+    <span class="frame" class:is-on={pressed.frame}></span>
+    <svg class="star" class:is-on={pressed.star} viewBox="0 0 16 16">
+      <path d={STAR} />
+    </svg>
+  </div>
+
   <div
-    class="icon-bar ui-well"
+    class="icon-bar"
     class:show-pads={isPadded && showPads}
     role="group"
-    aria-label="Note actions"
+    aria-label="Picture tools"
     style:--reach={`${PAD_REACH}px`}
     use:scoreClicks
   >
     {#each BAR_ICONS as icon (icon.id)}
-      <span class="icon-slot">
-        <button
-          type="button"
-          class="icon-btn"
-          class:is-padded={isPadded}
-          aria-label={icon.label}
-          aria-pressed={pressed[icon.id] ?? false}
-        >
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            {#each icon.paths as d}
-              <path {d} />
-            {/each}
-          </svg>
-        </button>
-      </span>
+      <button
+        type="button"
+        class="icon-btn"
+        class:is-padded={isPadded}
+        aria-label={icon.label}
+        aria-pressed={pressed[icon.id] ?? false}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          {#each icon.paths as d}
+            <path {d} />
+          {/each}
+        </svg>
+      </button>
     {/each}
 
-    {#each pulses as pulse (pulse.id)}
+    {#each marks as mark (mark.id)}
       <span
-        class="icon-pulse"
-        class:is-miss={!pulse.hit}
-        style:left={`${pulse.x}px`}
-        style:top={`${pulse.y}px`}
-        onanimationend={() => removePulse(pulse.id)}
+        class="mark"
+        class:is-miss={!mark.hit}
+        class:is-direct={mark.direct}
+        style:left={`${mark.x}px`}
+        style:top={`${mark.y}px`}
       ></span>
     {/each}
   </div>
@@ -165,7 +179,9 @@
 
 <p class="ui-stats">
   <span class="ui-stat">Hits <span class="ui-count">{hits}</span></span>
-  <span class="ui-stat">Misses <span class="ui-count">{misses}</span></span>
+  <span class="ui-stat">
+    Misses <span class="ui-count" class:is-ok={hits > 0 && misses === 0} class:is-error={misses > 0}>{misses}</span>
+  </span>
 </p>
 
 <p
@@ -184,29 +200,82 @@
 <p class="vh" aria-live="polite">{statusText}</p>
 
 <style>
-  .icon-bar-bed {
+  .viewer {
     flex: 1 1 auto;
-    display: grid;
-    place-items: center;
-    padding: 28px 0 18px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .photo {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    border-radius: var(--r-well) var(--r-well) 0 0;
+    overflow: hidden;
+  }
+
+  .art,
+  .night,
+  .frame {
+    position: absolute;
+    inset: 0;
+  }
+
+  .art {
+    transition: transform var(--t-settle) var(--ease-settle);
+  }
+
+  .is-flipped {
+    transform: scaleX(-1);
+  }
+
+  .is-zoomed {
+    transform: scale(1.4);
+  }
+
+  .is-flipped.is-zoomed {
+    transform: scale(-1.4, 1.4);
+  }
+
+  .night,
+  .frame,
+  .star {
+    opacity: 0;
+    transition: opacity var(--t-settle) ease;
+  }
+
+  .night.is-on,
+  .frame.is-on,
+  .star.is-on {
+    opacity: 1;
+  }
+
+  .frame {
+    border: 10px solid var(--ui-accent-ink);
+    box-shadow: inset 0 0 0 8px #ffffff;
+  }
+
+  .star {
+    position: absolute;
+    top: 26px;
+    right: 26px;
+    width: 28px;
+    height: 28px;
+    fill: #ffffff;
+    stroke: var(--ui-accent-ink);
+    stroke-width: 1.25;
+    stroke-linejoin: round;
   }
 
   .icon-bar {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(5, 44px);
-    gap: 2px;
-    padding: 10px;
+    grid-template-columns: repeat(5, 1fr);
+    place-items: center;
+    height: 64px;
     user-select: none;
     -webkit-user-select: none;
     touch-action: manipulation;
-  }
-
-  .icon-slot {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
   }
 
   .icon-btn {
@@ -221,7 +290,7 @@
     color: var(--ui-muted);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: color 120ms ease;
+    transition: color var(--t-quick) ease;
   }
 
   .icon-btn svg {
@@ -234,8 +303,8 @@
     stroke-linecap: round;
     stroke-linejoin: round;
     transition:
-      transform 340ms var(--ease-spring),
-      fill 120ms ease;
+      transform var(--t-spring) var(--ease-spring),
+      fill var(--t-quick) ease;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -255,7 +324,7 @@
 
   .icon-btn[aria-pressed='true'] svg {
     fill: var(--ui-accent-strong);
-    animation: icon-wake 440ms var(--ease-pop) backwards;
+    animation: icon-wake var(--t-spring) var(--ease-pop) backwards;
   }
 
   .icon-btn:focus-visible {
@@ -277,8 +346,8 @@
     border-radius: var(--r-control);
     pointer-events: none;
     transition:
-      background-color 140ms ease,
-      border-color 140ms ease;
+      background-color var(--t-quick) ease,
+      border-color var(--t-quick) ease;
   }
 
   .show-pads .icon-btn::after {
@@ -297,27 +366,34 @@
     background-color: var(--ui-accent-strong);
   }
 
-  .icon-pulse {
+  .mark {
     position: absolute;
-    width: 18px;
-    height: 18px;
-    margin: -9px 0 0 -9px;
-    border: 1.5px solid var(--ui-ok);
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
     border-radius: 50%;
+    background: var(--ui-ok);
+    color: var(--ui-ok);
     pointer-events: none;
-    animation: icon-pulse 460ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
   }
 
-  .icon-pulse.is-miss {
-    border-color: var(--ui-error);
+  .mark.is-miss {
+    background: var(--ui-error);
+    color: var(--ui-error);
   }
 
-  .icon-pulse.is-miss::after {
+  .mark.is-direct {
+    background: none;
+  }
+
+  .mark::after {
     content: '';
     position: absolute;
-    inset: 5px;
+    inset: -5px;
+    border: 1.5px solid currentColor;
     border-radius: 50%;
-    background: var(--ui-error);
+    opacity: 0;
+    animation: ripple var(--t-spring) var(--ease-settle);
   }
 
   @keyframes icon-wake {
@@ -329,7 +405,7 @@
     }
   }
 
-  @keyframes icon-pulse {
+  @keyframes ripple {
     from {
       opacity: 0.85;
       transform: scale(0.4);
@@ -344,6 +420,16 @@
     .icon-btn[aria-pressed='true'] {
       forced-color-adjust: none;
       color: Highlight;
+    }
+
+    .mark:not(.is-direct) {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    .mark.is-miss {
+      background: Canvas;
+      box-shadow: inset 0 0 0 2px CanvasText;
     }
   }
 </style>
