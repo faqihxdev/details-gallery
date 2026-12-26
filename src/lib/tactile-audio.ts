@@ -1,6 +1,6 @@
 /**
  * Tactile audio entry point: controls, gestures, panning, and page-level lifecycle.
- * The voice synthesis and audio engine load lazily on pages with a sound switch so
+ * The recordings and audio engine load lazily on interactive pages so
  * reading pages and initial paint never pay for them.
  */
 
@@ -45,7 +45,8 @@ export function hushTactile(on: boolean): void {
   hushed = on;
 }
 
-const hasSoundPage = (): boolean => document.querySelector('[data-sound-toggle]') !== null;
+// Reading pages share the Sound switch so the visitor can set a preference there.
+const hasSoundPage = (): boolean => !!document.querySelector('[data-sound-toggle]') && !document.querySelector('.tx-main');
 const reducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const panOf = (el: Element | null): number => {
   if (!el) return 0;
@@ -74,30 +75,44 @@ export function initTactileAudio(): void {
   let sharedCtx: AudioContext | null = null;
   let engine: ClothEngine | null = null;
   let loading: Promise<ClothEngine | null> | null = null;
+  let unavailable = false;
   const queued = new Map<() => void, boolean>();
 
   const canWarm = () => enabled && !document.hidden && hasSoundPage();
 
-  const loadEngine = (): Promise<ClothEngine | null> => {
-    if (engine) return Promise.resolve(engine);
-    if (!loading) {
-      loading = import('./tactile-voices')
-        .then(({ ClothEngine: Engine }) => {
-          engine = new Engine();
-          if (sharedCtx) engine.attach(sharedCtx);
-          return engine;
-        })
-        .catch(() => {
-          loading = null;
-          return null;
-        });
+  // A load or astro:page-load event can arrive before the browser paints the page.
+  const painted = new Promise<void>((resolve) => {
+    if (window.PerformanceObserver?.supportedEntryTypes?.includes('paint')) {
+      const observer = new PerformanceObserver(() => {
+        observer.disconnect();
+        resolve();
+      });
+      observer.observe({ type: 'paint', buffered: true });
+    } else {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
     }
+  });
+
+  const loadEngine = async (): Promise<ClothEngine | null> => {
+    await painted;
+    if (!canWarm()) return null;
+    loading ??= import('./tactile-voices')
+      .then(({ ClothEngine: Engine }) => (canWarm() ? Engine.load() : null))
+      .then((loaded) => {
+        if (!loaded) loading = null;
+        engine = loaded;
+        return engine;
+      })
+      .catch(() => {
+        unavailable = true;
+        return null;
+      });
     return loading;
   };
 
   /** Unlocks or wakes the audio context synchronously inside a real gesture. */
   const prime = () => {
-    if (!enabled || !hasSoundPage()) return;
+    if (unavailable || !enabled || !hasSoundPage()) return;
     primed = true;
     if (engine) {
       engine.wake(sharedCtx);
@@ -112,6 +127,7 @@ export function initTactileAudio(): void {
     if (sharedCtx && sharedCtx.state !== 'running') void sharedCtx.resume().catch(noop);
     void loadEngine().then((eng) => {
       if (eng && canWarm()) eng.wake(sharedCtx);
+      else suspend();
     });
   };
 
@@ -124,22 +140,14 @@ export function initTactileAudio(): void {
 
   const suspend = () => {
     if (engine) engine.suspend();
-    else if (sharedCtx?.state === 'running') void sharedCtx.suspend().catch(noop);
+    else if (sharedCtx) void sharedCtx.suspend().catch(noop);
   };
 
-  const startWarming = (fresh = true) => {
-    if (!canWarm()) return;
-    if (engine) {
-      engine.startWarming(canWarm, fresh);
-      return;
-    }
-    void loadEngine().then((eng) => {
-      if (eng && canWarm()) eng.startWarming(canWarm, fresh);
-    });
+  const startWarming = () => {
+    if (canWarm() && !engine) void loadEngine();
   };
 
   const stopAndSleep = () => {
-    engine?.stopWarming();
     hush();
     suspend();
   };
@@ -164,9 +172,6 @@ export function initTactileAudio(): void {
     });
     return cancel;
   };
-
-  if (document.readyState === 'complete') startWarming();
-  else window.addEventListener('load', () => startWarming(), { once: true });
 
   const syncSoundButtons = () => {
     document.querySelectorAll<HTMLButtonElement>('[data-sound-toggle]').forEach((btn) => {
@@ -318,7 +323,6 @@ export function initTactileAudio(): void {
       prime();
       // Turning Sound on is answered by one card landing.
       play('land', { pan: panOf(btn), own: true, touch: lastTouch });
-      startWarming();
     }
     syncSoundButtons();
   });
@@ -400,7 +404,7 @@ export function initTactileAudio(): void {
   // --- Tab visibility and page lifecycle ------------------------------------
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopAndSleep();
-    else startWarming(false);
+    else startWarming();
   });
   window.addEventListener('pagehide', stopAndSleep);
   document.addEventListener('astro:before-swap', () => hush(false));
