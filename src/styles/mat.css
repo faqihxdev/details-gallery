@@ -220,21 +220,14 @@ body :where(:not(.pm-art *))::selection {
   }
 }
 
-@media (max-width: 45em) {
-  .pm-bar-page {
-    grid-template-columns: auto 1fr auto;
+@media (max-width: 619px) {
+  .pm-bar {
+    min-height: 0;
   }
 }
 
-@media (max-width: 35em) {
-  .pm-bar-page {
-    grid-template-columns: 1fr auto;
-  }
-  .pm-bar-page .pm-bar-mid {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: start;
-  }
+.pm-bar-404 {
+  grid-template-columns: auto 1fr auto;
 }
 
 /* ---------- Reading pages: Pages, beside Back to deck, opens the site menu (site-menu.ts)
@@ -243,21 +236,97 @@ body :where(:not(.pm-art *))::selection {
   gap: var(--s-2);
 }
 
-@media (max-width: 35em) {
-  .pm-pages-btn {
+/* Below 720 px a reading page uses the same one-row bar as a card page: deck icon, title,
+   Pages and Sound, so the title sits beside the icon instead of pulling off centre. */
+@media (max-width: 45em) {
+  .pm-bar.pm-bar-read {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: var(--s-2);
+    min-height: 0;
+  }
+
+  .pm-bar-read .pm-bar-left {
+    display: contents;
+  }
+
+  .pm-bar-read .pm-back {
+    grid-column: 1;
+    grid-row: 1;
     width: 36px;
     height: 36px;
     padding: 0;
     justify-content: center;
   }
 
-  .pm-pages-btn span {
+  .pm-bar-read .pm-back::after {
+    inset: -4px;
+  }
+
+  .pm-bar-read .pm-back .pm-deckico {
+    margin-right: 0;
+  }
+
+  .pm-bar-read .pm-back > span:last-child {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  .pm-bar-read .pm-bar-mid {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: stretch;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .pm-bar-read .pm-title {
+    font-size: 1rem;
+    line-height: 1.15;
+    text-align: left;
+  }
+
+  .pm-bar-read .pm-title::before {
+    display: none;
+  }
+
+  .pm-bar-read .pm-pages-btn {
+    grid-column: 3;
+    grid-row: 1;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .pm-bar-read .pm-pages-btn::after {
+    inset: -4px;
+  }
+
+  .pm-bar-read .pm-pages-btn span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .pm-bar-read .pm-bar-right {
+    grid-column: 4;
+    grid-row: 1;
+    gap: var(--s-2);
+  }
+
+  .pm-bar-read .pm-site-menu {
+    top: calc(100% + 2px);
+    left: auto;
+    right: var(--bar-pad);
+    transform-origin: calc(100% - 58px) 0;
   }
 }
 
@@ -375,7 +444,7 @@ body :where(:not(.pm-art *))::selection {
 
 @media (min-width: 80em) {
   .pm-bar-card .pm-bar-mid {
-    width: min(100%, 45rem);
+    width: min(100%, clamp(35rem, 50vw, 45rem));
   }
 
   .pm-chip.pm-turn {
@@ -565,6 +634,12 @@ body :where(:not(.pm-art *))::selection {
 /* ---------- The wordmark opens the menu of the site's other pages (site-menu.ts) ---------- */
 .pm-bar-left:has(.pm-site-menu) {
   position: relative;
+}
+
+.pm-brand-static {
+  display: none;
+  text-decoration: none;
+  color: inherit;
 }
 
 .pm-brand-btn {
@@ -1207,7 +1282,7 @@ body :where(:not(.pm-art *))::selection {
 }
 
 @media (hover: hover) {
-  .pm-chip:hover:not([aria-expanded="true"], [aria-current]) {
+  .pm-chip:hover:not([aria-expanded="true"], [aria-current], :disabled, [aria-disabled="true"]) {
     background: var(--mat-glass-hover);
     color: #ffffff;
     transition:
@@ -1216,7 +1291,7 @@ body :where(:not(.pm-art *))::selection {
   }
 }
 
-.pm-chip:active {
+.pm-chip:active:not(:disabled, [aria-disabled="true"]) {
   transition: transform var(--t-press) var(--ease-press);
   transform: scale(0.97);
 }
@@ -1279,12 +1354,15 @@ body :where(:not(.pm-art *))::selection {
   right: 6px;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 45em) {
   .pm-chip-compact {
     width: 36px;
     height: 36px;
     padding: 0;
     justify-content: center;
+  }
+  .pm-chip-compact::after {
+    inset: -4px;
   }
   .pm-chip-compact > span:not(.pm-sound-led) {
     position: absolute;
@@ -1409,6 +1487,12 @@ body :where(:not(.pm-art *))::selection {
   letter-spacing: -0.03em;
   color: var(--mat-ink);
   text-wrap: balance;
+}
+
+.pm-empty-note {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--mat-ink-3);
 }
 
 /* ---------- Scrolling: no scrollbars. Edges fade where there is more, and a thin
@@ -2414,6 +2498,10 @@ html[data-flight="deal"]::view-transition-old(card) {
   .pm-empty {
     border-color: CanvasText;
     box-shadow: none;
+  }
+
+  .skip {
+    border: 2px solid Highlight;
   }
 }
 
