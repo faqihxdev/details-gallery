@@ -62,7 +62,7 @@ export function missOf(x: number, y: number, box: DOMRect): Miss | null {
   return { px: Math.max(1, Math.round(Math.hypot(dx, dy))), side };
 }
 
-const missWords = (m: Miss): string => `${m.px} px ${m.side} the box`;
+const missWords = (m: Miss): string => `${m.px}\u00a0px ${m.side} the box`;
 
 /** A long file name keeps its start and its extension, so the hint stays within two lines. */
 function shortName(name: string): string {

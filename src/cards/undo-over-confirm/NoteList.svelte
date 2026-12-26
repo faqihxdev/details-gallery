@@ -9,8 +9,6 @@
   interface Props {
     mode: 'confirm' | 'undo';
     idPrefix: string;
-    modalOpen?: boolean;
-    externalModalOpen?: boolean;
   }
 
   interface Deleted {
@@ -18,12 +16,7 @@
     index: number;
   }
 
-  let {
-    mode,
-    idPrefix,
-    modalOpen = $bindable(false),
-    externalModalOpen = false,
-  }: Props = $props();
+  let { mode, idPrefix }: Props = $props();
 
   let rootEl: HTMLDivElement | undefined = $state();
   let stageEl: HTMLDivElement | undefined = $state();
@@ -36,6 +29,7 @@
 
   let notes = $state<Note[]>([...NOTES]);
   let statusText = $state('');
+  let statusTone = $state<'hit' | 'miss' | null>(null);
   let isMac = $state(false);
 
   // Without: one question per delete.
@@ -85,6 +79,7 @@
       trash = [];
       stopTimer();
       statusText = 'Undo window closed.';
+      statusTone = null;
       return;
     }
     frame = requestAnimationFrame(stepTimer);
@@ -107,8 +102,10 @@
       toastTitle = note.title;
       startTimer();
       statusText = `Deleted “${note.title}”. Undo or press ${shortcut}.`;
+      statusTone = 'hit';
     } else {
       statusText = `Deleted “${note.title}” for good.`;
+      statusTone = 'miss';
     }
 
     await tick();
@@ -128,6 +125,7 @@
 
     notes.splice(Math.min(last.index, notes.length), 0, last.note);
     statusText = `Restored “${last.note.title}”.`;
+    statusTone = 'hit';
     const previous = trash.at(-1);
     if (previous) {
       toastTitle = previous.note.title;
@@ -145,7 +143,6 @@
     askedNote = note;
     openerEl = opener;
     asking = true;
-    modalOpen = true;
     await tick();
     cancelEl?.focus();
     if (stageEl) playTactile(stageEl, 'sheet', { level: -6.9 });
@@ -154,8 +151,8 @@
   async function cancel() {
     const refocus = Boolean(dialogEl?.contains(document.activeElement));
     asking = false;
-    modalOpen = false;
     statusText = `Kept “${askedNote.title}”.`;
+    statusTone = null;
     if (stageEl) playTactile(stageEl, 'tidy', { level: -6.9 });
     await tick();
     if (refocus) openerEl?.focus();
@@ -163,7 +160,6 @@
 
   function confirmDelete() {
     asking = false;
-    modalOpen = false;
     void remove(askedNote, true);
   }
 
@@ -179,28 +175,26 @@
     notes = [...NOTES];
     trash = [];
     asking = false;
-    modalOpen = false;
     stopTimer();
     statusText = 'List reset.';
+    statusTone = null;
     await tick();
     if (refocus) document.getElementById(deleteId(NOTES[0]))?.focus();
   }
 
-  function onWindowKeydown(e: KeyboardEvent) {
-    if (asking) {
-      const active = document.activeElement;
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        void cancel();
-      } else if (e.key === 'Tab') {
-        e.preventDefault();
-        if (active === cancelEl) confirmEl?.focus();
-        else cancelEl?.focus();
-      }
-      return;
+  function onDialogKeydown(e: KeyboardEvent) {
+    if (!asking) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      void cancel();
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      if (document.activeElement === cancelEl) confirmEl?.focus();
+      else cancelEl?.focus();
     }
+  }
 
-    if (externalModalOpen) return;
+  function onWindowKeydown(e: KeyboardEvent) {
     if (!isUndo || trash.length === 0) return;
     if (e.key.toLowerCase() !== 'z' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
     if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) {
@@ -210,24 +204,16 @@
     void undo();
   }
 
-  function onWindowFocusIn(e: FocusEvent) {
-    if (!asking || !dialogEl) return;
-    if (e.target instanceof Node && !dialogEl.contains(e.target)) {
-      cancelEl?.focus();
-    }
-  }
-
   onMount(() => {
     isMac = /Mac|iPhone|iPad/.test(navigator.userAgent);
   });
 
   onDestroy(() => {
     if (frame) cancelAnimationFrame(frame);
-    modalOpen = false;
   });
 </script>
 
-<svelte:window onkeydown={onWindowKeydown} onfocusin={onWindowFocusIn} />
+<svelte:window onkeydown={onWindowKeydown} />
 
 <div class="notes-root" bind:this={rootEl}>
   <div class="notes-stage" style:--rows={NOTES.length} bind:this={stageEl}>
@@ -301,6 +287,8 @@
   <div class="notes-foot" class:has-removed={removedCount > 0} inert={asking}>
     <p
       class="ui-hint notes-status"
+      class:is-hit={statusTone === 'hit'}
+      class:is-miss={statusTone === 'miss'}
       aria-hidden={(isUndo && trash.length > 0) || Boolean(statusText) ? 'true' : undefined}
     >
       {#if isUndo && trash.length > 0}
@@ -331,7 +319,9 @@
         aria-modal="true"
         aria-labelledby={`${idPrefix}-confirm-title`}
         aria-describedby={`${idPrefix}-confirm-body`}
+        tabindex="-1"
         bind:this={dialogEl}
+        onkeydown={onDialogKeydown}
         in:fly={{ y: 10, duration: ms(280), easing: backOut }}
       >
         <p class="confirm-title" id={`${idPrefix}-confirm-title`}>Delete this note?</p>
@@ -465,15 +455,19 @@
 
   .confirm-scrim {
     position: absolute;
-    inset: -8px;
+    inset: calc(-1 * var(--s-4));
     z-index: 2;
     display: grid;
     place-items: center;
     padding: 12px;
     border-radius: var(--r-window);
-    background: rgba(16, 24, 23, 0.52);
-    -webkit-backdrop-filter: blur(2.5px);
-    backdrop-filter: blur(2.5px);
+    background: rgba(16, 24, 23, 0.48);
+  }
+
+  @media (max-width: 440px) {
+    .confirm-scrim {
+      inset: calc(-1 * var(--s-3));
+    }
   }
 
   .confirm {
@@ -648,6 +642,11 @@
     min-height: 2.8em;
     padding-top: 0;
     border-top: 0;
+  }
+
+  .notes-foot.has-removed .notes-status {
+    align-self: center;
+    min-height: 0;
   }
 
   .notes-reset {

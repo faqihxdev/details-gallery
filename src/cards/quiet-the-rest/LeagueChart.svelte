@@ -262,6 +262,7 @@
         class:is-on={i === active}
         data-team={i}
         aria-pressed={held === i}
+        style:--c={team.colour}
         style:left={`${xOf(LAST) + 9}px`}
         style:top={`${yOf(team.places[LAST]) - Math.min(row, 44) / 2}px`}
         style:height={`${Math.min(row, 44)}px`}
@@ -310,9 +311,8 @@
 
   .qr-value {
     color: var(--ui-ink);
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    font-weight: 500;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 
   .qr-chart {
@@ -425,17 +425,17 @@
   }
 
   .qr-name.is-on > span:first-child {
-    background: var(--ui-accent-soft);
-    color: var(--ui-accent-ink);
+    background: color-mix(in srgb, var(--c) 14%, var(--ui-surface));
+    color: color-mix(in oklab, var(--c) 50%, #000000);
   }
 
   /* The ring marks the line a tap holds, and the tint stays with the line that stands out. */
   .qr-name[aria-pressed='true'] > span:first-child {
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 70%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 70%, transparent);
   }
 
   .qr-name.is-on[aria-pressed='true'] > span:first-child {
-    background: var(--ui-accent-strong);
+    background: color-mix(in srgb, var(--c) 22%, var(--ui-surface));
   }
 
   .qr-name:focus-visible {

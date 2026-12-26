@@ -8,6 +8,7 @@
 
 import { bookmarks, onBookmarksElsewhere, setBookmark } from './bookmarks';
 import { cardToShow, isLanding, onTouchdown } from './flight';
+import { type Hay, nearestByName, normalise, rankDeck, splitTokens } from './search';
 import { measureScroll, savedDeckTop, scrollFrame } from './scroll';
 import { onTilt, tilt } from './tilt';
 import { panAt, playTactile } from './tactile-audio';
@@ -115,22 +116,6 @@ interface CardBody {
   /** Holds opacity solid while a card leaves the mat. */
   hold: Hold;
 }
-
-interface Hay {
-  title: string;
-  titleWords: string[];
-  category: string;
-  keywords: string[];
-  summaryWords: string[];
-}
-
-const normalise = (text: string) =>
-  text
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
 
 interface CardItem {
   slug: string;
@@ -829,7 +814,7 @@ export function mountDeck(): void {
       phoneFirst = null,
     } = opts;
     if (isMobile()) {
-      field!.removeEventListener('wheel', wheelHand);
+      wheelHost.removeEventListener('wheel', wheelHand);
       dealPhone(order, instant || reduce, phoneFirst);
       return 0;
     }
@@ -1048,10 +1033,12 @@ export function mountDeck(): void {
     }
   }
 
+  const wheelHost = field.closest<HTMLElement>('.pm-mat') ?? field;
+
   function drawPager(L: ReturnType<typeof computeLayout>) {
     const paged = L.pagerY !== null;
-    if (paged) field!.addEventListener('wheel', wheelHand, { passive: false });
-    else field!.removeEventListener('wheel', wheelHand);
+    if (paged) wheelHost.addEventListener('wheel', wheelHand, { passive: false });
+    else wheelHost.removeEventListener('wheel', wheelHand);
     field!.classList.toggle('is-paged', paged);
     if (!pagerEl) return;
     pagerEl.hidden = !paged;
@@ -1662,9 +1649,9 @@ export function mountDeck(): void {
   function showCount(bump = false) {
     if (!marksPill || !marksCount) return;
     const n = cards.filter((c) => c.marked).length;
-    marksCount.textContent = String(n);
+    marksCount.style.setProperty('--digits', String(n).length > 1 ? String(String(n).length) : '1');
     marksPill.classList.toggle('has-marks', n > 0);
-    marksPill.setAttribute('aria-label', n === 1 ? 'Bookmarked, 1 card' : `Bookmarked, ${n} cards`);
+    syncPillCounts();
     if (!bump || reduce) return;
     for (const part of Array.from(marksPill.children)) {
       part.animate([{ transform: 'translateY(-3px) scale(1.35)' }, { transform: 'none' }], {
@@ -1946,6 +1933,13 @@ export function mountDeck(): void {
   let wheelRun = 0;
   function wheelHand(we: WheelEvent) {
     if (!gal || we.ctrlKey) return;
+    if (we.target instanceof Element) {
+      if (we.target.closest('.pm-site-menu')) return;
+      const sideScroll = we.target.closest<HTMLElement>('[data-pm-scroll="x"]');
+      if (sideScroll && Math.abs(we.deltaX) > Math.abs(we.deltaY) && sideScroll.scrollWidth - sideScroll.clientWidth > 1) {
+        return;
+      }
+    }
     const unit = we.deltaMode === 1 ? 32 : 1;
     const tall = scroller ? scroller.scrollHeight - scroller.clientHeight > 1 : false;
     const across = Math.abs(we.deltaX) > Math.abs(we.deltaY) ? we.deltaX : we.shiftKey || !tall ? we.deltaY : 0;
@@ -1964,7 +1958,7 @@ export function mountDeck(): void {
     wheelRun -= steps * 90;
     if (turnHand(clamp(steps, -2, 2))) knowHand();
   }
-  listeners.push(() => field.removeEventListener('wheel', wheelHand));
+  listeners.push(() => wheelHost.removeEventListener('wheel', wheelHand));
 
   // A finger drags the hand sideways with inertia. The tap that would follow such a drag opens nothing.
   let swipe: {
@@ -2076,16 +2070,41 @@ export function mountDeck(): void {
     { capture: true },
   );
 
-  // Left and right move from card to card, and bring the next one into a hand that is full.
+  // Arrows move across the deck: Left and Right in both layouts, Up and Down between rows in Spread.
   for (const c of cards) {
     on(c.hit, 'keydown', (e) => {
       const ke = e as KeyboardEvent;
-      if ((ke.key !== 'ArrowLeft' && ke.key !== 'ArrowRight') || ke.altKey || ke.ctrlKey || ke.metaKey) return;
+      if (ke.altKey || ke.ctrlKey || ke.metaKey) return;
       const list = visible();
-      const next = list[list.indexOf(c) + (ke.key === 'ArrowRight' ? 1 : -1)];
+      let next: CardItem | undefined;
+      if (ke.key === 'ArrowLeft' || ke.key === 'ArrowRight') {
+        next = list[list.indexOf(c) + (ke.key === 'ArrowRight' ? 1 : -1)];
+      } else if ((ke.key === 'ArrowUp' || ke.key === 'ArrowDown') && gal && !gal.useHand && c.pose) {
+        const down = ke.key === 'ArrowDown';
+        let targetY = down ? Infinity : -Infinity;
+        for (const item of list) {
+          if (!item.pose) continue;
+          if (down && item.pose.y > c.pose.y + 4 && item.pose.y < targetY) targetY = item.pose.y;
+          if (!down && item.pose.y < c.pose.y - 4 && item.pose.y > targetY) targetY = item.pose.y;
+        }
+        if (Number.isFinite(targetY)) {
+          let bestDx = Infinity;
+          for (const item of list) {
+            if (!item.pose || Math.abs(item.pose.y - targetY) >= 4) continue;
+            const dx = Math.abs(item.pose.x - c.pose.x);
+            if (dx < bestDx) {
+              bestDx = dx;
+              next = item;
+            }
+          }
+        }
+      } else {
+        return;
+      }
       if (!next) return;
       ke.preventDefault();
       reveal(next);
+      setDrawn(next.body, 'near');
       next.hit.focus();
     });
   }
@@ -2139,6 +2158,7 @@ export function mountDeck(): void {
     };
     note('cat', filter === 'All' ? '' : filter);
     note('q', searchInput?.value.trim() ?? '');
+    note('mode', mode === 'hand' ? 'hand' : '');
     if (url.search !== window.location.search) history.replaceState(history.state, '', url);
   }
 
@@ -2171,7 +2191,44 @@ export function mountDeck(): void {
     }
   }
 
+  const syncRoving = (buttons: readonly HTMLButtonElement[], active?: HTMLButtonElement | null) => {
+    const keep = active ?? buttons.find((b) => b.getAttribute('aria-pressed') === 'true') ?? buttons[0];
+    for (const b of buttons) b.tabIndex = b === keep ? 0 : -1;
+  };
+  const wireRoving = (buttons: readonly HTMLButtonElement[]) => {
+    for (let i = 0; i < buttons.length; i++) {
+      on(buttons[i], 'keydown', (e) => {
+        const ke = e as KeyboardEvent;
+        if (ke.altKey || ke.ctrlKey || ke.metaKey) return;
+        let to = -1;
+        if (ke.key === 'ArrowRight') to = (i + 1) % buttons.length;
+        else if (ke.key === 'ArrowLeft') to = (i - 1 + buttons.length) % buttons.length;
+        else if (ke.key === 'Home') to = 0;
+        else if (ke.key === 'End') to = buttons.length - 1;
+        if (to < 0) return;
+        ke.preventDefault();
+        syncRoving(buttons, buttons[to]);
+        buttons[to].focus();
+      });
+    }
+  };
+
   const filterButtons = Array.from(filtersEl.querySelectorAll<HTMLButtonElement>('.pm-pill'));
+  wireRoving(filterButtons);
+  function syncPillCounts() {
+    const searching = tokens.length > 0;
+    for (const pill of filterButtons) {
+      const cat = pill.dataset.cat || 'All';
+      const countSpan = pill.querySelector<HTMLElement>('.pm-pill-n, [data-pm-marks-count]');
+      const inCat = (c: CardItem) => (cat === 'All' ? true : cat === 'Bookmarked' ? c.marked : c.category === cat);
+      const count = cards.filter((c) => inCat(c) && (!searching || c.rank > 0)).length;
+      if (countSpan) countSpan.textContent = String(count);
+      pill.classList.toggle('is-empty', searching && count === 0);
+      const unit = searching ? (count === 1 ? 'match' : 'matches') : count === 1 ? 'card' : 'cards';
+      pill.setAttribute('aria-label', `${cat}, ${count} ${unit}`);
+    }
+  }
+
   function refilter(cat: string, quiet = false) {
     if (cat === filter) return;
     cancelLand();
@@ -2189,9 +2246,14 @@ export function mountDeck(): void {
     filterButtons.forEach((p) => {
       p.setAttribute('aria-pressed', p.dataset.cat === cat ? 'true' : 'false');
     });
+    syncRoving(filterButtons, pill);
     if (!quiet) playTactile(filtersEl!, 'card-riffle', 1, panOfX(pt.x));
     applyLayout({ stagger: 32, budget: 340, from: pt, hide: pt, flick: !quiet, phoneFirst });
     announce();
+    if (tokens.length && !isMobile()) {
+      const top = visible()[0];
+      if (top) setHover(top, true, true);
+    }
   }
 
   for (const btn of filterButtons) {
@@ -2200,10 +2262,12 @@ export function mountDeck(): void {
       refilter(btn.dataset.cat || 'All');
     });
   }
-  const showAllEl = field.querySelector<HTMLElement>('[data-pm-show-all]');
-  if (showAllEl) on(showAllEl, 'click', () => refilter('All'));
+  for (const showAllEl of Array.from(field.querySelectorAll<HTMLElement>('[data-pm-show-all]'))) {
+    on(showAllEl, 'click', () => refilter('All'));
+  }
 
   const segButtons = Array.from(segEl.querySelectorAll<HTMLButtonElement>('button[data-mode]'));
+  wireRoving(segButtons);
   function setMode(next: 'spread' | 'hand', quiet = false) {
     if (next === mode) return;
     cancelLand();
@@ -2215,7 +2279,9 @@ export function mountDeck(): void {
     } catch {
       // Storage blocked
     }
+    noteView();
     segButtons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === next ? 'true' : 'false'));
+    syncRoving(segButtons);
     setHover(null, true);
     restHand();
     toTop();
@@ -2229,29 +2295,13 @@ export function mountDeck(): void {
     return tokens.length ? list.sort((a, b) => b.rank - a.rank || a.index - b.index) : list;
   }
 
-  function scoreOf(c: CardItem): number {
-    let total = 0;
-    for (const token of tokens) {
-      const h = c.hay;
-      let s = 0;
-      if (h.title.startsWith(token)) s = 100;
-      else if (h.titleWords.some((w) => w.startsWith(token))) s = 80;
-      else if (h.title.includes(token)) s = 60;
-      else if (h.category.startsWith(token)) s = 50;
-      else if (h.keywords.some((w) => w.startsWith(token))) s = 40;
-      else if (token.length >= 3 && h.summaryWords.some((w) => w.startsWith(token))) s = 20;
-      if (!s) return 0;
-      total += s;
-    }
-    return total;
-  }
-
   function recompute() {
-    for (const c of cards) {
-      c.rank = tokens.length ? scoreOf(c) : 1;
+    const ranks = rankDeck(cards, tokens);
+    cards.forEach((c, i) => {
+      c.rank = ranks[i];
       const dealt = filter === 'All' || (filter === 'Bookmarked' ? c.marked : c.category === filter);
       c.vis = dealt && c.rank > 0;
-    }
+    });
     field!.classList.toggle('is-narrowed', cards.some((c) => !c.vis));
   }
 
@@ -2277,21 +2327,51 @@ export function mountDeck(): void {
       if (noMatchEl && !noMatch) noMatchEl.hidden = true;
       return;
     }
+    syncPillCounts();
+    const allMatches = searching ? cards.filter((c) => c.rank > 0).length : cards.length;
+    const inOther = noMatch && searching && filter !== 'All' && allMatches > 0;
     if (noMarksEl) noMarksEl.hidden = !noMarks;
     if (noMatchEl) {
       noMatchEl.hidden = !noMatch;
       const quoted = noMatchEl.querySelector('[data-pm-nomatch-q]');
       if (quoted) quoted.textContent = searchInput?.value.trim() ?? '';
+      const scope = noMatchEl.querySelector('[data-pm-nomatch-in]');
+      if (scope) scope.textContent = inOther ? ` in ${filter}` : '';
+      const showAll = noMatchEl.querySelector<HTMLButtonElement>('[data-pm-show-all]');
+      if (showAll) {
+        showAll.hidden = !inOther;
+        if (inOther) showAll.textContent = `Show ${allMatches} in All`;
+      }
+      const nearBox = noMatchEl.querySelector<HTMLElement>('[data-pm-nomatch-near]');
+      const nearLink = noMatchEl.querySelector<HTMLAnchorElement>('[data-pm-nomatch-link]');
+      if (nearBox && nearLink) {
+        const near = noMatch && !inOther ? nearestByName(cards, tokens) : null;
+        if (near) {
+          nearLink.textContent = near.slot.dataset.title || near.slug;
+          nearLink.href = near.hit.getAttribute('href') || '/';
+          nearBox.hidden = false;
+        } else {
+          nearBox.hidden = true;
+        }
+      }
     }
     if (countEl) {
-      countEl.textContent = !searching ? '' : n === 0 ? 'No card matches.' : n === 1 ? '1 card.' : `${n} cards.`;
+      countEl.textContent = !searching
+        ? ''
+        : inOther
+          ? `No card in ${filter}. ${allMatches} ${allMatches === 1 ? 'match' : 'matches'} in All.`
+          : n === 0
+            ? 'No card matches.'
+            : n === 1
+              ? '1 card.'
+              : `${n} cards.`;
     }
     searchBox?.classList.toggle('has-value', Boolean(searchInput?.value));
   }
 
   let lastRiffle = -Infinity;
   function search(value: string) {
-    const next = normalise(value).split(' ').filter(Boolean);
+    const next = splitTokens(value);
     const before = visible().map((c) => c.slug).join(',');
     tokens = next;
     noteView();
@@ -2344,6 +2424,16 @@ export function mountDeck(): void {
   };
 
   if (searchInput && searchBox) {
+    // Text inputs match :focus-visible on mouse clicks too, so track pointer presses to keep the keyboard ring for keyboard focus only.
+    let searchFromPointer = false;
+    on(searchBox, 'pointerdown', () => {
+      searchFromPointer = true;
+      searchBox.classList.remove('is-kbd-focus');
+    });
+    on(searchInput, 'focus', () => {
+      searchBox.classList.toggle('is-kbd-focus', !searchFromPointer);
+      searchFromPointer = false;
+    });
     on(searchInput, 'input', () => {
       searchBox.classList.toggle('has-value', Boolean(searchInput.value));
       window.clearTimeout(searchTimer);
@@ -2375,10 +2465,12 @@ export function mountDeck(): void {
       }
     });
     on(searchInput, 'blur', () => {
+      searchBox.classList.remove('is-kbd-focus');
       if (!tokens.length && hovered && !hovered.hit.matches(':hover') && !gal?.useHand) setHover(null, true);
     });
     for (const el of clearEls) {
-      on(el, 'click', () => {
+      on(el, 'click', (e) => {
+        searchFromPointer = (e as MouseEvent).detail !== 0;
         searchInput.value = '';
         searchNow();
         searchInput.focus();
@@ -2526,17 +2618,19 @@ export function mountDeck(): void {
   // Sync initial UI state
   if (root.dataset.mode !== mode) root.dataset.mode = mode;
   segButtons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false'));
+  syncRoving(segButtons);
 
   const reqCat = params.get('cat');
   if (reqCat && filterButtons.some((b) => b.dataset.cat === reqCat)) {
     filter = reqCat;
     filterButtons.forEach((p) => p.setAttribute('aria-pressed', p.dataset.cat === reqCat ? 'true' : 'false'));
   }
+  syncRoving(filterButtons);
   // The field shows before this runs, so what has been typed in it by now comes before the address.
   const reqQuery = searchInput?.value || params.get('q');
   if (reqQuery && searchInput) {
     searchInput.value = reqQuery;
-    tokens = normalise(reqQuery).split(' ').filter(Boolean);
+    tokens = splitTokens(reqQuery);
   }
   noteView();
   readMarks();

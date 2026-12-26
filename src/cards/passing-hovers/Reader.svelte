@@ -105,6 +105,7 @@
   }
 
   function onRest(id: PageId, at: Point) {
+    if (over !== id) return;
     rested = true;
     stop = local(at);
     dots = [];
@@ -526,7 +527,7 @@
   }
 
   .back {
-    margin-left: -6px;
+    margin-left: 0;
     padding-left: 10px;
   }
 

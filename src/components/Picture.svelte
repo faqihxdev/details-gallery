@@ -1,13 +1,12 @@
 <script lang="ts">
-  import { ART, PICTURES } from './pictures';
+  import { ART, type Drawing } from './pictures';
 
-  let { index }: { index: number } = $props();
-
-  const picture = $derived(PICTURES[index]);
+  /** `tone` shows the same place at another time of day. */
+  let { picture, tone = picture.tone }: { picture: Drawing; tone?: Drawing['tone'] } = $props();
 </script>
 
 <svg
-  class={['nhc-art', picture.tone]}
+  class={['art', tone]}
   viewBox={`0 0 ${ART.width} ${ART.height}`}
   preserveAspectRatio="xMidYMid slice"
   aria-hidden="true"
@@ -19,7 +18,7 @@
 </svg>
 
 <style>
-  .nhc-art {
+  .art {
     --sky: color-mix(in srgb, var(--ui-accent-vivid) 20%, #fff);
     --far: color-mix(in srgb, var(--ui-accent-vivid) 52%, #fff);
     --near: var(--ui-accent-ink);

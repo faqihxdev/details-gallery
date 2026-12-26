@@ -10,14 +10,12 @@ interface Props {
   /** The page's sections. The menu lists them under the page, and a phone keeps them at
    *  the foot of the screen (sections.ts marks the one being read). */
   sections?: readonly { id: string; label: string }[];
-  /** Only a page that makes sounds of its own offers the switch. */
-  sound?: boolean;
 }
 
-const { heading, path, sections = [], sound = false } = Astro.props;
+const { heading, path, sections = [] } = Astro.props;
 ---
 
-<header class="pm-bar pm-bar-page">
+<header class="pm-bar pm-bar-page pm-bar-read">
   <div class="pm-bar-left">
     <BackChip />
     <button
@@ -26,6 +24,7 @@ const { heading, path, sections = [], sound = false } = Astro.props;
       aria-expanded="false"
       aria-controls="pm-site-menu"
       data-site-menu-btn
+      title="Pages"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"></path></svg>
       <span>Pages</span>
@@ -60,7 +59,7 @@ const { heading, path, sections = [], sound = false } = Astro.props;
     <h1 class="pm-title">{heading}</h1>
   </div>
   <div class="pm-bar-right">
-    {sound && <SoundChip />}
+    <SoundChip compact />
   </div>
   {
     sections.length > 0 && (

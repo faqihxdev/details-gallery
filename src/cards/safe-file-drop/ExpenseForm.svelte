@@ -529,8 +529,9 @@
     /* Drag events keep their targets in the form, so the overlay adds no enter and leave pairs. */
     pointer-events: none;
     display: grid;
-    place-items: center;
-    padding: 12px;
+    align-content: end;
+    justify-items: center;
+    padding: 12px 12px 62px;
     border-radius: inherit;
     background: color-mix(in srgb, var(--ui-surface) 62%, transparent);
     box-shadow: inset 0 0 0 2px var(--ui-accent-vivid);
@@ -544,7 +545,7 @@
     min-height: 40px;
     padding: 0 16px;
     border-radius: var(--r-pill);
-    background: var(--ui-accent-vivid);
+    background: var(--ui-accent);
     color: #fff;
     font-size: var(--fs-small);
     font-weight: 600;

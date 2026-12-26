@@ -10,6 +10,7 @@ interface SkillSection {
 export interface SkillPage {
   name: string;
   description: string;
+  raw: string;
   intro: string;
   sections: SkillSection[];
 }
@@ -48,6 +49,7 @@ export function skillPage(site: URL): SkillPage {
   return {
     name: field('name'),
     description: field('description'),
+    raw: markdown,
     intro: html(intro),
     sections: parts.map((part) => {
       const [title, ...rest] = part.split('\n');

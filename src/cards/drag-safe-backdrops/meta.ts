@@ -12,6 +12,7 @@ export const meta: CardMeta = {
     'Select a recovery code in two dialogs and let go on the shade. One closes and loses the selection; the other stays open, and still closes on a plain click outside.',
   keywords: [
     'modal backdrop click',
+    'scrim',
     'click outside to close',
     'dialog closes when selecting text',
     'mousedown mouseup backdrop',

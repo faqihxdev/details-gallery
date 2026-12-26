@@ -12,6 +12,9 @@ export const meta: CardMeta = {
     'Open a question under a long answer in two help pages. In one the header flies out of view as the answer above closes; in the other it stays under the pointer.',
   keywords: [
     'accordion scroll jump',
+    'collapse',
+    'collapsible',
+    'disclosure',
     'details name attribute',
     'exclusive accordion',
     'overflow-anchor',

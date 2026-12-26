@@ -1,4 +1,4 @@
-import { ART } from './pictures';
+import { ART } from '../../components/pictures';
 
 export interface Rect {
   x: number;

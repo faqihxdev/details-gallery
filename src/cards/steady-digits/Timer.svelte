@@ -140,14 +140,6 @@
 
 <div class="ui-well face">
   <div class="row">
-    <div class="time" class:is-steady={steady}>
-      <span role="timer" aria-label="Plank">{time}</span>
-      {#if steady}
-        <span class="room" class:is-shown={showWidths} aria-hidden="true"
-          >{#each LONGEST as sign, i (i)}<span class:digit={sign === '0'}>{sign}</span>{/each}</span
-        >
-      {/if}
-    </div>
     <span class="spot" bind:this={spotEl}>
       <button type="button" class="ui-btn ui-btn-primary go" onclick={onPress}>
         <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -156,12 +148,22 @@
         {running ? 'Stop' : 'Start'}
       </button>
     </span>
+    <div class="time" class:is-steady={steady}>
+      <span role="timer" aria-label="Plank">{time}</span>
+      {#if steady}
+        <span class="room" class:is-shown={showWidths} aria-hidden="true"
+          >{#each LONGEST as sign, i (i)}<span class:digit={sign === '0'}>{sign}</span>{/each}</span
+        >
+      {/if}
+    </div>
   </div>
 
   <div class="trace">
     <svg aria-hidden="true" bind:this={traceEl}>
       {#if edges.length && !(calm && running)}
-        <path class="span" d={`M${least} 0V400M${most} 0V400`} />
+        {#if most - least >= STILL}
+          <path class="span" d={`M${least} 0V400M${most} 0V400`} />
+        {/if}
         <path class="edge" d={trace} />
       {/if}
     </svg>
@@ -170,9 +172,7 @@
 </div>
 
 <p class="ui-stats">
-  <span class="ui-stat"
-    >Moves <span class="ui-count moves" class:is-error={moves > 0} class:is-ok={edges.length > 1 && !moves}>{moves}</span></span
-  >
+  <span class="ui-stat">Moves <span class="ui-count moves">{moves}</span></span>
   <span class="ui-stat"
     >Shift <span class="ui-count" class:is-error={moves > 0} class:is-ok={edges.length > 1 && !moves}>{shift} px</span></span
   >
@@ -213,6 +213,7 @@
   .row {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: var(--s-3);
   }
 
@@ -242,8 +243,8 @@
 
   .room.is-shown .digit {
     border-radius: 4px;
-    outline: 1px dashed color-mix(in srgb, var(--ui-accent-vivid) 60%, transparent);
-    outline-offset: -1px;
+    outline: 1px dashed color-mix(in srgb, var(--ui-accent-vivid) 55%, transparent);
+    outline-offset: -1.5px;
   }
 
   .spot {
@@ -251,7 +252,8 @@
   }
 
   .go {
-    padding: 0 var(--s-4) 0 var(--s-3);
+    min-width: 92px;
+    padding: 0 var(--s-3);
   }
 
   .go svg {

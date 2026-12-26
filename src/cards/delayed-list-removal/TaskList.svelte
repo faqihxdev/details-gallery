@@ -122,7 +122,7 @@
     const ago = performance.now() - lastMove.at;
     const title = lastMove.titles[rows.findIndex((row) => row.id === task.id)];
     if (ago > AIM_MS || !title || title === task.title) return undefined;
-    return { title, ago: `${Math.max(0.1, ago / 1000).toFixed(1)} s` };
+    return { title, ago: `${Math.max(0.1, ago / 1000).toFixed(1)}\u00a0s` };
   }
 
   async function toggle(task: Task) {

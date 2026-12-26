@@ -67,7 +67,7 @@
     switch (outcome.kind) {
       case 'lost':
         return {
-          text: `No click: Save moved ${Math.abs(outcome.moved)} px ${outcome.moved > 0 ? 'down' : 'up'} as you pressed, so the click went to the form.`,
+          text: `No click: Save moved ${Math.abs(outcome.moved)}\u00a0px ${outcome.moved > 0 ? 'down' : 'up'} as you pressed, so the click went to the form.`,
           tone: 'miss',
         };
       case 'off':
@@ -274,15 +274,17 @@
     </form>
 
     {#if marks}
+      {@const trackY = marks.was.y - 9}
       <svg class="ssb-marks" aria-hidden="true">
         {#if marks.moved !== 0}
           <rect class="ssb-was" x={marks.was.x} y={marks.was.y} width={marks.was.w} height={marks.was.h} rx="10" />
         {/if}
+        <line class="ssb-stem" x1={marks.from.x} y1={trackY} x2={marks.from.x} y2={marks.was.y} />
         {#if marks.to}
-          <circle class="ssb-halo" cx={marks.to.x} cy={marks.to.y} r="9" />
-          <circle class="ssb-to" cx={marks.to.x} cy={marks.to.y} r="9" />
+          <circle class="ssb-halo" cx={marks.to.x} cy={trackY} r="7" />
+          <circle class="ssb-to" cx={marks.to.x} cy={trackY} r="7" />
         {/if}
-        <circle class="ssb-from" cx={marks.from.x} cy={marks.from.y} r="4" />
+        <circle class="ssb-from" cx={marks.from.x} cy={trackY} r="3.5" />
       </svg>
     {/if}
     {#if marks?.to}
@@ -353,20 +355,20 @@
     align-self: stretch;
   }
 
-  /* Two rows of 22 px, a 2 px gap and 8 px above: the message's whole height, kept whether it shows or not. */
+  /* Two rows of 20 px, a 2 px gap and 20 px above: enough room for the press mark above Save. */
   .ssb-message.is-kept {
-    min-height: 54px;
+    min-height: 62px;
   }
 
   .ssb-message.is-outlined {
-    margin-top: 4px;
-    min-height: 50px;
+    margin-top: 14px;
+    min-height: 48px;
     border-radius: var(--r-chip);
     outline: 1.5px dashed color-mix(in srgb, var(--ui-accent-vivid) 70%, transparent);
   }
 
   .ssb-message.is-outlined .ssb-rules {
-    padding: 4px 8px 0;
+    padding: 3px 8px 0;
   }
 
   .ssb-room {
@@ -383,7 +385,7 @@
     display: grid;
     gap: 2px;
     margin: 0;
-    padding: 8px 0 0;
+    padding: 20px 0 0;
     list-style: none;
   }
 
@@ -391,7 +393,7 @@
     display: flex;
     align-items: center;
     gap: var(--s-2);
-    min-height: 22px;
+    min-height: 20px;
     color: var(--ui-error);
     font-size: var(--fs-small);
     line-height: 1.2;
@@ -413,7 +415,8 @@
   }
 
   .ssb-save {
-    margin-top: 14px;
+    min-width: 184px;
+    margin-top: 18px;
     touch-action: manipulation;
   }
 
@@ -429,9 +432,16 @@
 
   .ssb-was {
     fill: none;
-    stroke: var(--ui-accent-vivid);
+    stroke: color-mix(in srgb, var(--ui-accent-vivid) 70%, transparent);
     stroke-width: 1.5;
     stroke-dasharray: 4 4;
+  }
+
+  .ssb-stem {
+    stroke: var(--ui-ink);
+    stroke-width: 1.25;
+    stroke-dasharray: 2 2;
+    opacity: 0.5;
   }
 
   .ssb-from {

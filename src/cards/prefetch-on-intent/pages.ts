@@ -74,4 +74,4 @@ export const PAGES: readonly Page[] = [
 export const titleOf = (page: Page): string => page.title ?? page.name;
 
 /** 14 ms, 1.2 s. */
-export const span = (ms: number): string => (ms < 950 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
+export const span = (ms: number): string => (ms < 950 ? `${Math.round(ms)}\u00a0ms` : `${(ms / 1000).toFixed(1)}\u00a0s`);

@@ -58,8 +58,11 @@
   });
 
   function outcomeOf(file: FileItem): Outcome {
-    const same = alike(shown[FILES.indexOf(file)]);
-    const guess = same > 1 ? ` ${count(same)[0].toUpperCase()}${count(same).slice(1)} names here read the same` : '';
+    const others = alike(shown[FILES.indexOf(file)]) - 1;
+    const guess =
+      others > 0
+        ? ` ${count(others)[0].toUpperCase()}${count(others).slice(1)} ${others === 1 ? 'other reads' : 'others read'} the same`
+        : '';
     if (file === GOAL) {
       return guess
         ? { text: `Attached ${file.said}, by luck.${guess}.` }
@@ -154,6 +157,7 @@
   .panel {
     --mt-least: min(232px, 100%);
     width: calc(var(--mt-least) + (100% - var(--mt-least)) * var(--mt-width));
+    margin-inline: auto;
     padding: 0 8px 8px;
   }
 
@@ -186,7 +190,7 @@
   }
 
   .row.is-attached {
-    box-shadow: inset 0 0 0 1.5px var(--ui-accent);
+    box-shadow: inset 0 0 0 1.5px var(--ui-ink);
   }
 
   .icon {
@@ -224,13 +228,21 @@
   }
 
   .is-cut.show-end::after {
+    padding: 0 3px;
     border-radius: 4px;
-    background: var(--ui-accent-strong);
-    color: var(--ui-accent-ink);
+    background: var(--ui-sunken);
+    color: var(--ui-ink);
+    font-weight: 600;
   }
 
   .attach {
     flex: none;
+  }
+
+  .attach[aria-pressed='true'] {
+    background: var(--ui-sunken);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-ink) 35%, transparent);
+    color: var(--ui-ink);
   }
 
   @media (forced-colors: active) {

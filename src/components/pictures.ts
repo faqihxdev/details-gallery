@@ -3,16 +3,21 @@ export const ART = { width: 240, height: 160 };
 
 type Ink = 'far' | 'near' | 'light';
 
-interface Picture {
-  name: string;
-  when: string;
-  note: string;
+/** A drawing in the card's own colour, at one time of day. */
+export interface Drawing {
   tone: 'day' | 'dusk' | 'night';
   /** Flat shapes, back to front. */
   parts: [Ink, string][];
 }
 
-const disc = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+interface Picture extends Drawing {
+  name: string;
+  when: string;
+  note: string;
+}
+
+/** A circle, as a path. */
+export const disc = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 
 export const PICTURES: Picture[] = [
   {
@@ -80,10 +85,11 @@ export const PICTURES: Picture[] = [
     parts: [
       ['light', disc(172, 50, 15)],
       ['far', 'M0 126H240V160H0Z'],
-      [
-        'near',
-        'M64 130Q118 100 172 130ZM112 120Q114 90 122 66L130 68Q123 92 124 120ZM126 70Q104 48 78 66Q104 60 126 74ZM126 70Q116 40 92 36Q114 50 122 74ZM126 70Q142 40 168 48Q146 54 128 74ZM126 70Q152 60 166 86Q146 72 126 76Z',
-      ],
+      ['near', 'M64 130Q118 100 172 130ZM112 120Q114 90 122 66L130 68Q123 92 124 120Z'],
+      ['near', 'M126 70Q104 48 78 66Q104 60 126 74Z'],
+      ['near', 'M126 70Q116 40 92 36Q114 50 122 74Z'],
+      ['near', 'M126 70Q142 40 168 48Q146 54 128 74Z'],
+      ['near', 'M126 70Q152 60 166 86Q146 72 126 76Z'],
     ],
   },
   {
@@ -94,7 +100,7 @@ export const PICTURES: Picture[] = [
     parts: [
       ['far', 'M96 134L166 58L238 134Z'],
       ['near', 'M30 134L108 34L184 134Z'],
-      ['light', 'M108 34L132 66L120 62L110 76L98 62L84 65Z'],
+      ['light', 'M108 33.4L133 66L120 62L110 76L98 62L83.2 65Z'],
       ['far', 'M0 130H240V160H0Z'],
     ],
   },

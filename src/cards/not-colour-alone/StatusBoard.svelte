@@ -96,8 +96,13 @@
 </form>
 
 <p class="ui-stats">
-  <span class="ui-stat">Fixed <span class="ui-count" class:is-ok={fixed > 0}>{fixed}</span></span>
-  <span class="ui-stat">Needless restarts <span class="ui-count" class:is-error={needless > 0}>{needless}</span></span>
+  <span class="ui-stat">Fixed <span class="ui-count">{fixed}</span></span>
+  <span class="ui-stat">
+    Needless restarts
+    <span class="ui-count" class:is-ok={shapes && fixed > 0 && needless === 0} class:is-error={needless > 0}>
+      {needless}
+    </span>
+  </span>
 </p>
 
 <p class="ui-hint" class:is-hit={outcome?.tone === 'hit'} class:is-miss={outcome?.tone === 'miss'}>
@@ -118,9 +123,9 @@
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     gap: var(--s-3);
-    padding: var(--s-3) 0 var(--s-2);
+    padding: 0 0 var(--s-2);
   }
 
   .nca-foot {

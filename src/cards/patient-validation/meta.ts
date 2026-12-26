@@ -12,6 +12,7 @@ export const meta: CardMeta = {
     'Type an email address into a field that flags every keystroke, then into one that waits until you leave it and clears the error the moment it is fixed.',
   keywords: [
     'inline validation',
+    'email validation',
     'form validation timing',
     'validate on blur',
     'reward early punish late',

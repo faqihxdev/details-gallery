@@ -4,7 +4,7 @@
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 760px;
+  max-width: calc(42.6rem + 2 * var(--gutter));
   margin-inline: auto;
   padding: 14px var(--gutter) 64px;
   display: flex;
@@ -200,6 +200,7 @@
 .sk-file {
   display: grid;
   gap: var(--s-3);
+  min-width: 0;
   max-width: 42.6em;
   padding: 20px;
   border-radius: var(--r-control);
@@ -227,24 +228,157 @@
   text-wrap: pretty;
 }
 
-.sk-install {
-  padding: 12px 14px;
+.sk-install-wrap {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sk-install-label {
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--mat-ink-3);
+}
+
+.sk-install-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: 6px 6px 6px 14px;
   border-radius: var(--r-control);
   background: var(--mat-glass);
+  box-shadow: inset 0 0 0 1px var(--mat-glass-line);
+}
+
+.sk-install {
+  margin: 0;
+  min-width: 0;
+  padding: 6px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  --fade-mask: linear-gradient(
+    to right,
+    rgb(0 0 0 / calc(1 - var(--fade-left))) 0,
+    #000 var(--fade-size),
+    #000 calc(100% - var(--fade-size)),
+    rgb(0 0 0 / calc(1 - var(--fade-right))) 100%
+  );
+  -webkit-mask-image: var(--fade-mask);
+  mask-image: var(--fade-mask);
+}
+
+.sk-install::-webkit-scrollbar {
+  display: none;
+}
+
+.sk-install:focus-visible {
+  outline: 2px solid var(--mat-focus);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 .sk-install code {
   display: block;
+  width: max-content;
   padding: 0;
   background: none;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  white-space: pre;
   font-size: var(--fs-small);
-  line-height: 1.7;
+  line-height: 1.5;
+}
+
+.sk-install-copy {
+  flex: none;
+}
+
+.sk-icon-done {
+  display: none;
+}
+
+[data-copied="ok"] .sk-icon-copy {
+  display: none;
+}
+
+[data-copied="ok"] .sk-icon-done {
+  display: block;
+}
+
+.sk-install-copy[data-copied="ok"] .sk-icon-done {
+  stroke: var(--mat-signal);
 }
 
 .sk-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-2);
+}
+
+.pm-chip.sk-copy-main {
+  background: var(--mat-raised);
+  color: var(--mat-raised-ink);
+  box-shadow: 0 1px 0 var(--mat-raised-edge);
+}
+
+@media (hover: hover) {
+  .sk-actions .pm-chip.sk-copy-main:hover {
+    background: #ffffff;
+    color: var(--mat-raised-ink);
+  }
+}
+
+.sk-copy-label {
+  display: inline-grid;
+}
+
+.sk-copy-label > span {
+  grid-area: 1 / 1;
+}
+
+.sk-copy-label > [data-copy-done],
+.sk-copy-label > [data-copy-fail] {
+  visibility: hidden;
+}
+
+[data-copied="ok"] .sk-copy-label > [data-copy-idle],
+[data-copied="fail"] .sk-copy-label > [data-copy-idle] {
+  visibility: hidden;
+}
+
+[data-copied="ok"] .sk-copy-label > [data-copy-done],
+[data-copied="fail"] .sk-copy-label > [data-copy-fail] {
+  visibility: visible;
+}
+
+@media (forced-colors: active) {
+  .sk-file {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .sk-install-box {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .sk-install {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .sk-copy-main {
+    border: 2px solid ButtonText;
+  }
+}
+
+@media (scripting: none) {
+  [data-skill-copy] {
+    display: none;
+  }
+
+  .sk-install-box {
+    grid-template-columns: minmax(0, 1fr);
+    padding-right: 14px;
+  }
 }

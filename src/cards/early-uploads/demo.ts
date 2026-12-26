@@ -7,17 +7,17 @@ export const play: Play = async (hand) => {
   const seen = (selector: string) => hand.root.querySelector(selector);
   const retry = async () => {
     if (!seen('.retry')) return;
-    await hand.wait(400);
+    await hand.wait(250);
     await hand.click('.retry');
   };
 
   await hand.click('.add');
-  await hand.wait(150);
+  await hand.wait(80);
   for (const word of CAPTION.split(/(?<= )/)) {
     await retry();
     await hand.type(word, 46);
   }
-  await hand.wait(250);
+  await hand.wait(220);
   await retry();
   await hand.click('.post');
   while (!seen('.shown')) {

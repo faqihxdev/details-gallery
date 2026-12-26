@@ -37,7 +37,7 @@ export const meta: CardMeta = {
     ],
     pointerAndTouch: [
       'Triggers and menu items are at least 44 px tall and wide, and everything works with a tap: nothing depends on hover.',
-      'Pressing the trigger again, pressing anywhere outside, or picking an item closes the menu. Pressing another trigger swaps menus: one shrinks while the next grows.',
+      'Pressing the trigger again, pressing anywhere else on its screen, or picking an item closes the menu. Pressing another trigger swaps menus: one shrinks while the next grows.',
       'A press while a menu is still moving reverses it from where it is.',
     ],
     screenReader: [

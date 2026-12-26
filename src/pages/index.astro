@@ -102,6 +102,7 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
           details.gallery
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.5l4 4 4-4"></path></svg>
         </button>
+        <span class="pm-brand-static">details.gallery</span>
       </h1>
       <nav id="pm-site-menu" class="pm-site-menu pm-panel" aria-label="Site" data-site-menu>
         <ul>
@@ -129,6 +130,7 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
                 class="pm-pill"
                 data-cat={category}
                 aria-pressed={idx === 0 ? 'true' : 'false'}
+                tabindex={idx === 0 ? 0 : -1}
                 aria-label={`${category}, ${dealt(category)} ${dealt(category) === 1 ? 'card' : 'cards'}`}
               >
                 {category}<span class="pm-pill-n" style={`--digits:${String(dealt(category)).length}`}>{dealt(category)}</span>
@@ -139,6 +141,7 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
                   class="pm-pill pm-pill-marks"
                   data-cat="Bookmarked"
                   aria-pressed="false"
+                  tabindex={-1}
                   aria-label="Bookmarked, 0 cards"
                   title="Bookmarked"
                 >
@@ -178,7 +181,7 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
       </div>
 
       <div class="pm-seg pm-seg-icons" data-pm-seg role="group" aria-label="Layout">
-        <button type="button" data-mode="spread" aria-pressed="true" aria-label="Spread" title="Spread">
+        <button type="button" data-mode="spread" aria-pressed="true" tabindex="0" aria-label="Spread" title="Spread">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <rect x="4" y="3.5" width="6.5" height="7.5" rx="1.6"></rect>
             <rect x="13.5" y="3.5" width="6.5" height="7.5" rx="1.6"></rect>
@@ -186,7 +189,7 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
             <rect x="13.5" y="13" width="6.5" height="7.5" rx="1.6"></rect>
           </svg>
         </button>
-        <button type="button" data-mode="hand" aria-pressed="false" aria-label="Hand" title="Hand">
+        <button type="button" data-mode="hand" aria-pressed="false" tabindex="-1" aria-label="Hand" title="Hand">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <rect x="9" y="5" width="6" height="9.5" rx="1.5" opacity="0.6" transform="rotate(-30 12 22)"></rect>
             <rect x="9" y="5" width="6" height="9.5" rx="1.5" opacity="0.6" transform="rotate(30 12 22)"></rect>
@@ -212,7 +215,19 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
         }
         const pills = [...document.querySelectorAll('[data-cat]')];
         if (pills.some((pill) => pill.dataset.cat === category)) {
-          for (const pill of pills) pill.setAttribute('aria-pressed', String(pill.dataset.cat === category));
+          for (const pill of pills) {
+            const on = pill.dataset.cat === category;
+            pill.setAttribute('aria-pressed', String(on));
+            pill.tabIndex = on ? 0 : -1;
+          }
+        }
+        if (params.get('mode') === 'hand') {
+          document.documentElement.dataset.mode = 'hand';
+          for (const btn of document.querySelectorAll('button[data-mode]')) {
+            const on = btn.dataset.mode === 'hand';
+            btn.setAttribute('aria-pressed', String(on));
+            btn.tabIndex = on ? 0 : -1;
+          }
         }
         if (query || category) document.documentElement.dataset.filtering = '';
       }
@@ -220,12 +235,20 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
   </header>
 
   <main id="main" tabindex="-1" class="pm-field" data-pm-field aria-label="Deck">
-    <div class="pm-zones" data-pm-zones aria-hidden="true"></div>
+    <div class="pm-zones" data-pm-zones aria-hidden="true">
+      {Array.from({ length: 15 }, () => <div class="pm-zone" />)}
+    </div>
 
     <div class="pm-empty pm-nomatch" data-pm-nomatch hidden>
       <p class="pm-eyebrow">Search</p>
-      <p class="pm-nomatch-text">No card for “<span data-pm-nomatch-q></span>”.</p>
-      <button type="button" class="pm-chip" data-pm-search-clear>Clear search</button>
+      <p class="pm-nomatch-text">No card for “<span data-pm-nomatch-q></span>”<span data-pm-nomatch-in></span>.</p>
+      <p class="pm-nomatch-near" data-pm-nomatch-near hidden>
+        Nearest: <a data-pm-nomatch-link href="/"></a>
+      </p>
+      <div class="pm-nomatch-actions">
+        <button type="button" class="pm-chip" data-pm-show-all hidden></button>
+        <button type="button" class="pm-chip" data-pm-search-clear>Clear search</button>
+      </div>
     </div>
     <div class="pm-empty pm-nomatch" data-pm-nomarks hidden>
       <p class="pm-eyebrow">Bookmarked</p>
@@ -282,7 +305,7 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
                     <i class="pm-art-sheen" />
                     <i class="pm-art-glint" />
                   </div>
-                  <div class="pm-name">
+                  <div class="pm-name" aria-hidden="true">
                     <span>{card.title}</span>
                   </div>
                   <i class="pm-line" aria-hidden="true" />
@@ -336,7 +359,7 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
               </svg>
               <i class="pm-art-glint" />
             </div>
-            <div class="pm-name">
+            <div class="pm-name" aria-hidden="true">
               <span>SKILL.md</span>
             </div>
             <i class="pm-line pm-lit" aria-hidden="true" />

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
+  import { scrollFade } from '../../lib/scroll-fade';
   import { playTactile, type Voice } from '../../lib/tactile-audio';
   import Scene from './Scene.svelte';
   import { ALBUMS, HOST, START, entryLabel, entryPath, photos, type Entry, type Mode } from './albums';
@@ -200,7 +201,13 @@
 
       <div class="bcp-view">
         {#key pageKey}
-          <div class="bcp-page" class:is-forward={travel === 'forward'} class:is-back={travel === 'back'} inert={!!shown}>
+          <div
+            class="bcp-page ui-scroll"
+            class:is-forward={travel === 'forward'}
+            class:is-back={travel === 'back'}
+            inert={!!shown}
+            use:scrollFade
+          >
             {#if album === null}
               <h2 class="bcp-title" id={`${uid}-title`} tabindex="-1" bind:this={headingEl}>Albums</h2>
               <ul class="bcp-albums" aria-labelledby={`${uid}-title`}>
@@ -519,14 +526,16 @@
   .bcp-viewer-bar {
     top: 0;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    padding: 0 0 10px 12px;
-    background: linear-gradient(rgba(10, 12, 16, 0.74) 44px, rgba(10, 12, 16, 0));
+    min-height: 76px;
+    padding: 0 0 32px 12px;
+    background: linear-gradient(rgb(10 12 16 / 0.72), rgb(10 12 16 / 0.5) 40%, transparent);
   }
 
   .bcp-count {
     font-size: var(--fs-label);
+    line-height: 44px;
     font-variant-numeric: tabular-nums;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
   }
@@ -568,8 +577,11 @@
 
   .bcp-caption {
     bottom: 0;
-    padding: 18px 12px 8px;
-    background: linear-gradient(rgba(10, 12, 16, 0), rgba(10, 12, 16, 0.74) 14px);
+    display: flex;
+    align-items: flex-end;
+    min-height: 76px;
+    padding: 36px 12px 10px;
+    background: linear-gradient(to top, rgb(10 12 16 / 0.72), rgb(10 12 16 / 0.5) 40%, transparent);
     font-size: var(--fs-small);
   }
 

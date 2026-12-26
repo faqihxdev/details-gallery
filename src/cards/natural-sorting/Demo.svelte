@@ -91,7 +91,7 @@
         autocomplete="off"
         spellcheck="false"
         enterkeyhint="done"
-        placeholder="Add to both"
+        placeholder="Add item"
         maxlength="40"
         bind:value={draft}
       />

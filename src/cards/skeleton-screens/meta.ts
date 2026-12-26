@@ -13,6 +13,8 @@ export const meta: CardMeta = {
   keywords: [
     'skeleton screens',
     'skeleton loader',
+    'placeholder',
+    'shimmer',
     'layout shift',
     'CLS',
     'loading states',

@@ -91,7 +91,7 @@
     overflow: hidden;
   }
 
-  .is-cvd :global(.pm-window) {
+  .is-cvd :global(.pm-window .bed) {
     filter: var(--nca-filter);
   }
 </style>

@@ -100,8 +100,9 @@
     {#each messages as m (m.id)}
       <li class="ah-row" class:is-unread={m.unread}>
         <button type="button" class="ah-open ui-row-focus" id={openId(m)} onclick={() => open(m)}>
+          {#if m.unread}<i class="ah-dot" aria-hidden="true"></i>{/if}
           <span class="ah-from">
-            {#if m.unread}<i class="ah-dot" aria-hidden="true"></i><span class="vh">Unread, </span>{/if}
+            {#if m.unread}<span class="vh">Unread, </span>{/if}
             {m.from}
             {#if m.pinned}
               <svg class="ah-pinned" viewBox="0 0 16 16" aria-hidden="true"><path d={PIN} /></svg>
@@ -166,20 +167,30 @@
     --row-h: 60px;
   }
 
-  /* A fingertip stands in for the touch screen when the visitor points with a mouse. */
+  /* A neutral touch ring stands in for the finger when the visitor points with a mouse. */
   .ah-root[data-pointer="touch"],
   .ah-root[data-pointer="touch"] :global(*) {
     cursor:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='15' fill='%23edcbb3' fill-opacity='.72' stroke='%23a27d68'/%3E%3C/svg%3E")
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='15' fill='rgba(23,25,28,0.16)' stroke='rgba(23,25,28,0.55)'/%3E%3C/svg%3E")
         17 17,
       pointer;
   }
 
   .ah-list {
+    position: relative;
     margin: 0;
     padding: 0;
     overflow: hidden;
     list-style: none;
+  }
+
+  .ah-list::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+    pointer-events: none;
   }
 
   .ah-row {
@@ -194,20 +205,21 @@
   }
 
   [data-pointer="mouse"] .ah-row:hover {
-    --row-bg: var(--ui-surface);
+    --row-bg: color-mix(in srgb, var(--ui-ink) 4%, var(--ui-sunken));
   }
 
   .is-with .ah-row:has(:focus-visible) {
-    --row-bg: var(--ui-surface);
+    --row-bg: color-mix(in srgb, var(--ui-ink) 4%, var(--ui-sunken));
   }
 
   .ah-open {
+    position: relative;
     display: grid;
     align-content: center;
     gap: 1px;
     width: 100%;
     height: 100%;
-    padding: 0 14px;
+    padding: 0 14px 0 16px;
     border: 0;
     background: transparent;
     color: var(--ui-ink);
@@ -248,11 +260,13 @@
   }
 
   .ah-dot {
-    flex: none;
-    width: 7px;
-    height: 7px;
+    position: absolute;
+    left: 4px;
+    top: 17.5px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
-    background: var(--ui-accent);
+    background: var(--ui-ink);
   }
 
   .ah-pinned {
