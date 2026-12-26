@@ -27,18 +27,10 @@ export const TOOLS: readonly Tool[] = [
     ],
   },
   {
-    id: 'image',
-    label: 'Image',
-    paths: [
-      'M2.75 3.5h10.5v9H2.75Z',
-      'M2.75 10.6l3-2.9 2.5 2.4 1.7-1.6 3.3 3.1',
-      'M10.1 6.2a.7.7 0 1 0 1.4 0 .7.7 0 1 0-1.4 0',
-    ],
-  },
-  {
     id: 'list',
     label: 'List',
     paths: ['M6 4.5h7M6 8h7M6 11.5h7', 'M3 4.5h.01M3 8h.01M3 11.5h.01'],
   },
+  { id: 'quote', label: 'Quote', paths: ['M3 3v10', 'M6.5 4.5H13M6.5 8H13M6.5 11.5h4'] },
   { id: 'code', label: 'Code', paths: ['M5.5 4.5 2.5 8l3 3.5M10.5 4.5l3 3.5-3 3.5'] },
 ];
