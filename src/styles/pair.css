@@ -456,6 +456,41 @@
   outline-offset: 3px;
 }
 
+@media (min-width: 720px) and (max-width: 799px) {
+  .pm-pair-name {
+    gap: 8px var(--s-2);
+  }
+
+  .pm-pair-name .pm-switch {
+    gap: 6px;
+    margin-right: 0;
+    padding: 0 9px 0 7px;
+    font-size: var(--fs-micro);
+  }
+
+  .pm-pair-name .pm-switch-track {
+    width: 30px;
+    height: 18px;
+  }
+
+  .pm-pair-name .pm-switch-track::after {
+    width: 14px;
+    height: 14px;
+  }
+
+  .pm-pair-name .pm-switch input:checked + .pm-switch-track::after {
+    transform: translateX(12px);
+  }
+
+  .pm-pair-name .pm-switch:active .pm-switch-track::after {
+    width: 17px;
+  }
+
+  .pm-pair-name .pm-switch:active input:checked + .pm-switch-track::after {
+    transform: translateX(9px);
+  }
+}
+
 /* ---------- Tray: settings that apply to both cards ---------- */
 .pm-tray {
   align-self: center;
