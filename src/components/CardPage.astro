@@ -98,10 +98,10 @@ const jsonLd = [
 >
   <header class="pm-bar pm-bar-page pm-bar-card" slot="bar">
     <div class="pm-bar-left">
-      <BackChip href={`/#card-${card.slug}`} slug={card.slug} />
+      <BackChip href={`/#card-${card.slug}`} slug={card.slug} direct />
     </div>
 
-    <div class="pm-bar-mid">
+    <div class="pm-bar-mid" data-pm-card-slug={card.slug}>
       {
         prev ? (
           <a
@@ -179,7 +179,7 @@ const jsonLd = [
     <div class="pm-notes-body" tabindex="-1" data-pm-scroll>
     <div class="pm-notes-head">
       <span class="pm-eyebrow is-card">{card.category}</span>
-      <span class="pm-eyebrow">{codeNumber} / {totalCode}</span>
+      <span class="pm-eyebrow" data-pm-pile-pos>{codeNumber} / {totalCode}</span>
     </div>
 
     <p class="pm-notes-desc">{card.description}</p>
@@ -245,6 +245,81 @@ const jsonLd = [
     </div>
     </div>
   </aside>
+
+  {/* On a reload in the middle of a filtered pile, update the links and Notes before first paint. */}
+  <script is:inline data-pm-pile-boot slot="bar">
+    try {
+      const st = history.state;
+      if (st && (st.deckSteps > 0 || st.afterDeck)) {
+        const raw = sessionStorage.getItem('dg-pile');
+        const pile = raw ? JSON.parse(raw) : null;
+        const mid = document.querySelector('[data-pm-card-slug]');
+        const slug = mid?.getAttribute('data-pm-card-slug');
+        const items =
+          typeof pile?.name === 'string' &&
+          pile.name &&
+          Array.isArray(pile.items) &&
+          pile.items.every((c) => c && typeof c.slug === 'string' && /^[a-z0-9-]+$/.test(c.slug) && typeof c.title === 'string')
+            ? pile.items
+            : null;
+        const i = slug && items ? items.findIndex((c) => c.slug === slug) : -1;
+        if (mid && items && i >= 0) {
+          const ns = 'http://www.w3.org/2000/svg';
+          const put = (old, rel, item) => {
+            if (!old) return;
+            if (!item) {
+              const none = document.createElement('span');
+              none.className = 'pm-turn-none';
+              none.setAttribute('aria-hidden', 'true');
+              old.replaceWith(none);
+              return;
+            }
+            const isPrev = rel === 'prev';
+            const kind = isPrev ? 'Previous card: ' : 'Next card: ';
+            const href = '/details/' + item.slug;
+            const link = document.createElement('a');
+            link.className = isPrev ? 'pm-chip pm-turn' : 'pm-chip pm-turn pm-turn-next';
+            link.setAttribute('href', href);
+            link.setAttribute('rel', rel);
+            link.title = kind + item.title;
+            const safeWarm =
+              typeof item.warm === 'string' && item.warm && item.warm.split(' ').every((u) => u.startsWith('/_astro/'))
+                ? item.warm
+                : '';
+            const warm = safeWarm || (old.getAttribute('href') === href ? old.getAttribute('data-warm') : '');
+            if (warm) link.setAttribute('data-warm', warm);
+            const svg = document.createElementNS(ns, 'svg');
+            svg.setAttribute('viewBox', '0 0 16 16');
+            svg.setAttribute('aria-hidden', 'true');
+            const path = document.createElementNS(ns, 'path');
+            path.setAttribute('d', isPrev ? 'M10 3.5 5.5 8 10 12.5' : 'M6 3.5 10.5 8 6 12.5');
+            svg.append(path);
+            const label = document.createElement('span');
+            label.className = 'pm-turn-label';
+            const prefix = document.createElement('span');
+            prefix.className = 'pm-turn-kind';
+            prefix.textContent = kind;
+            label.append(prefix, item.title);
+            if (isPrev) link.append(svg, label);
+            else link.append(label, svg);
+            old.replaceWith(link);
+          };
+          put(mid.firstElementChild, 'prev', i > 0 ? items[i - 1] : null);
+          put(mid.lastElementChild, 'next', i < items.length - 1 ? items[i + 1] : null);
+          const pos = document.querySelector('[data-pm-pile-pos]');
+          if (pos) {
+            const shown = document.createElement('span');
+            shown.setAttribute('aria-hidden', 'true');
+            shown.textContent = `${i + 1} / ${items.length}`;
+            const sr = document.createElement('span');
+            sr.className = 'vh';
+            sr.textContent = `Card ${i + 1} of ${items.length} in ${pile.name}`;
+            pos.replaceChildren(shown, sr);
+          }
+        }
+      }
+    } catch {}
+  </script>
 
   <main id="main" tabindex="-1" class="pm-pair-main">
     <section class="pm-stage" data-pm-stage aria-label="Without and With">

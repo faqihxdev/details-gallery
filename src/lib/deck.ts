@@ -8,6 +8,7 @@
 
 import { bookmarks, onBookmarksElsewhere, setBookmark } from './bookmarks';
 import { cardToShow, isLanding, onTouchdown } from './flight';
+import { pileName, savePile } from './pile';
 import { type Hay, nearestByName, normalise, rankDeck, splitTokens } from './search';
 import { measureScroll, savedDeckTop, scrollFrame } from './scroll';
 import { onTilt, tilt } from './tilt';
@@ -2245,6 +2246,39 @@ export function mountDeck(): void {
     if (url.search !== window.location.search) history.replaceState(history.state, '', url);
   }
 
+  /** Keeps the narrowed pile in sessionStorage so card pages walk it in the order shown. */
+  function rememberPile() {
+    if (window.location.pathname !== path) return;
+    const query = searchInput?.value.trim() ?? '';
+    const liveTokens = searchTimer ? splitTokens(query) : tokens;
+    if (filter === 'All' && liveTokens.length === 0) {
+      savePile(null);
+      return;
+    }
+    let list: CardItem[];
+    if (searchTimer) {
+      const ranks = rankDeck(cards, liveTokens);
+      list = cards
+        .map((c, i) => ({ c, rank: ranks[i] }))
+        .filter(({ c, rank }) => (filter === 'All' || (filter === 'Bookmarked' ? c.marked : c.category === filter)) && rank > 0)
+        .sort((a, b) => b.rank - a.rank || a.c.index - b.c.index)
+        .map(({ c }) => c);
+    } else {
+      list = visible();
+    }
+    const items = list
+      .filter((c) => c.slug !== 'skill')
+      .map((c) => {
+        const warm = c.slot.querySelector<HTMLAnchorElement>('a[href^="/details/"]')?.dataset.warm;
+        return {
+          slug: c.slug,
+          title: c.slot.dataset.title || c.slug,
+          ...(warm ? { warm } : {}),
+        };
+      });
+    savePile(items.length ? { name: pileName(filter, query), items } : null);
+  }
+
   /** A new set of cards is read from its first. The cards in sight keep their place on the screen, and are dealt from there. */
   function toTop() {
     anchor = null;
@@ -2386,6 +2420,7 @@ export function mountDeck(): void {
       c.vis = dealt && c.rank > 0;
     });
     field!.classList.toggle('is-narrowed', cards.some((c) => !c.vis));
+    rememberPile();
   }
 
   function searchPoint() {
@@ -2524,7 +2559,10 @@ export function mountDeck(): void {
       else searchTimer = window.setTimeout(searchNow, SEARCH_WAIT_MS);
     });
     // A card can be opened before typing has paused.
-    on(document, 'astro:before-preparation', noteView);
+    on(document, 'astro:before-preparation', () => {
+      noteView();
+      rememberPile();
+    });
     on(searchInput, 'keydown', (e) => {
       const ke = e as KeyboardEvent;
       if (searchTimer && (ke.key === 'ArrowDown' || ke.key === 'ArrowUp' || ke.key === 'Enter')) searchNow();
