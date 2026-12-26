@@ -122,13 +122,13 @@ function show(): void {
  *  in, turned and smaller, so these are places in its layout and not on the screen. */
 function written(card: HTMLElement): Quiet[] {
   const strip = card.querySelector<HTMLElement>('.pm-pair-name');
-  const place = (what: string, wide: number, tall: number, share = 1): Quiet[] => {
+  const place = (what: string, wide: number, tall: number): Quiet[] => {
     const at = strip?.querySelector<HTMLElement>(what);
     if (!strip || !at?.offsetWidth) return [];
     const [a, b] = [at.offsetWidth / 2, at.offsetHeight / 2];
-    return [{ x: strip.offsetLeft + at.offsetLeft + a, y: strip.offsetTop + at.offsetTop + b, a: a + wide, b: b + tall, share }];
+    return [{ x: strip.offsetLeft + at.offsetLeft + a, y: strip.offsetTop + at.offsetTop + b, a: a + wide, b: b + tall }];
   };
-  return [...place('.pm-pip + span', 24, 12), ...place('.pm-switch', 8, 6, 0.85), ...place('.pm-pip', 14, 12)];
+  return [...place('.pm-pip + span', 24, 12), ...place('.pm-switch', 8, 6), ...place('.pm-pip', 14, 12)];
 }
 
 /** The sizes here are those of the card in deck.css and pair.css. */
@@ -145,7 +145,6 @@ function boxOf(card: HTMLElement): Box {
       cx: name.x,
       cy: name.y,
       s: 1.35,
-      eye: 9,
       quiet,
       // Short of the window's edge, for its round corners.
       hidden: pane ? [pane.offsetLeft + 6, pane.offsetTop + 6, pane.offsetWidth - 12, pane.offsetHeight - 12] : undefined,
@@ -160,7 +159,6 @@ function boxOf(card: HTMLElement): Box {
     cx: name.x,
     cy: name.y,
     s: em / 11.4,
-    eye: 66,
     quiet: [{ ...name, a: 8.8 * em, b: 1.5 * em }],
     hidden: card.matches('.pm-card-skill') ? undefined : [1.5 * em, 1.5 * em, 17 * em, 19.4 * em],
   };

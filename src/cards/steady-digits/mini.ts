@@ -31,17 +31,16 @@ function timer(cls: string, digits: Digits): string {
   const colon = wide('0') + 6;
   const tens = wide('0') + COLON;
   const units = SECONDS.map((pair, i) => glyph(pair[1], tens + wide('0'), i * 100)).join('');
-  const time =
+  const fixed =
     glyph('0', 0) +
     `<path d="M${colon} 0v-16h16v16ZM${colon}-32v-17h16v17Z"/>` +
     glyph('0', tens, 0, 't0') +
-    glyph('1', tens, 0, 't1') +
-    `<g class="at"><g class="u">${units}</g></g>`;
+    glyph('1', tens, 0, 't1');
 
   const edges = SECONDS.map((pair) => BESIDE + (tens + wide(pair[0]) + wide(pair[1])) * UNIT).reverse();
   const line = [...edges, ...edges].map((edge) => `H${edge.toFixed(2)}v${STEP}`).join('');
 
-  return `<div class="sur ${cls}"><svg class="tm" viewBox="0 -74 230 76">${time}</svg><b class="go"></b><svg class="tr" viewBox="0 .12 14.6 2.88"><path d="M${edges[0].toFixed(2)} 0${line}"/></svg></div>`;
+  return `<div class="sur ${cls}"><i class="tm"><svg viewBox="0 -74 230 76">${fixed}</svg><i class="at"><i class="u"><svg viewBox="0 -74 230 400">${units}</svg></i></i></i><b class="go"></b><i class="tr"><i class="ln"><svg viewBox="0 -0.2 14.6 6.8"><path d="M${edges[0].toFixed(2)} 0${line}"/></svg></i></i></div>`;
 }
 
 export const mini = timer('own', OWN) + timer('one', ONE_WIDTH);

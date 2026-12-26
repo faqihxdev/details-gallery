@@ -18,7 +18,7 @@
 }
 .pm-mini.mini-optimistic-updates .heart { position: absolute; left: 0.85em; top: 11.9em; width: 2.6em; height: 2.6em; }
 .pm-mini.mini-optimistic-updates .heart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.pm-mini.mini-optimistic-updates .heart .fill { opacity: 0; animation: pm-optimistic-updates-fill var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite; }
+.pm-mini.mini-optimistic-updates .heart .fill { inset: 0; opacity: 0; animation: pm-optimistic-updates-fill var(--dur) cubic-bezier(0.3, 1.5, 0.5, 1) infinite; }
 .pm-mini.mini-optimistic-updates .n0 { left: 4em; top: 12.95em; width: 1.8em; height: 0.5em; border-radius: 0.25em; background: #9aa5b2; }
 .pm-mini.mini-optimistic-updates .n1 { left: 4em; top: 12.95em; width: 2.5em; height: 0.5em; border-radius: 0.25em; background: var(--card-c); opacity: 0; animation: pm-optimistic-updates-n var(--dur) linear infinite; }
 .pm-mini.mini-optimistic-updates .ring {

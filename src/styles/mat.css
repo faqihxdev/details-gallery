@@ -392,14 +392,15 @@ body :where(:not(.pm-art *))::selection {
 }
 
 /* On a card page the title sits between the links to the cards either side of it in the
-   deck. The links hold their place whatever the title's length, so turning through the
-   deck never moves the one under the pointer. */
+   deck. Neither a link nor the title's place is as wide as its words: each has the room the
+   longest name needs, so the title has the same space on both sides, and turning through the
+   deck never moves the link under the pointer. */
 .pm-bar-card .pm-bar-mid {
+  --turn: 36px;
   display: grid;
-  grid-template-columns: minmax(36px, 1fr) auto minmax(36px, 1fr);
+  grid-template-columns: var(--turn) 18.25rem var(--turn);
   align-items: center;
   gap: var(--s-3);
-  width: min(100%, 25rem);
 }
 
 .pm-bar-card .pm-title {
@@ -408,21 +409,14 @@ body :where(:not(.pm-art *))::selection {
 }
 
 .pm-chip.pm-turn {
-  justify-self: start;
   justify-content: center;
   width: 36px;
   height: 36px;
-  min-width: 0;
-  max-width: 100%;
   padding: 0;
 }
 
 .pm-chip.pm-turn::after {
   inset: -4px;
-}
-
-.pm-chip.pm-turn-next {
-  justify-self: end;
 }
 
 .pm-turn-label,
@@ -437,7 +431,7 @@ body :where(:not(.pm-art *))::selection {
 
 @media (min-width: 80em) {
   .pm-bar-card .pm-bar-mid {
-    width: min(100%, clamp(35rem, 50vw, 45rem));
+    --turn: 12.25rem;
   }
 
   .pm-chip.pm-turn {
@@ -452,11 +446,16 @@ body :where(:not(.pm-art *))::selection {
 
   .pm-turn-label {
     position: static;
+    flex: 1;
     width: auto;
     height: auto;
     overflow: hidden;
     text-overflow: ellipsis;
     clip-path: none;
+  }
+
+  .pm-turn-next .pm-turn-label {
+    text-align: end;
   }
 }
 
@@ -468,7 +467,6 @@ body :where(:not(.pm-art *))::selection {
     grid-column: 1 / -1;
     grid-row: 2;
     justify-self: center;
-    width: min(100%, 26.25rem);
   }
 }
 
