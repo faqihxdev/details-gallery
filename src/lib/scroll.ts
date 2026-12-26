@@ -22,6 +22,7 @@ interface ScrollWork {
 }
 
 interface Tracked extends ScrollWork {
+  measure: () => void;
   refresh: () => void;
   destroy: () => void;
 }
@@ -113,12 +114,15 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
   let railTop = -1;
   let railRight = -1;
   let dragFrom: { y: number; pos: number } | null = null;
+  let boxDirty = true;
   let seen = { pos: 0, view: 0, full: 0, scrollable: false, top: 0, right: 0, under: 0 };
 
-  const read = () => {
-    const pos = axis === 'y' ? el.scrollTop : el.scrollLeft;
-    const view = axis === 'y' ? el.clientHeight : el.clientWidth;
-    const full = axis === 'y' ? el.scrollHeight : el.scrollWidth;
+  const readBox = (
+    pos = axis === 'y' ? el.scrollTop : el.scrollLeft,
+    view = axis === 'y' ? el.clientHeight : el.clientWidth,
+    full = axis === 'y' ? el.scrollHeight : el.scrollWidth,
+  ) => {
+    boxDirty = false;
     const style = isDocument ? null : getComputedStyle(el);
     const scrollable = full - view > 1 && (!style || style[axis === 'y' ? 'overflowY' : 'overflowX'] !== 'visible');
     let top = 0;
@@ -144,6 +148,17 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
       under += parseFloat(getComputedStyle(thumb).right) || 0;
     }
     seen = { pos, view, full, scrollable, top, right, under };
+  };
+
+  const read = () => {
+    const pos = axis === 'y' ? el.scrollTop : el.scrollLeft;
+    const view = axis === 'y' ? el.clientHeight : el.clientWidth;
+    const full = axis === 'y' ? el.scrollHeight : el.scrollWidth;
+    if (boxDirty || view !== seen.view || full !== seen.full) {
+      readBox(pos, view, full);
+      return;
+    }
+    seen.pos = pos;
   };
 
   const write = () => {
@@ -204,6 +219,10 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
   };
 
   const { refresh, cancel } = scrollFrame(read, write);
+  const refreshBox = () => {
+    boxDirty = true;
+    refresh();
+  };
 
   if (rail && thumb) {
     const railEl = rail;
@@ -247,16 +266,18 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
 
   (isDocument ? window : el).addEventListener('scroll', refresh, { passive: true, signal });
   // A card dealing in reaches past the content for a moment; measure again once it has settled.
-  el.addEventListener('animationend', refresh, { passive: true, signal });
-  const observer = new ResizeObserver(refresh);
+  el.addEventListener('animationend', refreshBox, { passive: true, signal });
+  const observer = new ResizeObserver(refreshBox);
   observer.observe(el);
+  if (host && host !== el && host !== document.body) observer.observe(host);
   for (const child of Array.from(el.children)) observer.observe(child);
-  window.addEventListener('resize', refresh, { passive: true, signal });
+  window.addEventListener('resize', refreshBox, { passive: true, signal });
 
   return {
     read,
     write,
-    refresh,
+    measure: () => readBox(),
+    refresh: refreshBox,
     destroy: () => {
       observer.disconnect();
       cancel();
@@ -272,7 +293,7 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
 
 /** Measures every edge and rail now. The deck calls it once its cards are placed, before they are first seen. */
 export function measureScroll(): void {
-  for (const item of tracked) item.read();
+  for (const item of tracked) item.measure();
   for (const item of tracked) item.write();
 }
 
@@ -293,9 +314,16 @@ export function mountScroll(): void {
   const main = document.querySelector<HTMLElement>('.pm-scroll');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const scrolls = (el: HTMLElement) => getComputedStyle(el).overflowY !== 'visible';
-  const framed = () => Boolean(main) && scrolls(main!);
   // A card page's pair is what scrolls on a phone (pair.css).
   const pair = main?.querySelector<HTMLElement>('.pm-pair-main .pm-pair');
+  let isFramed = false;
+  let isPairFramed = false;
+  const readFramed = () => {
+    isFramed = Boolean(main) && scrolls(main!);
+    isPairFramed = Boolean(pair) && scrolls(pair!);
+  };
+  readFramed();
+  window.addEventListener('resize', readFramed, { passive: true, signal });
 
   const bar = mat?.querySelector<HTMLElement>('.pm-bar');
   let barObserver: ResizeObserver | null = null;
@@ -303,7 +331,10 @@ export function mountScroll(): void {
     // The stylesheet already knows the bar's usual heights, so this seldom has to write.
     const setBar = () => {
       const height = `${bar.offsetHeight}px`;
-      if (getComputedStyle(mat).getPropertyValue('--bar-h').trim() !== height) mat.style.setProperty('--bar-h', height);
+      if (getComputedStyle(mat).getPropertyValue('--bar-h').trim() !== height) {
+        mat.style.setProperty('--bar-h', height);
+        for (const item of tracked) item.refresh();
+      }
     };
     barObserver = new ResizeObserver(setBar);
     barObserver.observe(bar);
@@ -337,7 +368,7 @@ export function mountScroll(): void {
     const note = () => {
       // On the way back the address changes first, while this page may still be gliding.
       if (location.pathname !== path) return;
-      store[entryKey()] = Math.round(framed() ? main.scrollTop : window.scrollY);
+      store[entryKey()] = Math.round(isFramed ? main.scrollTop : window.scrollY);
       window.clearTimeout(saveTimer);
       saveTimer = window.setTimeout(save, 160);
     };
@@ -354,21 +385,21 @@ export function mountScroll(): void {
     const saved = store[entryKey()];
     if (returning) {
       if (deck) savedDeckTop = saved ?? 0;
-      else if (framed() && saved) main.scrollTop = saved;
+      else if (isFramed && saved) main.scrollTop = saved;
     } else {
       // A visit from outside starts the count of entries again, on a key that can be taken.
       if (saved !== undefined) {
         delete store[entryKey()];
         writeStore(store);
       }
-      if (framed() && location.hash.length > 1) {
+      if (isFramed && location.hash.length > 1) {
         document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
       }
     }
     lastNavigation = null;
 
     /** What scrolls inside the mat, where the page itself does not. */
-    const inside = () => (framed() ? main : pair && scrolls(pair) ? pair : null);
+    const inside = () => (isFramed ? main : isPairFramed ? pair! : null);
 
     // The page itself does not scroll on a framed mat, so keys pressed with nothing focused
     // and the wheel over the bar would otherwise do nothing.
