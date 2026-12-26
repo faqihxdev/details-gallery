@@ -264,7 +264,8 @@ export function initFlight(): void {
     const slot = newDocument.getElementById(`card-${closed}`);
     if (!slot) return;
     hold(slot, 'home');
-    void whenLanded().then(() => putDown(slot));
+    // By then it can have been chosen again.
+    void whenLanded().then(() => slot.dataset.flying === 'home' && putDown(slot));
   });
 
   document.addEventListener('astro:after-swap', () => {
