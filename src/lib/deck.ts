@@ -394,12 +394,19 @@ export function mountDeck(): void {
   const noMatchEl = field.querySelector<HTMLElement>('[data-pm-nomatch]');
   const countEl = field.querySelector<HTMLElement>('[data-pm-count]');
   let hovered: CardItem | null = null;
+  /** The card currently held down with a mouse button, so a drag off or cancel still releases it. */
+  let pressed: CardItem | null = null;
   /** The card whose ribbon place the pointer is close to. */
   let nearMark: CardItem | null = null;
   /** The card the pointer or keyboard is on. While there is one, the other cards' windows hold still, a shade darker. */
   let spot: CardItem | null = null;
   let spotTimer = 0;
-  let gal:ReturnType<typeof computeLayout> | null = null;
+  /** First card in sight while scrolled, kept so turning the phone or narrowing the window stays on it. */
+  let anchor: { card: CardItem; top: number } | null = null;
+  let restoredY: number | null = null;
+  const restLift = () => (reduce ? 0 : 16);
+  const restPop = () => (reduce ? 0 : 0.06);
+  let gal: ReturnType<typeof computeLayout> | null = null;
   let raf = 0;
   let lastTick = 0;
   let destroyed = false;
@@ -551,7 +558,7 @@ export function mountDeck(): void {
           busy = true;
         }
       }
-      if (b.hover) b.rz.t = clamp(ptr.vx * 0.0045, -4.5, 4.5);
+      if (b.hover && !reduce) b.rz.t = clamp(ptr.vx * 0.0045, -4.5, 4.5);
 
       let moving = false;
       if (reduce) {
@@ -648,6 +655,12 @@ export function mountDeck(): void {
   /** Where a point across the field sits between the speakers. */
   const panOfX = (x: number) => panAt(see().left + x, see().winW);
 
+  /** Horizontal half-width of a card leaning by `deg` degrees. */
+  const reach = (cw: number, ch: number, deg: number) => {
+    const a = (Math.abs(deg) * Math.PI) / 180;
+    return (cw * Math.cos(a) + ch * Math.sin(a)) / 2;
+  };
+
   function computeLayout() {
     const W = see().w;
     const minH = see().minH;
@@ -703,9 +716,20 @@ export function mountDeck(): void {
       const room = paged ? 56 : 0;
       const R = clamp(W * 1.15, 760, 1700);
       const fan = (w: number) => {
-        const across = m > 1 ? Math.min(w * 0.74, (W - w - 108) / (m - 1)) : 0;
+        const h = Math.round(w * 1.4);
+        let across = m > 1 ? Math.min(w * 0.74, (W - w - 108) / (m - 1)) : 0;
+        if (m > 1) {
+          // Keep the leaning outer cards inside the rim (11 px) with room to breathe.
+          const maxHalf = Math.max(w / 2, W / 2 - 28);
+          for (let iter = 0; iter < 4; iter++) {
+            const a = ((across / R) * (m - 1)) / 2;
+            const half = R * Math.sin(a) + reach(w, h, (a * 180) / Math.PI);
+            if (half <= maxHalf) break;
+            across = Math.max(12, across - (half - maxHalf) / ((m - 1) / 2));
+          }
+        }
         const fall = R * (1 - Math.cos(((across / R) * (m - 1)) / 2));
-        return { across, fall, tall: Math.round(w * 1.4) + fall + 150 + room };
+        return { across, fall, tall: h + fall + 150 + room };
       };
       cw = Math.round(clamp(W * 0.165, 148, 228));
       // The cards give up some size to a low window, since a wheel turns the hand only where the mat has nowhere to scroll.
@@ -728,7 +752,8 @@ export function mountDeck(): void {
         else away.set(c, j < 0 ? off(-2, -cw) : off(m + 1, W + cw));
       });
       if (m) {
-        const half = R * Math.sin((step * (m - 1)) / 2) + cw / 2 + 30;
+        const aMax = (step * (m - 1)) / 2;
+        const half = Math.min(W / 2 - 16, R * Math.sin(aMax) + reach(cw, ch, (aMax * 180) / Math.PI) + 14);
         zones.push({
           x: W / 2 - half,
           y: cy - ch / 2 - 26,
@@ -766,14 +791,15 @@ export function mountDeck(): void {
       from?: { x: number; y: number } | null;
       hide?: { x: number; y: number } | null;
       flick?: boolean;
+      phoneFirst?: Map<CardItem, DOMRect> | null;
     } = {},
   ) {
     field!.classList.toggle('is-live', !isMobile());
     const order = new Map(visible().map((c, i) => [c, i] as const));
-    const { instant = false, stagger = 0, delay0 = 0, from = null, hide = null, flick = false } = opts;
+    const { instant = false, stagger = 0, delay0 = 0, from = null, hide = null, flick = false, phoneFirst = null } = opts;
     if (isMobile()) {
       field!.removeEventListener('wheel', wheelHand);
-      dealPhone(order, instant || reduce);
+      dealPhone(order, instant || reduce, phoneFirst);
       return;
     }
 
@@ -863,6 +889,8 @@ export function mountDeck(): void {
     }
     setNearMark(null);
     setSpot(null);
+    c.body.lift.t = restLift();
+    c.body.pop.t = restPop();
     c.body.rx.t = 0;
     c.body.ry.t = 0;
     wake();
@@ -1021,7 +1049,16 @@ export function mountDeck(): void {
   );
   field.dataset.watched = '';
 
-  function dealPhone(order: Map<CardItem, number>, instant: boolean) {
+  function capturePhone(): Map<CardItem, DOMRect> | null {
+    if (!isMobile()) return null;
+    const first = new Map<CardItem, DOMRect>();
+    for (const c of cards) {
+      if (c.slot.dataset.filtered !== 'true') first.set(c, c.slot.getBoundingClientRect());
+    }
+    return first;
+  }
+
+  function dealPhone(order: Map<CardItem, number>, instant: boolean, preFirst?: Map<CardItem, DOMRect> | null) {
     const vh = window.innerHeight;
     const place = () => {
       for (const c of cards) {
@@ -1029,7 +1066,7 @@ export function mountDeck(): void {
         c.slot.style.order = String(order.get(c) ?? 0);
       }
     };
-    const shown = cards.filter((c) => c.slot.dataset.filtered !== 'true');
+    const shown = preFirst ? Array.from(preFirst.keys()) : cards.filter((c) => c.slot.dataset.filtered !== 'true');
     const changed = cards.some((c) => c.vis !== shown.includes(c)) || shown.some((c) => c.slot.style.order !== String(order.get(c) ?? 0));
     if (instant || !changed) {
       settlePhone();
@@ -1040,14 +1077,17 @@ export function mountDeck(): void {
     }
 
     const vw = window.innerWidth;
-    const fieldBox = field!.getBoundingClientRect();
-    const first = new Map<CardItem, DOMRect>();
-    for (const c of shown) first.set(c, c.slot.getBoundingClientRect());
+    const first = preFirst ?? new Map<CardItem, DOMRect>();
+    if (!preFirst) {
+      for (const c of shown) first.set(c, c.slot.getBoundingClientRect());
+    }
     settlePhone();
     finishDeal();
 
+    const fieldBox = field!.getBoundingClientRect();
     place();
-    const leavers = shown.filter((c) => !c.vis && inSight(first.get(c)!, vh));
+    const seenNow = (r: DOMRect) => r.bottom > 0 && r.top < vh;
+    const leavers = shown.filter((c) => !c.vis && seenNow(first.get(c)!));
     for (const c of leavers) {
       const r = first.get(c)!;
       const st = c.slot.style;
@@ -1057,6 +1097,7 @@ export function mountDeck(): void {
       st.width = `${r.width.toFixed(1)}px`;
       st.height = `${r.height.toFixed(1)}px`;
       c.slot.dataset.filtered = 'false';
+      setDrawn(c.body, 'near');
     }
 
     const leave = easeOf('--ease-leave', 'ease-in');
@@ -1091,10 +1132,11 @@ export function mountDeck(): void {
     let joined = 0;
     for (const [c, last] of places) {
       const was = first.get(c);
-      if (was) {
+      if (was && inSight(was, vh)) {
         const dx = was.left - last.left;
         const dy = was.top - last.top;
-        if ((Math.abs(dx) < 1 && Math.abs(dy) < 1) || (!inSight(was, vh) && !inSight(last, vh))) continue;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+        setDrawn(c.body, 'near');
         movePhone(c, [{ translate: `${dx.toFixed(1)}px ${dy.toFixed(1)}px` }, { translate: '0 0' }], {
           duration: 420,
           delay: leavers.length ? 70 : 0,
@@ -1112,6 +1154,7 @@ export function mountDeck(): void {
         );
       }
     }
+    measureScroll();
   }
 
   function part() {
@@ -1123,7 +1166,7 @@ export function mountDeck(): void {
       let ox = 0;
       let oy = 0;
       let or = 0;
-      if (c.pose && h && h.pose) {
+      if (c.pose && h && h.pose && !reduce) {
         if (c === h) {
           if (L.useHand) or = -c.pose.r * 0.45;
         } else if (L.useHand) {
@@ -1134,6 +1177,22 @@ export function mountDeck(): void {
           ox = Math.sign(d) * E * f;
           or = Math.sign(d) * Math.min(f, 0.5) * 4;
           oy = Math.min(f, 0.5) * 12;
+          // Never push a leaning outer card through the rim (11 px rim + 12 px clear).
+          const margin = 23;
+          const ext = reach(L.cw, L.ch, c.pose.r + or);
+          if (ox > 0) {
+            const cap = Math.max(0, L.W - margin - (c.pose.x + ext));
+            if (ox > cap) {
+              or *= cap / ox;
+              ox = cap;
+            }
+          } else if (ox < 0) {
+            const cap = Math.max(0, c.pose.x - ext - margin);
+            if (-ox > cap) {
+              or *= cap / -ox;
+              ox = -cap;
+            }
+          }
         } else {
           const dx = c.pose.x - h.pose.x;
           const dy = c.pose.y - h.pose.y;
@@ -1247,14 +1306,14 @@ export function mountDeck(): void {
     if (c && c.pose) {
       const b = c.body;
       b.hover = true;
-      b.lift.t = 16;
-      b.pop.t = 0.06;
+      b.lift.t = restLift();
+      b.pop.t = restPop();
       b.foil.t = 1;
       b.mx = 0.5;
       b.my = 0.5;
       b.gx = 0;
       b.gy = 0;
-      b.lift.v += 90;
+      if (!reduce) b.lift.v += 90;
       window.clearTimeout(c.zt);
       c.slot.style.zIndex = '999';
       c.hit.classList.add('is-raised');
@@ -1318,6 +1377,7 @@ export function mountDeck(): void {
     if (!at) return;
     const { u, v } = at;
     seekMark(c, u, v);
+    if (reduce) return;
     b.ry.t = u * b.tiltY;
     b.rx.t = -v * b.tiltX;
     b.mx = (u + 1) / 2;
@@ -1366,10 +1426,12 @@ export function mountDeck(): void {
       c.slot.classList.add('is-focus');
       setHover(c);
       // No pointer to tilt it, so a focused card turns a little on its own and shows its foil.
-      c.body.ry.t = 3.5;
-      c.body.rx.t = -2.5;
-      c.body.mx = 0.64;
-      c.body.my = 0.34;
+      if (!reduce) {
+        c.body.ry.t = 3.5;
+        c.body.rx.t = -2.5;
+        c.body.mx = 0.64;
+        c.body.my = 0.34;
+      }
     });
     on(c.hit, 'blur', (e) => {
       c.slot.classList.remove('is-focus');
@@ -1393,6 +1455,8 @@ export function mountDeck(): void {
         return;
       }
       if (hovered !== c) return;
+      pressed = c;
+      if (reduce) return;
       b.lift.t = 5;
       b.pop.t = -0.012;
       b.lift.v -= 140;
@@ -1401,9 +1465,10 @@ export function mountDeck(): void {
       wake();
     });
     on(c.hit, 'pointerup', () => {
+      if (pressed === c) pressed = null;
       if (hovered !== c) return;
-      c.body.lift.t = 16;
-      c.body.pop.t = 0.06;
+      c.body.lift.t = restLift();
+      c.body.pop.t = restPop();
       wake();
     });
     for (const name of ['pointerup', 'pointercancel', 'pointerleave']) {
@@ -1421,6 +1486,30 @@ export function mountDeck(): void {
       if (!me.metaKey && !me.ctrlKey && !me.shiftKey && !me.altKey && flies(c.hit)) takeOff(c.body.card);
     });
   }
+
+  const releasePress = (cancel: boolean) => {
+    if (touched) {
+      touched.body.foil.t = 0;
+      touched.body.pop.t = 0;
+      touched = null;
+      wake();
+    }
+    if (!pressed) return;
+    const c = pressed;
+    pressed = null;
+    const stillOn =
+      !cancel && (c.hit.matches(':hover') || c.mark?.matches(':hover') || c.slot.classList.contains('is-focus'));
+    if (stillOn && hovered === c) {
+      c.body.lift.t = restLift();
+      c.body.pop.t = restPop();
+      wake();
+    } else {
+      letGo(c);
+    }
+  };
+  on(window, 'pointerup', () => releasePress(false));
+  on(window, 'pointercancel', () => releasePress(true));
+  on(window, 'blur', () => releasePress(true));
 
   // --- Bookmarks: a ribbon marks a card to come back to, and one pill deals only those ---
   const marksPill = filtersEl.querySelector<HTMLElement>('[data-cat="Bookmarked"]');
@@ -1513,8 +1602,9 @@ export function mountDeck(): void {
     setHover(null, true);
     recompute();
     announce(true);
+    const phoneFirst = capturePhone();
     const pt = pillPoint(marksPill);
-    applyLayout({ stagger: 26, from: pt, hide: pt });
+    applyLayout({ stagger: 26, from: pt, hide: pt, phoneFirst });
     announce();
   }
 
@@ -1582,10 +1672,12 @@ export function mountDeck(): void {
         if (!mark.matches(':focus-visible')) return;
         c.slot.classList.add('is-marking');
         setHover(c);
-        c.body.ry.t = -3.5;
-        c.body.rx.t = 2.5;
-        c.body.mx = 0.3;
-        c.body.my = 0.2;
+        if (!reduce) {
+          c.body.ry.t = -3.5;
+          c.body.rx.t = 2.5;
+          c.body.mx = 0.3;
+          c.body.my = 0.2;
+        }
       });
       on(mark, 'blur', () => {
         c.slot.classList.remove('is-marking');
@@ -1602,7 +1694,76 @@ export function mountDeck(): void {
     if (filter === 'Bookmarked') redealMarks();
   });
 
+  function noteAnchor() {
+    if (gal?.useHand || scrolledY <= 2) {
+      anchor = null;
+      restoredY = null;
+      return;
+    }
+    if (restoredY !== null && Math.abs(scrolledY - restoredY) <= 2) return;
+    restoredY = null;
+    if (!isMobile() && gal) {
+      const line = see().framed ? scrolledY : scrolledY - see().top;
+      for (const c of visible()) {
+        if (c.pose && c.pose.y >= line) {
+          anchor = { card: c, top: c.pose.y - gal.ch / 2 - line };
+          return;
+        }
+      }
+      return;
+    }
+    let best: { card: CardItem; top: number; left: number } | null = null;
+    const pool = inView.size ? Array.from(inView) : visible();
+    const scan = (list: CardItem[]) => {
+      for (const c of list) {
+        if (!c.vis) continue;
+        const r = c.slot.getBoundingClientRect();
+        if (r.height <= 0 || r.top + r.height / 2 < 0) continue;
+        if (!best || r.top < best.top - 1 || (Math.abs(r.top - best.top) <= 1 && r.left < best.left)) {
+          best = { card: c, top: r.top, left: r.left };
+        }
+      }
+    };
+    scan(pool);
+    if (!best && pool.length !== cards.length) scan(visible());
+    if (best) anchor = { card: (best as { card: CardItem; top: number }).card, top: (best as { card: CardItem; top: number }).top };
+  }
+
+  function restoreAnchor() {
+    if (anchor && anchor.card.vis && !gal?.useHand) {
+      const wantTop = clamp(anchor.top, -48, Math.max(24, see().viewH * 0.35));
+      if (!isMobile() && anchor.card.pose && gal) {
+        const cardTop = anchor.card.pose.y - gal.ch / 2;
+        const target = Math.max(0, (see().framed ? 0 : see().top) + cardTop - wantTop);
+        (see().framed ? scroller! : window).scrollTo({ top: target, behavior: 'instant' });
+        scrolledY = see().framed ? scroller!.scrollTop : window.scrollY;
+        restoredY = scrolledY;
+      } else if (isMobile()) {
+        const r = anchor.card.slot.getBoundingClientRect();
+        const target = Math.max(0, window.scrollY + r.top - wantTop);
+        window.scrollTo({ top: target, behavior: 'instant' });
+        scrolledY = window.scrollY;
+        restoredY = scrolledY;
+        const vh = window.innerHeight;
+        for (const c of cards) setDrawn(c.body, c.vis && isAhead(c.slot.getBoundingClientRect(), vh) ? 'near' : 'far');
+        wakePhone();
+      }
+    } else {
+      scrolledY = see().framed ? scroller!.scrollTop : window.scrollY;
+    }
+    if (!isMobile()) {
+      for (const b of bodies) {
+        render(b, true);
+        b.moving = false;
+        b.dirty = false;
+      }
+    }
+    measureScroll();
+  }
+
   const keepScroll = () => {
+    // A resize can clamp scroll to 0 before the observer re-measures; keep the old anchor for it.
+    if (seen && (seen.winW !== window.innerWidth || seen.framed !== framed())) return;
     const before = scrolledY;
     scrolledY = see().framed ? scroller!.scrollTop : window.scrollY;
     const step = scrolledY - before;
@@ -1612,6 +1773,7 @@ export function mountDeck(): void {
     window.clearTimeout(stopTimer);
     if (coming) stopTimer = window.setTimeout(keepScroll, 200);
     if (!isMobile()) for (const b of bodies) draw(b);
+    noteAnchor();
   };
   on(window, 'scroll', keepScroll, { passive: true });
   if (scroller) on(scroller, 'scroll', keepScroll, { passive: true });
@@ -1758,16 +1920,30 @@ export function mountDeck(): void {
 
   /** A new set of cards is read from its first. The cards in sight keep their place on the screen, and are dealt from there. */
   function toTop() {
-    const by = scrolledY;
-    if (by <= 0) return;
+    anchor = null;
+    restoredY = null;
+    const by = see().framed ? scroller!.scrollTop : window.scrollY;
+    if (by <= 0) {
+      scrolledY = 0;
+      return;
+    }
     (see().framed ? scroller! : window).scrollTo({ top: 0, behavior: 'instant' });
     scrolledY = 0;
     if (isMobile()) return;
     if (over) over.y -= by;
     for (const b of bodies) {
-      b.y.x = Math.max(b.y.x - by, -b.h);
-      b.y.t = Math.max(b.y.t - by, -b.h);
-      b.dirty = true;
+      const ny = b.y.x - by;
+      // Cards scrolled behind the bar were hidden by the top fade; hide them now so they never flash when scroll hits 0.
+      if (ny < 0) {
+        b.o = b.ot = 0;
+        b.y.x = b.y.t = Math.max(ny, -b.h);
+        b.x.v = b.y.v = b.r.v = b.s.v = 0;
+        render(b, true);
+      } else {
+        b.y.x = ny;
+        b.y.t = Math.max(b.y.t - by, -b.h);
+        b.dirty = true;
+      }
     }
   }
 
@@ -1776,6 +1952,11 @@ export function mountDeck(): void {
     if (cat === filter) return;
     filter = cat;
     noteView();
+    setHover(null, true);
+    restHand();
+    recompute();
+    announce(true);
+    const phoneFirst = capturePhone();
     toTop();
     // Measured before anything changes, while the page is still clean to measure.
     const pill = filterButtons.find((p) => p.dataset.cat === cat);
@@ -1783,12 +1964,8 @@ export function mountDeck(): void {
     filterButtons.forEach((p) => {
       p.setAttribute('aria-pressed', p.dataset.cat === cat ? 'true' : 'false');
     });
-    setHover(null, true);
-    restHand();
-    recompute();
-    announce(true);
     if (!quiet) playTactile(filtersEl!, 'card-riffle', 1, panOfX(pt.x));
-    applyLayout({ stagger: 32, from: pt, hide: pt, flick: !quiet });
+    applyLayout({ stagger: 32, from: pt, hide: pt, flick: !quiet, phoneFirst });
     announce();
   }
 
@@ -1815,6 +1992,7 @@ export function mountDeck(): void {
     segButtons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === next ? 'true' : 'false'));
     setHover(null, true);
     restHand();
+    toTop();
     applyLayout({ stagger: 24, flick: false });
   }
 
@@ -1900,13 +2078,14 @@ export function mountDeck(): void {
     }
     announce(true);
 
+    const phoneFirst = capturePhone();
     toTop();
     // Cards dealt under a resting pointer are not pointed at, so Enter still opens the best match.
     restedAt = pointerAt;
     setHover(null, true);
     restHand();
     const pt = searchPoint();
-    applyLayout({ stagger: 22, from: pt, hide: pt });
+    applyLayout({ stagger: 22, from: pt, hide: pt, phoneFirst });
     announce();
     const now = performance.now();
     if (now - lastRiffle > 220) {
@@ -2091,17 +2270,30 @@ export function mountDeck(): void {
     watchPhone();
     const before = seen;
     seen = look();
-    // A mat that stops or starts scrolling inside its frame moves without a scroll event.
-    keepScroll();
-    if (before && before.w === seen.w && before.minH === seen.minH) return;
+    if (before && before.w === seen.w && before.minH === seen.minH && before.framed === seen.framed) {
+      keepScroll();
+      return;
+    }
     applyLayout({ instant: true });
+    restoreAnchor();
   });
   ro.observe(field);
   if (scroller) ro.observe(scroller);
 
   const onRmChange = (e: MediaQueryListEvent) => {
     reduce = e.matches;
-    if (reduce) finishDeal();
+    if (reduce) {
+      finishDeal();
+      if (hovered) {
+        const b = hovered.body;
+        b.lift.t = 0;
+        b.pop.t = 0;
+        b.rx.t = 0;
+        b.ry.t = 0;
+        b.rz.t = 0;
+      }
+      part();
+    }
     wake();
   };
   rmQuery.addEventListener('change', onRmChange);
