@@ -1526,13 +1526,17 @@ export function mountDeck(): void {
   function onCard(c: CardItem, e: { clientX: number; clientY: number }) {
     const p = c.pose;
     if (!p || !gal) return null;
+    const b = c.body;
     const fr = field!.getBoundingClientRect();
-    const dx = e.clientX - fr.left - p.x;
-    const dy = e.clientY - fr.top - p.y;
-    const a = (-p.r * Math.PI) / 180;
+    const dx = e.clientX - fr.left - (p.x + b.ox.t);
+    const dy = e.clientY - fr.top - (p.y + b.oy.t);
+    const a = (-(p.r + b.or.t) * Math.PI) / 180;
+    const sx = dx * Math.cos(a) - dy * Math.sin(a);
+    const sy = dx * Math.sin(a) + dy * Math.cos(a) + b.lift.t;
+    const scale = 1 + b.pop.t;
     return {
-      u: clamp((dx * Math.cos(a) - dy * Math.sin(a)) / (gal.cw / 2), -1, 1),
-      v: clamp((dx * Math.sin(a) + dy * Math.cos(a)) / (gal.ch / 2), -1, 1),
+      u: clamp(sx / ((gal.cw / 2) * scale), -1, 1),
+      v: clamp(sy / ((gal.ch / 2) * scale), -1, 1),
     };
   }
 
