@@ -2246,39 +2246,6 @@ export function mountDeck(): void {
     if (url.search !== window.location.search) history.replaceState(history.state, '', url);
   }
 
-  /** Keeps the narrowed pile in sessionStorage so card pages walk it in the order shown. */
-  function rememberPile() {
-    if (window.location.pathname !== path) return;
-    const query = searchInput?.value.trim() ?? '';
-    const liveTokens = searchTimer ? splitTokens(query) : tokens;
-    if (filter === 'All' && liveTokens.length === 0) {
-      savePile(null);
-      return;
-    }
-    let list: CardItem[];
-    if (searchTimer) {
-      const ranks = rankDeck(cards, liveTokens);
-      list = cards
-        .map((c, i) => ({ c, rank: ranks[i] }))
-        .filter(({ c, rank }) => (filter === 'All' || (filter === 'Bookmarked' ? c.marked : c.category === filter)) && rank > 0)
-        .sort((a, b) => b.rank - a.rank || a.c.index - b.c.index)
-        .map(({ c }) => c);
-    } else {
-      list = visible();
-    }
-    const items = list
-      .filter((c) => c.slug !== 'skill')
-      .map((c) => {
-        const warm = c.slot.querySelector<HTMLAnchorElement>('a[href^="/details/"]')?.dataset.warm;
-        return {
-          slug: c.slug,
-          title: c.slot.dataset.title || c.slug,
-          ...(warm ? { warm } : {}),
-        };
-      });
-    savePile(items.length ? { name: pileName(filter, query), items } : null);
-  }
-
   /** A new set of cards is read from its first. The cards in sight keep their place on the screen, and are dealt from there. */
   function toTop() {
     anchor = null;
@@ -2407,20 +2374,53 @@ export function mountDeck(): void {
 
 
   // --- Search: typing re-deals the deck to the cards that match, best match raised ---
-  function visible(): CardItem[] {
-    const list = cards.filter((c) => c.vis);
-    return tokens.length ? list.sort((a, b) => b.rank - a.rank || a.index - b.index) : list;
+  const inFilter = (c: CardItem) => filter === 'All' || (filter === 'Bookmarked' ? c.marked : c.category === filter);
+
+  function orderCards(list: CardItem[], rankOf: (c: CardItem) => number, ranked: boolean): CardItem[] {
+    return ranked ? list.sort((a, b) => rankOf(b) - rankOf(a) || a.index - b.index) : list;
+  }
+
+  function visible(forTokens?: readonly string[]): CardItem[] {
+    if (!forTokens) return orderCards(cards.filter((c) => c.vis), (c) => c.rank, tokens.length > 0);
+    const ranks = rankDeck(cards, forTokens);
+    return orderCards(
+      cards.filter((c, i) => inFilter(c) && ranks[i] > 0),
+      (c) => ranks[c.index],
+      forTokens.length > 0,
+    );
   }
 
   function recompute() {
     const ranks = rankDeck(cards, tokens);
     cards.forEach((c, i) => {
       c.rank = ranks[i];
-      const dealt = filter === 'All' || (filter === 'Bookmarked' ? c.marked : c.category === filter);
-      c.vis = dealt && c.rank > 0;
+      c.vis = inFilter(c) && c.rank > 0;
     });
     field!.classList.toggle('is-narrowed', cards.some((c) => !c.vis));
     rememberPile();
+  }
+
+  /** Keeps the narrowed pile in sessionStorage so card pages walk it in the order shown. */
+  function rememberPile() {
+    if (window.location.pathname !== path) return;
+    const query = searchInput?.value.trim() ?? '';
+    const liveTokens = searchTimer ? splitTokens(query) : tokens;
+    if (filter === 'All' && liveTokens.length === 0) {
+      savePile(null);
+      return;
+    }
+    const list = searchTimer ? visible(liveTokens) : visible();
+    const items = list
+      .filter((c) => c.slug !== 'skill')
+      .map((c) => {
+        const warm = c.slot.querySelector<HTMLAnchorElement>('a[href^="/details/"]')?.dataset.warm;
+        return {
+          slug: c.slug,
+          title: c.slot.dataset.title || c.slug,
+          ...(warm ? { warm } : {}),
+        };
+      });
+    savePile(items.length ? { name: pileName(filter, query), items } : null);
   }
 
   function searchPoint() {

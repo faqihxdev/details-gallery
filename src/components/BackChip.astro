@@ -20,20 +20,3 @@ const label = direct ? 'details.gallery' : 'Back to deck';
   <span class="pm-deckico" aria-hidden="true"><i></i><i></i><i></i></span>
   <span>{label}</span>
 </a>
-{
-  direct && (
-    <script is:inline data-pm-back-boot>
-      try {
-        const s = history.state;
-        if (s && (s.deckSteps > 0 || s.afterDeck)) {
-          const a = document.currentScript?.previousElementSibling;
-          if (a?.matches('[data-back-to-deck]')) {
-            a.title = 'Back to deck';
-            const text = a.lastElementChild;
-            if (text) text.textContent = 'Back to deck';
-          }
-        }
-      } catch {}
-    </script>
-  )
-}

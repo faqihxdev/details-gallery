@@ -2,6 +2,7 @@
 import BackChip from '@/components/BackChip.astro';
 import SoundChip from '@/components/SoundChip.astro';
 import { PAGES } from '@/docs/site';
+import { applyPile } from '@/lib/pile-apply';
 
 interface Props {
   heading: string;
@@ -75,3 +76,4 @@ const { heading, path, sections = [] } = Astro.props;
     )
   }
 </header>
+<script is:inline data-pm-pile-boot set:html={`(${applyPile.toString()})(document)`} />
