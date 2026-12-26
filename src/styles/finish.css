@@ -85,6 +85,12 @@
   .pm-slot:has(.pm-mobile-link:active) .pm-foil-base::before {
     will-change: auto;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pm-slot:has(.pm-mobile-link:active) .pm-foil-base {
+      --foil: 0.5;
+    }
+  }
 }
 
 /* The light's colours lie in a field that slides one way. Plain bands of bright and dark cross it the
