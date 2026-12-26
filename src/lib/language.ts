@@ -183,7 +183,7 @@ export function mountLanguage(): void {
     root.querySelectorAll<HTMLElement>('[data-dl-foil]'),
     (el) => ({
       el,
-      layers: Array.from(el.querySelectorAll<HTMLElement>('.pm-foil-base, .pm-foil-tex, .pm-foil-glare, .pm-art-sheen, .pm-art-glint')),
+      layers: Array.from(el.querySelectorAll<HTMLElement>('.pm-foil-base, .pm-foil-tex, .pm-foil-glare, .pm-art-glint')),
       visible: false,
       mx: REST.x,
       my: REST.y,

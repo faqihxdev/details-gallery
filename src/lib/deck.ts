@@ -245,7 +245,7 @@ export function mountDeck(): void {
     const b: CardBody = {
       el,
       card,
-      light: Array.from(card.querySelectorAll<HTMLElement>('.pm-foil-base, .pm-foil-tex, .pm-foil-glare, .pm-art-sheen, .pm-art-glint, .pm-lit')),
+      light: Array.from(card.querySelectorAll<HTMLElement>('.pm-foil-base, .pm-foil-tex, .pm-foil-glare, .pm-art-glint, .pm-lit')),
       shadow,
       w: 0,
       h: 0,

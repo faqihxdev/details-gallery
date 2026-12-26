@@ -393,7 +393,7 @@ html[data-filtering] .pm-field:not([data-watched]) {
    a blend on every frame the miniatures draw. They are taken out until light reaches the
    card (deck.ts sets is-lit). The phone deck lights its cards another way and keeps them. */
 @media (min-width: 620px) and (scripting: enabled) {
-  .pm-cards .pm-card:not(.is-lit) :is(.pm-foil-glare, .pm-art-sheen, .pm-art-glint),
+  .pm-cards .pm-card:not(.is-lit) :is(.pm-foil-glare, .pm-art-glint),
   .pm-cards .pm-card:not(.is-lit):is(:not([data-finish]), [data-finish="diamond"], [data-finish="rainbow"], [data-finish="beam"]) .pm-foil-tex {
     visibility: hidden;
   }
@@ -468,19 +468,6 @@ html[data-filtering] .pm-field:not([data-watched]) {
   background-size: 300% 300%;
   background-position: var(--px) var(--py);
   opacity: calc(var(--foil) * 0.3);
-}
-
-.pm-art-sheen {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: var(--foil-rainbow);
-  background-size: 320% 320%;
-  background-position: var(--px) var(--py);
-  mix-blend-mode: multiply;
-  opacity: calc(var(--foil) * 0.07);
-  filter: saturate(0.9) brightness(1.6);
 }
 
 .pm-name {
