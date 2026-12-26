@@ -71,8 +71,8 @@
     return note;
   });
 
-  function sound(voice: 'select' | 'miss', amount: number) {
-    if (stageEl) playTactile(stageEl, voice, amount);
+  function sound(voice: 'dud', level: number) {
+    if (stageEl) playTactile(stageEl, voice, { level });
   }
 
   /** Until what just changed has been painted, which is by the second frame. A hidden tab draws no frames. */
@@ -174,7 +174,7 @@
     if (mine !== trip) return;
     waited = wait;
     note = resultOf(page, wait, head, ms);
-    sound(note?.tone === 'miss' ? 'miss' : 'select', 0.6);
+    if (note?.tone === 'miss') sound('dud', -4.4);
     said = `${page.title ?? `${page.name} opened`}. ${note?.text}`;
   }
 

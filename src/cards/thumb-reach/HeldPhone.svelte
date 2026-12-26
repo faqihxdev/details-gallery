@@ -177,7 +177,7 @@
         if (gone()) return;
         await wait(PACE.hold);
         if (gone()) return;
-        playTactile(button, 'lift');
+        playTactile(button, 'pick', { level: -4 });
       }
       await movePhone(shift.phone, PACE.shift);
       if (gone()) return;

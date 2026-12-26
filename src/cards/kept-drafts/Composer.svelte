@@ -98,8 +98,7 @@
     outcome = next;
     statusText = hint.text;
     if (!stageEl) return;
-    if (next.kind === 'lost') playTactile(stageEl, 'miss', 0.8);
-    else if (next.kind === 'restored') playTactile(stageEl, 'select');
+    if (next.kind === 'lost') playTactile(stageEl, 'dud', { level: -1.9 });
   }
 
   function onInput() {
@@ -127,8 +126,6 @@
       if (left > 0) {
         lost += left;
         announce({ kind: 'lost', via: 'switch', chars: left, thread: from.name });
-      } else if (stageEl) {
-        playTactile(stageEl, 'select', 0.4);
       }
     } else {
       text = drafts.read(id);
@@ -138,7 +135,6 @@
       } else {
         showNote('');
         if (left > 0) announce({ kind: 'kept', chars: left, thread: from.name });
-        else if (stageEl) playTactile(stageEl, 'select', 0.4);
       }
     }
     remember();

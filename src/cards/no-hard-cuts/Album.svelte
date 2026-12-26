@@ -211,7 +211,7 @@
       cut();
     }
     backEl?.focus({ preventScroll: true });
-    if (stageEl) playTactile(stageEl, 'panel-open', 0.45);
+    if (stageEl) playTactile(stageEl, 'sheet', { level: -6.9 });
   }
 
   async function back() {
@@ -242,7 +242,7 @@
 
     await tick();
     tileEl(index)?.focus({ preventScroll: true });
-    if (stageEl) playTactile(stageEl, 'panel-close', 0.45);
+    if (stageEl) playTactile(stageEl, 'tidy', { level: -6.9 });
   }
 
   /** A different picture is different content, so on both sides it simply takes the last one's place. */
@@ -263,7 +263,6 @@
     measure();
     reveal(index);
     render();
-    if (stageEl) playTactile(stageEl, 'select', 0.6);
   }
 
   function onTileKeydown(e: KeyboardEvent, index: number) {

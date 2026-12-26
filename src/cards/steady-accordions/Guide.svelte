@@ -71,7 +71,6 @@
     spot = { top: before, height: header.offsetHeight };
     moving = true;
     result = { text: '' };
-    playTactile(header, 'select', 0.7);
 
     // The section toggles after this handler. The first frame runs once it has, before anything is drawn.
     const settle = () => {
@@ -86,7 +85,7 @@
       closed = Math.max(0, Math.round(aboveBefore - above()));
       scrolled = Math.round(Math.abs(from - page.scrollTop));
       tell(QUESTIONS[index].title, opening, page.scrollTop <= 0, topOf(header) + header.offsetHeight <= 0);
-      if (moved && !steady) playTactile(header, 'miss', 0.7);
+      if (moved && !steady) playTactile(header, 'dud', { level: -3.1 });
     };
     frame = requestAnimationFrame(settle);
   }

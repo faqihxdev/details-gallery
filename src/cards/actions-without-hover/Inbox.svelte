@@ -62,7 +62,7 @@
   function pin(m: Message, event: MouseEvent) {
     const button = event.currentTarget as HTMLElement;
     m.pinned = !m.pinned;
-    playTactile(button, m.pinned ? 'check-on' : 'check-off');
+    playTactile(button, 'notch', { size: 0.8, level: 2 });
     outcome(`${m.pinned ? 'Pinned' : 'Unpinned'} ${m.first}’s message`, button);
   }
 

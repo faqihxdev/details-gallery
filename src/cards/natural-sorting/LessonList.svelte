@@ -66,7 +66,7 @@
   function sort() {
     sorted = true;
     note = sortedNote();
-    if (sortEl) playTactile(sortEl, note.tone === 'hit' ? 'select' : 'miss');
+    if (sortEl && note.tone !== 'hit') playTactile(sortEl, 'dud');
     say(note.text);
     reveal(0);
   }

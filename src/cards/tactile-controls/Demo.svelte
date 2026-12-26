@@ -1,7 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import { prefersReducedMotion } from 'svelte/motion';
-  import { playTactile } from '../../lib/tactile-audio';
   import PairCard from '../../components/PairCard.svelte';
   import Tray from '../../components/Tray.svelte';
   import { play } from './demo';
@@ -19,10 +18,9 @@
     trayNote = text;
   }
 
-  function choose(next: Feel, event: MouseEvent) {
+  function choose(next: Feel) {
     if (next === feel) return;
     feel = next;
-    playTactile(event.currentTarget as Element, 'select');
     void announce(
       next === 'lively' ? 'The With controls are lively now, as in a game.' : 'The With controls are calm now, as in a bank.',
     );
@@ -38,8 +36,8 @@
   <Tray {play} label="Both recipes">
     <p class="pm-tray-label" id="tc-feel-label">With feels</p>
     <div class="pm-seg" role="group" aria-labelledby="tc-feel-label" data-on={feel === 'calm' ? '1' : '2'}>
-      <button type="button" aria-pressed={feel === 'calm'} onclick={(e) => choose('calm', e)}>Calm</button>
-      <button type="button" aria-pressed={feel === 'lively'} onclick={(e) => choose('lively', e)}>Lively</button>
+      <button type="button" aria-pressed={feel === 'calm'} onclick={() => choose('calm')}>Calm</button>
+      <button type="button" aria-pressed={feel === 'lively'} onclick={() => choose('lively')}>Lively</button>
       <span class="pm-seg-thumb" aria-hidden="true"></span>
     </div>
     <button type="button" class="pm-chip" onclick={reset}>

@@ -98,7 +98,7 @@
     if (text === '') {
       outcome = { text: 'Posted nothing, since the field was empty.' };
       sayNow('Nothing posted. Type a comment first.');
-      if (postEl) playTactile(postEl, 'miss', 0.8);
+      if (postEl) playTactile(postEl, 'dud', { level: -1.9 });
       return;
     }
     comments = [...comments.map((c) => ({ ...c, fresh: false })), { id: nextId++, name: 'You', text, fresh: true }];
@@ -111,7 +111,6 @@
     sayNow(`${outcome.text} The comment reads: ${text}.`);
     closedToPost = false;
     write('', 0);
-    if (postEl) playTactile(postEl, 'select');
   }
 
   function key(k: string) {

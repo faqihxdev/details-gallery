@@ -154,7 +154,7 @@
     if (moved !== 0) {
       lost += 1;
       outcome = { kind: 'lost', moved };
-      if (stageEl) playTactile(stageEl, 'miss', 0.7);
+      if (stageEl) playTactile(stageEl, 'dud', { level: -3.1 });
     } else {
       outcome = { kind: 'off' };
     }
@@ -202,7 +202,7 @@
     const moved = how === 'pointer' ? lastMoved : 0;
     shown = !strong;
     outcome = strong ? { kind: 'saved', how } : { kind: 'checked', how, moved, before };
-    if (stageEl) playTactile(stageEl, strong ? 'select' : 'miss', strong ? 1 : 0.5);
+    if (stageEl && !strong) playTactile(stageEl, 'dud', { level: -6 });
     say(strong ? (hint?.text ?? 'Saved.') : `Not saved: password needs ${missing.join(' and ')}.`);
     if (!strong) inputEl?.focus();
   }

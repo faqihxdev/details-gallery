@@ -86,7 +86,6 @@
     unproven = cause === 'entered';
     stray = false;
     passedLast = null;
-    if (readerEl) playTactile(readerEl, 'tip');
     if (cause === 'rested') report(`Opened ${PAGES[id].title} when the pointer stopped on it.`);
     else if (cause === 'focused') report(`Opened ${PAGES[id].title} on focus.`);
     else if (cause === 'tapped') report(`Opened ${PAGES[id].title} on a tap. Tap it again to go there.`);
@@ -225,10 +224,9 @@
     said = `Opened the ${title} page.`;
     if (onSave) {
       report(`Opened ${title}. Its preview covered Save and took the press.`, 'miss');
-      if (readerEl) playTactile(readerEl, 'miss');
+      if (readerEl) playTactile(readerEl, 'dud');
     } else {
       report(`Opened the ${title} page.`);
-      if (readerEl) playTactile(readerEl, 'select');
     }
     await tick();
     backEl?.focus({ preventScroll: true });
@@ -248,7 +246,7 @@
 
   function onSave(e: MouseEvent) {
     saved = !saved;
-    playTactile(e.currentTarget as Element, saved ? 'check-on' : 'check-off');
+    playTactile(e.currentTarget as Element, 'notch', { size: 0.8, level: 2 });
     said = saved ? 'Saved for later.' : 'Removed from saved.';
     if (!saved) report('Removed from saved.');
     else if (passedLast) report(`Saved. Passed over ${PAGES[passedLast].title} on the way, and nothing opened.`, 'hit');
@@ -283,7 +281,7 @@
     const focused = document.activeElement === linkEls[id];
     hide();
     if (over === id) dismissed = id;
-    if (readerEl) playTactile(readerEl, 'panel-close', 0.45);
+    if (readerEl) playTactile(readerEl, 'tidy', { level: -6.9 });
     said = `Closed the ${PAGES[id].title} preview.`;
     report(focused ? 'Closed with Escape. Focus stayed on the link.' : 'Closed with Escape.', 'hit');
   }

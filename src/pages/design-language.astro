@@ -15,6 +15,7 @@ import PairCard from '@/components/PairCard.svelte';
 import { getMini } from '@/cards/minis';
 import { miniCss } from '@/cards/mini-css';
 import { BOOKMARK_PATH } from '@/lib/bookmarks';
+import { VOICE_SAMPLES } from '@/lib/tactile-voices';
 import tokensCss from '@/styles/tokens.css?raw';
 import deckCss from '@/styles/deck.css?inline';
 import '@/styles/pair.css';
@@ -215,29 +216,6 @@ const TIMES = [
   ['--t-settle', 'Panels and thumbs arriving'],
   ['--t-spring', 'A control coming back up'],
   ['--t-deal', 'A card dealt onto the mat'],
-];
-
-const VOICES = [
-  ['press', 'Press'],
-  ['release', 'Release'],
-  ['press-solid', 'Press, solid button'],
-  ['switch-on', 'Switch on'],
-  ['switch-off', 'Switch off'],
-  ['check-on', 'Check'],
-  ['detent', 'Slider step'],
-  ['select', 'Select'],
-  ['miss', 'Miss'],
-  ['like-on', 'Like'],
-  ['tip', 'Tooltip'],
-  ['lift', 'Lift'],
-  ['drop', 'Drop'],
-  ['panel-open', 'Notes open'],
-  ['panel-close', 'Notes close'],
-  ['card-flick', 'Card flick'],
-  ['card-riffle', 'Riffle'],
-  ['card-thwip', 'Deal'],
-  ['card-thuck', 'Land'],
-  ['card-shimmer', 'Foil'],
 ];
 
 const ICON = {
@@ -476,7 +454,7 @@ const jsonLd = {
 
       <ul class="dl-rules dl-note">
         <li>On a window, text and icons in the card’s colour use the k stop. It is the only one that clears 4.5:1 on white.</li>
-        <li>Selected is white on the mat and tinted in a window. Nothing else uses those two looks.</li>
+        <li>Selected, and Play, are white on the mat, and selected is tinted in a window. Nothing else uses those two looks.</li>
         <li>A card may be any colour that keeps the rules, red and green included. In a window, green and red signals are for results only, and a result always says what happened in words, so it never rests on colour alone.</li>
         <li>Grey belongs to the Without card. No card colour is grey.</li>
       </ul>
@@ -798,7 +776,7 @@ const jsonLd = {
       <div class="dl-head">
         <span class="pm-eyebrow is-card">{num('controls')}</span>
         <h2 id="h-controls">Mat controls</h2>
-        <p>Pills, the segmented switch and chips sit directly on the mat. Whichever one is selected turns white.</p>
+        <p>Pills, the segmented switch and chips sit directly on the mat. Selected, and Play, are white on the mat.</p>
       </div>
       <div class="dl-grid">
         <div class="pm-panel dl-panel">
@@ -987,7 +965,7 @@ const jsonLd = {
       <div class="pm-panel dl-panel">
         <div class="dl-voices" role="group" aria-label="Voices">
           {
-            VOICES.map(([voice, label]) => (
+            VOICE_SAMPLES.map(({ voice, label }) => (
               <button type="button" class="pm-chip" data-dl-voice={voice}>{label}</button>
             ))
           }
@@ -995,7 +973,10 @@ const jsonLd = {
         <ul class="dl-rules">
           <li>A sound belongs to the change, not the click, so the keyboard hears the same thing.</li>
           <li>A sound is panned to where its control sits on the screen.</li>
-          <li>Cards sound like card stock. Controls in a window sound like a soft press.</li>
+          <li>Real cards on real cloth: they whisper, snap and land. Nothing rings.</li>
+          <li>A landing sounds when the card lands.</li>
+          <li>A deal is a few soft landings, not one for each card.</li>
+          <li>The more often, the quieter. Pointing is silent, except along a hand.</li>
           <li>The Sound chip turns all of it off, and the choice is remembered.</li>
         </ul>
       </div>

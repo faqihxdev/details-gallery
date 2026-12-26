@@ -149,7 +149,7 @@
       if (Math.sign(slid) !== Math.sign(by)) {
         slid = 0;
         slidFrom = reading;
-        playTactile(articleEl, 'miss', 0.6);
+        playTactile(articleEl, 'dud', { level: -4.4 });
       }
       slid += by;
       settleSoon();

@@ -138,7 +138,7 @@
     phase = 'idle';
     busy = false;
     announcement = 'Team updated.';
-    if (panelEl) playTactile(panelEl, flashed ? 'miss' : 'select', flashed ? 0.6 : 0.9);
+    if (panelEl && flashed) playTactile(panelEl, 'dud', { level: -4.4 });
   }
 
   onDestroy(() => {

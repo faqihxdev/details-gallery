@@ -131,7 +131,7 @@
       : outcome(aim, on, subject);
     if (costly) tone = 'miss';
     else tone = isApart && slipped ? 'hit' : slipped ? null : 'hit';
-    if (slipped) playTactile(bar, 'miss');
+    if (slipped) playTactile(bar, 'dud');
     void say(on ? `${result} Now open: “${message.subject}”, from ${message.from}.` : result);
   }
 

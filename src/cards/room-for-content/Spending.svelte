@@ -63,7 +63,7 @@
     sayTimer = window.setTimeout(() => (said = text), 60);
   }
 
-  function pick(e: MouseEvent, payment: Payment) {
+  function pick(_e: MouseEvent, payment: Payment) {
     const screens = travel / (screenEl?.clientHeight || 1);
     travel = 0;
     picked = payment.name;
@@ -73,7 +73,6 @@
       tone: payment.name === TARGET ? (screens <= 1 ? 'hit' : 'miss') : undefined,
     };
     sayNow(outcome.text);
-    playTactile(e.currentTarget as Element, 'select', 0.6);
   }
 
   async function add(e: MouseEvent) {
@@ -81,7 +80,7 @@
     if (extra === EXTRAS.length) {
       outcome = { text: 'Added every sample already. Press Reset both to start again.' };
       sayNow(outcome.text);
-      playTactile(button, 'miss', 0.6);
+      playTactile(button, 'dud', { level: -4.4 });
       return;
     }
     const added = EXTRAS[extra];
@@ -96,7 +95,6 @@
     measure();
     outcome = { text: `Added ${added.name}, ${added.amount}.` };
     sayNow(`${outcome.text} ${count} of ${payments.length} payments in view.`);
-    playTactile(button, 'select');
   }
 
   /** Arrow keys, Home and End move focus along the payments, and the list scrolls to keep up. */

@@ -118,13 +118,12 @@
       } else {
         tell(`${stopped} You are still writing, so there is time to try again.`);
       }
-      if (stageEl) playTactile(stageEl, 'miss', 0.5);
+      if (stageEl) playTactile(stageEl, 'dud', { level: -6 });
       return;
     }
     upload = 'done';
     if (stage === 'posting') publish(last.to);
     else {
-      if (stageEl) playTactile(stageEl, 'tip', 0.5);
       void say(`${CLIP.name} uploaded.`);
     }
   }
@@ -157,7 +156,6 @@
     stage = 'posted';
     const { text, tone } = result(at - postAt);
     note = { text, tone };
-    if (stageEl) playTactile(stageEl, 'select', 0.7);
     void say(`Posted. ${text}`);
     await tick();
     if (held) postedEl?.focus({ preventScroll: true });
@@ -167,7 +165,7 @@
     halt();
     pickedAt = performance.now();
     note = { text: '' };
-    if (stageEl) playTactile(stageEl, 'drop', 0.55);
+    if (stageEl) playTactile(stageEl, 'tuck', { level: -5.2 });
     run();
     if (early) send();
     void say(early ? `Added ${CLIP.name}. It uploads while you write.` : `Added ${CLIP.name}.`);

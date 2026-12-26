@@ -136,7 +136,10 @@
     ticks += 1;
     lastTicked = task.title;
     const did = `${task.done ? 'Ticked' : 'Unticked'} ${task.title}`;
-    if (stageEl) playTactile(stageEl, swapped ? 'miss' : task.done ? 'check-on' : 'check-off', 0.6);
+    if (stageEl) {
+      if (swapped) playTactile(stageEl, 'dud', { level: -4.4 });
+      else playTactile(stageEl, 'notch', { size: 0.8, level: -2.4 });
+    }
 
     if (careful) {
       held = cancelled ? held.filter((id) => id !== task.id) : [...held, task.id];

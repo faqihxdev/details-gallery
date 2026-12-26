@@ -62,8 +62,8 @@
     said = text;
   }
 
-  function sound(voice: 'select' | 'miss' | 'panel-open', amount: number) {
-    if (stageEl) playTactile(stageEl, voice, amount);
+  function sound(voice: 'dud' | 'sheet', level: number) {
+    if (stageEl) playTactile(stageEl, voice, { level });
   }
 
   /** Until what just changed has been painted, which is by the second frame. A hidden tab draws no frames. */
@@ -118,7 +118,7 @@
         tone: 'miss',
       };
       void say(note.text);
-      sound('miss', 0.7);
+      sound('dud', -3.1);
     }
     if (answer) seen = true;
   }
@@ -129,7 +129,7 @@
     said = '';
     await tick();
     backEl?.focus();
-    sound('panel-open', 0.45);
+    sound('sheet', -6.9);
   }
 
   async function back() {
@@ -158,7 +158,6 @@
     void load(from, shownIn);
     if (openId !== null) return;
     inWindow(`[data-id="${id}"]`)?.focus({ preventScroll: true });
-    sound('select', 0.7);
   }
 
   function retry() {
@@ -173,7 +172,6 @@
     note = { text: 'The new order moved in when you asked for it.', tone: 'hit' };
     await tick();
     inWindow('.row')?.focus({ preventScroll: true });
-    sound('select', 0.7);
   }
 
   // Opening moves focus to Back and going back moves it to a row, so a held Enter

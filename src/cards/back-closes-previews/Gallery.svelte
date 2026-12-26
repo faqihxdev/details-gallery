@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import { scrollFade } from '../../lib/scroll-fade';
-  import { playTactile } from '../../lib/tactile-audio';
+  import { playTactile, type Voice } from '../../lib/tactile-audio';
   import Scene from './Scene.svelte';
   import { ALBUMS, HOST, START, entryLabel, entryPath, photos, type Entry, type Mode } from './albums';
 
@@ -68,8 +68,8 @@
     }
   });
 
-  function sound(voice: Parameters<typeof playTactile>[1], gain?: number) {
-    if (stageEl) playTactile(stageEl, voice, gain);
+  function sound(voice: Voice, level?: number) {
+    if (stageEl) playTactile(stageEl, voice, level === undefined ? undefined : { level });
   }
 
   /** Clears first, so the same result said twice is announced twice. */
@@ -97,7 +97,6 @@
     say('');
     await tick();
     headingEl?.focus();
-    sound('select', 0.4);
   }
 
   async function openPhoto(index: number) {
@@ -108,7 +107,7 @@
     say('');
     await tick();
     closeEl?.focus();
-    sound('panel-open', 0.45);
+    sound('sheet', -6.9);
   }
 
   /** Focus goes back to the photo's tile only if it was in the viewer, which is about to go. */
@@ -122,7 +121,7 @@
     if (at === 0) {
       outcome = { kind: 'first' };
       say(hint?.text ?? '');
-      sound('detent', 0.6);
+      sound('notch', -4.4);
       return;
     }
 
@@ -138,7 +137,7 @@
       closedByBack += 1;
       outcome = { kind: 'closed-back', album: entryLabel(to) };
       say(hint?.text ?? '');
-      sound('panel-close', 0.45);
+      sound('tidy', -6.9);
       await returnFocus(open, inViewer);
       return;
     }
@@ -150,11 +149,11 @@
       left += 1;
       outcome = { kind: 'left', from: entryLabel(from), to: entryLabel(to) };
       say(hint?.text ?? '');
-      sound('miss', 0.6);
+      sound('dud', -4.4);
     } else {
       outcome = { kind: 'went', to: entryLabel(to) };
       say(hint?.text ?? '');
-      sound('panel-close', 0.35);
+      sound('tidy', -9.1);
     }
     if (inViewer) {
       await tick();
@@ -171,7 +170,7 @@
     photo = null;
     outcome = { kind: 'closed', via };
     say(hint?.text ?? '');
-    sound('panel-close', 0.45);
+    sound('tidy', -6.9);
     await returnFocus(open, inViewer);
   }
 

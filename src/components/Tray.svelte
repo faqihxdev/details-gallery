@@ -52,11 +52,17 @@
   const fetchHand = () => import('../lib/hand');
 
   const pair = () => trayEl?.parentElement?.querySelector<HTMLElement>('.pm-pair');
+  const setEl = () => trayEl?.closest<HTMLElement>('.pm-set');
   const beside = () => {
     const [without, withCard] = pair()?.querySelectorAll(':scope > .pm-pair-card') ?? [];
     return without?.getBoundingClientRect().top === withCard?.getBoundingClientRect().top;
   };
   const button = () => trayEl?.querySelector<HTMLElement>('[data-pm-play]');
+
+  async function settleSlide() {
+    const moving = setEl()?.getAnimations().filter((a) => a.playState === 'running') ?? [];
+    if (moving.length) await Promise.allSettled(moving.map((a) => a.finished));
+  }
 
   function stop(kept: boolean, visitor?: PointerEvent) {
     if (!run) return;
@@ -108,8 +114,7 @@
   }
 
   async function start(by: By) {
-    const box = button()?.getBoundingClientRect();
-    if (!box) return;
+    if (!button()) return;
     const abort = new AbortController();
     run = { abort, by };
     // Sound without a press would come as a surprise, and most browsers block it.
@@ -129,6 +134,10 @@
       }
       fresh = false;
       if (abort.signal.aborted) return;
+      await settleSlide();
+      if (abort.signal.aborted) return;
+      const box = button()?.getBoundingClientRect();
+      if (!box) return;
       overlayEl?.showPopover();
       for (const side of ['without', 'with'] as const) {
         const root = pair()?.querySelector<HTMLElement>(`:scope > .pm-${side} .pm-window`);
@@ -160,7 +169,7 @@
     if (signal.aborted) return;
     void fetchHand();
     const cards = [...(pair()?.querySelectorAll(':scope > .pm-pair-card') ?? [])];
-    await Promise.allSettled(cards.flatMap((card) => card.getAnimations()).map((dealt) => dealt.finished));
+    await Promise.allSettled([...cards, ...(setEl() ? [setEl()!] : [])].flatMap((el) => el.getAnimations()).map((dealt) => dealt.finished));
     do {
       if (document.hidden) await new Promise((done) => document.addEventListener('visibilitychange', done, { once: true, signal }));
       await new Promise((done) => setTimeout(done, LOOK));
@@ -251,6 +260,10 @@
   const onHide = () => document.hidden && handOver();
   /** On the way to another page. Scrolling on would move that page too. */
   const onAway = () => handOver();
+  /** If the pair begins sliding aside for Notes mid-demo, stop before the hand aims at old coordinates. */
+  const onSlide = (event: Event) => {
+    if (event instanceof TransitionEvent && event.propertyName === 'transform' && event.target === setEl()) handOver();
+  };
 
   const HOVERS = ['move', 'over', 'out', 'enter', 'leave'].flatMap((name) => [`pointer${name}`, `mouse${name}`]);
   const LISTENERS: [string, (event: Event) => void][] = [
@@ -260,6 +273,7 @@
     ['keydown', onKey],
     ['visibilitychange', onHide],
     ['astro:before-preparation', onAway],
+    ['transitionstart', onSlide],
     ...HOVERS.map((name): [string, (event: Event) => void] => [name, onHover]),
   ];
 
@@ -275,7 +289,7 @@
 
 <!-- Over the pair on every card: the button that plays the demo, then the settings for both cards. -->
 <div class="pm-tray" role="group" aria-label={label} data-pm-scroll="x" bind:this={trayEl}>
-  <button type="button" class="pm-chip pm-play" data-pm-play data-state={playing ?? 'idle'} onpointerenter={fetchHand} onfocus={fetchHand} onpointerdown={onButtonDown} onkeydown={onButtonDown} onpointerleave={onButtonLeave} onpointercancel={onButtonLeave} onclick={onPlay}>
+  <button type="button" class="pm-chip pm-play" data-pm-play data-state={playing ?? 'idle'} title={playing ? 'Stop demo' : 'Play demo'} onpointerenter={fetchHand} onfocus={fetchHand} onpointerdown={onButtonDown} onkeydown={onButtonDown} onpointerleave={onButtonLeave} onpointercancel={onButtonLeave} onclick={onPlay}>
     <svg viewBox="0 0 16 16" aria-hidden="true">
       <path d={playing ? 'M4.5 4.5h7v7h-7Z' : 'M5 3.2v9.6L12.8 8Z'} />
     </svg>
