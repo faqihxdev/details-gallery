@@ -396,6 +396,144 @@ async function checkNarrowCuts(context, path) {
   }
 }
 
+/** Walks a filtered pile: open a card, press Next, press Next twice quickly, Back to deck,
+ *  then browser Forward, checking each page, its flight, the kept filter and [data-flying]. */
+async function checkFilteredWalk({ name, width, height, ...rest }) {
+  const where = `filtered walk at ${name}`;
+  const context = await browser.newContext({ viewport: { width, height }, ...rest });
+  const page = await context.newPage();
+  page.on('pageerror', (error) => report(where, `threw ${error.message}`));
+  page.on('console', (message) => {
+    if (message.type() === 'error') report(where, `logged ${message.text()} (${message.location().url})`);
+  });
+  const isPhone = Boolean(rest.isMobile);
+  const press = async (locator) => (isPhone ? locator.tap() : locator.click());
+  const settleFlight = () =>
+    page.evaluate(async () => {
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      const animations = document
+        .getAnimations()
+        .filter((animation) => animation.effect?.pseudoElement?.startsWith('::view-transition'));
+      await Promise.allSettled(animations.map((animation) => animation.finished));
+      await new Promise((done) => requestAnimationFrame(done));
+    });
+  const checkStep = async (step, wantPath, wantFlight, extra) => {
+    await page.waitForFunction(
+      (want) =>
+        location.pathname === want &&
+        (want === '/' ? Boolean(document.querySelector('[data-pm-field][data-watched]')) : !document.querySelector('astro-island[ssr]')),
+      wantPath,
+      { timeout: 6_000 },
+    );
+    await settleFlight();
+    await page.waitForFunction(() => !document.querySelector('[data-flying]'), null, { timeout: 3_000 }).catch(() => {});
+    const state = await page.evaluate(() => ({
+      path: location.pathname,
+      search: location.search,
+      flight: document.documentElement.dataset.flight ?? null,
+      flying: document.querySelectorAll('[data-flying]').length,
+      pill: document.querySelector('.pm-pill[aria-pressed="true"]')?.dataset.cat ?? null,
+      shown: document.querySelectorAll('.pm-slot[data-filtered="false"]').length,
+      prevHref: document.querySelector('.pm-turn[rel="prev"]')?.getAttribute('href') ?? null,
+      nextHref: document.querySelector('.pm-turn[rel="next"]')?.getAttribute('href') ?? null,
+    }));
+    if (state.path !== wantPath) report(where, `${step} ended on ${state.path}, expected ${wantPath}`);
+    if (state.flight !== wantFlight) report(where, `${step} had flight "${state.flight}", expected "${wantFlight}"`);
+    if (state.flying > 0) report(where, `${step} left ${state.flying} card(s) raised ([data-flying])`);
+    extra?.(state);
+    return state;
+  };
+  try {
+    await page.goto(origin + '/', { waitUntil: 'load' });
+    await page.waitForFunction(() => Boolean(document.querySelector('[data-pm-field][data-watched]')), null, { timeout: 8_000 });
+    const formsPill = page.locator('.pm-pill[data-cat="Forms"]');
+    await formsPill.evaluate((el) => el.scrollIntoView({ inline: 'center', behavior: 'instant' }));
+    await press(formsPill);
+    await page.waitForFunction(
+      () => {
+        const pill = document.querySelector('.pm-pill[data-cat="Forms"]');
+        const want = Number(pill?.querySelector('.pm-pill-n')?.textContent);
+        return (
+          pill?.getAttribute('aria-pressed') === 'true' &&
+          want >= 4 &&
+          document.querySelectorAll('.pm-slot[data-filtered="false"]').length === want &&
+          document.querySelectorAll('.pm-slot[data-filtered="false"][data-category="Forms"]').length === want
+        );
+      },
+      null,
+      { timeout: 5_000 },
+    );
+    const pile = await page.evaluate(() =>
+      [...document.querySelectorAll('.pm-slot[data-filtered="false"]')]
+        .sort((a, b) => Number(a.style.getPropertyValue('--i')) - Number(b.style.getPropertyValue('--i')))
+        .map((slot) => slot.dataset.slug)
+        .filter((slug) => slug && slug !== 'skill'),
+    );
+    if (pile.length < 4) {
+      report(where, `Forms filter only showed ${pile.length} cards`);
+      return;
+    }
+    const [c0, c1, c2, c3] = pile;
+    await page.waitForFunction(
+      (slug) => {
+        const card = document.querySelector(`#card-${slug} .pm-card`);
+        if (!card?.checkVisibility({ opacityProperty: true })) return false;
+        const { top, bottom } = card.getBoundingClientRect();
+        return bottom > 0 && top < innerHeight;
+      },
+      c0,
+      { timeout: 5_000 },
+    );
+
+    await press(page.locator(isPhone ? `#card-${c0} .pm-mobile-link` : `[data-deck-slug="${c0}"]`));
+    await checkStep('open card', `/details/${c0}`, 'flip', (state) => {
+      if (state.prevHref !== null) report(where, `open card kept Previous (${state.prevHref}) at start of Forms`);
+      if (state.nextHref !== `/details/${c1}`) report(where, `open card Next was ${state.nextHref}, expected /details/${c1}`);
+    });
+
+    await press(page.locator('.pm-turn[rel="next"]'));
+    await checkStep('Next', `/details/${c1}`, 'step', (state) => {
+      if (state.prevHref !== `/details/${c0}`) report(where, `Next Prev was ${state.prevHref}, expected /details/${c0}`);
+      if (state.nextHref !== `/details/${c2}`) report(where, `Next Next was ${state.nextHref}, expected /details/${c2}`);
+    });
+
+    const nextBtn = page.locator('.pm-turn[rel="next"]');
+    const box1 = await nextBtn.boundingBox();
+    if (!box1) throw new Error('Next button has no box before rapid double press');
+    const tapAt = async (box) => {
+      // The right end holds the arrow, which stays put whatever the next title's width.
+      const x = box.x + Math.max(box.width - 18, box.width / 2);
+      const y = box.y + box.height / 2;
+      if (isPhone) await page.touchscreen.tap(x, y);
+      else await page.mouse.click(x, y);
+    };
+    await tapAt(box1);
+    await page.waitForFunction((want) => location.pathname === want, `/details/${c2}`, { timeout: 5_000 });
+    const box2 = await nextBtn.boundingBox();
+    await tapAt(box2 ?? box1);
+    await checkStep('Next twice quickly', `/details/${c3}`, 'step', (state) => {
+      if (state.prevHref !== `/details/${c2}`) report(where, `Next twice quickly Prev was ${state.prevHref}, expected /details/${c2}`);
+    });
+
+    await press(page.locator('[data-back-to-deck]'));
+    await checkStep('Back to deck', '/', 'home', (state) => {
+      if (state.search !== '?cat=Forms') report(where, `Back to deck search was "${state.search}", expected "?cat=Forms"`);
+      if (state.pill !== 'Forms') report(where, `Back to deck pill was "${state.pill}", expected "Forms"`);
+      if (state.shown !== pile.length) report(where, `Back to deck showed ${state.shown} cards, expected ${pile.length}`);
+    });
+
+    await page.goForward();
+    await checkStep('Forward', `/details/${c0}`, 'flip', (state) => {
+      if (state.prevHref !== null) report(where, `Forward kept Previous (${state.prevHref}) at start of Forms`);
+      if (state.nextHref !== `/details/${c1}`) report(where, `Forward Next was ${state.nextHref}, expected /details/${c1}`);
+    });
+  } catch (error) {
+    report(where, error.message.split('\n')[0]);
+  } finally {
+    await context.close();
+  }
+}
+
 try {
   for (const { name, width, height, ...rest } of VIEWS) {
     const queue = [...pages];
@@ -407,6 +545,9 @@ try {
         await context.close();
       }),
     );
+  }
+  if (pages.includes('/')) {
+    await Promise.all(VIEWS.map((view) => checkFilteredWalk(view)));
   }
   if (values.play) {
     const detailPages = pages.filter((path) => path.startsWith('/details/'));

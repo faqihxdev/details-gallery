@@ -2,12 +2,21 @@
 interface Props {
   href?: string;
   slug?: string;
+  /** Say details.gallery until the visitor arrived here from the deck. */
+  direct?: boolean;
 }
 
-const { href = '/', slug } = Astro.props;
+const { href = '/', slug, direct = false } = Astro.props;
+const label = direct ? 'details.gallery' : 'Back to deck';
 ---
 
-<a class="pm-chip pm-back" {href} data-back-to-deck={slug} title="Back to deck">
+<a
+  class="pm-chip pm-back"
+  {href}
+  data-back-to-deck={slug ?? ''}
+  data-back-direct={direct ? '' : undefined}
+  title={label}
+>
   <span class="pm-deckico" aria-hidden="true"><i></i><i></i><i></i></span>
-  <span>Back to deck</span>
+  <span>{label}</span>
 </a>

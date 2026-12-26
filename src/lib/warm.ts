@@ -77,10 +77,16 @@ function warm(url: string, signal?: AbortSignal): void {
 
 function warmShared(): void {
   if (sharedDone || savingData()) return;
-  const sample = document.querySelector<HTMLAnchorElement>(`[data-pm-field] ${CARD_LINK}`);
+  const sample =
+    document.querySelector<HTMLAnchorElement>(`[data-pm-field] .pm-slot[data-filtered="false"] ${CARD_LINK}`) ??
+    document.querySelector<HTMLAnchorElement>(`[data-pm-field] ${CARD_LINK}`);
   if (!sample) return;
   sharedDone = true;
   whenIdle(() => {
+    if (!sample.isConnected) {
+      sharedDone = false;
+      return;
+    }
     warm(sample.pathname);
     for (const font of FONTS) void document.fonts?.load(font).catch(() => {});
   });
@@ -160,6 +166,7 @@ export function initWarm(): void {
   document.addEventListener('contextmenu', dropTap, { passive: true });
   document.addEventListener('focusin', onChoice, { passive: true });
 
+  document.addEventListener('astro:before-swap', onScroll);
   const onPageLoad = () => {
     warmShared();
     warmNext();

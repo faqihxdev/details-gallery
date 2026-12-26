@@ -1,0 +1,126 @@
+/**
+ * The pile the visitor chose on the deck goes with them across card pages:
+ * - Kept in sessionStorage (the tab's own storage, matching deck.ts) with an in-memory fallback
+ *   when storage is blocked
+ * - History entries opened from the deck count their steps back to it in history.state.deckSteps,
+ *   so Back to deck returns to the same filter, search, mode and scroll after any number of steps
+ * - Rewrites the incoming document in astro:before-swap before the swap and view transition, so
+ *   links, Notes and the back chip are right before they can be painted, warmed or pressed
+ */
+
+import { whenLanded } from './flight';
+import { applyPile, type DeckPile } from './pile-apply';
+
+const PILE_KEY = 'dg-pile';
+
+let memoryPile: DeckPile | null = null;
+let storageBlocked = false;
+let started = false;
+
+/** Human-readable name of the current narrowed pile for screen readers in Notes. */
+export function pileName(filter: string, query: string): string {
+  const q = query.trim();
+  if (filter !== 'All' && q) return `${filter}, search “${q}”`;
+  if (filter !== 'All') return filter;
+  return `search “${q}”`;
+}
+
+/** Saves the narrowed pile for this tab, or clears it when the whole deck is shown. */
+export function savePile(pile: DeckPile | null): void {
+  memoryPile = pile;
+  try {
+    if (pile) sessionStorage.setItem(PILE_KEY, JSON.stringify(pile));
+    else sessionStorage.removeItem(PILE_KEY);
+    storageBlocked = false;
+  } catch {
+    storageBlocked = true;
+  }
+}
+
+function readSteps(state: unknown): number {
+  if (!state || typeof state !== 'object') return 0;
+  const { deckSteps } = state as { deckSteps?: unknown };
+  return typeof deckSteps === 'number' && Number.isInteger(deckSteps) && deckSteps > 0 ? deckSteps : 0;
+}
+
+function markBootDone(doc: Document): void {
+  for (const script of doc.querySelectorAll<HTMLScriptElement>('script[data-pm-pile-boot]')) {
+    script.dataset.astroExec = '';
+  }
+}
+
+export function initPile(): void {
+  if (started || typeof document === 'undefined') return;
+  started = true;
+
+  let pendingSteps: number | null = null;
+  let pendingReturnSlug: string | null = null;
+
+  document.addEventListener('astro:before-swap', ({ from, to, navigationType, newDocument }) => {
+    let nextSteps = 0;
+    if (to.pathname === '/') {
+      pendingSteps = null;
+    } else if (navigationType === 'traverse') {
+      nextSteps = readSteps(window.history.state);
+      pendingSteps = null;
+    } else if (navigationType === 'replace') {
+      nextSteps = readSteps(window.history.state);
+      pendingSteps = nextSteps > 0 ? nextSteps : null;
+    } else {
+      const prevSteps = readSteps(window.history.state);
+      nextSteps = from.pathname === '/' ? 1 : prevSteps > 0 ? prevSteps + 1 : 0;
+      pendingSteps = nextSteps > 0 ? nextSteps : null;
+    }
+
+    if (to.pathname !== '/') {
+      applyPile(newDocument, nextSteps, storageBlocked ? memoryPile : undefined);
+    }
+    markBootDone(newDocument);
+  });
+
+  // Written right after ClientRouter's pushState so rapid Next presses always see the new count.
+  document.addEventListener('astro:after-swap', () => {
+    if (pendingSteps === null) return;
+    window.history.replaceState({ ...window.history.state, deckSteps: pendingSteps }, '');
+    pendingSteps = null;
+  });
+
+  // Capture runs before ClientRouter's bubble click listener so Back to deck never starts a push
+  // navigation to /#card-..., while still letting tactile-audio's capture listener play sound.
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (!navigator.onLine || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      const back = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('[data-back-to-deck]') : null;
+      if (!back) return;
+      const slug = back.dataset.backToDeck || null;
+      const steps = readSteps(window.history.state);
+      if (steps > 0) {
+        e.preventDefault();
+        pendingReturnSlug = slug;
+        window.history.go(-steps);
+      } else if (slug) {
+        pendingReturnSlug = slug;
+      }
+    },
+    { capture: true },
+  );
+
+  document.addEventListener('astro:page-load', () => {
+    const slug = pendingReturnSlug;
+    pendingReturnSlug = null;
+    if (window.location.pathname !== '/' || !slug) return;
+    const focusCard = () => {
+      if (document.activeElement !== document.body) return;
+      const links = document.querySelectorAll<HTMLElement>(
+        `[data-deck-slug="${slug}"], #card-${slug} .pm-mobile-link`,
+      );
+      const link = Array.from(links).find((el) => el.getClientRects().length > 0);
+      if (!link) return;
+      const { top, bottom } = link.getBoundingClientRect();
+      link.focus({ preventScroll: bottom > 0 && top < window.innerHeight });
+    };
+    requestAnimationFrame(focusCard);
+    void whenLanded().then(focusCard);
+  });
+}
