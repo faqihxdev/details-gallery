@@ -1036,7 +1036,8 @@ body :where(:not(.pm-art *))::selection {
 
 .pm-ribbon {
   position: absolute;
-  z-index: 5;
+  /* Above the card's dim veil (deck.css), so the ribbon shades itself evenly across the top edge. */
+  z-index: 7;
   top: -0.22em;
   left: 1.75em;
   width: 1.9em;
