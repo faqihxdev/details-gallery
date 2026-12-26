@@ -57,6 +57,7 @@ const SETTLE = 8;
 
 let x = 0;
 let y = 0;
+let angle = 0;
 let rest: { beta: number; gamma: number } | null = null;
 let lastAt = 0;
 let live = false;
@@ -66,8 +67,35 @@ const listeners = new Set<() => void>();
 
 const clamp = (v: number) => (v < -1 ? -1 : v > 1 ? 1 : v);
 
+function screenAngle(): number {
+  const raw = window.screen?.orientation?.angle ?? 0;
+  return ((raw % 360) + 360) % 360;
+}
+
+function notify(): void {
+  // Sensors report constantly even when still, so only real movement is passed on.
+  if (Math.abs(x - told.x) < STEP && Math.abs(y - told.y) < STEP) return;
+  told = { x, y };
+  for (const listener of listeners) listener();
+}
+
+function onAngleChange(): void {
+  const next = screenAngle();
+  if (next === angle) return;
+  angle = next;
+  rest = null;
+  x = 0;
+  y = 0;
+  notify();
+}
+
 function onOrientation(e: DeviceOrientationEvent): void {
   if (e.gamma === null || e.beta === null) return;
+  const nextAngle = screenAngle();
+  if (nextAngle !== angle) {
+    angle = nextAngle;
+    rest = null;
+  }
   live = true;
   // However the phone is being held is its resting pose: upright in a hand, flat on a desk
   // or tipped back in bed. The pose follows slowly, so a tilt reads as a tilt and a new
@@ -81,12 +109,13 @@ function onOrientation(e: DeviceOrientationEvent): void {
     rest.gamma += (e.gamma - rest.gamma) * k;
   }
   lastAt = now;
-  x = clamp((e.gamma - rest.gamma) / RANGE);
-  y = clamp((e.beta - rest.beta) / RANGE);
-  // Sensors report constantly even when still, so only real movement is passed on.
-  if (Math.abs(x - told.x) < STEP && Math.abs(y - told.y) < STEP) return;
-  told = { x, y };
-  for (const listener of listeners) listener();
+  const dg = e.gamma - rest.gamma;
+  const db = e.beta - rest.beta;
+  const dx = angle === 90 ? db : angle === 180 ? -dg : angle === 270 ? -db : dg;
+  const dy = angle === 90 ? -dg : angle === 180 ? -db : angle === 270 ? dg : db;
+  x = clamp(dx / RANGE);
+  y = clamp(dy / RANGE);
+  notify();
 }
 
 /** Tilt from -1 to 1 on each axis, or null when the device does not report it. */
@@ -98,7 +127,9 @@ export function tilt(): { x: number; y: number } | null {
 export function onTilt(listener: () => void): () => void {
   if (!installed && typeof window !== 'undefined' && 'DeviceOrientationEvent' in window) {
     installed = true;
+    angle = screenAngle();
     window.addEventListener('deviceorientation', onOrientation, { passive: true });
+    window.screen?.orientation?.addEventListener('change', onAngleChange);
   }
   listeners.add(listener);
   return () => listeners.delete(listener);
