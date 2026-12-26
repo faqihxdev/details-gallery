@@ -4,8 +4,8 @@
   import { scrollFade } from '../../lib/scroll-fade';
   import { playTactile } from '../../lib/tactile-audio';
   import { coverScale, distance, isSettled, place, pullFor, stepSpring, type Body, type Rect } from './flight';
-  import Picture from './Picture.svelte';
-  import { ART, PICTURES } from './pictures';
+  import Picture from '../../components/Picture.svelte';
+  import { ART, PICTURES } from '../../components/pictures';
 
   interface Props {
     mode: 'cut' | 'grow';
@@ -345,7 +345,7 @@
             onkeydown={(e) => onTileKeydown(e, index)}
             onclick={() => open(index)}
           >
-            <span class="tile-art"><Picture {index} /></span>
+            <span class="tile-art"><Picture {picture} /></span>
           </button>
         </li>
       {/each}
@@ -375,7 +375,7 @@
         onmousedown={(e) => e.preventDefault()}
         onclick={() => open(index)}
       >
-        <Picture {index} />
+        <Picture picture={PICTURES[index]} />
       </button>
     {/each}
   </div>

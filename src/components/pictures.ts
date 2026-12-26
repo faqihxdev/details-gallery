@@ -3,16 +3,21 @@ export const ART = { width: 240, height: 160 };
 
 type Ink = 'far' | 'near' | 'light';
 
-interface Picture {
-  name: string;
-  when: string;
-  note: string;
+/** A drawing in the card's own colour, at one time of day. */
+export interface Drawing {
   tone: 'day' | 'dusk' | 'night';
   /** Flat shapes, back to front. */
   parts: [Ink, string][];
 }
 
-const disc = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+interface Picture extends Drawing {
+  name: string;
+  when: string;
+  note: string;
+}
+
+/** A circle, as a path. */
+export const disc = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 
 export const PICTURES: Picture[] = [
   {

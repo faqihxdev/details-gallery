@@ -34,7 +34,7 @@
 
   <div class="pm-pair">
     <PairCard side="without">
-      <AnchorStage mode="centre" {speed} idPrefix="anchor-centre" />
+      <AnchorStage mode="centre" {speed} showOrigin idPrefix="anchor-centre" />
     </PairCard>
     <PairCard side="with" toggle="Show origin" bind:on={showOrigin}>
       <AnchorStage mode="anchored" {speed} {showOrigin} idPrefix="anchor-edge" />
