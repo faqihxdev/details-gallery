@@ -215,38 +215,60 @@ function chart(kind: Kind, before: Places, after: Places): void {
   routes.replaceSync(rules.join(''));
 }
 
-/** The link at this point that goes back or on through the deck. */
-const turnAt = (x: number, y: number): HTMLAnchorElement | undefined =>
-  Array.from(document.querySelectorAll<HTMLAnchorElement>('.pm-turn')).find((link) => {
+/** The link that lies in this place, on top of any others. Nothing can be hit in a page that is a
+ *  picture of itself, so it is found by its shape, and a card in a hand lies turned. */
+const linkAt = (x: number, y: number): HTMLAnchorElement | undefined =>
+  Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href]')).findLast((link) => {
+    if (!link.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
     const box = link.getBoundingClientRect();
-    return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+    const turned = new DOMMatrix(getComputedStyle(link).transform);
+    turned.e = turned.f = 0;
+    const at = turned.inverse().transformPoint({ x: x - box.left - box.width / 2, y: y - box.top - box.height / 2 });
+    return Math.abs(at.x) <= link.offsetWidth / 2 && Math.abs(at.y) <= link.offsetHeight / 2;
   });
 
+/** The link that goes back or on through the deck from the page that is here now. */
+const turnTo = (rel: string): HTMLAnchorElement | null => document.querySelector<HTMLAnchorElement>(`.pm-turn[rel="${rel}"]`);
+
 /** While cards are in the air the page is a picture of itself, and a press on it lands on the
- *  root. Such a press ends the flight, and its click goes to what lies there. */
+ *  root. Such a press ends the flight, and what lies in its place takes it over. */
 function passPresses(): void {
   const root = document.documentElement;
-  const under = (e: MouseEvent) => document.elementFromPoint(e.clientX, e.clientY);
-  let pressed: Element | null = null;
-  let held: HTMLAnchorElement | undefined;
-  let last: { x: number; y: number; at: number; way?: string } = { x: 0, y: 0, at: -Infinity };
+  /** The last press, the link through the deck it was on, and what took it over in mid-flight. */
+  let press: { x: number; y: number; at: number; turn?: HTMLAnchorElement | null; taker?: Element | null } = { x: 0, y: 0, at: -Infinity };
   let wheeled = -Infinity;
+  const near = (e: MouseEvent): boolean => Math.hypot(e.clientX - press.x, e.clientY - press.y) < 24;
 
   window.addEventListener(
     'pointerdown',
     (e) => {
-      if (!e.isTrusted) return;
-      pressed = null;
-      const { clientX: x, clientY: y, timeStamp: at } = e;
-      held = turnAt(x, y);
-      const way = held?.rel;
+      const { target, clientX: x, clientY: y, timeStamp: at } = e;
+      if (!e.isTrusted || !(target instanceof Element)) return;
+      const link = target === root ? linkAt(x, y) : target.closest('a');
+      if (e.button) {
+        // The cards fly on, and the link still gets the middle click that opens it in a tab.
+        if (running && e.button === 1) link?.setPointerCapture(e.pointerId);
+        return;
+      }
+      const turn = link?.matches('.pm-turn') ? link : null;
       // The second half of a double click was not meant for what has just arrived there. Next
       // pressed twice was.
-      const twice = at - last.at < 500 && Math.hypot(x - last.x, y - last.y) < 24 && (!way || way !== last.way);
-      last = { x, y, at, way };
-      if (!running || e.target !== root || twice) return;
+      const twice = at - press.at < 500 && near(e) && (!turn || turn.rel !== press.turn?.rel);
+      press = { x, y, at, turn };
+      if (!running || twice) return;
       running.skipTransition();
-      pressed = under(e)?.closest('a, button, input, select, textarea, label, summary') ?? null;
+      if (target !== root) return;
+      const taker = document.elementFromPoint(x, y);
+      if (!taker) return;
+      press.taker = taker;
+      taker.dispatchEvent(new PointerEvent('pointerdown', e));
+      // A finger brings the focus with its tap. A mouse has just given it to the picture.
+      const field = taker.closest<HTMLInputElement>('input, textarea, select');
+      if (!field || e.pointerType === 'touch') return;
+      e.preventDefault();
+      const caret = document.caretPositionFromPoint?.(x, y);
+      field.focus({ preventScroll: true });
+      if (caret?.offsetNode === field && typeof field.selectionStart === 'number') field.setSelectionRange(caret.offset, caret.offset);
     },
     { capture: true },
   );
@@ -254,20 +276,17 @@ function passPresses(): void {
     'pointerup',
     (e) => {
       // A press on Next so soon after the last that the page changes under it gets no click from a mouse.
-      const old = held;
-      held = undefined;
-      if (e.pointerType !== 'mouse' || e.button || old?.isConnected !== false) return;
-      const link = turnAt(e.clientX, e.clientY);
-      if (link?.rel === old.rel) link.dispatchEvent(new MouseEvent('click', e));
+      if (e.button || e.pointerType === 'touch' || press.turn?.isConnected !== false || !near(e)) return;
+      turnTo(press.turn.rel)?.dispatchEvent(new MouseEvent('click', e));
     },
     { capture: true },
   );
   window.addEventListener(
     'click',
     (e) => {
-      const aim = pressed;
-      pressed = null;
-      if (e.target === root && aim?.contains(under(e))) aim.dispatchEvent(new MouseEvent('click', e));
+      // Pressed on the picture and let go on the page, a mouse clicks what holds both, the root.
+      const { taker } = press;
+      if (e.target === root && taker?.isConnected && near(e) && !taker.closest(':disabled')) taker.dispatchEvent(new MouseEvent('click', e));
     },
     { capture: true },
   );
