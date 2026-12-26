@@ -388,29 +388,28 @@ export function mountDeck(): void {
   /** The card the pointer or keyboard is on. While there is one, the other cards' windows hold still, a shade darker. */
   let spot: CardItem | null = null;
   let spotTimer = 0;
-  // Deck sound plans: thinned landings and fans timed from the live springs or WAAPI animations, cancelled on interruption.
+  // Deck sound plans: desktop landings heard when bodies reach stop, phone landings timed from WAAPI/CSS.
   const deckCancels = new Set<() => void>();
   const pendingLands = new Map<
     CardBody,
-    { target: Element; level: number; size: number; pan: number; dist0: number; hop: boolean }
+    { target: Element; stop: number; hop: boolean; pan: number; settle: boolean }
   >();
   let phoneSoundGen = 0;
   let lastEdgeAt = -Infinity;
-  let lastPlannedLandAt = -Infinity;
-  const paceWindow = [1, 1, 1];
-  let paceIdx = 0;
-  let tickPace = 1;
+  let lastLandAt = -Infinity;
+  let landCount = 0;
   const trackCancel = (off: () => void) => {
     deckCancels.add(off);
   };
   const cancelDeckSounds = () => {
     phoneSoundGen++;
-    lastPlannedLandAt = -Infinity;
+    lastLandAt = -Infinity;
+    landCount = 0;
     pendingLands.clear();
     for (const off of Array.from(deckCancels)) off();
     deckCancels.clear();
   };
-  /** Picks which landings in a run sound: at most one per `gap` ms, always the first and the last. */
+  /** Picks which phone landings in a run sound: at most one per `gap` ms, always the first and the last. */
   const patter = (times: readonly number[], gap = 70): number[] => {
     const heard: number[] = [];
     for (let i = 0; i < times.length; i++) {
@@ -420,48 +419,6 @@ export function mountDeck(): void {
       if (last || !heard.length || t - times[heard[heard.length - 1]!]! >= gap) heard.push(i);
     }
     return heard;
-  };
-  /** Remaining ms until a card's spring crosses 97% of its travel (and returns from its deal hop). */
-  const springHomeMs = (
-    b: CardBody,
-    x0: number,
-    y0: number,
-    tx: number,
-    ty: number,
-    vx0: number,
-    vy0: number,
-    oy0: number,
-    voy0: number,
-    dist0: number,
-    hop: boolean,
-  ): number => {
-    const stop = Math.max(4, dist0 * 0.03);
-    let x = x0;
-    let y = y0;
-    let vx = vx0;
-    let vy = vy0;
-    let oy = oy0;
-    let voy = voy0;
-    if (Math.hypot(x - tx, y - ty) <= stop && (!hop || (voy >= 0 && oy >= -1))) return 0;
-    const h = 0.008;
-    const kx = b.x.k;
-    const dx = b.x.d;
-    const ky = b.y.k;
-    const dy = b.y.d;
-    const ko = b.oy.k;
-    const do_ = b.oy.d;
-    for (let step = 1; step <= 80; step++) {
-      vx += (-kx * (x - tx) - dx * vx) * h;
-      x += vx * h;
-      vy += (-ky * (y - ty) - dy * vy) * h;
-      y += vy * h;
-      if (hop) {
-        voy += (-ko * oy - do_ * voy) * h;
-        oy += voy * h;
-      }
-      if (Math.hypot(x - tx, y - ty) <= stop && (!hop || (voy >= 0 && oy >= -1))) return step * h * 1000;
-    }
-    return 320;
   };
   const planPhoneLands = (items: { anim: Animation; slot: HTMLElement }[]) => {
     if (!items.length || reduce) return;
@@ -623,16 +580,8 @@ export function mountDeck(): void {
   function tick(now: number) {
     raf = 0;
     if (destroyed) return;
-    const rawDt = Math.max(0.001, (now - lastTick) / 1000);
-    const dt = Math.min(0.05, rawDt);
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastTick) / 1000));
     lastTick = now;
-    if (rawDt < 0.5) {
-      paceWindow[paceIdx] = rawDt > 0.05 ? clamp(rawDt / dt, 1, 4) : 1;
-      paceIdx = (paceIdx + 1) % 3;
-      const [a, b, c] = paceWindow;
-      tickPace = a! + b! + c! - Math.min(a!, b!, c!) - Math.max(a!, b!, c!);
-    }
-    const stalledNow = rawDt > 0.05 && tickPace === 1;
     const decay = Math.exp(-dt * 9);
     ptr.vx *= decay;
     ptr.vy *= decay;
@@ -705,22 +654,22 @@ export function mountDeck(): void {
       }
       if (!b.q && pendingLands.has(b)) {
         const plan = pendingLands.get(b)!;
-        const remain =
-          springHomeMs(b, b.x.x, b.y.x, b.x.t, b.y.t, b.x.v, b.y.v, b.oy.x, b.oy.v, plan.dist0, plan.hop) * tickPace;
-        if (!moving || (remain <= 170 && !(stalledNow && remain > 100))) {
+        const down = !plan.hop || (b.oy.x >= -1 && b.oy.v >= -40);
+        if (!moving || (Math.hypot(b.x.x - b.x.t, b.y.x - b.y.t) <= plan.stop && down)) {
           pendingLands.delete(b);
-          const at = now + remain;
-          // If a frame stall bunched queued cards onto one landing, keep the patter floor so they sound as one.
-          if (Math.abs(at - lastPlannedLandAt) >= 65) {
-            lastPlannedLandAt = at;
-            trackCancel(
-              playTactile(plan.target, 'land', {
-                at,
-                level: plan.level,
-                size: plan.size,
-                pan: plan.pan,
-              }),
-            );
+          const last = pendingLands.size === 0;
+          if (plan.settle) {
+            if (last) {
+              trackCancel(playTactile(plan.target, 'land', { at: performance.now(), level: -8, size: 0.84, pan: plan.pan }));
+            }
+          } else {
+            const gap = now - lastLandAt;
+            if (gap >= 70 || (last && gap >= 50)) {
+              const level = last ? -5 : landCount === 0 ? -8 : -10;
+              lastLandAt = now;
+              landCount++;
+              trackCancel(playTactile(plan.target, 'land', { at: performance.now(), level, size: 0.84, pan: plan.pan }));
+            }
           }
         }
       }
@@ -1022,15 +971,21 @@ export function mountDeck(): void {
 
     let turn = 0;
     let staySpan = 0;
-    const movers: { c: CardItem; p: Pose; estLand: number; dist0: number; hop: boolean }[] = [];
-    const noteMover = (c: CardItem, p: Pose, launchAt: number, x0: number, y0: number, hop: boolean) => {
-      const dist0 = Math.hypot(p.x - x0, p.y - y0);
-      if (dist0 < 2 && !hop) return;
-      const b = c.body;
-      const estLand =
-        launchAt +
-        springHomeMs(b, x0, y0, p.x, p.y, b.x.v, b.y.v, hop ? 0 : b.oy.x, hop ? -520 : b.oy.v, dist0, hop);
-      movers.push({ c, p, estLand, dist0, hop });
+    let moved = 0;
+    const markMover = (c: CardItem, p: Pose, x0: number, y0: number, hop: boolean) => {
+      if (!sound || instant || reduce) return;
+      const dist = Math.hypot(p.x - x0, p.y - y0);
+      if (dist < 2 && !hop) return;
+      moved++;
+      if (sound === 'deal' || sound === 'settle') {
+        pendingLands.set(c.body, {
+          target: c.hit,
+          stop: Math.max(4, dist * 0.03),
+          hop,
+          pan: sound === 'settle' ? panOfX(L.W / 2) : panOfX(p.x),
+          settle: sound === 'settle',
+        });
+      }
     };
     if (budget) {
       // Phase 2: cards already on the table slide to their new places first, clearing room for the new deal.
@@ -1049,13 +1004,12 @@ export function mountDeck(): void {
         const b = c.body;
         const T = { x: p.x, y: p.y, r: p.r, s: 1, o: 1 };
         const kick = { vr: (k % 2 ? 1 : -1) * 35 };
-        const launchAt = i === 0 ? now : now + i * stayStep;
-        if (sound) noteMover(c, p, launchAt, b.x.x, b.y.x, false);
+        markMover(c, p, b.x.x, b.y.x, false);
         if (i === 0) {
           b.q = null;
           aimBody(b, { ...T, kick });
         } else {
-          b.q = { at: launchAt, ...T, kick };
+          b.q = { at: now + i * stayStep, ...T, kick };
         }
       });
 
@@ -1071,10 +1025,9 @@ export function mountDeck(): void {
           b.o = b.ot = 0;
           placeBody(b, { x: from.x, y: from.y, r: k % 2 ? 12 : -12, s: 0.2 });
         }
-        const launchAt = now + delay0 + newDelay + turn++ * newStep;
-        if (sound) noteMover(c, p, launchAt, b.x.x, b.y.x, Boolean(from));
+        markMover(c, p, b.x.x, b.y.x, Boolean(from));
         b.q = {
-          at: launchAt,
+          at: now + delay0 + newDelay + turn++ * newStep,
           x: p.x,
           y: p.y,
           r: p.r,
@@ -1093,61 +1046,27 @@ export function mountDeck(): void {
           placeBody(b, { x: from.x, y: from.y, r: k % 2 ? 12 : -12, s: 0.2 });
         }
         if (stagger || delay0) {
-          const launchAt = now + delay0 + turn++ * stagger;
-          if (sound) noteMover(c, p, launchAt, b.x.x, b.y.x, Boolean(from));
+          markMover(c, p, b.x.x, b.y.x, Boolean(from));
           b.q = {
-            at: launchAt,
+            at: now + delay0 + turn++ * stagger,
             ...T,
             kick: { vr: (k % 2 ? 1 : -1) * 70, hop: from ? -520 : 0 },
           };
         } else {
-          if (sound) noteMover(c, p, now, b.x.x, b.y.x, false);
+          markMover(c, p, b.x.x, b.y.x, false);
           b.q = null;
           aimBody(b, T);
         }
       }
     }
 
-    if (sound && !instant && !reduce && movers.length) {
-      movers.sort((a, b) => a.estLand - b.estLand);
-      if (sound === 'deal') {
-        const heard = patter(movers.map((m) => m.estLand));
-        heard.forEach((idx, k) => {
-          const m = movers[idx]!;
-          const level = k === heard.length - 1 ? -5 : k === 0 ? -8 : -10;
-          pendingLands.set(m.c.body, {
-            target: m.c.hit,
-            level,
-            size: 0.84,
-            pan: panOfX(m.p.x),
-            dist0: m.dist0,
-            hop: m.hop,
-          });
-        });
-      } else if (sound === 'settle') {
-        const m = movers[movers.length - 1]!;
-        pendingLands.set(m.c.body, {
-          target: m.c.hit,
-          level: -8,
-          size: 0.84,
+    if (moved && (sound === 'fan' || sound === 'page-fan')) {
+      trackCancel(
+        playTactile(field!, 'fan', {
           pan: panOfX(L.W / 2),
-          dist0: m.dist0,
-          hop: m.hop,
-        });
-      } else if (sound === 'fan' || sound === 'page-fan') {
-        const firstSpan = Math.max(0, movers[0]!.estLand - now);
-        const at =
-          sound === 'fan'
-            ? now + Math.min(80, Math.round(firstSpan * 0.35)) * tickPace
-            : now + Math.min(60, Math.round(firstSpan * 0.25)) * tickPace;
-        trackCancel(
-          playTactile(field!, 'fan', {
-            at,
-            pan: panOfX(L.W / 2),
-            ...(sound === 'page-fan' ? { level: -4, size: 0.9 } : {}),
-          }),
-        );
-      }
+          ...(sound === 'page-fan' ? { level: -4, size: 0.9 } : {}),
+        }),
+      );
     }
 
     // A hand always shows one card: the last one pointed at, or else the one in the middle.
