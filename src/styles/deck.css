@@ -565,29 +565,13 @@ html[data-filtering] .pm-field:not([data-watched]) {
   /* Only the cards on the first screen, or on the one come back to, are dealt (deck.ts). */
   .pm-cards [data-deal] .pm-float {
     animation: pm-phone-deal var(--t-deal) var(--ease-settle) both;
-    animation-delay: calc(70ms - var(--dealt-ahead, 0ms) + var(--i, 0) * 45ms);
+    animation-delay: calc(70ms + var(--i, 0) * 45ms);
   }
 
   /* A shadow arrives with its card, not before it. */
   .pm-cards [data-deal] .pm-shadow {
     animation: pm-phone-shadow var(--t-deal) ease both;
-    animation-delay: calc(170ms - var(--dealt-ahead, 0ms) + var(--i, 0) * 45ms);
-  }
-
-  /* A reader coming back has waited for the pair to fly home, so the first card follows at once. */
-  html[data-flight] .pm-cards {
-    --dealt-ahead: 70ms;
-  }
-
-  /* A pair flying back has the mat to itself, and the deck is dealt once it is nearly home.
-     Drawing ten cards for the first time under the flight takes its frames. */
-  html[data-air] .pm-cards .pm-slot {
-    content-visibility: hidden;
-  }
-
-  html[data-air] .pm-cards .pm-float,
-  html[data-air] .pm-cards .pm-shadow {
-    animation: none;
+    animation-delay: calc(170ms + var(--i, 0) * 45ms);
   }
 
   .pm-cards .pm-slot:has(.pm-mobile-link:active) .pm-float {
