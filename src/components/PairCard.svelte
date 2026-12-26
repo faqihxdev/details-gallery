@@ -25,7 +25,7 @@
   {/if}
   <figcaption class="pm-pair-name">
     <span class="pm-pip" aria-hidden="true"></span>
-    {side === 'without' ? 'Without' : 'With'}
+    <span>{side === 'without' ? 'Without' : 'With'}</span>
     {#if toggle}
       <label class="pm-switch">
         <input type="checkbox" role="switch" bind:checked={on} />

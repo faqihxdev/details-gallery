@@ -71,19 +71,17 @@ function ask(key: string, size: string, job: Job, css: Asked['css']): void {
   worker.postMessage({ key, size, job });
 }
 
-/** Where a With card is written on: its name, its switch and its star. */
+/** Where a With card is written on: its name, its switch and its star. The card can still be on its way
+ *  in, turned and smaller, so these are places in its layout and not on the screen. */
 function written(card: HTMLElement): Quiet[] {
-  const from = card.getBoundingClientRect();
-  const strip = card.querySelector('.pm-pair-name');
-  const name = document.createRange();
-  const text = Array.from(strip?.childNodes ?? []).find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
-  if (text) name.selectNode(text);
-  const place = (what: Element | Range | null | undefined, wide: number, tall: number, share = 1): Quiet[] => {
-    const at = what?.getBoundingClientRect();
-    if (!at?.width) return [];
-    return [{ x: at.left - from.left + at.width / 2, y: at.top - from.top + at.height / 2, a: at.width / 2 + wide, b: at.height / 2 + tall, share }];
+  const strip = card.querySelector<HTMLElement>('.pm-pair-name');
+  const place = (what: string, wide: number, tall: number, share = 1): Quiet[] => {
+    const at = strip?.querySelector<HTMLElement>(what);
+    if (!strip || !at?.offsetWidth) return [];
+    const [a, b] = [at.offsetWidth / 2, at.offsetHeight / 2];
+    return [{ x: strip.offsetLeft + at.offsetLeft + a, y: strip.offsetTop + at.offsetTop + b, a: a + wide, b: b + tall, share }];
   };
-  return [...place(name, 24, 12), ...place(strip?.querySelector('.pm-switch'), 8, 6, 0.85), ...place(strip?.querySelector('.pm-pip'), 14, 12)];
+  return [...place('.pm-pip + span', 24, 12), ...place('.pm-switch', 8, 6, 0.85), ...place('.pm-pip', 14, 12)];
 }
 
 /** The sizes here are those of the card in deck.css and pair.css. */
