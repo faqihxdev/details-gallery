@@ -118,4 +118,11 @@
       font-size: var(--fs-micro);
     }
   }
+
+  /* Forced colours adds a 1 px border on each chip; trim 1 px of side padding so all five choices still fit at 390 wide. */
+  @media (forced-colors: active) and (max-width: 619px) {
+    .ds-choice {
+      padding: 0 4px;
+    }
+  }
 </style>
