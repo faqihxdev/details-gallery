@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import { playTactile } from '../../lib/tactile-audio';
+  import { playTactile, type Voice } from '../../lib/tactile-audio';
   import { COMMENTS, TASK, characters, wayOut, type Comment, type Mode, type Outcome, type Via } from './thread';
 
   interface Props {
@@ -66,8 +66,8 @@
     return s === 'Escape' || s === 'Cancel' ? s : s[0].toLowerCase() + s.slice(1);
   }
 
-  function sound(voice: Parameters<typeof playTactile>[1], gain?: number) {
-    if (stageEl) playTactile(stageEl, voice, gain);
+  function sound(voice: Voice, level?: number) {
+    if (stageEl) playTactile(stageEl, voice, level === undefined ? undefined : { level });
   }
 
   async function openDialog() {
@@ -79,7 +79,7 @@
     statusText = '';
     await tick();
     fieldEl?.focus();
-    sound('panel-open', 0.45);
+    sound('sheet', -6.9);
   }
 
   async function shut() {
@@ -89,7 +89,7 @@
     closes += 1;
     await tick();
     openerEl?.focus();
-    sound('panel-close', 0.45);
+    sound('tidy', -6.9);
   }
 
   /** Escape, a click outside or Cancel: the ways out that throw the text away. */
@@ -110,14 +110,13 @@
       statusText = '';
       await tick();
       keepEl?.focus();
-      sound('select', 0.5);
       return;
     }
     lost += n;
     outcome = { kind: 'lost', via, chars: n };
     statusText = hint?.text ?? '';
     await shut();
-    sound('miss', 0.6);
+    sound('dud', -4.4);
   }
 
   async function keepEditing() {
@@ -127,7 +126,6 @@
     await tick();
     fieldEl?.focus();
     fieldEl?.setSelectionRange(caret[0], caret[1]);
-    sound('select', 0.4);
   }
 
   async function discard() {

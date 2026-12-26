@@ -63,7 +63,7 @@
           shift > 0
             ? `Post loaded. The layout shifted ${shift} pixels.`
             : 'Post loaded. Nothing moved.';
-        if (cardEl) playTactile(cardEl, shift > 0 ? 'miss' : 'select', shift > 0 ? 0.9 : 1.4);
+        if (cardEl && shift > 0) playTactile(cardEl, 'dud', { level: -0.9 });
       }
     }, delay);
   }

@@ -75,7 +75,6 @@
     await tick();
     if (!doneEl) return;
     doneEl.focus();
-    playTactile(doneEl, 'select');
   }
 
   async function report() {
@@ -84,7 +83,7 @@
     announcement = '';
     await tick();
     summaryEl?.focus();
-    if (buttonEl) playTactile(buttonEl, 'miss', 0.6);
+    if (buttonEl) playTactile(buttonEl, 'dud', { level: -4.4 });
   }
 
   function onSubmit(e: SubmitEvent) {

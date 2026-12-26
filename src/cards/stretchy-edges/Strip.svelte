@@ -147,7 +147,6 @@
     const to = index + way;
     if (to >= 0 && to <= LAST) {
       settle(to);
-      if (stageEl) playTactile(stageEl, 'select');
       say(`Photo ${to + 1} of ${PHOTOS.length}: ${PHOTOS[to].name}.`);
       return;
     }
@@ -191,7 +190,7 @@
       held = true;
       pulled = 0;
       moved = 0;
-      if (stageEl) playTactile(stageEl, 'lift', 0.6);
+      if (stageEl) playTactile(stageEl, 'pick', { level: -8.4 });
     }
     const free = d.from - (dx - d.way * SLOP);
     const past = outside(free, end());
@@ -226,7 +225,7 @@
     }
     settle(to, at, speed);
     if (d.way === 0) return;
-    if (stageEl) playTactile(stageEl, 'drop');
+    if (stageEl) playTactile(stageEl, 'tuck');
 
     const where = d.pull > 0 ? 'the last photo' : 'the first photo';
     if (Math.abs(d.pull) < LEAST_PULL) {

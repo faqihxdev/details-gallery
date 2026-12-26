@@ -112,7 +112,7 @@
     }
 
     await tick();
-    if (isUndo && stageEl) playTactile(stageEl, 'panel-open', 0.5);
+    if (isUndo && stageEl) playTactile(stageEl, 'sheet', { level: -6 });
     if (isUndo) toastEl?.scrollIntoView({ block: 'nearest', behavior: 'auto' });
     if (!moveFocus) return;
     const neighbour = notes[index] ?? notes[index - 1];
@@ -135,7 +135,7 @@
     } else {
       stopTimer();
     }
-    if (stageEl) playTactile(stageEl, 'panel-close', 0.5);
+    if (stageEl) playTactile(stageEl, 'tidy', { level: -6 });
 
     await tick();
     if (moveFocus) document.getElementById(deleteId(last.note))?.focus();
@@ -148,7 +148,7 @@
     modalOpen = true;
     await tick();
     cancelEl?.focus();
-    if (stageEl) playTactile(stageEl, 'panel-open', 0.45);
+    if (stageEl) playTactile(stageEl, 'sheet', { level: -6.9 });
   }
 
   async function cancel() {
@@ -156,6 +156,7 @@
     asking = false;
     modalOpen = false;
     statusText = `Kept “${askedNote.title}”.`;
+    if (stageEl) playTactile(stageEl, 'tidy', { level: -6.9 });
     await tick();
     if (refocus) openerEl?.focus();
   }

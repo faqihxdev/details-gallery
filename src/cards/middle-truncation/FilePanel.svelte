@@ -72,7 +72,7 @@
   async function attach(file: FileItem) {
     attached = file.name;
     outcome = outcomeOf(file);
-    if (listEl) playTactile(listEl, outcome.tone === 'miss' ? 'miss' : 'select', 0.5);
+    if (listEl && outcome.tone === 'miss') playTactile(listEl, 'dud', { level: -6 });
     said = '';
     await tick();
     said = outcome.text;

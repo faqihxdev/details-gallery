@@ -72,7 +72,7 @@
 
     await tick();
     backEl?.focus();
-    if (stageEl) playTactile(stageEl, 'panel-open', 0.45);
+    if (stageEl) playTactile(stageEl, 'sheet', { level: -6.9 });
   }
 
   async function back() {
@@ -112,8 +112,7 @@
     rowEl(tabStop)?.focus({ preventScroll: true });
 
     if (!stageEl) return;
-    if (outcome === 'kept') playTactile(stageEl, 'select');
-    else if (outcome === 'lost') playTactile(stageEl, 'miss', 0.9);
+    if (outcome === 'lost') playTactile(stageEl, 'dud', { level: -0.9 });
   }
 
   function onRowKeydown(e: KeyboardEvent, index: number) {

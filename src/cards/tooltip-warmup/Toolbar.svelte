@@ -53,8 +53,6 @@
       delay === 0
         ? `${TOOLS[index].label} appeared at once.`
         : `${TOOLS[index].label} appeared after ${delay} ms.`;
-    const el = toolEl(index);
-    if (el) playTactile(el, 'tip');
   }
 
   function enter(index: number) {
@@ -150,7 +148,7 @@
     const tool = TOOLS[index];
     const on = !pressed[tool.id];
     pressed[tool.id] = on;
-    playTactile(e.currentTarget as Element, on ? 'check-on' : 'check-off');
+    playTactile(e.currentTarget as Element, 'notch', { size: 0.8, level: 2 });
   }
 
   onDestroy(() => {

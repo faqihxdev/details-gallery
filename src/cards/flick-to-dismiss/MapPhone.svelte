@@ -116,7 +116,7 @@
   function close(how: string) {
     if (!open) return;
     settle(false, restingAt());
-    if (stageEl) playTactile(stageEl, 'panel-close');
+    if (stageEl) playTactile(stageEl, 'tidy', { at: performance.now() + (prefersReducedMotion.current ? 0 : TWEEN_MS) });
     say(`Closed with ${how}.`);
   }
 
@@ -131,7 +131,7 @@
       return;
     }
     settle(true, restingAt());
-    if (stageEl) playTactile(stageEl, 'panel-open');
+    if (stageEl) playTactile(stageEl, 'sheet', { at: performance.now() + (prefersReducedMotion.current ? 0 : TWEEN_MS) });
     say('Opened from the pin.');
   }
 
@@ -162,7 +162,7 @@
       held = true;
       clearTimeout(markTimer);
       markShown = true;
-      if (sheetEl) playTactile(sheetEl, 'lift', 0.6);
+      if (sheetEl) playTactile(sheetEl, 'pick', { level: -8.4 });
     }
     const at = d.from + dy - d.way * SLOP;
     y = at < 0 ? stretch(at) : Math.min(at, height());
@@ -225,7 +225,7 @@
     else if (y <= 0) say('Pulled up, but it was already open.');
     else say(`Let go ${short} px short of half way, so it went back.`);
 
-    if (stageEl) playTactile(stageEl, lost ? 'miss' : closes ? 'panel-close' : 'drop');
+    if (stageEl) playTactile(stageEl, lost ? 'dud' : closes ? 'tidy' : 'tuck');
   }
 
   // ---------- The visitor's pointer ----------

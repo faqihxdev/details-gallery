@@ -42,7 +42,7 @@
     const button = e.submitter ?? (e.currentTarget as HTMLFormElement);
     const name = draft.replace(/\s+/g, ' ').trim();
     const refuse = (why: string) => {
-      playTactile(button, 'miss');
+      playTactile(button, 'dud');
       refusal = why;
       tell(why);
     };
@@ -58,7 +58,7 @@
     naturalList?.added(name);
     const without = plainList?.landed(name).text ?? '';
     const withText = naturalList?.landed(name).text ?? '';
-    playTactile(button, 'drop');
+    playTactile(button, 'tuck');
     tell(`Without: ${without} With: ${withText}`);
   }
 
