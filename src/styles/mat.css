@@ -872,15 +872,10 @@ body :where(:not(.pm-art *))::selection {
   position: absolute;
   inset: 0;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.72em), 0 100%);
+  /* Two bars and not one gradient: with more than 8 stops it would stop the deck at the first raise. */
   background:
-    linear-gradient(
-      90deg,
-      transparent 0.22em,
-      var(--stitch) 0.22em 0.3em,
-      transparent 0.3em calc(100% - 0.3em),
-      var(--stitch) calc(100% - 0.3em) calc(100% - 0.22em),
-      transparent calc(100% - 0.22em)
-    ),
+    linear-gradient(var(--stitch) 0 0) 0.22em 0 / 0.08em 100% no-repeat,
+    linear-gradient(var(--stitch) 0 0) calc(100% - 0.22em) 0 / 0.08em 100% no-repeat,
     linear-gradient(rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0) 0.55em),
     linear-gradient(var(--card-c), var(--card-lo));
 }
