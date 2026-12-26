@@ -3,6 +3,8 @@
  * side of the pair, through the same events a visitor's own hand sends.
  */
 
+import { STATES } from './hand-states';
+
 export type Side = 'without' | 'with';
 
 /** A demo, played on the Without card and then, the same way, on the With card. */
@@ -61,8 +63,7 @@ function textAt(x: number, y: number): CaretPosition | null {
   return el && getComputedStyle(el).getPropertyValue('-webkit-user-select') !== 'none' ? place : null;
 }
 
-/** Scripted events never match :hover, :active or :focus-visible, so those selectors also answer to these attributes (rewritten at build time by src/build/hand-styles.ts). */
-const STATES = { hover: 'data-hand-over', active: 'data-hand-down', 'focus-visible': 'data-hand-focus' } as const;
+/** As src/build/hand-styles.ts rewrites the stylesheets. */
 
 const taught = (selector: string) =>
   selector.replace(

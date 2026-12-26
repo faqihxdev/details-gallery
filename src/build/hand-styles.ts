@@ -1,8 +1,8 @@
 import type { AstroIntegration } from 'astro';
+import { STATES } from '../lib/hand-states';
 
 /** Rewrites demo pseudo-classes in Vite's PostCSS pass so hand.ts drives states without CSSOM writes. */
 
-const STATES = { hover: 'data-hand-over', active: 'data-hand-down', 'focus-visible': 'data-hand-focus' } as const;
 const PSEUDO_RE = /(['"])(?:\\.|(?!\1).)*\1|:(hover|active|focus-visible)(?![\w-])/g;
 const GROUP_AT = /^(?:media|supports|container|layer|scope)$/i;
 const HOVER_MEDIA = /\(\s*hover\s*:\s*hover\s*\)/i;
