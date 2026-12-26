@@ -18,15 +18,19 @@
 .pm-mini.mini-concentric-corners .on { background: var(--card-c); --hill: var(--card-lo); animation: pm-concentric-corners-on var(--dur) ease-in-out infinite; }
 /* White over each corner of the picture. It shrinks into the corner, so the curve tightens. */
 .pm-mini.mini-concentric-corners .cut {
-  position: absolute;
   left: 2em;
   top: 2em;
   width: 4.6em;
   height: 4.6em;
-  overflow: visible;
-  fill: #fff;
   transform-origin: 0 0;
   animation: pm-concentric-corners-cut var(--dur) ease-in-out infinite;
+}
+.pm-mini.mini-concentric-corners .cut svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: #fff;
 }
 .pm-mini.mini-concentric-corners .cut:nth-of-type(2) { left: 12em; rotate: 90deg; }
 .pm-mini.mini-concentric-corners .cut:nth-of-type(3) { left: 12em; top: 12em; rotate: 180deg; }

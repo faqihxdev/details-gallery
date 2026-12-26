@@ -1,6 +1,6 @@
 import { CURSOR } from '../mini-parts';
 
-const CHEVRON = '<svg viewBox="0 0 16 16"><path d="M4 6 8 10l4-4"/></svg>';
+const CHEVRON = '<i class="ch"><svg viewBox="0 0 16 16"><path d="M4 6 8 10l4-4"/></svg></i>';
 
 /** A question: the length of its line, and how far down it sits. */
 const question = (length: number, top: number, kind = '') =>

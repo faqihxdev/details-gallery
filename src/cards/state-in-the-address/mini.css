@@ -10,7 +10,7 @@
   border-radius: 0.7em 0.7em 0 0;
   background: #e9edf2;
 }
-.pm-mini.mini-state-in-the-address svg {
+.pm-mini.mini-state-in-the-address .win svg {
   position: absolute;
   fill: none;
   stroke: var(--mini-ink);
