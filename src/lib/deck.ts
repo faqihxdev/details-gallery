@@ -7,7 +7,7 @@
  */
 
 import { bookmarks, onBookmarksElsewhere, setBookmark } from './bookmarks';
-import { isLanding, takeOff, whenClear, whenLanded } from './flight';
+import { cardToShow, isLanding, takeOff } from './flight';
 import { measureScroll, savedDeckTop, scrollFrame } from './scroll';
 import { onTilt, tilt } from './tilt';
 import { panAt, playTactile } from './tactile-audio';
@@ -181,7 +181,7 @@ const isAhead = (r: DOMRect, vh: number) => r.bottom > -AHEAD * vh && r.top < (1
 // The page marks the first screen's cards to be drawn and dealt in (deck.css). A phone deck come
 // back to part way down has the cards that are there marked instead, before it is first drawn.
 document.addEventListener('astro:after-swap', () => {
-  if (!isMobile() || window.scrollY <= 0) return;
+  if (!isMobile() || window.scrollY <= 0 || isLanding()) return;
   const slots = Array.from(document.querySelectorAll<HTMLElement>('[data-pm-field] .pm-slot'));
   for (const slot of slots) slot.dataset.drawn = 'far';
   const places = slots.map((slot) => slot.getBoundingClientRect());
@@ -2126,9 +2126,16 @@ export function mountDeck(): void {
   recompute();
   announce();
 
-  if (!isMobile() || reduce) finishDeal();
+  const shown = cards.find((c) => c.slug === cardToShow() && c.vis);
+  // A deck come back to, or opened at one of its cards, is lying there. Any other is dealt.
+  const lying = reduce || isLanding() || Boolean(shown);
+  if (shown) {
+    const at = visible().indexOf(shown);
+    if (at < handAt || at >= handAt + HAND_MAX) handAt = at - (HAND_MAX >> 1);
+  }
+  if (!isMobile() || lying) finishDeal();
   applyLayout({ instant: true });
-  if (isMobile() && !reduce && field.classList.contains('is-narrowed')) dealShown();
+  if (isMobile() && !lying && field.classList.contains('is-narrowed')) dealShown();
   // The row of pills starts at All, which can leave the chosen one out of sight.
   const row = filtersEl.closest<HTMLElement>('[data-pm-scroll]');
   const chosen = filterButtons.find((p) => p.dataset.cat === filter);
@@ -2137,29 +2144,34 @@ export function mountDeck(): void {
     const pill = chosen.getBoundingClientRect();
     row.scrollLeft += pill.left + pill.width / 2 - at.left - at.width / 2;
   }
-  if (savedDeckTop && !isMobile()) {
-    (framed() ? scroller! : window).scrollTo({ top: savedDeckTop, behavior: 'instant' });
+  if (savedDeckTop && !isMobile()) (framed() ? scroller! : window).scrollTo({ top: savedDeckTop, behavior: 'instant' });
+  if (shown && mode === 'hand' && !isMobile()) {
+    setHover(shown, true, true);
+    bodies.forEach(snapBody);
+  }
+  // The returning card needs its final position in the transition's first frame.
+  const settle = () => {
     scrolledY = framed() ? scroller!.scrollTop : window.scrollY;
-    // The returning card needs its final position in the transition's first frame.
     for (const b of bodies) render(b, true);
+  };
+  if ((lying || savedDeckTop) && !isMobile()) settle();
+  if (shown) {
+    shown.slot.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    if (isMobile()) applyLayout({ instant: true });
+    else settle();
   }
   measureScroll();
   const quietBoot =
-    reduce || savedDeckTop || params.has('mode') || params.has('hover') || params.has('cat') || tokens.length > 0 || isMobile();
+    lying || savedDeckTop || params.has('mode') || params.has('hover') || params.has('cat') || tokens.length > 0 || isMobile();
   if (quietBoot) {
     // The phone deck deals itself in with CSS; this is the sound of it.
-    if (isMobile() && !reduce) {
-      const flick = () => {
-        if (destroyed) return;
-        // Each shadow lands after its card. A filter can hide the last one in the markup.
-        const shadows = firstDeal.flatMap((b) => b.shadow.getAnimations());
-        void Promise.allSettled(shadows.map((a) => a.finished)).then(finishDeal);
-        cards.slice(0, 6).forEach((c, k) => {
-          phoneTimers.push(window.setTimeout(() => playTactile(c.slot, 'card-flick', 0.88 + k * 0.05), 70 + k * 45));
-        });
-      };
-      if (isLanding()) void whenClear().then(flick);
-      else flick();
+    if (isMobile() && !lying) {
+      // Each shadow lands after its card. A filter can hide the last one in the markup.
+      const shadows = firstDeal.flatMap((b) => b.shadow.getAnimations());
+      void Promise.allSettled(shadows.map((a) => a.finished)).then(finishDeal);
+      cards.slice(0, 6).forEach((c, k) => {
+        phoneTimers.push(window.setTimeout(() => playTactile(c.slot, 'card-flick', 0.88 + k * 0.05), 70 + k * 45));
+      });
     }
   } else {
     const deck = deckPoint();
@@ -2174,10 +2186,7 @@ export function mountDeck(): void {
       const last = cards.filter((c) => c.vis).length - 1;
       landTimer = window.setTimeout(() => playTactile(field, 'card-thuck', 0.6), wait + last * 42 + 300);
     };
-    // A pair on its way back reaches the deck first; dealing while it is still in the air
-    // makes both stutter.
-    if (isLanding()) void whenLanded().then(() => deal(40));
-    else deal(110);
+    deal(110);
   }
 
   if (params.has('hover') && !isMobile()) {

@@ -1569,8 +1569,9 @@ html::-webkit-scrollbar,
 
 /* ---------- Flight: how cards travel when the page changes (see lib/flight.ts).
    From the deck, the card you opened travels to the With slot and turns over on the way.
-   From a card page, the pair on the mat flies back to the deck and the next pair is drawn
-   from it. The Without card is always drawn from the deck and returned to it.
+   Back to the deck, it turns over again and lands in its own place, on cards that lie there.
+   From one card page to another, the pair on the mat flies back to the deck and the next pair
+   is drawn from it. The Without card is always drawn from the deck and returned to it.
    Slots are part of the mat, so they stay where they are throughout. Only a card page's
    own pair flies: the sample pair on the design language page stays put. ---------- */
 .pm-stage .pm-with {
@@ -1647,8 +1648,50 @@ html[data-flight="flip"]::view-transition-new(card) {
   animation: pm-flight-face-up 540ms linear both;
 }
 
+/* Home: the same card, turning back over. One that a filter has taken off the mat goes to the
+   deck in the bar instead. */
+html[data-flight="home"]::view-transition-group(card) {
+  animation-duration: 500ms;
+  animation-timing-function: cubic-bezier(0.25, 0.1, 0.2, 1);
+}
+
+html[data-flight="home"]::view-transition-old(card),
+html[data-flight="home"]::view-transition-new(card) {
+  animation: pm-flight-turn 500ms cubic-bezier(0.25, 0.1, 0.2, 1) both;
+  backface-visibility: hidden;
+}
+
+html[data-flight="home"]::view-transition-old(card) {
+  --turn-to: -180deg;
+}
+
+html[data-flight="home"]::view-transition-new(card) {
+  --turn-from: 180deg;
+}
+
+html[data-flight="home"]::view-transition-old(plain),
+html[data-flight="home"]::view-transition-old(card):only-child {
+  animation: pm-flight-discard 260ms var(--ease-leave) both;
+}
+
+@keyframes pm-flight-turn {
+  from {
+    transform: perspective(1400px) rotateY(var(--turn-from, 0deg));
+  }
+  to {
+    transform: perspective(1400px) rotateY(var(--turn-to, 0deg));
+  }
+}
+
+/* The deck is where it was left, or as near to that as shows the whole card (deck.ts): one that
+   lies partly under the bar would be cut off as it lands. */
+.pm-slot {
+  scroll-margin-block: calc(var(--fade-size) + 8px);
+}
+
 /* Discard and draw: every other card. */
-html[data-flight]::view-transition-old(plain),
+html[data-flight="flip"]::view-transition-old(plain),
+html[data-flight="deal"]::view-transition-old(plain),
 html[data-flight="deal"]::view-transition-old(card) {
   animation: pm-flight-discard 320ms var(--ease-leave) both;
 }
@@ -1787,6 +1830,30 @@ html[data-flight="deal"]::view-transition-old(card) {
 
   .pm-sections {
     view-transition-name: sections;
+  }
+
+  /* The deck has no bar that stays put, so a flight back to it is only held in at the foot,
+     under the deck's own fade. A card can land there, so half of it in sight is enough. */
+  .pm-slot {
+    scroll-margin-bottom: -110px;
+  }
+
+  html[data-flight="home"]::view-transition-group-children(pair) {
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  body:has(.pm-bar-deck) .pm-edge-bottom {
+    view-transition-name: foot;
+  }
+
+  ::view-transition-group(foot) {
+    z-index: 10;
+  }
+
+  ::view-transition-new(foot):only-child {
+    animation: none;
   }
 
   ::view-transition-group(bar),

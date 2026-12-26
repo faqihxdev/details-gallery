@@ -1,62 +1,75 @@
 /**
  * Flight: how cards travel when the page changes. The motion itself is a view transition
- * (see mat.css); this module decides which kind it is and where the deck lies.
+ * (see mat.css); this module decides which kind it is, which card flies and where the deck lies.
  *
- *   flip  from the deck: the card you opened travels to the With slot and turns over
- *   deal  from a card page: the pair on the mat flies back to the deck, and the next
- *         pair is drawn from it
+ *   flip   from the deck: the card you opened travels to the With slot and turns over
+ *   home   back to the deck: the With card turns over again and lands in its own place
+ *   deal   from a card page to any other: the pair on the mat flies back to the deck, and the
+ *          next pair is drawn from it
+ *   still  the browser has shown the way itself, as it does for a swipe back, or cannot show
+ *          one, so nothing flies
  *
  * The Without card is always drawn from the deck and returned to it.
  */
 
-type Kind = 'flip' | 'deal';
+type Kind = 'flip' | 'home' | 'deal' | 'still';
 type Vector = { x: number; y: number };
 type Vectors = Partial<Record<'with' | 'without', Vector>>;
 
 const NAME = 'card';
+const CARD_PATH = /^\/details\/([^/]+)/;
 const CARDS = {
   with: '[data-pm-stage] .pm-pair-card.pm-with',
   without: '[data-pm-stage] .pm-pair-card.pm-without',
 } as const;
-/** When a pair flying back is small and close to the deck, a little before it is gone (mat.css). */
-const NEARLY_HOME = 300;
 /** The view-transition name each card flies under. */
 const FLIES = { with: 'card', without: 'plain' } as const;
 
 let kind: Kind | null = null;
+/** The deck's card that is in the air, or about to be. */
+let flying: HTMLElement | null = null;
+let closed: string | null = null;
+/** True when nothing remembers where the page now opening was left. */
+let fresh = false;
+let swiped = false;
 let leaving: Vectors = {};
 let landed: Promise<unknown> = Promise.resolve();
-let cleared: Promise<void> = Promise.resolve();
 let started = false;
 let routes: CSSStyleSheet | null = null;
 
-const canFly = (): boolean => typeof document !== 'undefined' && 'startViewTransition' in document;
+const canFly = (): boolean => 'startViewTransition' in document;
+
+function putDown(): void {
+  if (!flying) return;
+  flying.style.viewTransitionName = '';
+  delete flying.dataset.flying;
+  flying = null;
+}
 
 /** Call on the element that should take off, just before the navigation starts. */
 export function takeOff(card: HTMLElement): void {
   if (!canFly()) return;
-  document.querySelectorAll<HTMLElement>('[data-flying]').forEach((el) => {
-    el.style.viewTransitionName = '';
-    delete el.dataset.flying;
-  });
+  putDown();
+  flying = card;
   card.style.viewTransitionName = NAME;
   card.dataset.flying = '';
   kind = 'flip';
 }
 
-/** True on a page whose cards arrived by flight. */
+/** True on a page whose cards arrive by flight, or lie there already. */
 export const isLanding = (): boolean => 'flight' in document.documentElement.dataset;
 
 /** Resolves once the cards in the air have landed or left. Anything that would compete with
- *  them for the same frames, such as dealing the deck, waits for this. */
+ *  them for the same frames waits for this. */
 export const whenLanded = (): Promise<void> =>
   landed.then(
     () => undefined,
     () => undefined,
   );
 
-/** Resolves once a pair flying back is nearly home, when the phone's deck may be dealt. */
-export const whenClear = (): Promise<void> => cleared;
+/** The card whose place the deck opens at: the one just closed, or the one the address names
+ *  when nothing remembers where the deck was left. */
+export const cardToShow = (): string | null => closed ?? (fresh ? (/^#card-(.+)/.exec(location.hash)?.[1] ?? null) : null);
 
 /** From the centre of each card on the mat to where the deck sits in the bar. */
 function toDeck(): Vectors {
@@ -98,33 +111,45 @@ function chart(vectors: Vectors): void {
 }
 
 export function initFlight(): void {
-  if (started || !canFly()) return;
+  if (started) return;
   started = true;
 
-  document.addEventListener('astro:before-swap', ({ newDocument, viewTransition }) => {
-    leaving = toDeck();
-    if (!kind && document.querySelector(CARDS.with)) kind = 'deal';
-    landed = kind && viewTransition ? viewTransition.finished : Promise.resolve();
-    cleared = Promise.resolve();
-    if (!kind || !viewTransition) return;
+  const visit = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  fresh = visit?.type === 'navigate';
 
-    // Astro copies the root attributes before restoring scroll. Keep the cards out of
-    // that first layout, even on a return deep into the phone deck.
-    newDocument.documentElement.dataset.air = '';
-    const flight = landed;
-    const nearlyHome = viewTransition.ready.then(() => new Promise((done) => setTimeout(done, NEARLY_HOME)));
-    const clear = () => {
-      if (landed === flight) delete document.documentElement.dataset.air;
-    };
-    cleared = Promise.race([flight, nearlyHome]).then(clear, clear);
+  // Caught on the way down, since the router's own listener starts the navigation at once.
+  window.addEventListener('popstate', (e) => (swiped = e.hasUAVisualTransition), { capture: true });
+
+  document.addEventListener('astro:before-swap', ({ from, to, navigationType, newDocument, viewTransition }) => {
+    fresh = navigationType !== 'traverse';
+    leaving = toDeck();
+    landed = Promise.resolve();
+    // The browser's picture of the page under a swipe is the page as it was left, so it stays that way.
+    const shown = !fresh && swiped;
+    closed = (!shown && to.pathname === '/' && CARD_PATH.exec(from.pathname)?.[1]) || null;
+    if (shown || (closed && !canFly())) kind = 'still';
+    else if (closed) kind = 'home';
+    else if (!kind && canFly() && document.querySelector(CARDS.with)) kind = 'deal';
+    if (!kind) return;
+
+    // The mark stays for the life of the page. It is what keeps the cards from dealing
+    // themselves in, and taking it away would start that from invisible.
+    newDocument.documentElement.dataset.flight = kind;
+    if (kind === 'still') return;
+    landed = viewTransition.finished;
+    if (kind !== 'home') return;
+    putDown();
+    const returning = newDocument.querySelector<HTMLElement>(`#card-${closed} .pm-card`);
+    if (!returning) return;
+    flying = returning;
+    returning.style.viewTransitionName = NAME;
+    void whenLanded().then(() => {
+      if (flying === returning) putDown();
+    });
   });
 
-  // The mark stays for the life of the page. It is what keeps the cards' own deal-in
-  // switched off, and taking it away would start that animation from invisible.
   document.addEventListener('astro:after-swap', () => {
-    if (!kind) return;
-    chart({ ...leaving, ...toDeck() });
-    document.documentElement.dataset.flight = kind;
+    if (kind && kind !== 'still') chart({ ...leaving, ...toDeck() });
     kind = null;
   });
 }

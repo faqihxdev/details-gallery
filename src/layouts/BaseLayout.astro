@@ -172,7 +172,8 @@ const matStyle = cardTheme
         },
         { capture: true },
       );
-      document.addEventListener('astro:page-load', boot);
+      // Before the browser takes its picture of the new page, which is what a card flies over.
+      document.addEventListener('astro:after-swap', boot);
       boot();
     </script>
   </body>
