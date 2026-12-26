@@ -1679,7 +1679,8 @@ html::-webkit-scrollbar,
    returned to it.
    Slots are part of the mat, so they stay where they are throughout. Only a card page's
    own pair flies: the sample pair on the design language page stays put. ---------- */
-.pm-stage .pm-with {
+.pm-stage .pm-with,
+.pm-slot[data-flying] .pm-card {
   view-transition-name: card;
 }
 
@@ -1701,6 +1702,38 @@ html::-webkit-scrollbar,
 
 ::view-transition-group(plain) {
   z-index: 9;
+}
+
+/* The card that was chosen is up off the mat at once, and stays up until its page is there. It
+   does not grow: drawing it larger holds up the first flight of a visit by a tenth of a second. */
+.pm-slot[data-flying="out"] {
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pm-cards .pm-slot .pm-float {
+    transition:
+      translate var(--t-spring) var(--ease-spring),
+      scale var(--t-spring) var(--ease-spring);
+  }
+
+  /* The dip of a quick tap shows only after its click. This outweighs it (deck.css). */
+  .pm-scroll .pm-field .pm-cards .pm-slot[data-flying="out"] .pm-float {
+    translate: 0 -8px;
+    scale: 1;
+    transition-duration: 200ms;
+  }
+
+  /* One that comes home has no shadow in its place until it touches the mat there. */
+  .pm-slot[data-flying="home"] .pm-shadow {
+    animation: pm-flight-shadow 388ms step-end;
+  }
+}
+
+@keyframes pm-flight-shadow {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Notes lies over the pair, and leaves over it. Its group holds the blur behind it, so the

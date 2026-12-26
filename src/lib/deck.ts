@@ -7,7 +7,7 @@
  */
 
 import { bookmarks, onBookmarksElsewhere, setBookmark } from './bookmarks';
-import { cardToShow, isLanding, onTouchdown, takeOff } from './flight';
+import { cardToShow, isLanding, onTouchdown } from './flight';
 import { measureScroll, savedDeckTop, scrollFrame } from './scroll';
 import { onTilt, tilt } from './tilt';
 import { panAt, playTactile } from './tactile-audio';
@@ -238,9 +238,6 @@ export function mountDeck(): void {
   const slots = Array.from(field.querySelectorAll<HTMLElement>('.pm-slot'));
   const hits = Array.from(hitsEl.querySelectorAll<HTMLAnchorElement>('.pm-hit'));
   if (slots.length === 0 || slots.length !== hits.length) return;
-
-  // Only a detail has a With slot to fly into. The skill card opens a page without one.
-  const flies = (link: HTMLAnchorElement) => link.pathname.startsWith('/details/');
 
   const bodies: CardBody[] = [];
 
@@ -1616,11 +1613,9 @@ export function mountDeck(): void {
         wake();
       });
     }
-    on(c.hit, 'click', (e) => {
+    on(c.hit, 'click', () => {
       cancelLand();
-      const me = e as MouseEvent;
       playTactile(c.hit, 'card-thwip', 1, c.pose ? panOfX(c.pose.x) : undefined);
-      if (!me.metaKey && !me.ctrlKey && !me.shiftKey && !me.altKey && flies(c.hit)) takeOff(c.body.card);
     });
   }
 
@@ -2119,11 +2114,8 @@ export function mountDeck(): void {
 
   // On a phone the link sits inside the card itself.
   on(field, 'click', (e) => {
-    const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('.pm-mobile-link') : null;
-    const card = link?.closest('.pm-slot')?.querySelector<HTMLElement>('.pm-card');
-    if (!link || !card) return;
-    playTactile(card, 'card-thwip');
-    if (flies(link)) takeOff(card);
+    const link = e.target instanceof Element ? e.target.closest('.pm-mobile-link') : null;
+    if (link) playTactile(link, 'card-thwip');
   });
 
   function pillPoint(pill?: HTMLElement | null) {

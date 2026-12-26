@@ -15,7 +15,6 @@
 
 type Kind = 'flip' | 'home' | 'step' | 'away' | 'still';
 
-const NAME = 'card';
 const CARD_PATH = /^\/details\/([^/]+)/;
 /** What a flight starts from or ends at. */
 const PLACES = {
@@ -33,7 +32,7 @@ const FLIES = { with: 'card', without: 'plain' } as const;
 let kind: Kind | null = null;
 /** Back or on through the deck, for a step. */
 let way: 'prev' | 'next' = 'next';
-/** The deck's card that is in the air, or about to be. */
+/** The place in the deck whose card is in the air, or about to be. */
 let flying: HTMLElement | null = null;
 let closed: string | null = null;
 /** True when nothing remembers where the page now opening was left. */
@@ -51,21 +50,25 @@ const noop = (): void => {};
 
 const canFly = (): boolean => 'startViewTransition' in document;
 
-function putDown(): void {
-  if (!flying) return;
-  flying.style.viewTransitionName = '';
-  delete flying.dataset.flying;
-  flying = null;
+/** Marks a place as the one whose card flies, out of the deck or home to it (mat.css). */
+function hold(slot: HTMLElement, way: 'out' | 'home'): void {
+  if (flying) putDown(flying);
+  flying = slot;
+  slot.dataset.flying = way;
 }
 
-/** Call on the element that should take off, just before the navigation starts. */
-export function takeOff(card: HTMLElement): void {
-  if (!canFly()) return;
-  putDown();
-  flying = card;
-  card.style.viewTransitionName = NAME;
-  card.dataset.flying = '';
-  kind = 'flip';
+function putDown(slot: HTMLElement): void {
+  delete slot.dataset.flying;
+  if (flying === slot) flying = null;
+}
+
+/** False for a card that waits for its turn to be dealt, that a filter has taken off the mat, or
+ *  that lies beyond the edge of the window. */
+function isOnMat(slot: HTMLElement): boolean {
+  const card = slot.querySelector('.pm-card');
+  if (!card?.checkVisibility({ opacityProperty: true })) return false;
+  const { top, bottom } = card.getBoundingClientRect();
+  return bottom > 0 && top < window.innerHeight;
 }
 
 /** True on a page whose cards arrive by flight, or lie there already. */
@@ -214,6 +217,18 @@ export function initFlight(): void {
   window.addEventListener('popstate', (e) => (swiped = e.hasUAVisualTransition), { capture: true });
   passPresses();
 
+  // The card is up off the mat before its page has been asked for, however it was opened.
+  document.addEventListener('astro:before-preparation', ({ from, to, navigationType, signal }) => {
+    const slug = from.pathname === '/' && CARD_PATH.exec(to.pathname)?.[1];
+    if (!slug || (navigationType === 'traverse' && swiped)) return;
+    const slot = document.getElementById(`card-${slug}`);
+    if (!slot || !isOnMat(slot)) return;
+    hold(slot, 'out');
+    signal.addEventListener('abort', () => putDown(slot));
+  });
+  // The browser can keep this page as it was left, and show it again.
+  window.addEventListener('pagehide', () => flying && putDown(flying));
+
   document.addEventListener('astro:before-swap', ({ from, to, direction, navigationType, newDocument, viewTransition }) => {
     running = viewTransition;
     const over = () => {
@@ -227,8 +242,13 @@ export function initFlight(): void {
     const shown = !fresh && swiped;
     closed = (!shown && to.pathname === '/' && CARD_PATH.exec(from.pathname)?.[1]) || null;
     if (shown || (closed && !canFly())) kind = 'still';
+    else if (!canFly()) kind = null;
     else if (closed) kind = 'home';
-    else if (!kind && canFly() && left.with) {
+    else if (flying?.dataset.flying === 'out') {
+      kind = 'flip';
+      // Its place in the deck goes with the page.
+      flying = null;
+    } else if (left.with) {
       const link = document.querySelector<HTMLAnchorElement>(`.pm-turn[href="${to.pathname}"]`);
       way = (link ? link.rel === 'prev' : direction === 'back') ? 'prev' : 'next';
       kind = CARD_PATH.test(to.pathname) ? 'step' : 'away';
@@ -241,19 +261,15 @@ export function initFlight(): void {
     if (kind === 'still') return;
     landed = viewTransition.finished;
     if (kind !== 'home') return;
-    putDown();
-    const returning = newDocument.querySelector<HTMLElement>(`#card-${closed} .pm-card`);
-    if (!returning) return;
-    flying = returning;
-    returning.style.viewTransitionName = NAME;
-    void whenLanded().then(() => {
-      if (flying === returning) putDown();
-    });
+    const slot = newDocument.getElementById(`card-${closed}`);
+    if (!slot) return;
+    hold(slot, 'home');
+    void whenLanded().then(() => putDown(slot));
   });
 
   document.addEventListener('astro:after-swap', () => {
     // A filter can have taken the closed card off the mat meanwhile.
-    if (kind === 'home' && !flying?.checkVisibility()) document.documentElement.dataset.flight = kind = 'away';
+    if (kind === 'home' && !flying?.querySelector('.pm-card')?.checkVisibility()) document.documentElement.dataset.flight = kind = 'away';
     if (kind && kind !== 'still') chart(kind, left, survey());
     kind = null;
   });
