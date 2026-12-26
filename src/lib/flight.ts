@@ -13,7 +13,7 @@
  * The Without card is always drawn from the deck and returned to it.
  */
 
-import { navigate } from 'astro:transitions/client';
+import { navigate, supportsViewTransitions } from 'astro:transitions/client';
 
 type Kind = 'flip' | 'home' | 'step' | 'away' | 'still';
 
@@ -53,8 +53,6 @@ let routes: CSSStyleSheet | null = null;
 
 const noop = (): void => {};
 
-const canFly = (): boolean => 'startViewTransition' in document;
-
 /** Marks a place as the one whose card flies, out of the deck or home to it (mat.css). */
 function hold(slot: HTMLElement, way: 'out' | 'home'): void {
   if (flying) putDown(flying);
@@ -71,7 +69,7 @@ function putDown(slot: HTMLElement): void {
  *  that lies beyond the edge of the window. */
 function isOnMat(slot: HTMLElement): boolean {
   const card = slot.querySelector('.pm-card');
-  if (!card?.checkVisibility({ opacityProperty: true })) return false;
+  if (!card?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
   const { top, bottom } = card.getBoundingClientRect();
   return bottom > 0 && top < window.innerHeight;
 }
@@ -197,7 +195,8 @@ function chart(kind: Kind, before: Places, after: Places): void {
   const out = (step && after[way === 'next' ? 'prev' : 'next']) || before.deck;
   const from = (step && before[way]) || after.deck;
   // A flight that ends inside something that scrolls is held in by it (mat.css).
-  const scroller = document.querySelector('.pm-pair-main .pm-pair, .pm-scroll:has([data-pm-field])');
+  const area = document.querySelector('.pm-pair-main .pm-pair, .pm-scroll:has([data-pm-field])');
+  const scroller = area && getComputedStyle(area).overflowY !== 'visible' ? area : null;
   const room = scroller?.getBoundingClientRect();
   const rules = [`html::view-transition{--way:${way === 'next' ? 1 : -1}}`];
   for (const key of ['with', 'without'] as const) {
@@ -213,9 +212,9 @@ function chart(kind: Kind, before: Places, after: Places): void {
     );
     if (room) rules.push(`html::view-transition-group(${name}){--room:${room.top - now.top}px -100vw ${now.bottom - room.bottom}px}`);
   }
-  if (scroller && room) {
+  if (scroller && room && !step) {
     rules.push(`html::view-transition-image-pair(card){--join-x:${-room.left}px;--join-y:${-room.top}px}`);
-    rules.push(`html::view-transition-group-children(mat){mask-image:${getComputedStyle(scroller).maskImage}}`);
+    if (kind === 'home') rules.push(`html::view-transition-group-children(mat){mask-image:${getComputedStyle(scroller).maskImage}}`);
   }
   routes.replaceSync(rules.join(''));
 }
@@ -366,14 +365,14 @@ export function initFlight(): void {
     // The browser's picture of the page under a swipe is the page as it was left, so it stays that way.
     const shown = !fresh && swiped;
     closed = (!shown && to.pathname === '/' && CARD_PATH.exec(from.pathname)?.[1]) || null;
-    if (shown || (closed && !canFly())) kind = 'still';
-    else if (!canFly()) kind = null;
+    const lifted = flying?.dataset.flying === 'out';
+    // Its place in the deck goes with the page.
+    if (lifted) flying = null;
+    if (shown || (closed && !supportsViewTransitions)) kind = 'still';
+    else if (!supportsViewTransitions) kind = null;
     else if (closed) kind = 'home';
-    else if (flying?.dataset.flying === 'out') {
-      kind = 'flip';
-      // Its place in the deck goes with the page.
-      flying = null;
-    } else if (left.with) {
+    else if (lifted) kind = 'flip';
+    else if (left.with) {
       const link = document.querySelector<HTMLAnchorElement>(`.pm-turn[href="${to.pathname}"]`);
       way = (link ? link.rel === 'prev' : direction === 'back') ? 'prev' : 'next';
       kind = CARD_PATH.test(to.pathname) ? 'step' : 'away';
@@ -395,7 +394,10 @@ export function initFlight(): void {
 
   document.addEventListener('astro:after-swap', () => {
     // A filter can have taken the closed card off the mat meanwhile.
-    if (kind === 'home' && !flying?.querySelector('.pm-card')?.checkVisibility()) document.documentElement.dataset.flight = kind = 'away';
+    if (kind === 'home' && !(flying && isOnMat(flying))) {
+      if (flying) putDown(flying);
+      document.documentElement.dataset.flight = kind = 'away';
+    }
     if (kind && kind !== 'still') chart(kind, left, survey());
     else routes?.replaceSync('');
     kind = null;
