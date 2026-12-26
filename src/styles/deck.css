@@ -69,6 +69,13 @@ html[data-filtering] .pm-field:not([data-watched]) {
   }
 }
 
+/* With content-visibility here, Chrome runs the loops of the cards in sight on the main thread in some visits. */
+@media (max-width: 619px) and (scripting: enabled) {
+  .pm-slot[data-drawn="far"] .pm-art {
+    display: none;
+  }
+}
+
 /* A card that is not dealt, or waits for its turn, is not there at all. */
 @media (min-width: 620px) and (scripting: enabled) {
   .pm-slot[data-drawn="none"] {
