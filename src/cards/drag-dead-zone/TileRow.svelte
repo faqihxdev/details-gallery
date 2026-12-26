@@ -2,6 +2,7 @@
   import { flushSync, onDestroy } from 'svelte';
   import { prefersReducedMotion } from 'svelte/motion';
   import { playTactile } from '../../lib/tactile-audio';
+  import Screen from './Screen.svelte';
   import { DEAD_ZONE, TILES, type Tile } from './tiles';
 
   interface Props {
@@ -25,7 +26,8 @@
 
   type Ring = 'off' | 'rest' | 'armed' | 'broken';
 
-  const SETTLE_MS = 340;
+  /** --t-spring, the time a tile takes to slide home. */
+  const SETTLE_MS = 380;
   const CLICK_ECHO_MS = 500;
 
   let { mode, idPrefix, showZone = false }: Props = $props();
@@ -123,7 +125,7 @@
     statusState = 'hit';
     statusText =
       driftPx > 0 ? `Opened ${tile.label}. Ignored ${driftPx} px of drift.` : `Opened ${tile.label}.`;
-    playTactile(el, 'check-on');
+    playTactile(el, 'notch', { size: 0.8, level: 2 });
   }
 
   function drop(tile: Tile, el: Element) {
@@ -134,13 +136,13 @@
       accidents += 1;
       statusState = 'miss';
       statusText = `${tile.label} slid ${Math.max(1, Math.round(maxDrift))} px and never opened.`;
-      playTactile(el, 'miss');
+      playTactile(el, 'dud');
     } else {
       statusState = null;
       statusText = moved
         ? `Moved ${tile.label} to slot ${(move?.to ?? 0) + 1}.`
         : `Put ${tile.label} back.`;
-      playTactile(el, 'drop');
+      playTactile(el, 'tuck');
     }
     commitTimer = window.setTimeout(commit, settleMs());
   }
@@ -214,7 +216,7 @@
       dragging = true;
       move = { id: tile.id, from: press.index, to: press.index };
       ring = 'broken';
-      playTactile(e.currentTarget as Element, 'lift');
+      playTactile(e.currentTarget as Element, 'pick', { level: -4 });
     }
 
     const last = order.length - 1;
@@ -226,7 +228,6 @@
     const to = Math.min(last, Math.max(0, Math.round(press.index + dragX / step)));
     if (move && to !== move.to) {
       move = { ...move, to };
-      playTactile(e.currentTarget as Element, 'select');
     }
   }
 
@@ -277,7 +278,7 @@
     move = { id: tile.id, from, to };
     statusState = null;
     statusText = `Moved ${tile.label} to slot ${to + 1} of ${order.length}.`;
-    playTactile(el, 'drop', 0.7);
+    playTactile(el, 'tuck', { level: -3.1 });
     commitTimer = window.setTimeout(commit, settleMs());
   }
 
@@ -293,12 +294,13 @@
 
 <svelte:window onkeydown={onWindowKeydown} />
 
-<div class="tile-row-bed">
+<div class="phone ui-well">
+  <Screen app={openId} />
   <div
-    class="tile-row ui-well"
+    class="tile-row"
     class:is-settling={settling}
     role="group"
-    aria-label="Tiles"
+    aria-label="Apps"
     style:--zone={`${DEAD_ZONE}px`}
     bind:this={rowEl}
   >
@@ -363,7 +365,10 @@
 
 <p class="ui-stats">
   <span class="ui-stat">Opened <span class="ui-count">{opened}</span></span>
-  <span class="ui-stat">Accidental drags <span class="ui-count">{accidents}</span></span>
+  <span class="ui-stat">
+    Accidental drags
+    <span class="ui-count" class:is-ok={opened > 0 && accidents === 0} class:is-error={accidents > 0}>{accidents}</span>
+  </span>
 </p>
 
 <p
@@ -382,21 +387,18 @@
 <p class="vh" aria-live="polite">{statusText}</p>
 
 <style>
-  .tile-row-bed {
+  .phone {
     flex: 1 1 auto;
-    display: grid;
-    place-items: center;
-    padding: 20px 0 12px;
+    display: flex;
+    flex-direction: column;
   }
 
   .tile-row {
     position: relative;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
-    width: 100%;
-    max-width: 344px;
-    padding: 10px;
+    gap: var(--s-2);
+    padding: var(--s-2);
     user-select: none;
     -webkit-user-select: none;
   }
@@ -414,7 +416,7 @@
     cursor: pointer;
     touch-action: pan-y;
     -webkit-tap-highlight-color: transparent;
-    transition: translate 320ms var(--ease-spring);
+    transition: translate var(--t-spring) var(--ease-spring);
   }
 
   .tile.is-dragging {
@@ -433,7 +435,7 @@
     align-content: center;
     justify-items: center;
     gap: 6px;
-    height: 74px;
+    height: 66px;
     border-radius: var(--r-control);
     background: var(--ui-surface);
     box-shadow: inset 0 0 0 1px var(--ui-line);
@@ -503,7 +505,7 @@
     background: var(--ui-accent-soft);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 120ms ease;
+    transition: opacity var(--t-quick) ease;
   }
 
   .zone.is-shown[data-state='rest'] {
@@ -520,7 +522,7 @@
   .zone.is-shown[data-state='broken'] {
     border-style: solid;
     border-color: var(--ui-accent);
-    animation: zone-break 340ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    animation: zone-break var(--t-spring) var(--ease-settle) both;
   }
 
   .ui-meter-label {
@@ -528,7 +530,7 @@
   }
 
   .ui-meter-fill {
-    transition: transform 60ms linear;
+    transition: transform var(--t-press) linear;
   }
 
   .ui-meter-value {

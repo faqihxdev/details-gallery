@@ -14,6 +14,8 @@ export const meta: CardMeta = {
     'URL state',
     'URLSearchParams',
     'filters in URL',
+    'deep link',
+    'permalink',
     'history replaceState pushState',
     'shareable link',
     'query string filters',

@@ -162,9 +162,12 @@
 }
 
 @media (forced-colors: active) {
+  .pm-card {
+    border: 1px solid CanvasText;
+  }
+
   .pm-card,
   .pm-with {
-    border: 1px solid CanvasText;
     background: Canvas;
   }
 

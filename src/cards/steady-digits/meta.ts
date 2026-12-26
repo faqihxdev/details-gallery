@@ -16,6 +16,8 @@ export const meta: CardMeta = {
     'font-variant-numeric',
     'tabular figures',
     'monospaced digits',
+    'counter',
+    'stopwatch',
     'timer jitter',
     'number layout shift',
     'live price',

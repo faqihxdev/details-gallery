@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import { prefersReducedMotion } from 'svelte/motion';
-  import { playTactile, type Voice } from '../../lib/tactile-audio';
+  import { playTactile, type PlayOptions, type Voice } from '../../lib/tactile-audio';
   import { Key, REST_MS } from './key.svelte';
   import { DISH, STEPS, time, type Feel } from './recipe';
 
@@ -54,27 +54,27 @@
   }
 
   /** The same words, count and sound on both sides, at the moment the change is made. */
-  function done(key: Key, what: string, voice: Voice, event: Event) {
+  function done(key: Key, what: string, voice: Voice, event: Event, options?: PlayOptions) {
     key.activate();
     presses += 1;
     strength = key.strength;
     result = `${what} ${describe(key)}`;
     if (!tactile && key.startedAt !== null) timeSign(key.startedAt);
     key.startedAt = null;
-    playTactile(event.currentTarget as Element, voice);
+    playTactile(event.currentTarget as Element, voice, options);
     clearTimeout(restTimer);
     restTimer = setTimeout(() => (strength = 1), REST_MS);
   }
 
   function onNext(event: MouseEvent) {
     step = (step + 1) % STEPS.length;
-    done(next, `Step ${step + 1}.`, 'release-solid', event);
+    done(next, `Step ${step + 1}.`, 'release', event);
     announcement = `Step ${step + 1} of ${STEPS.length}. ${STEPS[step]}`;
   }
 
   function onLike(event: MouseEvent) {
     liked = !liked;
-    done(like, liked ? 'Liked.' : 'Like removed.', liked ? 'like-on' : 'like-off', event);
+    done(like, liked ? 'Liked.' : 'Like removed.', 'tuck', event, liked ? { size: 0.96 } : { size: 1.06, level: -2 });
     if (liked && tactile && feel === 'lively' && !still && like.streak === 1) {
       burstEl?.animate(
         [
@@ -88,11 +88,11 @@
   }
 
   function onReady(event: Event) {
-    done(check, ready ? 'Ticked.' : 'Unticked.', ready ? 'check-on' : 'check-off', event);
+    done(check, ready ? 'Ticked.' : 'Unticked.', 'notch', event, { size: 0.8, level: 2 });
   }
 
   function onWake(event: Event) {
-    done(wake, awake ? 'Switched on.' : 'Switched off.', awake ? 'switch-on' : 'switch-off', event);
+    done(wake, awake ? 'Switched on.' : 'Switched off.', 'latch', event, awake ? { size: 0.95 } : { size: 1.07, level: -1.5 });
   }
 
   onDestroy(() => clearTimeout(restTimer));
@@ -186,11 +186,17 @@
   <span class="ui-stat">Presses <span class="ui-count">{presses}</span></span>
   <span class="ui-stat">
     First sign
-    <span class="ui-count sign" class:is-ok={tactile && firstSign !== null}>{firstSign === null ? '–' : time(firstSign)}</span>
+    <span
+      class="ui-count sign"
+      class:is-ok={tactile && firstSign !== null}
+      class:is-error={!tactile && firstSign !== null}
+    >
+      {firstSign === null ? '–' : time(firstSign)}
+    </span>
   </span>
 </p>
 
-<p class="ui-hint" class:is-hit={tactile && Boolean(result)}>
+<p class="ui-hint" class:is-hit={tactile && Boolean(result)} class:is-miss={!tactile && Boolean(result)}>
   {#if result}
     {result}
   {:else}
@@ -248,6 +254,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--s-3);
+    padding-right: 14px;
   }
 
   .dish {
@@ -489,7 +496,7 @@
     transform: scale(calc(1 - var(--shrunk) * var(--fresh)));
     transition:
       transform var(--back) var(--pop),
-      opacity 90ms ease;
+      opacity var(--t-press) ease;
   }
 
   .is-tactile .heart[aria-pressed='true'] .heart-fill,
@@ -498,7 +505,7 @@
   }
 
   .is-tactile .box svg {
-    transition: opacity 90ms ease;
+    transition: opacity var(--t-press) ease;
   }
 
   /* The tick is drawn from its short end. */
@@ -593,7 +600,7 @@
   }
 
   .ui-meter-fill {
-    transition: transform var(--t-settle) var(--ease-settle);
+    transition: transform var(--t-quick) ease-out;
   }
 
   .ui-meter-value {

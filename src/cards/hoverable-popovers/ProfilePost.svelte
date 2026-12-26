@@ -42,6 +42,7 @@
   let openTimer = 0;
   let leaveTimer = 0;
   let hovering = false;
+  let pinned = false;
   let reachedThisOpen = false;
   let escapedThisOpen = false;
   let lastPointer = 'mouse';
@@ -59,7 +60,7 @@
   function miss(text: string) {
     lost += 1;
     report(text, 'miss');
-    if (nameEl) playTactile(nameEl, 'miss', 0.8);
+    if (nameEl) playTactile(nameEl, 'dud', { level: -1.9 });
   }
 
   function show() {
@@ -72,12 +73,12 @@
     reachedThisOpen = false;
     escapedThisOpen = false;
     lostArea = null;
-    if (nameEl) playTactile(nameEl, 'tip');
   }
 
   function hide(next: Phase = 'closed') {
     clearTimeout(openTimer);
     clearTimeout(leaveTimer);
+    pinned = false;
     phase = next;
     open = false;
   }
@@ -145,11 +146,11 @@
       phase = 'closed';
       return;
     }
-    if (anchorEl?.querySelector(':focus-visible')) return;
+    if (pinned || anchorEl?.querySelector(':focus-visible')) return;
     phase = 'leaving';
     leaveTimer = window.setTimeout(() => {
       hide();
-      if (!following) report(`Closed ${GRACE_MS} ms after the pointer left the card.`);
+      if (!following) report(`Closed ${GRACE_MS}\u00a0ms after the pointer left the card.`);
     }, GRACE_MS);
   }
 
@@ -183,7 +184,7 @@
   }
 
   function onAnchorFocusOut(e: FocusEvent) {
-    if (!forgiving) return;
+    if (!forgiving || pinned) return;
     if (e.relatedTarget instanceof Node && anchorEl?.contains(e.relatedTarget)) return;
     if (phase === 'dismissed') {
       if (!hovering) phase = 'closed';
@@ -205,8 +206,9 @@
 
   function onFollow(e: MouseEvent) {
     if (!open) return;
+    pinned = true;
     following = !following;
-    playTactile(e.currentTarget as Element, following ? 'check-on' : 'check-off');
+    playTactile(e.currentTarget as Element, 'notch', { size: 0.8, level: 2 });
     said = following ? `Following ${PROFILE.name}.` : `Stopped following ${PROFILE.name}.`;
     report(following ? `Followed ${PROFILE.first}.` : `Unfollowed ${PROFILE.first}.`, 'hit');
   }
@@ -237,7 +239,7 @@
     const focusOnName = document.activeElement === nameEl;
     hide(hovering || focusInCard || focusOnName ? 'dismissed' : 'closed');
     if (focusInCard) nameEl?.focus();
-    if (nameEl) playTactile(nameEl, 'panel-close', 0.45);
+    if (nameEl) playTactile(nameEl, 'tidy', { level: -6.9 });
     said = `Closed ${PROFILE.name}’s card.`;
     report(
       focusInCard ? 'Closed with Escape, and focus went back to the name.' : 'Closed with Escape. Focus stayed where it was.',
@@ -367,7 +369,7 @@
     flex-direction: column;
     justify-content: flex-start;
     min-height: 236px;
-    padding: var(--s-2) 0 var(--s-2);
+    padding: 0 0 var(--s-2);
   }
 
   .post {
@@ -535,6 +537,10 @@
     background:
       repeating-linear-gradient(135deg, var(--ui-accent-strong) 0 4px, transparent 4px 8px),
       var(--ui-sunken);
+  }
+
+  .ui-meter-label {
+    min-width: 5.4em;
   }
 
   .ui-meter[data-phase='opening'] .ui-meter-fill {

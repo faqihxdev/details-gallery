@@ -116,7 +116,7 @@
   function close(how: string) {
     if (!open) return;
     settle(false, restingAt());
-    if (stageEl) playTactile(stageEl, 'panel-close');
+    if (stageEl) playTactile(stageEl, 'tidy', { at: performance.now() + (prefersReducedMotion.current ? 0 : TWEEN_MS) });
     say(`Closed with ${how}.`);
   }
 
@@ -131,7 +131,7 @@
       return;
     }
     settle(true, restingAt());
-    if (stageEl) playTactile(stageEl, 'panel-open');
+    if (stageEl) playTactile(stageEl, 'sheet', { at: performance.now() + (prefersReducedMotion.current ? 0 : TWEEN_MS) });
     say('Opened from the pin.');
   }
 
@@ -162,7 +162,7 @@
       held = true;
       clearTimeout(markTimer);
       markShown = true;
-      if (sheetEl) playTactile(sheetEl, 'lift', 0.6);
+      if (sheetEl) playTactile(sheetEl, 'pick', { level: -8.4 });
     }
     const at = d.from + dy - d.way * SLOP;
     y = at < 0 ? stretch(at) : Math.min(at, height());
@@ -216,16 +216,16 @@
     if (flicked) flicks += 1;
     if (lost) ignored += 1;
 
-    const pace = `${Math.abs(speed)} px/s`;
-    if (lost && down) say(`Flicked down at ${pace}, but let go ${short} px short of half way, so it sprang back.`, 'miss');
+    const pace = `${Math.abs(speed)}\u00a0px/s`;
+    if (lost && down) say(`Flicked down at ${pace}, but let go ${short}\u00a0px short of half way, so it sprang back.`, 'miss');
     else if (lost) say(`Flicked back up at ${pace}, but let go past half way, so it closed.`, 'miss');
-    else if (readsSpeed && flicked && down) say(`Flicked down at ${pace}, so it closed after ${pulled} px.`, 'hit');
+    else if (readsSpeed && flicked && down) say(`Flicked down at ${pace}, so it closed after ${pulled}\u00a0px.`, 'hit');
     else if (readsSpeed && flicked) say(`Flicked back up at ${pace}, so it stayed open.`, 'hit');
     else if (closes) say('Dragged past half way, so it closed.');
     else if (y <= 0) say('Pulled up, but it was already open.');
-    else say(`Let go ${short} px short of half way, so it went back.`);
+    else say(`Let go ${short}\u00a0px short of half way, so it went back.`);
 
-    if (stageEl) playTactile(stageEl, lost ? 'miss' : closes ? 'panel-close' : 'drop');
+    if (stageEl) playTactile(stageEl, lost ? 'dud' : closes ? 'tidy' : 'tuck');
   }
 
   // ---------- The visitor's pointer ----------
@@ -351,7 +351,12 @@
 
 <p class="ui-stats">
   <span class="ui-stat">Flicks <span class="ui-count">{flicks}</span></span>
-  <span class="ui-stat">Ignored <span class="ui-count" class:is-error={ignored > 0}>{ignored}</span></span>
+  <span class="ui-stat">
+    Ignored
+    <span class="ui-count" class:is-ok={readsSpeed && flicks > 0 && ignored === 0} class:is-error={ignored > 0}>
+      {ignored}
+    </span>
+  </span>
 </p>
 
 <p class="ui-hint" class:is-hit={result?.tone === 'hit'} class:is-miss={result?.tone === 'miss'}>
@@ -470,7 +475,7 @@
     white-space: nowrap;
   }
 
-  /* A fingertip stands in for the thumb when the visitor points with a mouse. */
+  /* A neutral touch ring stands in for the thumb when the visitor points with a mouse. */
   .fd-sheet {
     position: absolute;
     inset: auto 0 0;
@@ -482,7 +487,7 @@
     user-select: none;
     -webkit-user-select: none;
     cursor:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='15' fill='%23edcbb3' fill-opacity='.72' stroke='%23a27d68'/%3E%3C/svg%3E")
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='15' fill='rgba(23,25,28,0.16)' stroke='rgba(23,25,28,0.55)'/%3E%3C/svg%3E")
         17 17,
       grab;
   }
@@ -609,6 +614,38 @@
 
   .fd-book-c {
     fill: #e08b74;
+  }
+
+  :global(.pm-without) .fd-park {
+    fill: #d5dade;
+  }
+
+  :global(.pm-without) .fd-water {
+    fill: #c6cdd4;
+  }
+
+  :global(.pm-without) .fd-photo {
+    background: #dcdfe3;
+  }
+
+  :global(.pm-without) .fd-wall {
+    fill: #e6e9ec;
+  }
+
+  :global(.pm-without) .fd-glass {
+    fill: #6c757e;
+  }
+
+  :global(.pm-without) .fd-awning {
+    fill: #59626a;
+  }
+
+  :global(.pm-without) .fd-book-a {
+    fill: #a6afb8;
+  }
+
+  :global(.pm-without) .fd-book-c {
+    fill: #8b949d;
   }
 
   .fd-home {

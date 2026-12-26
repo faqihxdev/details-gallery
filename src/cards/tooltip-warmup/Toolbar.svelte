@@ -21,12 +21,19 @@
   let phase = $state<Phase>('cold');
   let pressed = $state<Record<string, boolean>>({});
   let tabStop = $state(0);
-  let shown = $state(0);
+  /** The tools whose label has shown. Each leaves its name behind. */
+  let named = $state<Record<string, boolean>>({});
+  /** Time spent waiting for a label, in ms. */
   let waited = $state(0);
-  let statusText = $state('');
-  let statusInstant = $state(false);
+  let result = $state('');
+  let tone = $state<'' | 'hit' | 'miss'>('');
 
   let hoverIndex: number | null = null;
+  /** When the pointer came to a tool that has not shown its label yet, or 0. */
+  let since = 0;
+  /** Since the group last warmed up: the labels that came at once, and the tools left without one. */
+  let answered = 0;
+  let passed = 0;
   let focusOpen = false;
   let suppressTouchToggle = false;
   let openTimer = 0;
@@ -40,49 +47,60 @@
     return barEl?.querySelectorAll<HTMLButtonElement>('.tool')[index];
   }
 
-  function show(index: number, delay: number) {
-    const changed = openIndex !== index;
+  function show(index: number, atOnce: boolean) {
+    if (openIndex === index) return;
     openIndex = index;
-    instant = delay === 0;
-    if (!changed) return;
-
-    shown += 1;
-    waited += delay;
-    statusInstant = delay === 0;
-    statusText =
-      delay === 0
-        ? `${TOOLS[index].label} appeared at once.`
-        : `${TOOLS[index].label} appeared after ${delay} ms.`;
-    const el = toolEl(index);
-    if (el) playTactile(el, 'tip');
+    instant = atOnce;
+    since = 0;
+    named[TOOLS[index].id] = true;
   }
 
+  // Both bars keep the time. Only the shared one lets a warm group answer at once.
   function enter(index: number) {
     hoverIndex = index;
     clearTimeout(openTimer);
+    clearTimeout(coolTimer);
 
-    if (shared && isWarm) {
-      clearTimeout(coolTimer);
-      phase = 'warm';
-      show(index, 0);
+    const again = isWarm;
+    if (again) phase = 'warm';
+    if (openIndex === index) return;
+    if (!again) {
+      phase = 'warming';
+      answered = passed = 0;
+    }
+    since = performance.now();
+
+    if (shared && again) {
+      show(index, true);
+      answered += 1;
+      tone = 'hit';
+      result = `${answered} ${answered === 1 ? 'name' : 'names'} came at once, after one wait.`;
       return;
     }
-    if (openIndex === index) return;
 
-    if (shared) phase = 'warming';
     openTimer = window.setTimeout(() => {
-      if (shared) phase = 'warm';
-      show(index, WARMUP_MS);
+      phase = 'warm';
+      waited += WARMUP_MS;
+      show(index, false);
+      tone = again ? 'miss' : '';
+      result = `${TOOLS[index].label} came after ${again ? 'another ' : ''}${WARMUP_MS}\u00a0ms.`;
     }, WARMUP_MS);
   }
 
   function leave() {
+    // Crossing a cold bar is no wait. Someone who has read one label is reading.
+    if (since && isWarm) {
+      waited += performance.now() - since;
+      passed += 1;
+      tone = 'miss';
+      result = `Passed ${passed} ${passed === 1 ? 'tool' : 'tools'} without a name. Each one starts a new wait.`;
+    }
+    since = 0;
     hoverIndex = null;
     suppressTouchToggle = false;
     clearTimeout(openTimer);
     clearTimeout(touchTimer);
     openIndex = null;
-    if (!shared) return;
 
     if (phase === 'warming') {
       phase = 'cold';
@@ -99,11 +117,12 @@
     }
     // First tap on a tool reveals its label under the warmup delay without
     // accidentally toggling formatting; a second tap while labelled toggles.
-    suppressTouchToggle = openIndex !== index;
+    const labelled = openIndex === index;
     if (hoverIndex !== index) {
       if (hoverIndex !== null) leave();
       enter(index);
     }
+    suppressTouchToggle = !labelled;
     clearTimeout(touchTimer);
     touchTimer = window.setTimeout(leave, TOUCH_HOLD_MS);
   }
@@ -114,7 +133,7 @@
     if (!(e.currentTarget as HTMLElement).matches(':focus-visible')) return;
     clearTimeout(openTimer);
     focusOpen = true;
-    show(index, 0);
+    show(index, true);
   }
 
   function onBlur() {
@@ -150,7 +169,7 @@
     const tool = TOOLS[index];
     const on = !pressed[tool.id];
     pressed[tool.id] = on;
-    playTactile(e.currentTarget as Element, on ? 'check-on' : 'check-off');
+    playTactile(e.currentTarget as Element, 'notch', { size: 0.8, level: 2 });
   }
 
   onDestroy(() => {
@@ -162,8 +181,14 @@
 
 <svelte:window onkeydown={onWindowKeydown} />
 
-<div class="toolbar-bed">
-  <div class="toolbar ui-well" role="toolbar" aria-label="Formatting" bind:this={barEl}>
+<div class="sheet ui-well">
+  <div class="note">
+    <p class="note-title">Saturday market</p>
+    <p>Bring cash. The fish stall takes no cards.</p>
+    <p class={['picked', TOOLS.filter(({ id }) => pressed[id]).map(({ id }) => `is-${id}`)]}><mark>Go before nine.</mark></p>
+  </div>
+
+  <div class="bar" role="toolbar" aria-label="Formatting" bind:this={barEl}>
     {#each TOOLS as tool, index (tool.id)}
       <span
         class="tool-slot"
@@ -195,8 +220,8 @@
           </span>
         </button>
 
-        {#if openIndex === index}
-          <span class="tip" class:is-instant={instant} aria-hidden="true">{tool.label}</span>
+        {#if named[tool.id]}
+          <span class="tip" class:is-open={openIndex === index} class:is-instant={instant} aria-hidden="true">{tool.label}</span>
         {/if}
       </span>
     {/each}
@@ -222,31 +247,104 @@
 {/if}
 
 <p class="ui-stats">
-  <span class="ui-stat">Labels <span class="ui-count">{shown}</span></span>
-  <span class="ui-stat">Waited <span class="ui-count">{(waited / 1000).toFixed(1)} s</span></span>
+  <span class="ui-stat">Names <span class="ui-count">{Object.keys(named).length} of {TOOLS.length}</span></span>
+  <span class="ui-stat">
+    Waited
+    <span class="ui-count" class:is-ok={tone === 'hit'} class:is-error={tone === 'miss'}>{(waited / 1000).toFixed(1)} s</span>
+  </span>
 </p>
 
-<p class="ui-hint" class:is-hit={statusInstant}>
-  {#if statusText}
-    {statusText}
+<p class="ui-hint" class:is-hit={tone === 'hit'} class:is-miss={tone === 'miss'}>
+  {#if result}
+    {result}
   {:else}
-    <span class="ui-hint-pointer">Point at one icon until its label appears, then sweep across.</span>
-    <span class="ui-hint-touch">Tap one icon to reveal its label, then tap across.</span>
+    <span class="ui-hint-pointer">Rest on one tool until its name shows, then sweep along the bar.</span>
+    <span class="ui-hint-touch">Tap one tool, wait for its name, then tap along the bar.</span>
   {/if}
 </p>
 
 <style>
-  .toolbar-bed {
+  .sheet {
     flex: 1 1 auto;
-    display: grid;
-    place-items: center;
-    padding: 56px 0 18px;
+    display: flex;
+    flex-direction: column;
+    background: var(--ui-surface);
   }
 
-  .toolbar {
+  .note {
+    flex: 1 1 auto;
+    display: grid;
+    align-content: start;
+    gap: var(--s-1);
+    padding: var(--s-4) var(--s-4) 48px;
+  }
+
+  .note-title {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.014em;
+  }
+
+  .picked {
+    position: relative;
+    height: 1.5em;
+  }
+
+  .picked mark {
+    padding: 2px 0;
+    background: var(--ui-accent-strong);
+    color: inherit;
+  }
+
+  .is-bold {
+    font-weight: 700;
+  }
+
+  .is-italic {
+    font-style: italic;
+  }
+
+  .is-link mark {
+    color: var(--ui-accent-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .is-code {
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+  }
+
+  .is-list {
+    padding-left: 14px;
+  }
+
+  .is-list::before {
+    content: '';
+    position: absolute;
+    top: calc(50% - 3px);
+    left: 2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ui-ink);
+  }
+
+  .is-quote::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 -10px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--ui-accent-vivid);
+  }
+
+  .bar {
     display: flex;
-    max-width: 100%;
-    padding: 4px 8px;
+    margin: 0 1px 1px;
+    border-top: 1px solid var(--ui-line);
+    border-radius: 0 0 11px 11px;
+    background: var(--ui-sunken);
     user-select: none;
     -webkit-user-select: none;
     touch-action: manipulation;
@@ -255,18 +353,15 @@
   /* Slots touch, so a pointer sweeping the row is always over exactly one tool. */
   .tool-slot {
     position: relative;
-    display: grid;
-    place-items: center;
-    flex: 0 1 44px;
+    flex: 1 1 0;
     min-width: 0;
-    height: 46px;
   }
 
   .tool {
     display: grid;
     place-items: center;
     width: 100%;
-    height: 44px;
+    height: 48px;
     padding: 0;
     border: 0;
     border-radius: var(--r-control);
@@ -282,24 +377,11 @@
     width: 36px;
     height: 36px;
     border-radius: 8px;
-    background: var(--ui-surface);
-    box-shadow: inset 0 0 0 1px var(--ui-line);
     transition:
       background-color var(--t-quick) ease,
       box-shadow var(--t-quick) ease,
       color var(--t-quick) ease,
       transform var(--t-spring) var(--ease-spring);
-  }
-
-  @media (max-width: 359px) {
-    .toolbar {
-      padding: 0;
-    }
-
-    .tool-face {
-      width: 34px;
-      height: 34px;
-    }
   }
 
   .tool svg {
@@ -319,6 +401,7 @@
     }
 
     .tool:hover .tool-face {
+      background: var(--ui-surface);
       box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-ink) 24%, transparent);
     }
   }
@@ -346,22 +429,32 @@
     outline-offset: 2px;
   }
 
+  /* The name a label leaves behind once it has closed. */
   .tip {
     position: absolute;
-    bottom: calc(100% + 7px);
+    bottom: calc(100% + 9px);
     left: 50%;
-    z-index: 2;
-    padding: 5px 9px 6px;
+    padding: 5px 6px 6px;
     border-radius: var(--r-chip);
-    background: var(--ui-ink);
-    box-shadow: var(--ui-float);
-    color: #ffffff;
+    outline: 1px dashed var(--ui-accent-vivid);
+    outline-offset: -1px;
+    color: var(--ui-accent-ink);
     font-size: var(--fs-micro);
     font-weight: 500;
     line-height: 1.15;
     white-space: nowrap;
+    pointer-events: none;
     translate: -50% 0;
-    animation: tip-in 150ms var(--ease-settle) both;
+  }
+
+  .tip.is-open {
+    z-index: 2;
+    outline: none;
+    background: var(--ui-ink);
+    box-shadow: var(--ui-float);
+    color: #ffffff;
+    pointer-events: auto;
+    animation: tip-in var(--t-quick) var(--ease-settle) both;
   }
 
   .tip.is-instant {
@@ -369,7 +462,7 @@
   }
 
   /* Bridges the gap down to the tool so the pointer can travel onto the label. */
-  .tip::before {
+  .tip.is-open::before {
     content: '';
     position: absolute;
     top: 100%;
@@ -378,7 +471,7 @@
     height: 14px;
   }
 
-  .tip::after {
+  .tip.is-open::after {
     content: '';
     position: absolute;
     top: 100%;
@@ -389,6 +482,15 @@
     border-radius: 1.5px;
     background: var(--ui-ink);
     transform: rotate(45deg);
+  }
+
+  .ui-meter-label {
+    min-width: 2.6em;
+  }
+
+  .ui-meter-value {
+    min-width: 6ch;
+    text-align: right;
   }
 
   .ui-meter[data-phase='warming'] .ui-meter-fill {
@@ -413,7 +515,7 @@
 
   /* Without motion the bar steps: empty until warm, full until cold. */
   @media (prefers-reduced-motion: reduce) {
-    .tip {
+    .tip.is-open {
       animation: none;
     }
 
@@ -438,8 +540,9 @@
       color: HighlightText;
     }
 
-    .tip {
-      border: 1px solid CanvasText;
+    .tip.is-open {
+      outline: 1px solid CanvasText;
+      background: Canvas;
     }
   }
 </style>

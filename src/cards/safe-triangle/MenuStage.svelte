@@ -154,7 +154,7 @@
     const hit = name === TARGET;
     statusText = hit ? `Picked ${name}.` : `Picked ${name} instead of ${TARGET}.`;
     statusState = hit ? 'hit' : 'miss';
-    if (stageEl) playTactile(stageEl, hit ? 'select' : 'miss');
+    if (stageEl && !hit) playTactile(stageEl, 'dud');
   }
 
   onDestroy(() => {
@@ -284,8 +284,8 @@
   }
 
   .submenu {
-    grid-auto-rows: 1fr;
-    align-content: stretch;
+    grid-auto-rows: 48px;
+    margin-block: -2px;
     overflow: hidden;
   }
 
@@ -353,7 +353,7 @@
     height: 14px;
     opacity: 0.6;
     transition:
-      transform 300ms var(--ease-spring),
+      transform var(--t-settle) var(--ease-spring),
       opacity 110ms ease;
   }
 

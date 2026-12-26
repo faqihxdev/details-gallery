@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import { scrollFade } from '../../lib/scroll-fade';
   import { playTactile } from '../../lib/tactile-audio';
   import { LIMIT, SAY_MS, asTyped, characters, count, countText, ending, savedText, splitAt, type Mode } from './bio';
 
@@ -21,13 +22,12 @@
   let fieldEl: HTMLTextAreaElement | undefined = $state();
   let scrollEl: HTMLDivElement | undefined = $state();
   let value = $state('');
+  let savedBio = $state('');
   let pasted = $state(0);
   let lost = $state(0);
   let lastCut = $state<Cut | null>(null);
   /** Whether the text in the field is missing something the field cut. */
   let cutHere = $state(false);
-  let moreAbove = $state(false);
-  let moreBelow = $state(false);
   let wasOver = $state(false);
   let invalid = $state(false);
   let outcome = $state<{ text: string; tone?: Tone } | null>(null);
@@ -74,15 +74,8 @@
     cutHere = true;
     lastCut = lastCut && lastCut.via === 'type' && via === 'type' ? { n: lastCut.n + n, via } : { n, via };
     outcome = null;
-    if (fieldEl) playTactile(fieldEl, 'miss', 0.8);
+    if (fieldEl) playTactile(fieldEl, 'dud', { level: -1.9 });
     sayLater(() => hint.text);
-  }
-
-  function readEdges() {
-    const el = scrollEl;
-    if (!el) return;
-    moreAbove = el.scrollTop > 1;
-    moreBelow = el.scrollTop + el.clientHeight < el.scrollHeight - 1;
   }
 
   /** Typing at the end keeps the whole last line and its marks in view, not just the caret. */
@@ -90,7 +83,6 @@
     await tick();
     const el = scrollEl;
     if (el && fieldEl && fieldEl.selectionEnd === fieldEl.value.length) el.scrollTop = el.scrollHeight;
-    readEdges();
   }
 
   /** Bookkeeping after the value changed, by a key or a paste. */
@@ -106,8 +98,7 @@
     const before = Math.max(0, previous - LIMIT);
     if (over > 0) wasOver = true;
     if (over === 0) invalid = false;
-    if (fieldEl && before === 0 && over > 0) playTactile(fieldEl, 'detent', 0.8);
-    else if (fieldEl && before > 0 && over === 0) playTactile(fieldEl, 'select', 0.5);
+    if (fieldEl && before === 0 && over > 0) playTactile(fieldEl, 'notch', { level: -1.9 });
     sayLater(() => countText(length));
   }
 
@@ -150,7 +141,7 @@
       outcome = { text: `Asked you to trim ${characters(over)} before saving, and cut nothing itself.`, tone: 'hit' };
       sayNow(`Not saved. Your bio is ${characters(over)} too long.`);
       if (el) {
-        playTactile(el, 'miss', 0.8);
+        playTactile(el, 'dud', { level: -1.9 });
         el.focus();
         el.setSelectionRange(el.value.length, el.value.length);
       }
@@ -162,29 +153,28 @@
       return;
     }
     const cut = !keeps && cutHere;
+    savedBio = value.trim();
     outcome = cut
       ? { text: `Saved, ending “${ending(value)}”. The rest was cut without a word.`, tone: 'miss' }
       : { text: savedText(length), tone: keeps ? 'hit' : undefined };
     sayNow(outcome.text);
-    if (el) playTactile(el, cut ? 'miss' : 'select', cut ? 0.8 : 1);
+    if (el && cut) playTactile(el, 'dud', { level: -1.9 });
   }
 
-  onMount(() => {
-    readEdges();
-    return () => clearTimeout(sayTimer);
-  });
+  onMount(() => () => clearTimeout(sayTimer));
 </script>
 
 <form class="bed" novalidate onsubmit={onSubmit}>
+  <p class="sl-title">Your profile</p>
   <div class="sl-head">
     <label class="ui-label" for={`${uid}-field`}>Bio</label>
     <span class="ui-help" id={`${uid}-help`}>Up to {LIMIT} characters</span>
   </div>
 
   <div class="sl-box ui-field-box" class:is-invalid={invalid}>
-    <div class="sl-scroll" class:is-above={moreAbove} class:is-below={moreBelow} bind:this={scrollEl} onscroll={readEdges}>
+    <div class="sl-scroll ui-scroll" bind:this={scrollEl} use:scrollFade={value}>
       <div class="sl-inner">
-        <div class="sl-mirror" aria-hidden="true">{#if keeps}{within}{#if over > 0}<span class="sl-cut" class:is-shown={showState}></span><mark>{beyond}</mark>{/if}{:else}{value}{/if}{LAST_LINE}</div>
+        <div class="sl-mirror" aria-hidden="true">{#if keeps}{within}{#if over > 0}<mark>{beyond}</mark>{/if}{:else}{value}{/if}{LAST_LINE}</div>
         <textarea
           class="sl-field"
           id={`${uid}-field`}
@@ -216,6 +206,19 @@
       </p>
     {/if}
     <button type="submit" class="ui-btn ui-btn-sm ui-btn-primary">Save</button>
+  </div>
+
+  <div class="sl-profile ui-well" aria-live="off">
+    <div class="sl-profile-head">
+      <span class="sl-avatar" aria-hidden="true">ML</span>
+      <span class="sl-who">
+        <span class="sl-name">Mina Lin</span>
+        <span class="sl-handle">@mina</span>
+      </span>
+    </div>
+    <p class="sl-bio" class:is-empty={!savedBio}>
+      {savedBio || 'Your saved bio appears here.'}
+    </p>
   </div>
   <p class="vh" role="status">{said}</p>
 </form>
@@ -254,9 +257,17 @@
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     gap: var(--s-2);
-    padding: var(--s-3) 0 var(--s-2);
+    padding: 0 0 var(--s-2);
+  }
+
+  .sl-title {
+    margin-bottom: var(--s-1);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.016em;
+    line-height: 1.35;
   }
 
   .sl-head {
@@ -275,28 +286,10 @@
     transition: box-shadow var(--t-quick) ease;
   }
 
-  /* Nothing has a scrollbar: where there is more to see, the text fades out at that edge. */
   .sl-scroll {
-    --sl-fade-top: 0px;
-    --sl-fade-bottom: 0px;
     max-height: calc(6 * 1.5em + 24px);
     overflow-y: auto;
     border-radius: inherit;
-    scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--sl-fade-top), #000 calc(100% - var(--sl-fade-bottom)), transparent);
-    mask-image: linear-gradient(to bottom, transparent, #000 var(--sl-fade-top), #000 calc(100% - var(--sl-fade-bottom)), transparent);
-  }
-
-  .sl-scroll::-webkit-scrollbar {
-    display: none;
-  }
-
-  .sl-scroll.is-above {
-    --sl-fade-top: 22px;
-  }
-
-  .sl-scroll.is-below {
-    --sl-fade-bottom: 22px;
   }
 
   .sl-inner {
@@ -338,21 +331,6 @@
     -webkit-box-decoration-break: clone;
   }
 
-  .sl-cut {
-    position: relative;
-  }
-
-  .sl-cut.is-shown::before {
-    content: '';
-    position: absolute;
-    left: -1px;
-    top: -0.05em;
-    width: 2px;
-    height: 1.3em;
-    border-radius: 1px;
-    background: var(--ui-error);
-  }
-
   .sl-field {
     position: absolute;
     inset: 0;
@@ -374,6 +352,61 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--s-3);
+  }
+
+  .sl-profile {
+    display: grid;
+    gap: 6px;
+    margin-top: var(--s-2);
+    padding: 10px 12px;
+  }
+
+  .sl-profile-head {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+
+  .sl-avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--ui-accent-strong);
+    color: var(--ui-accent-ink);
+    font-size: var(--fs-micro);
+    font-weight: 700;
+  }
+
+  .sl-who {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .sl-name {
+    font-size: var(--fs-small);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .sl-handle {
+    color: var(--ui-muted);
+    font-size: var(--fs-label);
+  }
+
+  .sl-bio {
+    min-height: 2.8em;
+    font-size: var(--fs-small);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .sl-bio.is-empty {
+    color: var(--ui-muted);
   }
 
   .sl-count {

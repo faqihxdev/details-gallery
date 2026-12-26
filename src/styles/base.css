@@ -62,8 +62,8 @@ a {
 }
 
 .skip {
-  position: absolute;
-  left: var(--gutter);
+  position: fixed;
+  left: calc(var(--mat-margin) + var(--rim-in) + 12px);
   top: -100px;
   display: inline-flex;
   align-items: center;
@@ -75,11 +75,11 @@ a {
   font-size: var(--fs-label);
   font-weight: 600;
   text-decoration: none;
-  z-index: 60;
+  z-index: 80;
 }
 
 .skip:focus {
-  top: 12px;
+  top: calc(var(--mat-margin) + var(--rim-in) + 12px);
 }
 
 main[tabindex='-1']:focus {

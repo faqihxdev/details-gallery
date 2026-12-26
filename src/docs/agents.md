@@ -13,8 +13,7 @@ The skill is built from the same files as the site, so it changes whenever a car
 For Claude Code, save it as a project skill:
 
 ```sh
-mkdir -p .claude/skills/ui-details
-curl -o .claude/skills/ui-details/SKILL.md https://details.gallery/SKILL.md
+curl --create-dirs -o .claude/skills/ui-details/SKILL.md https://details.gallery/SKILL.md
 ```
 
 Other agents can read [/SKILL.md](/SKILL.md) directly. To read it yourself, open [the skill as a page](/skill). [/llms.txt](/llms.txt) lists every page and card in plain text, for agents that start there.

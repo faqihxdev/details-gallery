@@ -94,7 +94,7 @@
     const late = joined && !down && !failed;
     if (!joined) note = result;
     void say(late ? 'The rest of Today loaded.' : result.text);
-    if (byHand && stageEl) playTactile(stageEl, result.tone === 'miss' ? 'miss' : 'select', result.tone === 'miss' ? 0.7 : 0.9);
+    if (byHand && stageEl && result.tone === 'miss') playTactile(stageEl, 'dud', { level: -3.1 });
   }
 
   async function load(pressed: boolean) {
@@ -198,6 +198,13 @@
   {:else}
     <div class="parts">
       <section class="part part-meeting" aria-label="Next meeting" aria-busy={shown.meeting === 'loading'}>
+        <div class="in in-bones" class:is-gone={shown.meeting !== 'loading'} aria-hidden="true">
+          <div class="words">
+            <p class="main"><i class="bone" style:width="58%"></i></p>
+            <p class="sub"><i class="bone" style:width="82%"></i></p>
+          </div>
+          <span class="join-slot"><i class="bone-box"></i></span>
+        </div>
         {#if shown.meeting === 'ready'}
           <div class="in is-in">
             <div class="words">
@@ -214,18 +221,18 @@
             </span>
           </div>
         {:else}
-          <div class="in" aria-hidden="true">
-            <div class="words">
-              <p class="main"><i class="bone" style:width="58%"></i></p>
-              <p class="sub"><i class="bone" style:width="82%"></i></p>
-            </div>
-            <span class="join-slot"><i class="bone-box"></i></span>
-          </div>
           <span class="vh">Loading</span>
         {/if}
       </section>
 
       <section class="part part-weather" aria-label="Weather" aria-busy={shown.weather === 'loading'}>
+        <div class="in in-bones" class:is-gone={shown.weather !== 'loading'} aria-hidden="true">
+          <i class="icon bone-box"></i>
+          <div class="words">
+            <p class="main"><i class="bone" style:width="42%"></i></p>
+            <p class="sub"><i class="bone" style:width="78%"></i></p>
+          </div>
+        </div>
         {#if shown.weather === 'ready'}
           <div class="in is-in">
             <span class="icon" aria-hidden="true">
@@ -237,18 +244,18 @@
             </div>
           </div>
         {:else}
-          <div class="in" aria-hidden="true">
-            <i class="icon bone-box"></i>
-            <div class="words">
-              <p class="main"><i class="bone" style:width="42%"></i></p>
-              <p class="sub"><i class="bone" style:width="78%"></i></p>
-            </div>
-          </div>
           <span class="vh">Loading</span>
         {/if}
       </section>
 
       <section class="part part-messages" aria-label="Messages" aria-busy={shown.messages === 'loading'}>
+        <div class="in in-bones" class:is-gone={shown.messages !== 'loading'} aria-hidden="true">
+          <i class="icon bone-box"></i>
+          <div class="words">
+            <p class="main"><i class="bone" style:width="70%"></i></p>
+            <p class="sub"><i class="bone" style:width="92%"></i></p>
+          </div>
+        </div>
         {#if shown.messages === 'ready'}
           <div class="in is-in">
             <span class="icon" aria-hidden="true">
@@ -260,18 +267,29 @@
             </div>
           </div>
         {:else}
-          <div class="in" aria-hidden="true">
-            <i class="icon bone-box"></i>
-            <div class="words">
-              <p class="main"><i class="bone" style:width="70%"></i></p>
-              <p class="sub"><i class="bone" style:width="92%"></i></p>
-            </div>
-          </div>
           <span class="vh">Loading</span>
         {/if}
       </section>
 
-      <section class="part part-week" aria-label="This week" aria-busy={shown.week === 'loading'} tabindex="-1" bind:this={weekEl}>
+      <section
+        class="part part-week"
+        class:is-failed={shown.week === 'failed'}
+        aria-label="This week"
+        aria-busy={shown.week === 'loading'}
+        tabindex="-1"
+        bind:this={weekEl}
+      >
+        <div class="in in-bones" class:is-gone={shown.week !== 'loading'} aria-hidden="true">
+          <div class="words">
+            <p class="main"><i class="bone" style:width="66%"></i></p>
+            <p class="sub"><i class="bone" style:width="38%"></i></p>
+          </div>
+          <div class="chart is-bones">
+            {#each WEEK}
+              <i></i>
+            {/each}
+          </div>
+        </div>
         {#if shown.week === 'ready'}
           <div class="in is-in">
             <div class="words">
@@ -292,17 +310,6 @@
             <button type="button" class="ui-btn ui-btn-sm retry" onclick={reloadWeek}>Try again</button>
           </div>
         {:else}
-          <div class="in" aria-hidden="true">
-            <div class="words">
-              <p class="main"><i class="bone" style:width="66%"></i></p>
-              <p class="sub"><i class="bone" style:width="38%"></i></p>
-            </div>
-            <div class="chart is-bones">
-              {#each WEEK}
-                <i></i>
-              {/each}
-            </div>
-          </div>
           <span class="vh">Loading</span>
         {/if}
       </section>
@@ -352,7 +359,7 @@
     justify-content: space-between;
     gap: var(--s-2);
     height: 52px;
-    padding: 0 6px 0 14px;
+    padding: 0 var(--well-pad) 0 14px;
     border-bottom: 1px solid var(--ui-line);
   }
 
@@ -381,7 +388,7 @@
   }
 
   .part {
-    display: flex;
+    display: grid;
     min-width: 0;
     padding: 0 14px;
   }
@@ -391,8 +398,9 @@
     grid-column: 1 / -1;
   }
 
-  .part-meeting {
-    padding-right: 6px;
+  .part-meeting,
+  .part-week.is-failed {
+    padding-right: var(--well-pad);
   }
 
   .part-weather,
@@ -406,11 +414,20 @@
   }
 
   .in {
-    flex: 1 1 auto;
+    grid-area: 1 / 1;
     display: flex;
     align-items: center;
     gap: 10px;
     min-width: 0;
+  }
+
+  .in-bones {
+    pointer-events: none;
+  }
+
+  .in-bones.is-gone {
+    opacity: 0;
+    transition: opacity var(--t-settle) ease;
   }
 
   .is-in {
@@ -546,6 +563,16 @@
     }
     to {
       opacity: 0.5;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .in-bones.is-gone {
+      transition: none;
+    }
+
+    .is-in {
+      animation: none;
     }
   }
 

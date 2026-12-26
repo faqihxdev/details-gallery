@@ -7,7 +7,7 @@ export interface Product {
 }
 
 /** How long “Added” shows, on the button and in the corner alike. */
-export const ANSWER_MS = 2000;
+export const ANSWER_MS = 2600;
 
 /** How many messages the corner stacks before the oldest is hidden behind the rest. */
 export const STACKED = 3;

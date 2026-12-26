@@ -26,7 +26,7 @@
     !announcement
       ? 'Press Refresh, then aim for it again while the post loads.'
       : shift
-        ? `Refresh moved ${shift} px while the post loaded.`
+        ? `Refresh moved ${shift}\u00a0px while the post loaded.`
         : 'Refresh stayed where it was.',
   );
 
@@ -63,7 +63,7 @@
           shift > 0
             ? `Post loaded. The layout shifted ${shift} pixels.`
             : 'Post loaded. Nothing moved.';
-        if (cardEl) playTactile(cardEl, shift > 0 ? 'miss' : 'select', shift > 0 ? 0.9 : 1.4);
+        if (cardEl && shift > 0) playTactile(cardEl, 'dud', { level: -0.9 });
       }
     }, delay);
   }

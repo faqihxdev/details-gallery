@@ -13,6 +13,7 @@ export const meta: CardMeta = {
   keywords: [
     'overscroll-behavior contain',
     'scroll chaining',
+    'scroll lock',
     'page scrolls behind menu',
     'background scroll drawer',
     'scroll bleed',

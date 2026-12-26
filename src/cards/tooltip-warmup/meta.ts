@@ -35,7 +35,7 @@ export const meta: CardMeta = {
       'Keyboard focus shows a label at once on both toolbars, because moving focus is deliberate. Escape dismisses it.',
     ],
     pointerAndTouch: [
-      'Labels stay open while the pointer is over them, and each tool button has a 44 by 44 px hit area with no gaps to fall through.',
+      'Labels stay open while the pointer is over them, and each tool button has a hit area of at least 44 by 44 px with no gaps to fall through.',
       'Touch has no hover, so a first tap shows the label under the same warmup rule without toggling formatting; tapping an already-labelled tool toggles it.',
     ],
     screenReader: [

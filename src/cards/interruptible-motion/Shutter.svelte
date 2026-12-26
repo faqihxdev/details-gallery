@@ -81,7 +81,7 @@
     if (done) {
       frame = 0;
       moving = false;
-      if (shutterEl) playTactile(shutterEl, 'drop', 0.55);
+      if (shutterEl) playTactile(shutterEl, 'tuck', { level: -5.2 });
       return;
     }
     frame = requestAnimationFrame(step);
@@ -112,14 +112,14 @@
       count += 1;
       statusState = 'miss';
       statusText = `Press ignored at ${at}%. Locked until it stops.`;
-      if (keyEl) playTactile(keyEl, 'miss');
+      if (keyEl) playTactile(keyEl, 'dud');
       return;
     }
     if (moving) {
       count += 1;
       statusState = 'hit';
       statusText = `Reversed at ${at}% without stopping.`;
-      if (keyEl) playTactile(keyEl, 'detent', 0.9);
+      if (keyEl) playTactile(keyEl, 'notch', { level: -0.9 });
     }
 
     open = !open;
@@ -178,25 +178,23 @@
   <div class="ui-meter-gap" aria-hidden="true"></div>
 {/if}
 
-<div class="actions">
-  <button
-    type="button"
-    class="ui-btn ui-btn-primary toggle"
-    aria-label={isSpring ? 'Toggle panel, interruptible' : 'Toggle panel, locked'}
-    aria-pressed={open}
-    bind:this={keyEl}
-    onclick={toggle}
-  >
-    Toggle
-  </button>
+<button
+  type="button"
+  class="ui-btn ui-btn-primary toggle"
+  aria-label={isSpring ? 'Toggle panel, interruptible' : 'Toggle panel, locked'}
+  aria-pressed={open}
+  bind:this={keyEl}
+  onclick={toggle}
+>
+  Toggle
+</button>
 
-  <p class="ui-stats">
-    <span class="ui-stat">
-      {isSpring ? 'Reversals' : 'Ignored clicks'}
-      <span class="ui-count">{count}</span>
-    </span>
-  </p>
-</div>
+<p class="ui-stats">
+  <span class="ui-stat">
+    {isSpring ? 'Reversals' : 'Ignored clicks'}
+    <span class="ui-count" class:is-ok={isSpring && count > 0} class:is-error={!isSpring && count > 0}>{count}</span>
+  </span>
+</p>
 
 <p
   class="ui-hint"
@@ -333,15 +331,7 @@
     text-align: right;
   }
 
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px 14px;
-  }
-
   .toggle {
-    flex: 1 1 130px;
+    width: 100%;
   }
 </style>

@@ -29,7 +29,7 @@ export function loadMs(choice: LoadChoice): number {
 }
 
 export const time = (ms: number): string =>
-  ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`;
+  ms < 1000 ? `${Math.round(ms)}\u00a0ms` : `${(ms / 1000).toFixed(1)}\u00a0s`;
 
 export interface Person {
   name: string;

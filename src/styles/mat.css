@@ -140,17 +140,22 @@ body :where(:not(.pm-art *))::selection {
   gap: 10px;
 }
 
-@media (max-width: 1260px) {
+.pm-bar-deck {
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(24rem, 1fr);
+}
+
+@media (max-width: 87.4em) {
   .pm-bar-deck {
     grid-template-columns: auto 1fr;
   }
   /* A row that scrolls sideways also cuts off what hangs below it, so the row is made
-     deep and wide enough to hold the pills' shadows and is pulled back by the same amount. */
+     deep and wide enough to hold the pills' shadows and focus ring, and is pulled back by the same amount. */
   .pm-bar-deck .pm-bar-mid {
     grid-column: 1 / -1;
     grid-row: 2;
+    justify-self: start;
     max-width: calc(100% + var(--mid-out) * 2);
-    margin: 0 calc(var(--mid-out) * -1) -19px;
+    margin: -6px calc(var(--mid-out) * -1) -19px;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -158,7 +163,7 @@ body :where(:not(.pm-art *))::selection {
      the last pill comes to rest in line with the bar's edge. */
   .pm-bar-deck .pm-filters {
     width: max-content;
-    padding: 2px calc(var(--mid-out) + 2px) 26px;
+    padding: 8px var(--mid-out) 26px;
   }
   .pm-bar-deck .pm-bar-mid::-webkit-scrollbar {
     display: none;
@@ -200,7 +205,7 @@ body :where(:not(.pm-art *))::selection {
   }
 
   body:has(.pm-bar-deck) .pm-edge-bottom {
-    height: 84px;
+    height: calc(var(--rim-in) + 88px);
     background: var(--fade-pills);
   }
 }
@@ -213,20 +218,16 @@ body :where(:not(.pm-art *))::selection {
     padding: calc(var(--bar-pad) - 4px) var(--bar-pad) 4px;
     gap: 10px;
   }
-  .pm-bar-page {
-    grid-template-columns: auto 1fr auto;
+}
+
+@media (max-width: 619px) {
+  .pm-bar {
+    min-height: 0;
   }
 }
 
-@media (max-width: 560px) {
-  .pm-bar-page {
-    grid-template-columns: 1fr auto;
-  }
-  .pm-bar-page .pm-bar-mid {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: start;
-  }
+.pm-bar-404 {
+  grid-template-columns: auto 1fr auto;
 }
 
 /* ---------- Reading pages: Pages, beside Back to deck, opens the site menu (site-menu.ts)
@@ -235,20 +236,90 @@ body :where(:not(.pm-art *))::selection {
   gap: var(--s-2);
 }
 
-@media (max-width: 560px) {
-  .pm-pages-btn {
+/* Below 720 px a reading page uses the same one-row bar as a card page: deck icon, title,
+   Pages and Sound, so the title sits beside the icon instead of pulling off centre. */
+@media (max-width: 45em) {
+  .pm-bar.pm-bar-read {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: var(--s-2);
+    min-height: 0;
+  }
+
+  .pm-bar-read .pm-bar-left {
+    display: contents;
+  }
+
+  .pm-bar-read .pm-back {
+    grid-column: 1;
+    grid-row: 1;
     width: 36px;
+    height: 36px;
     padding: 0;
     justify-content: center;
   }
 
-  .pm-pages-btn span {
+  .pm-bar-read .pm-back::after {
+    inset: -4px;
+  }
+
+  .pm-bar-read .pm-back .pm-deckico {
+    margin-right: 0;
+  }
+
+  .pm-bar-read .pm-back > span:last-child {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  .pm-bar-read .pm-bar-mid {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: stretch;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .pm-bar-read .pm-title {
+    font-size: 1rem;
+    line-height: 1.15;
+    text-align: left;
+  }
+
+  .pm-bar-read .pm-title::before {
+    display: none;
+  }
+
+  .pm-bar-read .pm-pages-btn {
+    grid-column: 3;
+    grid-row: 1;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .pm-bar-read .pm-pages-btn::after {
+    inset: -4px;
+  }
+
+  .pm-bar-read .pm-pages-btn span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .pm-bar-read .pm-bar-right {
+    grid-column: 4;
+    grid-row: 1;
+    gap: var(--s-2);
   }
 }
 
@@ -288,7 +359,13 @@ body :where(:not(.pm-art *))::selection {
   display: flex;
   gap: var(--s-2);
   width: max-content;
-  padding: 12px calc(var(--mid-out) + var(--mat-margin) + 2px) calc(var(--rim-in) + var(--mat-margin) + 16px);
+  padding: 12px calc(var(--mid-out) + var(--mat-margin)) calc(var(--rim-in) + var(--mat-margin) + 16px);
+}
+
+.pm-sections .pm-chip:not([aria-current]) {
+  background: var(--mat-panel);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
 @media (max-width: 719px), (max-height: 599px) {
@@ -305,7 +382,7 @@ body :where(:not(.pm-art *))::selection {
   }
 
   body:has(.pm-sections) .pm-edge-bottom {
-    height: 80px;
+    height: calc(var(--rim-in) + var(--mat-margin) + 88px);
     background: var(--fade-pills);
   }
 
@@ -322,7 +399,7 @@ body :where(:not(.pm-art *))::selection {
   grid-template-columns: minmax(36px, 1fr) auto minmax(36px, 1fr);
   align-items: center;
   gap: var(--s-3);
-  width: 400px;
+  width: min(100%, 25rem);
 }
 
 .pm-bar-card .pm-title {
@@ -334,6 +411,9 @@ body :where(:not(.pm-art *))::selection {
   justify-self: start;
   justify-content: center;
   width: 36px;
+  height: 36px;
+  min-width: 0;
+  max-width: 100%;
   padding: 0;
 }
 
@@ -355,14 +435,15 @@ body :where(:not(.pm-art *))::selection {
   white-space: nowrap;
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 80em) {
   .pm-bar-card .pm-bar-mid {
-    width: 720px;
+    width: min(100%, clamp(35rem, 50vw, 45rem));
   }
 
   .pm-chip.pm-turn {
     width: auto;
-    padding: 0 13px;
+    height: auto;
+    padding: 6px 13px;
   }
 
   .pm-chip.pm-turn::after {
@@ -373,12 +454,13 @@ body :where(:not(.pm-art *))::selection {
     position: static;
     width: auto;
     height: auto;
-    overflow: visible;
+    overflow: hidden;
+    text-overflow: ellipsis;
     clip-path: none;
   }
 }
 
-@media (max-width: 960px) {
+@media (max-width: 60em) {
   .pm-bar-card {
     grid-template-columns: 1fr auto;
   }
@@ -386,7 +468,7 @@ body :where(:not(.pm-art *))::selection {
     grid-column: 1 / -1;
     grid-row: 2;
     justify-self: center;
-    width: min(100%, 420px);
+    width: min(100%, 26.25rem);
   }
 }
 
@@ -427,7 +509,18 @@ body :where(:not(.pm-art *))::selection {
   }
 
   .pm-bar-card .pm-back {
-    padding-right: 7px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .pm-bar-card .pm-back::after {
+    inset: -4px;
+  }
+
+  .pm-bar-card .pm-back .pm-deckico {
+    margin-right: 0;
   }
 
   .pm-bar-card .pm-back > span:last-child {
@@ -490,7 +583,16 @@ body :where(:not(.pm-art *))::selection {
 /* On the narrowest phones Back to deck is the deck alone on every page, so the row fits. */
 @media (max-width: 360px) {
   .pm-back {
-    padding-right: 7px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+  .pm-back::after {
+    inset: -4px;
+  }
+  .pm-back .pm-deckico {
+    margin-right: 0;
   }
   .pm-back > span:last-child {
     position: absolute;
@@ -527,7 +629,14 @@ body :where(:not(.pm-art *))::selection {
   position: relative;
 }
 
+.pm-brand-static {
+  display: none;
+  text-decoration: none;
+  color: inherit;
+}
+
 .pm-brand-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -542,6 +651,12 @@ body :where(:not(.pm-art *))::selection {
   cursor: pointer;
   transition: background var(--t-quick);
   -webkit-tap-highlight-color: transparent;
+}
+
+.pm-brand-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
 }
 
 .pm-brand-btn[aria-expanded="true"] {
@@ -604,12 +719,6 @@ body :where(:not(.pm-art *))::selection {
     visibility 0s;
 }
 
-@media (max-width: 619px) {
-  .pm-site-menu {
-    left: 0;
-  }
-}
-
 /* On a reading page the menu hangs from the bar's left edge and grows out of Pages. */
 .pm-bar-page .pm-site-menu {
   left: 0;
@@ -617,6 +726,24 @@ body :where(:not(.pm-art *))::selection {
   max-height: calc(100dvh - 110px);
   overflow-y: auto;
   overscroll-behavior: contain;
+  --fade-mask: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / calc(1 - var(--fade-top))) 0,
+    #000 var(--fade-size),
+    #000 calc(100% - var(--fade-size)),
+    rgb(0 0 0 / calc(1 - var(--fade-bottom))) 100%
+  );
+  -webkit-mask-image: var(--fade-mask);
+  mask-image: var(--fade-mask);
+}
+
+@media (max-width: 45em) {
+  .pm-bar.pm-bar-read .pm-site-menu {
+    top: calc(100% + 2px);
+    left: auto;
+    right: var(--bar-pad);
+    transform-origin: calc(100% - 58px) 0;
+  }
 }
 
 .pm-site-menu ul {
@@ -739,13 +866,13 @@ body :where(:not(.pm-art *))::selection {
 .pm-filters {
   display: flex;
   gap: var(--s-2);
-  padding: 2px 2px 7px;
+  padding: 5px 2px 5px;
 }
 
 .pm-pill {
   position: relative;
-  height: 34px;
-  padding: 0 13px;
+  min-height: 34px;
+  padding: 5px 13px;
   border: 0;
   border-radius: var(--r-control);
   cursor: pointer;
@@ -753,6 +880,7 @@ body :where(:not(.pm-art *))::selection {
   font-family: var(--font-sans);
   font-weight: 600;
   font-size: var(--fs-label);
+  line-height: 1.25;
   color: var(--mat-ink-2);
   background: linear-gradient(180deg, #2c403d, #223331);
   box-shadow:
@@ -766,9 +894,22 @@ body :where(:not(.pm-art *))::selection {
   transition:
     transform 160ms var(--ease-bounce),
     box-shadow var(--t-quick),
-    background var(--t-quick),
-    color var(--t-quick);
+    opacity var(--t-quick);
   -webkit-tap-highlight-color: transparent;
+}
+
+.pm-pill.is-empty:not([aria-pressed="true"]) {
+  opacity: 0.45;
+}
+
+.pm-pill.is-empty:not([aria-pressed="true"]):focus-visible {
+  opacity: 0.8;
+}
+
+@media (hover: hover) {
+  .pm-pill.is-empty:not([aria-pressed="true"]):hover {
+    opacity: 0.8;
+  }
 }
 
 .pm-pill::after {
@@ -778,18 +919,20 @@ body :where(:not(.pm-art *))::selection {
 }
 
 @media (hover: hover) {
-  .pm-pill:hover {
+  .pm-pill:hover:not([aria-pressed="true"]) {
     transform: translateY(-2px);
     color: #ffffff;
+    transition:
+      transform 160ms var(--ease-bounce),
+      box-shadow var(--t-quick),
+      color var(--t-quick);
   }
 }
 
 .pm-pill:active {
   transition:
     transform var(--t-press) var(--ease-press),
-    box-shadow var(--t-press) var(--ease-press),
-    background var(--t-quick),
-    color var(--t-quick);
+    box-shadow var(--t-press) var(--ease-press);
   transform: translateY(3px);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.09),
@@ -816,12 +959,23 @@ body :where(:not(.pm-art *))::selection {
   transform: translateY(2px);
 }
 
+/* Frame the whole stack, including the layers hanging below the face. */
+.pm-pill:focus-visible {
+  outline: none;
+}
+
+.pm-pill:focus-visible::after {
+  inset: -5px -5px -10px;
+  border: 2px solid var(--mat-focus);
+  border-radius: calc(var(--r-control) + 5px);
+}
+
 /* The bookmarked pill shows the ribbon and how many cards carry one. */
 .pm-pill-marks {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0 11px 0 10px;
+  padding: 5px 11px 5px 10px;
 }
 
 .pm-pill-marks svg {
@@ -853,11 +1007,11 @@ body :where(:not(.pm-art *))::selection {
 
 .pm-pill-n {
   margin-left: 6px;
-  opacity: 0.6;
+  opacity: 0.72;
 }
 
 .pm-pill-marks:not(.has-marks) span {
-  opacity: 0.6;
+  opacity: 0.72;
 }
 
 /* ---------- Bookmark: a ribbon over the top edge of a card the visitor has marked.
@@ -976,13 +1130,6 @@ body :where(:not(.pm-art *))::selection {
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--card-c) 72%, transparent));
 }
 
-@media (scripting: none) {
-  .pm-ribbon,
-  .pm-mark-chip {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .pm-ribbon {
     transition: none !important;
@@ -994,7 +1141,7 @@ body :where(:not(.pm-art *))::selection {
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  height: 36px;
+  min-height: 36px;
   padding: 3px;
   border-radius: var(--r-control);
   background: var(--mat-well);
@@ -1008,12 +1155,13 @@ body :where(:not(.pm-art *))::selection {
   z-index: 1;
   border: 0;
   background: none;
-  padding: 0 14px;
+  padding: 5px 14px;
   border-radius: 7px;
   cursor: pointer;
   font-family: var(--font-sans);
   font-weight: 600;
   font-size: var(--fs-label);
+  line-height: 1.25;
   white-space: nowrap;
   color: var(--mat-ink-3);
   transition:
@@ -1060,6 +1208,10 @@ body :where(:not(.pm-art *))::selection {
 }
 
 /* Where room is short the two choices are icons. */
+.pm-seg-icons {
+  height: 36px;
+}
+
 .pm-seg-icons button {
   display: grid;
   place-items: center;
@@ -1081,8 +1233,8 @@ body :where(:not(.pm-art *))::selection {
 /* ---------- Chip: every action on the mat ---------- */
 .pm-chip {
   position: relative;
-  height: 36px;
-  padding: 0 13px;
+  min-height: 36px;
+  padding: 6px 13px;
   border: 0;
   border-radius: var(--r-control);
   cursor: pointer;
@@ -1092,15 +1244,13 @@ body :where(:not(.pm-art *))::selection {
   font-family: var(--font-sans);
   font-weight: 600;
   font-size: var(--fs-label);
+  line-height: 1.25;
   color: var(--mat-ink-2);
   white-space: nowrap;
   text-decoration: none;
   background: var(--mat-glass);
   box-shadow: inset 0 0 0 1px var(--mat-glass-line);
-  transition:
-    background var(--t-quick),
-    color var(--t-quick),
-    transform var(--t-spring) var(--ease-spring);
+  transition: transform var(--t-spring) var(--ease-spring);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -1122,17 +1272,17 @@ body :where(:not(.pm-art *))::selection {
 }
 
 @media (hover: hover) {
-  .pm-chip:hover {
+  .pm-chip:hover:not([aria-expanded="true"], [aria-current], :disabled, [aria-disabled="true"]) {
     background: var(--mat-glass-hover);
     color: #ffffff;
+    transition:
+      color var(--t-quick),
+      transform var(--t-spring) var(--ease-spring);
   }
 }
 
-.pm-chip:active {
-  transition:
-    background var(--t-quick),
-    color var(--t-quick),
-    transform var(--t-press) var(--ease-press);
+.pm-chip:active:not(:disabled, [aria-disabled="true"]) {
+  transition: transform var(--t-press) var(--ease-press);
   transform: scale(0.97);
 }
 
@@ -1170,6 +1320,7 @@ body :where(:not(.pm-art *))::selection {
 /* An icon chip keeps its label for screen readers and shows only the icon. */
 .pm-chip-icon {
   width: 36px;
+  height: 36px;
   padding: 0;
   justify-content: center;
 }
@@ -1193,11 +1344,15 @@ body :where(:not(.pm-art *))::selection {
   right: 6px;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 45em) {
   .pm-chip-compact {
     width: 36px;
+    height: 36px;
     padding: 0;
     justify-content: center;
+  }
+  .pm-chip-compact::after {
+    inset: -4px;
   }
   .pm-chip-compact > span:not(.pm-sound-led) {
     position: absolute;
@@ -1324,6 +1479,12 @@ body :where(:not(.pm-art *))::selection {
   text-wrap: balance;
 }
 
+.pm-empty-note {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--mat-ink-3);
+}
+
 /* ---------- Scrolling: no scrollbars. Edges fade where there is more, and a thin
    indicator shows only while the content is moving (see lib/scroll.ts). ---------- */
 @property --fade-mask {
@@ -1357,18 +1518,32 @@ body :where(:not(.pm-art *))::selection {
 
 html,
 .pm-scroll,
-.pm-notes-body {
+.pm-notes-body,
+.pm-site-menu {
   scrollbar-width: none;
 }
 
 html::-webkit-scrollbar,
 .pm-scroll::-webkit-scrollbar,
-.pm-notes-body::-webkit-scrollbar {
+.pm-notes-body::-webkit-scrollbar,
+.pm-site-menu::-webkit-scrollbar {
   display: none;
 }
 
 .pm-mat {
-  --bar-h: 0px;
+  --bar-h: 76px;
+}
+
+@media (max-width: 719px) {
+  .pm-mat:has(.pm-bar-card) {
+    --bar-h: 114px;
+  }
+}
+
+@media (max-width: 619px) {
+  .pm-mat:has(.pm-bar-card) {
+    --bar-h: 64px;
+  }
 }
 
 .pm-scroll {
@@ -1423,23 +1598,46 @@ html::-webkit-scrollbar,
 }
 
 /* The bar has two rows at these widths. */
-@media (min-width: 720px) and (max-width: 960px) and (min-height: 600px) {
+@media (min-width: 720px) and (max-width: 60em) and (min-height: 600px) {
   .pm-mat:has(.pm-bar-card) {
     --bar-h: 122px;
   }
 }
 
-@media (min-width: 720px) and (max-width: 1260px) and (min-height: 600px) {
+@media (min-width: 720px) and (max-width: 87.4em) and (min-height: 600px) {
   .pm-mat:has(.pm-bar-deck) {
     --bar-h: 129px;
   }
 }
 
-/* Where the page itself scrolls, the fade is laid over the window's edges instead. */
+/* On a low laptop window, tighten the card bar so the pair keeps its height. */
+@media (min-width: 720px) and (min-height: 600px) and (max-height: 700px) {
+  .pm-bar-card {
+    padding-block: 14px 4px;
+    min-height: 54px;
+  }
+
+  .pm-bar-card .pm-bar-left {
+    min-height: 36px;
+  }
+
+  .pm-mat:has(.pm-bar-card) {
+    --bar-h: 54px;
+  }
+}
+
+@media (min-width: 720px) and (max-width: 60em) and (min-height: 600px) and (max-height: 700px) {
+  .pm-mat:has(.pm-bar-card) {
+    --bar-h: 102px;
+  }
+}
+
+/* Where the page itself scrolls, the fade is laid over the window's edges instead,
+   kept inside the wound rim at the sides. */
 .pm-edge {
   position: fixed;
-  left: 0;
-  right: 0;
+  left: calc(var(--mat-margin) + var(--rim-in));
+  right: calc(var(--mat-margin) + var(--rim-in));
   z-index: 65;
   height: var(--fade-size);
   pointer-events: none;
@@ -1455,6 +1653,26 @@ html::-webkit-scrollbar,
   bottom: 0;
   background: linear-gradient(transparent, var(--mat-bg));
   opacity: var(--fade-bottom);
+}
+
+/* Start with the bottom fade on pages taller than one screen so pills, section chips and the
+   bottom rim never show bare content before scroll.ts measures them. */
+@media (min-width: 720px) and (min-height: 600px) and (scripting: enabled) {
+  .pm-mat:has(.pm-bar-deck, .tx-main, .dl-main) .pm-scroll {
+    --fade-bottom: 1;
+  }
+}
+
+@media (max-width: 719px) and (scripting: enabled), (max-height: 599px) and (scripting: enabled) {
+  body:has(.pm-bar-deck, .tx-main, .dl-main) .pm-edge-bottom {
+    --fade-bottom: 1;
+  }
+}
+
+@media (max-width: 619px) and (scripting: enabled) {
+  .pm-bar.pm-bar-deck .pm-bar-mid {
+    --fade-right: 1;
+  }
 }
 
 /* The rail is the strip at the edge that can be hovered, pressed or dragged. */
@@ -1538,7 +1756,7 @@ html::-webkit-scrollbar,
   }
 }
 
-@media (max-width: 1260px) {
+@media (max-width: 87.4em) {
   .pm-bar-deck .pm-bar-mid {
     /* How far the rim reaches into the row from each end. */
     --fade-clear: max(0px, var(--rim-in) - var(--bar-pad) + var(--mid-out));
@@ -1862,14 +2080,15 @@ html[data-flight="deal"]::view-transition-old(card) {
 
 .pm-search {
   position: absolute;
-  top: 0;
+  top: 50%;
   right: 0;
+  transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
   width: 36px;
-  height: 36px;
-  padding: 0 10.5px;
+  min-height: 36px;
+  padding: 5px 10.5px;
   border-radius: var(--r-control);
   background: var(--mat-glass);
   box-shadow: inset 0 0 0 1px var(--mat-glass-line);
@@ -1930,14 +2149,21 @@ html[data-flight="deal"]::view-transition-old(card) {
 
 .pm-search:focus-within,
 .pm-search.has-value {
-  width: min(220px, 100% - var(--s-2));
-  padding: 0 11px;
+  width: min(15.5rem, 100% - var(--s-2));
+  padding: 5px 11px;
   background: var(--mat-well);
 }
 
 .pm-search:focus-within {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.36);
+}
+
+.pm-search.is-kbd-focus:has(input:focus) {
   outline: 2px solid var(--mat-focus);
   outline-offset: 3px;
+  box-shadow: inset 0 0 0 1px var(--mat-glass-line);
 }
 
 .pm-search-clear {
@@ -1984,8 +2210,10 @@ html[data-flight="deal"]::view-transition-old(card) {
   .pm-search input {
     font-size: 1rem;
   }
+}
 
-  /* On a phone the brand steps aside and the field takes the row. */
+@media (max-width: 45em) {
+  /* Where the row is narrow the brand steps aside and the field takes the row. */
   .pm-bar-deck:has(.pm-search:focus-within) .pm-bar-left,
   .pm-bar-deck:has(.pm-search.has-value) .pm-bar-left {
     display: none;
@@ -2007,16 +2235,8 @@ html[data-flight="deal"]::view-transition-old(card) {
   display: none;
 }
 
-@media (max-width: 619px), (scripting: none) {
+@media (max-width: 619px) {
   .pm-bar-deck .pm-seg {
-    display: none;
-  }
-}
-
-@media (scripting: none) {
-  .pm-bar-deck .pm-filters,
-  .pm-bar-deck .pm-sound,
-  .pm-search-dock {
     display: none;
   }
 }
@@ -2024,14 +2244,73 @@ html[data-flight="deal"]::view-transition-old(card) {
 .pm-nomatch {
   position: absolute;
   left: 50%;
-  top: 44px;
-  z-index: 3;
+  top: max(206px, 50%);
+  z-index: 0;
   width: min(calc(100% - 40px), 260px);
-  translate: -50% 0;
+  translate: -50% -50%;
 }
 
 .pm-nomatch[hidden] {
   display: none;
+}
+
+.pm-nomatch-near,
+.pm-nomarks-hint {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--mat-ink-3);
+}
+
+.pm-nomatch-near[hidden] {
+  display: none;
+}
+
+.pm-nomatch-near a {
+  color: var(--mat-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--mat-ink) 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--t-quick);
+}
+
+@media (hover: hover) {
+  .pm-nomatch-near a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.pm-nomatch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.pm-nomatch-actions [hidden] {
+  display: none;
+}
+
+@media (min-width: 620px) {
+  .pm-nomatch:not([hidden]) {
+    animation: pm-under 340ms var(--ease-settle) backwards;
+  }
+}
+
+@keyframes pm-under {
+  0%,
+  35% {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-nomatch {
+    animation: none;
+  }
 }
 
 .pm-nomatch-text {
@@ -2060,5 +2339,361 @@ html[data-flight="deal"]::view-transition-old(card) {
     position: static;
     margin: var(--s-2) auto 0;
     translate: none;
+  }
+}
+
+/* Quiet notice shown when an offline press tries to load another page. */
+.pm-offline {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--mat-margin) + var(--rim-in) + 18px);
+  z-index: 75;
+  padding: 7px 14px;
+  border-radius: var(--r-pill);
+  background: var(--mat-panel);
+  box-shadow: var(--shadow-panel);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--mat-ink-2);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-50%, 6px, 0);
+  transition:
+    opacity var(--t-quick) ease,
+    transform var(--t-settle) var(--ease-settle);
+}
+
+.pm-offline[hidden] {
+  display: none;
+}
+
+.pm-offline.is-shown {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+}
+
+@media (max-width: 719px), (max-height: 599px) {
+  body:has(.pm-sections) .pm-offline {
+    bottom: calc(var(--rim-in) + var(--mat-margin) + 74px);
+  }
+}
+
+@media (max-width: 619px) {
+  body:has(.pm-bar-deck, .pm-pair-main) .pm-offline {
+    bottom: calc(var(--rim-in) + 74px);
+  }
+}
+
+/* ---------- Without scripts: hide script-only controls, keep every page reachable, and lay Notes out statically ---------- */
+@media (scripting: none) {
+  .pm-ribbon,
+  .pm-chip.pm-mark-chip,
+  .pm-chip.pm-sound,
+  .pm-chip[data-pm-notes-btn],
+  .pm-chip.pm-pages-btn,
+  .pm-brand-btn,
+  .pm-bar-deck .pm-filters,
+  .pm-bar-deck .pm-seg,
+  .pm-search-dock,
+  .pm-pair-main .pm-tray,
+  .pm-pair-main .pm-tray-gap,
+  .pm-pair-main .pm-switch {
+    display: none;
+  }
+
+  .pm-brand-static {
+    display: inline;
+  }
+
+  .pm-bar.pm-bar-deck,
+  .pm-bar.pm-bar-404 {
+    grid-template-columns: auto 1fr;
+  }
+
+  .pm-bar.pm-bar-deck .pm-bar-left,
+  .pm-bar.pm-bar-404 .pm-bar-left {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+  }
+
+  .pm-bar.pm-bar-read {
+    grid-template-columns: 1fr;
+    gap: var(--s-2);
+  }
+
+  .pm-bar.pm-bar-read .pm-bar-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+  }
+
+  .pm-bar.pm-bar-read .pm-bar-mid {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .pm-bar.pm-bar-read .pm-bar-right {
+    display: none;
+  }
+
+  .pm-bar .pm-site-menu {
+    position: static;
+    width: auto;
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+
+  .pm-bar .pm-site-menu > ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .pm-bar .pm-site-menu a {
+    min-height: 36px;
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .pm-bar .pm-site-menu-title {
+    font-size: var(--fs-label);
+    font-weight: 600;
+  }
+
+  .pm-bar .pm-site-menu-icon,
+  .pm-bar .pm-site-menu-sections {
+    display: none;
+  }
+
+  .pm-bar .pm-site-menu a[aria-current="page"] {
+    background: var(--mat-glass);
+  }
+
+  body,
+  body:has(.pm-pair-main) {
+    height: auto;
+    overflow: visible;
+  }
+
+  .pm-mat,
+  .pm-mat:has(.pm-pair-main),
+  .pm-scroll,
+  .pm-scroll:has(.pm-pair-main) {
+    flex: 1 0 auto;
+    overflow: visible;
+    margin-top: 0;
+    padding-top: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .pm-mat > .pm-notes[hidden] {
+    display: block;
+    position: static;
+    order: 2;
+    width: min(924px, calc(100% - 2 * var(--gutter)));
+    max-height: none;
+    margin: 0 auto var(--s-6);
+    opacity: 1;
+    transform: none;
+  }
+
+  .pm-notes-body {
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* ---------- Forced colours: real borders and system colours for every control on the mat ---------- */
+@media (forced-colors: active) {
+  .pm-mat {
+    background: Canvas;
+    box-shadow: none;
+  }
+
+  .pm-panel,
+  .pm-site-menu,
+  .pm-offline {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .pm-pill,
+  .pm-chip,
+  .pm-seg {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    box-shadow: none;
+  }
+
+  .pm-pill-n,
+  .pm-pill-marks:not(.has-marks) span {
+    opacity: 1;
+  }
+
+  .pm-pill.is-empty:not([aria-pressed="true"]) {
+    opacity: 1;
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .pm-pill:focus-visible::after {
+    border-color: Highlight;
+  }
+
+  .pm-pill[aria-pressed="true"],
+  .pm-chip[aria-expanded="true"],
+  .pm-chip[aria-current],
+  .pm-mark-chip[aria-pressed="true"],
+  .pm-seg button[aria-pressed="true"],
+  .pm-brand-btn[aria-expanded="true"],
+  .pm-site-menu a[aria-current="page"],
+  .pm-site-menu .pm-site-menu-sections a[aria-current] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    box-shadow: none;
+  }
+
+  .pm-mark-chip[aria-pressed="true"] svg {
+    fill: HighlightText;
+    stroke: HighlightText;
+    filter: none;
+  }
+
+  .pm-brand-btn[aria-expanded="true"] svg,
+  .pm-site-menu a[aria-current="page"] .pm-site-menu-icon {
+    stroke: HighlightText;
+  }
+
+  .pm-site-menu a[aria-current="page"] .pm-site-menu-title {
+    color: HighlightText;
+  }
+
+  .pm-seg {
+    background: Canvas;
+  }
+
+  .pm-seg-thumb {
+    display: none;
+  }
+
+  .pm-seg button {
+    color: ButtonText;
+  }
+
+  .pm-chip:disabled,
+  .pm-chip[aria-disabled="true"] {
+    border-color: GrayText;
+    color: GrayText;
+    opacity: 1;
+  }
+
+  .pm-sound[aria-pressed="true"] {
+    border: 2px solid Highlight;
+  }
+
+  .pm-sound-led {
+    forced-color-adjust: none;
+    width: 7px;
+    height: 7px;
+    border: 1px solid Highlight;
+    background: Highlight;
+    box-shadow: none;
+  }
+
+  .pm-sound[aria-pressed="false"] .pm-sound-led {
+    border-color: ButtonText;
+    background: Canvas;
+  }
+
+  .pm-deckico i {
+    forced-color-adjust: none;
+    background: Canvas;
+    border: 1px solid ButtonText;
+    box-shadow: none;
+    filter: none;
+  }
+
+  .pm-search {
+    border: 1.5px solid FieldText;
+    background: Field;
+    color: FieldText;
+    box-shadow: none;
+  }
+
+  .pm-search input {
+    color: FieldText;
+  }
+
+  .pm-search-clear {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
+  .pm-title::before {
+    forced-color-adjust: none;
+    background: Highlight;
+    box-shadow: none;
+  }
+
+  .pm-thumb {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .pm-sections {
+    background: Canvas;
+    border-top: 1px solid CanvasText;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .pm-edge {
+    display: none;
+  }
+
+  .pm-empty {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+
+  .skip {
+    border: 2px solid Highlight;
+  }
+}
+
+@media (forced-colors: active) and (max-width: 619px) {
+  .pm-bar.pm-bar-deck .pm-bar-mid {
+    background: Canvas;
+    border-top: 1px solid CanvasText;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }

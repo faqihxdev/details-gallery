@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import { playTactile } from '../../lib/tactile-audio';
+  import { scrollFade } from '../../lib/scroll-fade';
+  import { playTactile, type Voice } from '../../lib/tactile-audio';
   import { COMMENTS, TASK, characters, wayOut, type Comment, type Mode, type Outcome, type Via } from './thread';
 
   interface Props {
@@ -66,8 +67,8 @@
     return s === 'Escape' || s === 'Cancel' ? s : s[0].toLowerCase() + s.slice(1);
   }
 
-  function sound(voice: Parameters<typeof playTactile>[1], gain?: number) {
-    if (stageEl) playTactile(stageEl, voice, gain);
+  function sound(voice: Voice, level?: number) {
+    if (stageEl) playTactile(stageEl, voice, level === undefined ? undefined : { level });
   }
 
   async function openDialog() {
@@ -79,7 +80,7 @@
     statusText = '';
     await tick();
     fieldEl?.focus();
-    sound('panel-open', 0.45);
+    sound('sheet', -6.9);
   }
 
   async function shut() {
@@ -89,7 +90,7 @@
     closes += 1;
     await tick();
     openerEl?.focus();
-    sound('panel-close', 0.45);
+    sound('tidy', -6.9);
   }
 
   /** Escape, a click outside or Cancel: the ways out that throw the text away. */
@@ -110,14 +111,13 @@
       statusText = '';
       await tick();
       keepEl?.focus();
-      sound('select', 0.5);
       return;
     }
     lost += n;
     outcome = { kind: 'lost', via, chars: n };
     statusText = hint?.text ?? '';
     await shut();
-    sound('miss', 0.6);
+    sound('dud', -4.4);
   }
 
   async function keepEditing() {
@@ -127,7 +127,6 @@
     await tick();
     fieldEl?.focus();
     fieldEl?.setSelectionRange(caret[0], caret[1]);
-    sound('select', 0.4);
   }
 
   async function discard() {
@@ -243,7 +242,7 @@
       <span class="ddg-bar-note">{comments.length === 1 ? '1 comment' : `${comments.length} comments`}</span>
     </div>
 
-    <ol class="ddg-log" aria-labelledby={`${uid}-task`}>
+    <ol class="ddg-log ui-scroll" aria-labelledby={`${uid}-task`} use:scrollFade>
       {#each comments as comment (comment.id)}
         <li class="ddg-comment" class:is-mine={comment.from === 'You'}>
           <span class="ddg-avatar" aria-hidden="true">{comment.from[0]}</span>
@@ -283,17 +282,20 @@
       >
         <form class="ddg-form" onsubmit={onSubmit} inert={asking}>
           <label class="ddg-dialog-title" id={`${uid}-dialog-title`} for={`${uid}-field`}>Add a comment</label>
-          <textarea
-            class="ddg-field"
-            id={`${uid}-field`}
-            rows="3"
-            placeholder="Write a comment"
-            autocomplete="off"
-            enterkeyhint="enter"
-            bind:this={fieldEl}
-            bind:value={text}
-            onkeydown={onFieldKeydown}
-          ></textarea>
+          <div class="ddg-field-box ui-field-box">
+            <textarea
+              class="ddg-field ui-scroll"
+              id={`${uid}-field`}
+              rows="3"
+              placeholder="Write a comment"
+              autocomplete="off"
+              enterkeyhint="enter"
+              bind:this={fieldEl}
+              bind:value={text}
+              use:scrollFade={text}
+              onkeydown={onFieldKeydown}
+            ></textarea>
+          </div>
           {#if !asking}
             <div class="ddg-actions">
               <button type="button" class="ui-btn ui-btn-sm" onclick={() => dismiss('cancel')}>Cancel</button>
@@ -489,8 +491,13 @@
     padding: 10px;
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-width: none;
     background: rgba(16, 24, 23, 0.46);
     animation: ddg-fade var(--t-quick) ease both;
+  }
+
+  .ddg-shade::-webkit-scrollbar {
+    display: none;
   }
 
   .ddg-dialog {
@@ -513,15 +520,21 @@
     letter-spacing: -0.016em;
   }
 
+  .ddg-field-box {
+    border-radius: var(--r-control);
+    background: var(--ui-sunken);
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+    transition: box-shadow var(--t-quick) ease;
+  }
+
   .ddg-field {
     display: block;
     width: 100%;
     min-height: 4.2em;
     padding: 8px 10px;
     border: 0;
-    border-radius: var(--r-control);
-    background: var(--ui-sunken);
-    box-shadow: inset 0 0 0 1px var(--ui-line);
+    border-radius: inherit;
+    background: transparent;
     color: var(--ui-ink);
     font: inherit;
     font-size: 1rem;

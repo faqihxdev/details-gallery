@@ -1,65 +1,55 @@
 /**
- * Tactile audio: procedural press sounds and light haptics for every control.
- *
- * Every voice is built from three physical ingredients, layered per part:
- *   thump - the low bottom-out of a control reaching its stop
- *   tick  - the short broadband contact transient
- *   ring  - one or two damped modes of the plastic housing
- * Sounds are panned to where the control sits on screen and jittered slightly
- * so repeated presses never sound machine-identical.
+ * Tactile audio entry point: controls, gestures, panning, and page-level lifecycle.
+ * The voice synthesis and audio engine load lazily on pages with a sound switch so
+ * reading pages and initial paint never pay for them.
  */
 
 import { whenLanded } from './flight';
+import type { ClothEngine, InternalPlayOptions, LegacyVoice, PlayOptions, Voice } from './tactile-voices';
 
-export type Voice =
-  | 'press'
-  | 'release'
-  | 'press-solid'
-  | 'release-solid'
-  | 'switch-on'
-  | 'switch-off'
-  | 'check-on'
-  | 'check-off'
-  | 'like-on'
-  | 'like-off'
-  | 'detent'
-  | 'select'
-  | 'miss'
-  | 'panel-open'
-  | 'panel-close'
-  | 'tip'
-  | 'lift'
-  | 'drop'
-  | 'card-flick'
-  | 'card-riffle'
-  | 'card-thwip'
-  | 'card-thuck'
-  | 'card-shimmer';
+export type { PlayOptions, Voice };
 
 const STORAGE_KEY = 'dg-tactile-sound';
 const TACTILE_EVENT = 'dg:tactile';
 
 const KEY_SELECTOR =
-  'a.pm-chip, .pm-tray .pm-chip, .ui-btn, .note-delete, .toast-undo, .sub-item, .menu-item';
-const SOLID_SELECTOR = '.ui-btn-primary, .ui-btn-danger';
-const SOLID_PRESS_SELECTOR = `${SOLID_SELECTOR}, .menu-item[aria-expanded="true"]`;
+  'a.pm-chip, .pm-tray .pm-chip, .pm-pill, .pm-seg button, .pm-brand-btn, .pm-pages-btn, [data-pm-page], [data-pm-show-all], [data-pm-search-clear], [data-dl-play], .ui-btn, .note-delete, .toast-undo, .sub-item, .menu-item';
+
+const MODIFIER_RE = /^(Shift|Control|Alt|Meta)$/;
+const SCROLL_KEY_RE = /^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/;
 
 interface TactileDetail {
-  voice: Voice;
-  amount: number;
-  pan?: number;
+  voice: Voice | LegacyVoice;
+  options: PlayOptions;
+  cancel?: () => void;
 }
 
+const noop = () => {};
+
 /**
- * Lets a card sound a state change it owns. The voice is panned to
- * `target`, and stays silent until the page's audio layer is running.
- * A caller that already knows where the sound sits (-1 left to 1 right) passes `pan`,
- * which spares measuring `target`: that matters when it has just moved things.
+ * Plays or plans a voice panned to `target`, returning a function that cancels it if still pending.
+ * Stays silent while muted, hidden, hushed for an auto-demo, or on a page without a sound switch.
  */
-export function playTactile(target: Element, voice: Voice, amount = 1, pan?: number): void {
-  target.dispatchEvent(
-    new CustomEvent<TactileDetail>(TACTILE_EVENT, { bubbles: true, detail: { voice, amount, pan } }),
-  );
+export function playTactile(target: Element, voice: Voice, options?: PlayOptions): () => void;
+export function playTactile(target: Element, voice: Voice | LegacyVoice, amount?: number, pan?: number): () => void;
+export function playTactile(
+  target: Element,
+  voice: Voice | LegacyVoice,
+  optionsOrAmount?: PlayOptions | number,
+  pan?: number,
+): () => void {
+  const options: PlayOptions =
+    typeof optionsOrAmount === 'object' && optionsOrAmount !== null
+      ? optionsOrAmount
+      : {
+          ...(typeof optionsOrAmount === 'number' && optionsOrAmount > 0 && optionsOrAmount !== 1
+            ? { level: 20 * Math.log10(optionsOrAmount) }
+            : {}),
+          ...(pan !== undefined ? { pan } : {}),
+        };
+  const detail: TactileDetail = { voice, options };
+  target.dispatchEvent(new CustomEvent<TactileDetail>(TACTILE_EVENT, { bubbles: true, detail }));
+  return detail.cancel ?? noop;
 }
 
 /** Where a point across the window sits between the speakers. */
@@ -72,309 +62,13 @@ export function hushTactile(on: boolean): void {
   hushed = on;
 }
 
-class TactileSynth {
-  private ctx: AudioContext | null = null;
-  private bus: GainNode | null = null;
-  private noise: AudioBuffer | null = null;
-  private enabled = true;
-  private primed = false;
-
-  constructor() {
-    try {
-      if (localStorage.getItem(STORAGE_KEY) === 'off') this.enabled = false;
-    } catch {
-      // Storage can be blocked; sound simply stays on for this visit.
-    }
-  }
-
-  /** True once a sound could actually be heard. */
-  ready(): boolean {
-    return this.enabled && this.primed && !hushed;
-  }
-
-  isEnabled(): boolean {
-    return this.enabled;
-  }
-
-  /** Browsers only let audio sound after a gesture. The first one starts the engine
-   *  running; if it has not been built yet, it is built a moment later, off the path of
-   *  whatever that press goes on to do. */
-  prime(): void {
-    if (this.primed) return;
-    this.primed = true;
-    if (!this.enabled) return;
-    if (this.ctx) void this.ctx.resume();
-    else window.setTimeout(() => this.output(), 0);
-  }
-
-  /** Builds the engine without starting it. Building takes tens of milliseconds, so it is
-   *  done while the page is idle; a first press that had to wait for it would stutter. */
-  warm(): void {
-    if (this.enabled && !this.ctx) this.build();
-  }
-
-  setEnabled(next: boolean, pan = 0): void {
-    if (!next) this.play('switch-off', pan);
-    this.enabled = next;
-    try {
-      localStorage.setItem(STORAGE_KEY, next ? 'on' : 'off');
-    } catch {
-      // Preference is kept for this visit only.
-    }
-    if (next) this.play('switch-on', pan);
-  }
-
-  private output(): { ctx: AudioContext; bus: GainNode } | null {
-    if (!this.ctx && !this.build()) return null;
-    const ctx = this.ctx!;
-    if (ctx.state === 'suspended') void ctx.resume();
-    return { ctx, bus: this.bus! };
-  }
-
-  private build(): boolean {
-    const Ctor =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctor) return false;
-    const ctx = new Ctor({ latencyHint: 'interactive' });
-
-    // The enclosure: roll off fizz so clicks read as moulded plastic, not static.
-    const body = ctx.createBiquadFilter();
-    body.type = 'lowpass';
-    body.frequency.value = 7200;
-    body.Q.value = 0.4;
-
-    // No compressor on the bus: its look-ahead would add latency to every
-    // click. Voice levels are set so the loudest stack stays well below full scale.
-    const bus = ctx.createGain();
-    bus.gain.value = 1.3;
-    bus.connect(body);
-    body.connect(ctx.destination);
-
-    this.ctx = ctx;
-    this.bus = bus;
-    return true;
-  }
-
-  private noiseBuffer(ctx: AudioContext): AudioBuffer {
-    if (this.noise && this.noise.sampleRate === ctx.sampleRate) return this.noise;
-    const length = Math.floor(ctx.sampleRate * 0.3);
-    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
-    this.noise = buffer;
-    return buffer;
-  }
-
-  play(voice: Voice, pan = 0, amount = 1, own = false): void {
-    if (!this.enabled || !this.primed || (hushed && !own) || typeof window === 'undefined') return;
-    const out = this.output();
-    if (!out) return;
-    const { ctx, bus } = out;
-
-    const t = ctx.currentTime + 0.001;
-    const pitch = 0.97 + Math.random() * 0.06;
-    const level = (0.92 + Math.random() * 0.16) * amount;
-
-    let dest: AudioNode = bus;
-    if (pan !== 0 && typeof ctx.createStereoPanner === 'function') {
-      const panner = ctx.createStereoPanner();
-      panner.pan.value = Math.max(-1, Math.min(1, pan));
-      panner.connect(bus);
-      dest = panner;
-    }
-
-    const thump = (at: number, from: number, to: number, gain: number, decay: number) => {
-      const osc = ctx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(from * pitch, at);
-      osc.frequency.exponentialRampToValueAtTime(to * pitch, at + decay * 0.8);
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, at);
-      g.gain.exponentialRampToValueAtTime(gain * level, at + 0.0015);
-      g.gain.exponentialRampToValueAtTime(0.0001, at + decay);
-      osc.connect(g).connect(dest);
-      osc.start(at);
-      osc.stop(at + decay + 0.01);
-    };
-
-    // Band-limited noise loses level with bandwidth; this keeps a tick's gain
-    // close to the peak amplitude that actually reaches the bus.
-    const bandGain = (freq: number, q: number) =>
-      Math.min(8, 1 / (1.45 * Math.sqrt(freq / (q * (ctx.sampleRate / 2)))));
-
-    const tick = (at: number, freq: number, q: number, gain: number, decay: number) => {
-      const src = ctx.createBufferSource();
-      src.buffer = this.noiseBuffer(ctx);
-      const band = ctx.createBiquadFilter();
-      band.type = 'bandpass';
-      band.frequency.value = freq * pitch;
-      band.Q.value = q;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, at);
-      g.gain.exponentialRampToValueAtTime(gain * level * bandGain(freq, q), at + 0.0008);
-      g.gain.exponentialRampToValueAtTime(0.0001, at + decay);
-      src.connect(band).connect(g).connect(dest);
-      src.start(at, Math.random() * 0.2);
-      src.stop(at + decay + 0.01);
-    };
-
-    const ring = (at: number, freq: number, gain: number, decay: number, glideTo?: number) => {
-      const osc = ctx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq * pitch, at);
-      if (glideTo) osc.frequency.exponentialRampToValueAtTime(glideTo * pitch, at + decay * 0.7);
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, at);
-      g.gain.exponentialRampToValueAtTime(gain * level, at + 0.001);
-      g.gain.exponentialRampToValueAtTime(0.0001, at + decay);
-      osc.connect(g).connect(dest);
-      osc.start(at);
-      osc.stop(at + decay + 0.01);
-    };
-
-    const slide = (at: number, freq: number, gain: number, length: number) => {
-      const src = ctx.createBufferSource();
-      src.buffer = this.noiseBuffer(ctx);
-      const band = ctx.createBiquadFilter();
-      band.type = 'bandpass';
-      band.frequency.setValueAtTime(freq * 0.8, at);
-      band.frequency.linearRampToValueAtTime(freq * 1.25, at + length);
-      band.Q.value = 0.9;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, at);
-      g.gain.linearRampToValueAtTime(gain * level * bandGain(freq, 0.9), at + length * 0.55);
-      g.gain.linearRampToValueAtTime(0.0001, at + length);
-      src.connect(band).connect(g).connect(dest);
-      src.start(at, Math.random() * 0.2);
-      src.stop(at + length + 0.01);
-    };
-
-    switch (voice) {
-      case 'press':
-        thump(t, 190, 72, 0.17, 0.024);
-        tick(t, 2900, 1.1, 0.085, 0.005);
-        ring(t, 1180, 0.022, 0.016);
-        break;
-      case 'release':
-        tick(t, 4300, 1.4, 0.04, 0.004);
-        ring(t, 1760, 0.012, 0.011);
-        thump(t, 260, 150, 0.03, 0.012);
-        break;
-      case 'press-solid':
-        thump(t, 150, 58, 0.2, 0.03);
-        tick(t, 2300, 1, 0.075, 0.006);
-        ring(t, 880, 0.024, 0.02);
-        break;
-      case 'release-solid':
-        tick(t, 3600, 1.3, 0.036, 0.004);
-        ring(t, 1320, 0.012, 0.012);
-        thump(t, 210, 120, 0.032, 0.014);
-        break;
-      case 'switch-on':
-        slide(t, 1900, 0.016, 0.03);
-        thump(t + 0.03, 250, 96, 0.13, 0.026);
-        tick(t + 0.03, 3500, 1.6, 0.075, 0.005);
-        ring(t + 0.03, 1560, 0.02, 0.018);
-        break;
-      case 'switch-off':
-        slide(t, 1600, 0.016, 0.03);
-        thump(t + 0.03, 205, 80, 0.13, 0.028);
-        tick(t + 0.03, 2900, 1.6, 0.07, 0.005);
-        ring(t + 0.03, 1240, 0.02, 0.018);
-        break;
-      case 'check-on':
-        thump(t, 200, 80, 0.15, 0.024);
-        tick(t, 3000, 1.2, 0.075, 0.005);
-        tick(t + 0.022, 4600, 2.2, 0.045, 0.004);
-        ring(t + 0.022, 2050, 0.014, 0.012);
-        break;
-      case 'check-off':
-        tick(t, 4200, 2, 0.045, 0.004);
-        thump(t + 0.016, 230, 110, 0.1, 0.02);
-        ring(t + 0.016, 1500, 0.014, 0.014);
-        break;
-      case 'like-on':
-        ring(t, 620, 0.06, 0.07, 930);
-        ring(t + 0.004, 1240, 0.018, 0.045, 1860);
-        tick(t, 5200, 1.8, 0.022, 0.004);
-        break;
-      case 'like-off':
-        ring(t, 520, 0.045, 0.06, 330);
-        tick(t, 3800, 1.6, 0.018, 0.004);
-        break;
-      case 'detent':
-        tick(t, 3100, 5, 0.13, 0.005);
-        ring(t, 2250, 0.02, 0.009);
-        break;
-      case 'select':
-        tick(t, 2500, 3, 0.03, 0.004);
-        thump(t, 300, 180, 0.02, 0.01);
-        break;
-      case 'miss':
-        thump(t, 132, 58, 0.12, 0.05);
-        tick(t, 820, 0.8, 0.022, 0.009);
-        break;
-      case 'panel-open':
-        slide(t, 900, 0.03, 0.09);
-        thump(t + 0.085, 130, 54, 0.17, 0.05);
-        tick(t + 0.085, 1900, 0.9, 0.05, 0.007);
-        break;
-      case 'panel-close':
-        slide(t, 1100, 0.026, 0.07);
-        thump(t + 0.065, 170, 70, 0.15, 0.036);
-        tick(t + 0.065, 2600, 1.1, 0.06, 0.006);
-        ring(t + 0.065, 1050, 0.016, 0.018);
-        break;
-      case 'tip':
-        tick(t, 3900, 4, 0.028, 0.003);
-        ring(t, 2700, 0.007, 0.008);
-        break;
-      case 'lift':
-        slide(t, 1500, 0.014, 0.04);
-        tick(t, 3400, 2, 0.034, 0.004);
-        ring(t, 1900, 0.01, 0.012);
-        break;
-      case 'drop':
-        thump(t, 165, 66, 0.14, 0.032);
-        tick(t, 2200, 1, 0.05, 0.006);
-        ring(t, 940, 0.014, 0.016);
-        break;
-      case 'card-flick': {
-        const f = 2250 * Math.max(0.75, Math.min(1.4, amount));
-        tick(t, f, 2.4, 0.11, 0.014);
-        tick(t, 5600, 0.9, 0.035, 0.008);
-        ring(t, f * 0.5, 0.016, 0.016, f * 0.38);
-        break;
-      }
-      case 'card-riffle': {
-        for (let k = 0; k < 6; k++) {
-          const at = t + k * 0.022;
-          const f = 1950 + k * 210;
-          tick(at, f, 2.3, 0.085, 0.013);
-          ring(at, f * 0.48, 0.012, 0.014, f * 0.36);
-        }
-        thump(t + 0.15, 160, 62, 0.14, 0.065);
-        break;
-      }
-      case 'card-thwip':
-        slide(t, 1800, 0.085, 0.095);
-        tick(t + 0.075, 4200, 1.1, 0.055, 0.014);
-        break;
-      case 'card-thuck':
-        thump(t, 172, 60, 0.24, 0.09);
-        slide(t, 760, 0.045, 0.055);
-        tick(t, 2500, 1.8, 0.04, 0.01);
-        break;
-      case 'card-shimmer':
-        [2637, 3136, 3951, 4699, 5274].forEach((freq, i) => {
-          ring(t + i * 0.028, freq, 0.012, 0.28 + i * 0.04, freq * 1.004);
-        });
-        slide(t, 5200, 0.012, 0.14);
-        break;
-    }
-  }
-}
+const hasSoundPage = (): boolean => document.querySelector('[data-sound-toggle]') !== null;
+const reducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const panOf = (el: Element | null): number => {
+  if (!el) return 0;
+  const r = el.getBoundingClientRect();
+  return panAt(r.left + r.width / 2, window.innerWidth);
+};
 
 declare global {
   interface Window {
@@ -386,33 +80,105 @@ export function initTactileAudio(): void {
   if (typeof window === 'undefined' || window.__dgTactileInit) return;
   window.__dgTactileInit = true;
 
-  const synth = new TactileSynth();
+  let enabled = true;
+  try {
+    if (localStorage.getItem(STORAGE_KEY) === 'off') enabled = false;
+  } catch {
+    // Storage can be blocked; sound stays on for this visit.
+  }
 
-  // Build the engine once the page has a long quiet moment, so no press ever waits for it.
-  const warmWhenIdle = () => {
-    if (typeof window.requestIdleCallback !== 'function') {
-      window.setTimeout(() => synth.warm(), 2500);
+  let primed = false;
+  let sharedCtx: AudioContext | null = null;
+  let engine: ClothEngine | null = null;
+  let loading: Promise<ClothEngine> | null = null;
+  const queued = new Set<() => void>();
+
+  const canWarm = () => enabled && !document.hidden && hasSoundPage();
+
+  const loadEngine = (): Promise<ClothEngine> => {
+    if (engine) return Promise.resolve(engine);
+    if (!loading) {
+      loading = import('./tactile-voices').then(({ ClothEngine: Engine }) => {
+        engine = new Engine();
+        if (sharedCtx) engine.attach(sharedCtx);
+        return engine;
+      });
+    }
+    return loading;
+  };
+
+  /** Unlocks or wakes the audio context synchronously inside a real gesture. */
+  const prime = () => {
+    if (!enabled || !hasSoundPage()) return;
+    primed = true;
+    if (engine) {
+      engine.wake(sharedCtx);
       return;
     }
-    window.requestIdleCallback(
-      (deadline) => {
-        if (deadline.didTimeout || deadline.timeRemaining() >= 25) synth.warm();
-        else warmWhenIdle();
-      },
-      { timeout: 6000 },
-    );
+    if (!sharedCtx) {
+      const Ctor =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (Ctor) sharedCtx = new Ctor({ latencyHint: 'interactive' });
+    }
+    if (sharedCtx && sharedCtx.state !== 'running') void sharedCtx.resume().catch(noop);
+    void loadEngine().then((eng) => {
+      if (canWarm()) eng.wake(sharedCtx);
+    });
   };
-  if (document.readyState === 'complete') warmWhenIdle();
-  else window.addEventListener('load', warmWhenIdle, { once: true });
 
-  const panOf = (el: Element | null): number => {
-    if (!el) return 0;
-    const rect = el.getBoundingClientRect();
-    return panAt(rect.left + rect.width / 2, window.innerWidth);
+  const hush = () => {
+    for (const cancel of Array.from(queued)) cancel();
+    queued.clear();
+    engine?.hush();
   };
+
+  const suspend = () => {
+    if (engine) engine.suspend();
+    else if (sharedCtx?.state === 'running') void sharedCtx.suspend().catch(noop);
+  };
+
+  const startWarming = (fresh = true) => {
+    if (!canWarm()) return;
+    if (engine) {
+      engine.startWarming(canWarm, fresh);
+      return;
+    }
+    void loadEngine().then((eng) => {
+      if (canWarm()) eng.startWarming(canWarm, fresh);
+    });
+  };
+
+  const stopAndSleep = () => {
+    engine?.stopWarming();
+    hush();
+    suspend();
+  };
+
+  const play = (voice: Voice | LegacyVoice, opts: InternalPlayOptions = {}, target: Element | null = null): (() => void) => {
+    if (!enabled || !primed || (hushed && !opts.own) || document.hidden || !hasSoundPage()) return noop;
+    if (engine) return engine.playAny(voice, opts, () => enabled, sharedCtx, target, reducedMotion());
+    const queuedAt = performance.now();
+    let off = false;
+    let cancelReal: (() => void) | null = null;
+    const cancel = () => {
+      off = true;
+      queued.delete(cancel);
+      cancelReal?.();
+    };
+    queued.add(cancel);
+    void loadEngine().then((eng) => {
+      if (off || (opts.at === undefined && performance.now() - queuedAt > 70)) return;
+      queued.delete(cancel);
+      cancelReal = eng.playAny(voice, opts, () => enabled, sharedCtx, target, reducedMotion());
+    });
+    return cancel;
+  };
+
+  if (document.readyState === 'complete') startWarming();
+  else window.addEventListener('load', () => startWarming(), { once: true });
 
   const syncSoundButtons = () => {
-    const enabled = synth.isEnabled();
     document.querySelectorAll<HTMLButtonElement>('[data-sound-toggle]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(enabled));
     });
@@ -424,107 +190,183 @@ export function initTactileAudio(): void {
   const isDisabled = (el: HTMLElement) =>
     el.matches(':disabled, [aria-disabled="true"], .like.is-pending');
 
-  // --- Key travel: one sound going down, a lighter one coming back up.
-  //     A finger that lands on a key may be starting a scroll, so touch keys
-  //     click once on lift instead, and stay silent if the touch is cancelled.
+  const skipPrime = (target: EventTarget | null): boolean =>
+    target instanceof Element && target.closest('.pm-rail, [data-sound-toggle]') !== null;
+
   let heldKey: HTMLElement | null = null;
-  let touchKey: HTMLElement | null = null;
+  let lastTouch = false;
+  let touchStart: { id: number; x: number; y: number; key: HTMLElement | null } | null = null;
+  let lastKeyDown: { el: HTMLElement; at: number } | null = null;
+  let lastKeyUp: { el: HTMLElement; at: number } | null = null;
+
+  const recentlyHandled = (el: HTMLElement, now = performance.now()): boolean =>
+    (lastKeyDown?.el === el && now - lastKeyDown.at < 500) ||
+    (lastKeyUp?.el === el && now - lastKeyUp.at < 400);
 
   const pressKey = (key: HTMLElement, own: boolean) => {
     if (isDisabled(key)) return;
     heldKey = key;
-    synth.play(key.matches(SOLID_PRESS_SELECTOR) ? 'press-solid' : 'press', panOf(key), 1, own);
+    lastKeyDown = { el: key, at: performance.now() };
+    play('press', { pan: panOf(key), own, touch: false });
   };
 
   const releaseKey = (own: boolean) => {
     if (!heldKey) return;
     const key = heldKey;
     heldKey = null;
-    if (!key.isConnected) return;
-    synth.play(key.matches(SOLID_SELECTOR) ? 'release-solid' : 'release', panOf(key), 1, own);
+    lastKeyUp = { el: key, at: performance.now() };
+    if (key.isConnected) play('release', { pan: panOf(key), own, touch: false });
   };
 
+  // A touch down may be starting a scroll, so touch never primes or sounds until lift without drag.
   document.addEventListener(
     'pointerdown',
     (e) => {
-      if (e.isTrusted) synth.prime();
-      if (e.button !== 0) return;
-      const key = keyOf(e.target);
-      if (!key) return;
-      if (e.pointerType === 'touch') touchKey = key;
-      else pressKey(key, e.isTrusted);
+      if (e.isTrusted) lastTouch = e.pointerType === 'touch';
+      if (e.pointerType === 'touch') {
+        touchStart = { id: e.pointerId, x: e.clientX, y: e.clientY, key: e.button === 0 ? keyOf(e.target) : null };
+        return;
+      }
+      if (skipPrime(e.target)) return;
+      if (e.isTrusted) prime();
+      if (e.button === 0) {
+        const key = keyOf(e.target);
+        if (key) pressKey(key, e.isTrusted);
+      }
     },
     { passive: true },
   );
+
   document.addEventListener(
     'pointerup',
     (e) => {
       if (e.pointerType === 'touch') {
-        const key = touchKey;
-        touchKey = null;
+        const start = touchStart;
+        touchStart = null;
+        if (!start || start.id !== e.pointerId || Math.hypot(e.clientX - start.x, e.clientY - start.y) >= 10) return;
+        if (e.isTrusted && !skipPrime(e.target)) prime();
+        const key = start.key;
         if (!key || !key.isConnected || isDisabled(key) || keyOf(e.target) !== key) return;
-        synth.play(key.matches(SOLID_PRESS_SELECTOR) ? 'press-solid' : 'press', panOf(key), 1, e.isTrusted);
-        if (synth.isEnabled() && (e.isTrusted || !hushed) && 'vibrate' in navigator) navigator.vibrate(6);
+        const now = performance.now();
+        lastKeyDown = { el: key, at: now };
+        lastKeyUp = { el: key, at: now };
+        play('press', { pan: panOf(key), own: e.isTrusted, touch: true });
         return;
       }
+      if (e.isTrusted && !skipPrime(e.target)) prime();
       releaseKey(e.isTrusted);
     },
     { passive: true },
   );
+
   document.addEventListener(
     'pointercancel',
     () => {
       heldKey = null;
-      touchKey = null;
+      touchStart = null;
     },
     { passive: true },
   );
 
   document.addEventListener('keydown', (e) => {
-    if (e.isTrusted) synth.prime();
+    if (e.isTrusted) {
+      lastTouch = false;
+      const scrollTarget =
+        e.target === document.body ||
+        e.target === document.documentElement ||
+        (e.target instanceof Element && (e.target.id === 'main' || e.target.matches('.pm-scroll')));
+      if (!MODIFIER_RE.test(e.key) && !(SCROLL_KEY_RE.test(e.key) && scrollTarget) && !skipPrime(e.target)) {
+        prime();
+      }
+    }
     if (e.repeat || (e.key !== 'Enter' && e.key !== ' ')) return;
     const key = keyOf(e.target);
-    if (!key) return;
-    if (e.key === ' ' && key.tagName === 'A') return;
+    if (!key || (e.key === ' ' && key.tagName === 'A')) return;
     pressKey(key, e.isTrusted);
   });
+
   document.addEventListener('keyup', (e) => {
     if (e.key === 'Enter' || e.key === ' ') releaseKey(e.isTrusted);
   });
 
+  // Capture-phase click unlocks audio for touch taps and assistive-tech virtual clicks,
+  // and plays one press for keys activated without a preceding pointerdown or keydown.
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (e.isTrusted && !skipPrime(e.target)) prime();
+      const key = keyOf(e.target);
+      if (!key || isDisabled(key) || heldKey === key || recentlyHandled(key)) return;
+      const now = performance.now();
+      lastKeyDown = { el: key, at: now };
+      lastKeyUp = { el: key, at: now };
+      play('press', { pan: panOf(key), own: e.isTrusted, touch: lastTouch });
+    },
+    { capture: true },
+  );
+
   document.addEventListener(TACTILE_EVENT, (e) => {
-    if (!synth.ready()) return;
-    const { voice, amount, pan } = (e as CustomEvent<TactileDetail>).detail;
-    synth.play(voice, pan ?? panOf(e.target instanceof Element ? e.target : null), amount);
+    if (!enabled || !primed || hushed || document.hidden || !hasSoundPage()) return;
+    const detail = (e as CustomEvent<TactileDetail>).detail;
+    const target = e.target instanceof Element ? e.target : null;
+    // Dedupe legacy press calls from deck.ts pills and pager buttons during part 1.
+    if (detail.voice === 'press' && target instanceof HTMLElement && recentlyHandled(target)) {
+      detail.cancel = noop;
+      return;
+    }
+    detail.cancel = play(
+      detail.voice,
+      { ...detail.options, pan: detail.options.pan ?? panOf(target), touch: lastTouch },
+      target,
+    );
   });
 
-  // --- Sound key ------------------------------------------------------------
+  // --- Sound chip -----------------------------------------------------------
   document.addEventListener('click', (e) => {
     const btn = e.target instanceof Element ? e.target.closest('[data-sound-toggle]') : null;
     if (!btn) return;
-    synth.setEnabled(!synth.isEnabled(), panOf(btn));
+    enabled = !enabled;
+    try {
+      localStorage.setItem(STORAGE_KEY, enabled ? 'on' : 'off');
+    } catch {
+      // Preference lasts for this visit only.
+    }
+    if (!enabled) {
+      stopAndSleep();
+    } else {
+      prime();
+      // Turning Sound on is answered by one card landing.
+      play('land', { pan: panOf(btn), own: true, touch: lastTouch });
+      startWarming();
+    }
     syncSoundButtons();
   });
 
-  // --- Latching parts: the sound belongs to the state change, so it also
-  //     fires for keyboard and assistive-tech activation -----------------------
+  // --- Switch and tray checkbox: sound belongs to the change, timed to the stop --
   document.addEventListener('change', (e) => {
     const input = e.target;
     if (!(input instanceof HTMLInputElement) || input.type !== 'checkbox') return;
-    if (input.closest('.pm-switch')) {
-      synth.play(input.checked ? 'switch-on' : 'switch-off', panOf(input.closest('.pm-switch')));
+    const sw = input.closest('.pm-switch');
+    if (sw) {
+      play('latch', {
+        at: performance.now() + (reducedMotion() ? 0 : 130),
+        size: input.checked ? 0.95 : 1.07,
+        level: input.checked ? 0 : -1.5,
+        pan: panOf(sw),
+        own: e.isTrusted,
+        touch: lastTouch,
+      });
     } else if (input.closest('.pm-tray-check')) {
-      synth.play(input.checked ? 'check-on' : 'check-off', panOf(input));
+      play('notch', { size: 0.8, level: 2, pan: panOf(input), own: e.isTrusted, touch: lastTouch });
     }
   });
 
-  // --- Slider detents: one tick per step, pitched by position, rate-limited ---
+  // --- Slider notches: one tick per step, rate-limited ----------------------
   let lastDetentAt = 0;
   let lastRangeValue = '';
   document.addEventListener('input', (e) => {
     const input = e.target;
-    if (!(input instanceof HTMLInputElement) || input.type !== 'range') return;
-    if (input.value === lastRangeValue) return;
+    if (!(input instanceof HTMLInputElement) || input.type !== 'range' || input.value === lastRangeValue) return;
     lastRangeValue = input.value;
     const now = performance.now();
     if (now - lastDetentAt < 26) return;
@@ -533,38 +375,30 @@ export function initTactileAudio(): void {
     const max = Number(input.max) || 100;
     const step = Number(input.step) || 1;
     const val = Number(input.value);
-    const position = (val - min) / Math.max(1, max - min);
     const stepIndex = Math.round((val - min) / step);
     const totalSteps = Math.max(1, Math.round((max - min) / step));
-    const major =
-      val === min || val === max || (totalSteps >= 10 ? stepIndex % 5 === 0 : stepIndex % 2 === 0);
-    synth.play('detent', panOf(input), (major ? 1.25 : 0.8) * (0.9 + position * 0.2));
+    const major = val === min || val === max || (totalSteps >= 10 ? stepIndex % 5 === 0 : stepIndex % 2 === 0);
+    play('notch', {
+      pan: panOf(input),
+      level: major ? 1.5 : -1.5,
+      size: 1.08 - ((val - min) / Math.max(1, max - min)) * 0.16,
+      own: e.isTrusted,
+    });
   });
 
-  // --- State you can hear: the Like pop lands when the interface actually
-  //     changes (at once with optimism, late without it), and the menu ticks
-  //     each time a submenu swaps under the pointer ----------------------------
-  let lastSelectAt = 0;
+  // --- Like state change in optimistic-updates ------------------------------
   const observer = new MutationObserver((records) => {
     for (const record of records) {
       const el = record.target;
-      if (!(el instanceof HTMLElement)) continue;
-      if (record.attributeName === 'aria-pressed' && el.matches('.like')) {
-        const pressed = el.getAttribute('aria-pressed') === 'true';
-        if (String(pressed) !== record.oldValue) {
-          synth.play(pressed ? 'like-on' : 'like-off', panOf(el));
-        }
-      } else if (
-        record.attributeName === 'aria-expanded' &&
-        el.matches('.menu-item') &&
-        el.getAttribute('aria-expanded') === 'true' &&
-        record.oldValue === 'false' &&
-        el !== heldKey
-      ) {
-        const now = performance.now();
-        if (now - lastSelectAt < 40) continue;
-        lastSelectAt = now;
-        synth.play('select', panOf(el));
+      if (!(el instanceof HTMLElement) || record.attributeName !== 'aria-pressed' || !el.matches('.like')) continue;
+      const pressed = el.getAttribute('aria-pressed') === 'true';
+      if (String(pressed) !== record.oldValue && el.dataset.tactileSkip !== 'true') {
+        play('tuck', {
+          pan: panOf(el),
+          level: pressed ? 0 : -2,
+          size: pressed ? 0.96 : 1.06,
+          touch: lastTouch,
+        });
       }
     }
   });
@@ -572,16 +406,26 @@ export function initTactileAudio(): void {
   const observePair = () => {
     observer.disconnect();
     const stage = document.querySelector('.pm-stage');
-    if (!stage) return;
-    observer.observe(stage, {
-      subtree: true,
-      attributes: true,
-      attributeOldValue: true,
-      attributeFilter: ['aria-pressed', 'aria-expanded'],
-    });
+    if (stage) {
+      observer.observe(stage, {
+        subtree: true,
+        attributes: true,
+        attributeOldValue: true,
+        attributeFilter: ['aria-pressed'],
+      });
+    }
   };
 
-  // --- Back to deck restores scroll and focus on the home page ------
+  // --- Tab visibility and page lifecycle ------------------------------------
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopAndSleep();
+    else startWarming(false);
+  });
+  window.addEventListener('pagehide', stopAndSleep);
+  document.addEventListener('astro:before-swap', hush);
+  document.addEventListener('astro:after-swap', syncSoundButtons);
+
+  // --- Back to deck restores scroll and focus on the home page --------------
   let openedFromDeck = false;
   let pendingReturnSlug: string | null = null;
   document.addEventListener('astro:before-preparation', ({ from, navigationType }) => {
@@ -589,10 +433,8 @@ export function initTactileAudio(): void {
   });
 
   document.addEventListener('click', (e) => {
-    const back =
-      e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('[data-back-to-deck]') : null;
-    if (!back) return;
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    const back = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('[data-back-to-deck]') : null;
+    if (!back || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     if ((window.history.state as { afterDeck?: boolean } | null)?.afterDeck) {
       e.preventDefault();
       pendingReturnSlug = back.dataset.backToDeck ?? null;
@@ -600,7 +442,7 @@ export function initTactileAudio(): void {
     }
   });
 
-  // --- Pause off-screen card miniatures and lock all visible ones to t=0 --
+  // --- Pause off-screen card miniatures and lock all visible ones to t=0 ----
   const ready = new Set<Animation>();
   const syncReady = () => {
     // Reading playState after setting a start time forces the browser to restyle.
@@ -618,7 +460,7 @@ export function initTactileAudio(): void {
           if (!ready.size) queueMicrotask(syncReady);
           ready.add(anim);
         })
-        .catch(() => {});
+        .catch(noop);
     }
   };
 
@@ -660,7 +502,9 @@ export function initTactileAudio(): void {
       // The phone's deck is not drawn while a card is in the air, and cannot take focus till then.
       const focusCard = () => {
         if (document.activeElement !== document.body) return;
-        const links = document.querySelectorAll<HTMLElement>(`[data-deck-slug="${slug}"], #card-${slug} .pm-mobile-link`);
+        const links = document.querySelectorAll<HTMLElement>(
+          `[data-deck-slug="${slug}"], #card-${slug} .pm-mobile-link`,
+        );
         const link = Array.from(links).find((el) => el.getClientRects().length > 0);
         if (!link) return;
         // The deck is where it was left, unless the window has changed since.
@@ -672,10 +516,12 @@ export function initTactileAudio(): void {
     }
     pendingReturnSlug = null;
     heldKey = null;
-    touchKey = null;
+    touchStart = null;
     syncSoundButtons();
     observePair();
     observeMiniatures();
+    if (hasSoundPage()) startWarming();
+    else stopAndSleep();
   };
 
   document.addEventListener('astro:page-load', onPageLoad);

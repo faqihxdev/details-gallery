@@ -13,6 +13,8 @@ export const meta: CardMeta = {
   keywords: [
     'use of color',
     'color blindness',
+    'colorblind',
+    'colourblind',
     'deuteranopia',
     'WCAG 1.4.1',
     'status indicators',

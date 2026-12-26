@@ -14,6 +14,7 @@ export const meta: CardMeta = {
     'toast notification',
     'inline feedback',
     'button feedback',
+    'clipboard',
     'add to cart confirmation',
     'copied button state',
     'proximity principle',

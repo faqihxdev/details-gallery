@@ -122,7 +122,7 @@
     const ago = performance.now() - lastMove.at;
     const title = lastMove.titles[rows.findIndex((row) => row.id === task.id)];
     if (ago > AIM_MS || !title || title === task.title) return undefined;
-    return { title, ago: `${Math.max(0.1, ago / 1000).toFixed(1)} s` };
+    return { title, ago: `${Math.max(0.1, ago / 1000).toFixed(1)}\u00a0s` };
   }
 
   async function toggle(task: Task) {
@@ -136,7 +136,10 @@
     ticks += 1;
     lastTicked = task.title;
     const did = `${task.done ? 'Ticked' : 'Unticked'} ${task.title}`;
-    if (stageEl) playTactile(stageEl, swapped ? 'miss' : task.done ? 'check-on' : 'check-off', 0.6);
+    if (stageEl) {
+      if (swapped) playTactile(stageEl, 'dud', { level: -4.4 });
+      else playTactile(stageEl, 'notch', { size: 0.8, level: -2.4 });
+    }
 
     if (careful) {
       held = cancelled ? held.filter((id) => id !== task.id) : [...held, task.id];

@@ -160,6 +160,7 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
     }
     if (end !== shownEnd) {
       endEl?.style.setProperty(endVar, end);
+      if (axis === 'y' && !isDocument) el.toggleAttribute('data-more-bottom', end !== '0');
       shownEnd = end;
     }
 
@@ -264,6 +265,7 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
       rail?.remove();
       startEl?.style.removeProperty(startVar);
       endEl?.style.removeProperty(endVar);
+      if (axis === 'y' && !isDocument) el.removeAttribute('data-more-bottom');
     },
   };
 }
@@ -300,7 +302,6 @@ export function mountScroll(): void {
   if (mat && bar) {
     // The stylesheet already knows the bar's usual heights, so this seldom has to write.
     const setBar = () => {
-      if (!framed()) return;
       const height = `${bar.offsetHeight}px`;
       if (getComputedStyle(mat).getPropertyValue('--bar-h').trim() !== height) mat.style.setProperty('--bar-h', height);
     };
@@ -318,6 +319,8 @@ export function mountScroll(): void {
     const host = el === main ? mat : el.parentElement;
     tracked.push(track(el, axis, host, signal));
   });
+  const siteMenu = document.querySelector<HTMLElement>('.pm-bar-page .pm-site-menu:not([data-pm-scroll])');
+  if (siteMenu) tracked.push(track(siteMenu, 'y', null, signal));
   if (!main?.querySelector('[data-pm-field]')) measureScroll();
 
   if (main) {
@@ -410,7 +413,7 @@ export function mountScroll(): void {
     mat?.addEventListener(
       'wheel',
       (e) => {
-        if (e.ctrlKey || !(e.target instanceof Element) || e.target.closest('[data-pm-scroll]')) return;
+        if (e.defaultPrevented || e.ctrlKey || !(e.target instanceof Element) || e.target.closest('[data-pm-scroll]')) return;
         const notes = e.target.closest('.pm-notes')?.querySelector<HTMLElement>('[data-pm-scroll]');
         const target = notes ?? inside();
         if (!target) return;

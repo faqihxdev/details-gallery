@@ -11,7 +11,7 @@ export interface MenuSpec {
 }
 
 export const MENUS: MenuSpec[] = [
-  { id: 'file', label: 'File', side: 'below', align: 'start', items: ['New', 'Duplicate', 'Rename'] },
+  { id: 'file', label: 'File', side: 'below', align: 'start', items: ['New', 'Open', 'Rename'] },
   {
     id: 'more',
     label: 'More',
@@ -19,7 +19,7 @@ export const MENUS: MenuSpec[] = [
     iconOnly: true,
     side: 'below',
     align: 'end',
-    items: ['Pin', 'Archive', 'Print'],
+    items: ['Pin', 'Print', 'Archive'],
   },
   {
     id: 'add',
@@ -39,20 +39,26 @@ export interface Box {
   height: number;
 }
 
+/** The one point of a menu that stays still while it scales. */
 export interface Origin {
   /** Measured from the menu's own top left corner, in px. */
   x: number;
   y: number;
   label: string;
+  /** The way from here to the trigger's edge: how far, in px, and at what angle, in radians. */
+  away: number;
+  angle: number;
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-/** The point of the menu nearest the centre of its trigger. Both boxes share one coordinate space. */
-export function originToward(menu: Box, trigger: Box): Origin {
-  const x = clamp(trigger.left + trigger.width / 2 - menu.left, 0, menu.width);
-  const y = clamp(trigger.top + trigger.height / 2 - menu.top, 0, menu.height);
+/** A menu's own centre or, when anchored, its point nearest the centre of its trigger. Both boxes share one coordinate space. */
+export function originOf(menu: Box, trigger: Box, anchored: boolean): Origin {
+  const x = anchored ? clamp(trigger.left + trigger.width / 2 - menu.left, 0, menu.width) : menu.width / 2;
+  const y = anchored ? clamp(trigger.top + trigger.height / 2 - menu.top, 0, menu.height) : menu.height / 2;
   const row = y <= 0 ? 'top' : y >= menu.height ? 'bottom' : 'centre';
   const column = x < menu.width / 3 ? 'left' : x > (menu.width * 2) / 3 ? 'right' : 'centre';
-  return { x, y, label: row === column ? 'centre' : `${row} ${column}` };
+  const dx = clamp(menu.left + x, trigger.left, trigger.left + trigger.width) - menu.left - x;
+  const dy = clamp(menu.top + y, trigger.top, trigger.top + trigger.height) - menu.top - y;
+  return { x, y, label: row === column ? 'centre' : `${row} ${column}`, away: Math.hypot(dx, dy), angle: Math.atan2(dy, dx) };
 }

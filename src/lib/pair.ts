@@ -38,14 +38,18 @@ export function mountPair(): void {
   // --- Floating Notes popover ---
   let notesOpen = false;
   let hideTimer = 0;
+  const notesBody = notesPanel?.querySelector<HTMLElement>('.pm-notes-body') ?? null;
+  const notesBeside = () => window.matchMedia('(min-width: 87.5em) and (min-height: 600px)').matches;
 
-  function setNotes(open: boolean, quiet = false) {
+  function setNotes(open: boolean, { focus = false, quiet = false } = {}) {
     if (!notesBtn || !notesPanel || open === notesOpen) return;
     notesOpen = open;
     notesBtn.setAttribute('aria-expanded', String(open));
+    notesPanel.inert = !open;
     window.clearTimeout(hideTimer);
     if (open) {
       notesPanel.hidden = false;
+      if (focus) notesBody?.focus({ preventScroll: true });
       requestAnimationFrame(() => notesPanel.classList.add('is-open'));
       if (!quiet) playTactile(notesBtn, 'panel-open');
     } else {
@@ -58,17 +62,46 @@ export function mountPair(): void {
   }
 
   if (notesBtn && notesPanel) {
-    on(notesBtn, 'click', () => setNotes(!notesOpen));
+    notesPanel.inert = true;
+    on(notesBtn, 'click', (e) => setNotes(!notesOpen, { focus: (e as MouseEvent).detail === 0 }));
+    on(notesBtn, 'keydown', (e) => {
+      const ke = e as KeyboardEvent;
+      if (!notesOpen) return;
+      if (ke.key === 'Tab' && !ke.shiftKey) {
+        ke.preventDefault();
+        notesBody?.focus({ preventScroll: true });
+      } else if (ke.key === 'ArrowDown' || ke.key === 'ArrowUp' || ke.key === 'PageDown' || ke.key === 'PageUp') {
+        if (!notesBody || notesBody.scrollHeight <= notesBody.clientHeight) return;
+        ke.preventDefault();
+        const step = ke.key.startsWith('Page') ? notesBody.clientHeight * 0.88 : 56;
+        notesBody.scrollBy({ top: ke.key.endsWith('Up') ? -step : step, behavior: reduce ? 'auto' : 'smooth' });
+      }
+    });
+    on(notesPanel, 'keydown', (e) => {
+      const ke = e as KeyboardEvent;
+      if (ke.key === 'Tab' && ke.shiftKey && ke.target === notesBody) {
+        ke.preventDefault();
+        notesBtn.focus({ preventScroll: true });
+      }
+    });
+    for (const el of [notesBtn, notesPanel]) {
+      on(el, 'focusout', (e) => {
+        if (!notesOpen) return;
+        const next = (e as FocusEvent).relatedTarget as Node | null;
+        if (next && (notesPanel.contains(next) || notesBtn.contains(next))) return;
+        if (next && (!notesBeside() || !stage.contains(next))) setNotes(false);
+      });
+    }
     on(document, 'pointerdown', (e) => {
       if (!notesOpen) return;
       const target = e.target as Node | null;
-      if (target && !notesPanel.contains(target) && !notesBtn.contains(target)) {
-        setNotes(false);
-      }
+      if (!target || notesPanel.contains(target) || notesBtn.contains(target)) return;
+      if (notesBeside() && stage.contains(target)) return;
+      setNotes(false);
     });
     on(document, 'keydown', (e) => {
       const ke = e as KeyboardEvent;
-      if (ke.key === 'Escape' && notesOpen) {
+      if (ke.key === 'Escape' && !ke.defaultPrevented && notesOpen) {
         ke.preventDefault();
         setNotes(false);
         notesBtn.focus();

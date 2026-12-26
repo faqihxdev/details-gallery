@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { onDestroy, tick } from 'svelte';
+  import { tick } from 'svelte';
+  import { scrollFade } from '../../lib/scroll-fade';
   import { playTactile } from '../../lib/tactile-audio';
-  import { MARK_MS, MESSAGES } from './messages';
+  import { MESSAGES } from './messages';
 
   interface Props {
     mode: 'reset' | 'remember';
@@ -30,7 +31,7 @@
   let hasMoved = $state(false);
 
   let rowHeight = 0;
-  let markTimer = 0;
+  let restoredTop = 0;
 
   const remembers = $derived(mode === 'remember');
   const opened = $derived(openIndex === null ? null : MESSAGES[openIndex]);
@@ -40,7 +41,7 @@
   );
 
   const rowEl = (index: number) => listEl?.querySelectorAll<HTMLButtonElement>('.sm-row')[index];
-  const rows = (count: number) => (count === 1 ? '1 row' : `${count} rows`);
+  const rows = (count: number) => (count === 1 ? '1\u00a0row' : `${count}\u00a0rows`);
 
   $effect(() => {
     const el = listEl;
@@ -56,6 +57,7 @@
     if (!listEl) return;
     offset = listEl.scrollTop;
     range = Math.max(0, listEl.scrollHeight - listEl.clientHeight);
+    if (markedIndex !== null && Math.abs(offset - restoredTop) > 2) markedIndex = null;
   }
 
   async function open(index: number) {
@@ -63,7 +65,6 @@
     offset = listEl.scrollTop;
     rowHeight = listEl.scrollHeight / MESSAGES.length;
 
-    clearTimeout(markTimer);
     markedIndex = null;
     outcome = null;
     hasMoved = true;
@@ -72,7 +73,7 @@
 
     await tick();
     backEl?.focus();
-    if (stageEl) playTactile(stageEl, 'panel-open', 0.45);
+    if (stageEl) playTactile(stageEl, 'sheet', { level: -6.9 });
   }
 
   async function back() {
@@ -105,15 +106,14 @@
     if (!listEl) return;
 
     if (remembers) {
+      restoredTop = saved;
       listEl.scrollTop = saved;
       markedIndex = index;
-      markTimer = window.setTimeout(() => (markedIndex = null), MARK_MS);
     }
     rowEl(tabStop)?.focus({ preventScroll: true });
 
     if (!stageEl) return;
-    if (outcome === 'kept') playTactile(stageEl, 'select');
-    else if (outcome === 'lost') playTactile(stageEl, 'miss', 0.9);
+    if (outcome === 'lost') playTactile(stageEl, 'dud', { level: -0.9 });
   }
 
   function onRowKeydown(e: KeyboardEvent, index: number) {
@@ -143,10 +143,6 @@
     e.preventDefault();
     void back();
   }
-
-  onDestroy(() => {
-    clearTimeout(markTimer);
-  });
 </script>
 
 <svelte:window onkeydown={onWindowKeydown} />
@@ -170,7 +166,7 @@
         </button>
         <span class="sm-bar-note">{(openIndex ?? 0) + 1} of {MESSAGES.length}</span>
       </div>
-      <div class="sm-detail-body sm-scroll">
+      <div class="sm-detail-body sm-scroll ui-scroll" use:scrollFade>
         <p class="sm-detail-subject">{opened.subject}</p>
         <p class="sm-detail-from">{opened.from} · {opened.when}</p>
         <p class="sm-detail-text">{opened.body}</p>
@@ -182,7 +178,7 @@
         <span class="sm-bar-title">Inbox</span>
         <span class="sm-bar-note">{MESSAGES.length} messages</span>
       </div>
-      <ul class="sm-list sm-scroll" aria-label="Inbox" bind:this={listEl} onscroll={onScroll}>
+      <ul class="sm-list sm-scroll ui-scroll" aria-label="Inbox" bind:this={listEl} use:scrollFade onscroll={onScroll}>
         {#each MESSAGES as message, index (message.id)}
           <li class="sm-item">
             <button
@@ -263,7 +259,7 @@
     min-height: var(--sm-min);
     padding: 1px;
     overflow: hidden;
-    --sm-min: 262px;
+    --sm-min: 254px;
   }
 
   /* On a framed mat the stage takes the height the card has left, so it can start lower. */
@@ -327,32 +323,8 @@
   }
 
   .sm-scroll {
-    --sm-thumb: color-mix(in srgb, var(--ui-ink) 28%, transparent);
     overflow-y: auto;
     overscroll-behavior: contain;
-  }
-
-  @supports not selector(::-webkit-scrollbar) {
-    .sm-scroll {
-      scrollbar-width: thin;
-      scrollbar-color: var(--sm-thumb) transparent;
-    }
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .sm-scroll::-webkit-scrollbar {
-      width: 10px;
-    }
-
-    .sm-scroll::-webkit-scrollbar-thumb {
-      border: 3px solid transparent;
-      border-radius: var(--r-pill);
-      background: var(--sm-thumb) padding-box;
-    }
-
-    .sm-scroll::-webkit-scrollbar-thumb:hover {
-      background: color-mix(in srgb, var(--ui-ink) 46%, transparent) padding-box;
-    }
   }
 
   .sm-item + .sm-item {
@@ -365,7 +337,7 @@
     gap: var(--s-3);
     width: 100%;
     height: 50px;
-    padding: 0 var(--s-3) 0 14px;
+    padding: 0 14px;
     border: 0;
     background: transparent;
     color: var(--ui-ink);

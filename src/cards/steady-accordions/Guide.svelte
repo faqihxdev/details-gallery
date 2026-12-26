@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import { scrollFade } from '../../lib/scroll-fade';
   import { playTactile } from '../../lib/tactile-audio';
   import { ASKED, FACTS, PAGE, QUESTIONS } from './questions';
 
@@ -70,7 +71,6 @@
     spot = { top: before, height: header.offsetHeight };
     moving = true;
     result = { text: '' };
-    playTactile(header, 'select', 0.7);
 
     // The section toggles after this handler. The first frame runs once it has, before anything is drawn.
     const settle = () => {
@@ -85,7 +85,7 @@
       closed = Math.max(0, Math.round(aboveBefore - above()));
       scrolled = Math.round(Math.abs(from - page.scrollTop));
       tell(QUESTIONS[index].title, opening, page.scrollTop <= 0, topOf(header) + header.offsetHeight <= 0);
-      if (moved && !steady) playTactile(header, 'miss', 0.7);
+      if (moved && !steady) playTactile(header, 'dud', { level: -3.1 });
     };
     frame = requestAnimationFrame(settle);
   }
@@ -95,8 +95,8 @@
     if (!opening) result = { text: `Closed “${title}”` };
     else if (!closed) result = { text: `Opened “${title}” Nothing above it closed, so nothing moved.` };
     else if (!by) result = { text: `“${title}” stayed where you pressed it.`, tone: 'hit' };
-    else if (steady && atTop) result = { text: `“${title}” moved ${by} px, because the page reached its top.` };
-    else result = { text: `“${title}” moved ${by} px up${gone ? ', out of view' : ''}.`, tone: 'miss' };
+    else if (steady && atTop) result = { text: `“${title}” moved ${by}\u00a0px, because the page reached its top.` };
+    else result = { text: `“${title}” moved ${by}\u00a0px up${gone ? ', out of view' : ''}.`, tone: 'miss' };
   }
 
   function use() {
@@ -128,10 +128,11 @@
   <p class="bar">{PAGE}</p>
   <div class="view">
     <div
-      class="page"
+      class="page ui-scroll"
       role="region"
       aria-label={PAGE}
       bind:this={pageEl}
+      use:scrollFade
       onwheel={onReader}
       ontouchmove={onReader}
       onscroll={onScroll}
@@ -237,7 +238,6 @@
   }
 
   .page {
-    --sa-thumb: color-mix(in srgb, var(--ui-ink) 28%, transparent);
     position: absolute;
     inset: 0;
     overflow-y: auto;
@@ -245,29 +245,6 @@
     border-radius: 0 0 11px 11px;
     background: var(--ui-surface);
     font-size: var(--fs-small);
-  }
-
-  @supports not selector(::-webkit-scrollbar) {
-    .page {
-      scrollbar-width: thin;
-      scrollbar-color: var(--sa-thumb) transparent;
-    }
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .page::-webkit-scrollbar {
-      width: 10px;
-    }
-
-    .page::-webkit-scrollbar-thumb {
-      border: 3px solid transparent;
-      border-radius: var(--r-pill);
-      background: var(--sa-thumb) padding-box;
-    }
-
-    .page::-webkit-scrollbar-thumb:hover {
-      background: color-mix(in srgb, var(--ui-ink) 46%, transparent) padding-box;
-    }
   }
 
   .facts {
@@ -388,7 +365,7 @@
 
   .spot {
     position: absolute;
-    inset-inline: 4px 12px;
+    inset-inline: 4px;
     border: 1.5px dashed var(--ui-accent);
     border-radius: var(--r-chip);
     pointer-events: none;

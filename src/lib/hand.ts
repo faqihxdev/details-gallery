@@ -635,7 +635,9 @@ export class Hand {
   }
 
   #travel(): void {
-    const target = this.#held ?? document.elementFromPoint(this.#x, this.#y);
+    const raw = this.#held ?? document.elementFromPoint(this.#x, this.#y);
+    const card = raw?.closest('.pm-pair-card');
+    const target = card && !card.contains(this.root) ? null : raw;
     this.#enter(target);
     if (!target) return;
     if (this.#cargo) {

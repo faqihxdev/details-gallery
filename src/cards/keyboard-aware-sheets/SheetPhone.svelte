@@ -19,6 +19,8 @@
 
   let stageEl: HTMLDivElement | undefined = $state();
   let rigEl: HTMLDivElement | undefined = $state();
+  let screenEl: HTMLDivElement | undefined = $state();
+  let sheetEl: HTMLFormElement | undefined = $state();
   let fieldEl: HTMLTextAreaElement | undefined = $state();
   let postEl: HTMLButtonElement | undefined = $state();
 
@@ -84,14 +86,19 @@
     outcome = null;
   }
 
-  const closeKeyboard = () => fieldEl?.blur();
+  function closeKeyboard() {
+    if (!open) return;
+    open = false;
+    if (value.trim() !== '') closedToPost = true;
+    fieldEl?.blur();
+  }
 
   function post() {
     const text = value.trim();
     if (text === '') {
       outcome = { text: 'Posted nothing, since the field was empty.' };
       sayNow('Nothing posted. Type a comment first.');
-      if (postEl) playTactile(postEl, 'miss', 0.8);
+      if (postEl) playTactile(postEl, 'dud', { level: -1.9 });
       return;
     }
     comments = [...comments.map((c) => ({ ...c, fresh: false })), { id: nextId++, name: 'You', text, fresh: true }];
@@ -104,7 +111,6 @@
     sayNow(`${outcome.text} The comment reads: ${text}.`);
     closedToPost = false;
     write('', 0);
-    if (postEl) playTactile(postEl, 'select');
   }
 
   function key(k: string) {
@@ -131,9 +137,20 @@
     sayNow(riding ? 'The keyboard opened, and the sheet rose above it.' : 'The keyboard opened over the sheet and covers Post.');
   }
 
-  function onBlur() {
-    open = false;
-    if (value.trim() !== '') closedToPost = true;
+  function onBlur(e: FocusEvent) {
+    if (e.relatedTarget instanceof Node && !sheetEl?.contains(e.relatedTarget)) closeKeyboard();
+  }
+
+  function onWindowPointerDown(e: PointerEvent) {
+    if (!open || !e.isTrusted) return;
+    if (!(e.target instanceof Node) || !screenEl?.contains(e.target)) closeKeyboard();
+  }
+
+  function onWindowKeydown(e: KeyboardEvent) {
+    if (e.key === 'Escape' && open) {
+      e.preventDefault();
+      closeKeyboard();
+    }
   }
 
   /** A press on Post keeps focus in the field, so the keyboard stays up for the next comment. */
@@ -162,10 +179,12 @@
   });
 </script>
 
+<svelte:window onpointerdowncapture={onWindowPointerDown} onkeydown={onWindowKeydown} />
+
 <div class="ks-stage" bind:this={stageEl}>
   <div class="ks-rig" bind:this={rigEl} style:--pan={PAN} style:--kb={KEYBOARD}>
     <div class="ks-phone">
-      <div class="ks-screen">
+      <div class="ks-screen" bind:this={screenEl}>
         <div class="ks-view" class:is-panned={covered}>
           <div class="ks-app" aria-hidden="true">
             <p class="ks-head">
@@ -188,7 +207,7 @@
           <!-- A tap on the page above the sheet closes the keyboard, as it does on a phone. -->
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
           <div class="ks-scrim" onclick={closeKeyboard}></div>
-          <form class="ks-sheet" class:is-riding={riding && open} novalidate aria-labelledby={titleId} onsubmit={onSubmit}>
+          <form class="ks-sheet" class:is-riding={riding && open} novalidate aria-labelledby={titleId} bind:this={sheetEl} onsubmit={onSubmit}>
             <i class="ks-handle" aria-hidden="true"></i>
             <p class="ks-title" id={titleId}>Add a comment</p>
             <textarea
@@ -350,6 +369,10 @@
 
   .ks-tram {
     fill: #f2c84b;
+  }
+
+  :global(.pm-without) .ks-tram {
+    fill: #8c959f;
   }
 
   .ks-glass {

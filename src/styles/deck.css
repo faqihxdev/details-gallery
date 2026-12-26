@@ -21,7 +21,8 @@ html[data-filtering] .pm-field:not([data-watched]) {
 }
 
 .pm-zones,
-.pm-cards {
+.pm-cards,
+.pm-hits {
   pointer-events: none;
 }
 
@@ -94,6 +95,7 @@ html[data-filtering] .pm-field:not([data-watched]) {
   cursor: pointer;
   text-decoration: none;
   display: block;
+  pointer-events: auto;
 }
 
 /* A card that is not dealt leaves no target behind: one left at its old place would keep
@@ -177,11 +179,17 @@ html[data-filtering] .pm-field:not([data-watched]) {
 .pm-pager {
   position: absolute;
   left: 50%;
-  z-index: 3;
+  z-index: 0;
   display: flex;
   align-items: center;
   gap: var(--s-3);
   translate: -50% 0;
+}
+
+@media (min-width: 620px) {
+  .pm-pager:not([hidden]) {
+    animation: pm-under 340ms var(--ease-settle) backwards;
+  }
 }
 
 .pm-pager[hidden] {
@@ -288,6 +296,7 @@ html[data-filtering] .pm-field:not([data-watched]) {
 }
 
 /* A finger dragged sideways across a long hand turns it; up and down still scrolls. */
+.pm-field.is-paged,
 .pm-field.is-paged .pm-hits {
   touch-action: pan-y;
 }
@@ -654,11 +663,44 @@ html[data-filtering] .pm-field:not([data-watched]) {
   }
 }
 
-/* Until the deck script lays the cards out they wait off the mat, so they never show piled in a corner. */
+/* Until the deck script lays the cards out they wait off the mat, so they never show piled in a corner,
+   and the first rows of slots already stand on the mat for them to be dealt into. */
 @media (min-width: 620px) and (scripting: enabled) {
   .pm-field:not(.is-live) .pm-cards {
     visibility: hidden;
     content-visibility: hidden;
+  }
+
+  .pm-field:not(.is-live) .pm-zones {
+    --zg: clamp(16px, 2vw, 28px);
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 242px));
+    justify-content: center;
+    gap: calc(var(--zg) - 6px) calc(var(--zg) - 14px);
+    padding: 17px 25px 39px;
+  }
+
+  .pm-field:not(.is-live) .pm-zone {
+    position: static;
+    width: 100%;
+    aspect-ratio: 242 / 333;
+  }
+
+  html[data-mode="hand"] .pm-field:not(.is-live) .pm-zones {
+    display: none;
+  }
+}
+
+@media (min-width: 620px) and (max-width: 1023px) and (scripting: enabled) {
+  .pm-field:not(.is-live) .pm-zones {
+    grid-template-columns: repeat(4, minmax(0, 242px));
+  }
+}
+
+@media (min-width: 620px) and (max-width: 819px) and (scripting: enabled) {
+  .pm-field:not(.is-live) .pm-zones {
+    grid-template-columns: repeat(3, minmax(0, 242px));
   }
 }
 
@@ -683,6 +725,11 @@ html[data-filtering] .pm-field:not([data-watched]) {
     transition-property: none;
   }
 
+  .pm-hit.is-raised::before {
+    inset: 0;
+  }
+
+  .pm-pager,
   .pm-hand-hint,
   .pm-wheel::after,
   [data-mode="hand"] .pm-float,

@@ -13,6 +13,7 @@ export const meta: CardMeta = {
   keywords: [
     'scroll restoration',
     'scroll position',
+    'infinite scroll',
     'back button UX',
     'list detail navigation',
     'focus restoration',

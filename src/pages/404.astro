@@ -2,30 +2,59 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import BackChip from '@/components/BackChip.astro';
 import SoundChip from '@/components/SoundChip.astro';
+import { PAGES } from '@/docs/site';
 ---
 
 <BaseLayout
-  title="Card not in deck · details.gallery"
-  description="That card is not in the deck on details.gallery."
+  title="Nothing here · details.gallery"
+  description="No page or card at this address on details.gallery."
   canonicalPath="/404"
   ogImagePath="/og/index.jpg"
   ogImageAlt="details.gallery"
   noindex={true}
 >
-  <header class="pm-bar" slot="bar">
-    <div class="pm-bar-left">
-      <a class="pm-brand" href="/">details.gallery</a>
+  <header class="pm-bar pm-bar-404" slot="bar">
+    <div class="pm-bar-left" data-pm-brand>
+      <div class="pm-brand">
+        <button
+          type="button"
+          class="pm-brand-btn"
+          aria-expanded="false"
+          aria-controls="pm-site-menu"
+          data-site-menu-btn
+          data-site-menu-click
+        >
+          details.gallery
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.5l4 4 4-4"></path></svg>
+        </button>
+        <a class="pm-brand-static" href="/">details.gallery</a>
+      </div>
+      <nav id="pm-site-menu" class="pm-site-menu pm-panel" aria-label="Site" data-site-menu>
+        <ul>
+          {
+            PAGES.map((page) => (
+              <li>
+                <a href={page.href}>
+                  <svg class="pm-site-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={page.icon}></path></svg>
+                  <span class="pm-site-menu-title">{page.title}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
     </div>
     <div class="pm-bar-mid"></div>
     <div class="pm-bar-right">
-      <SoundChip />
+      <SoundChip compact />
     </div>
   </header>
 
   <main id="main" tabindex="-1" class="pm-empty-main">
     <div class="pm-empty">
       <p class="pm-eyebrow">404</p>
-      <h1>Card not in deck.</h1>
+      <h1>Nothing here.</h1>
+      <p class="pm-empty-note">No page or card at this address.</p>
       <BackChip />
     </div>
   </main>

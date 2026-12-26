@@ -138,7 +138,7 @@
     phase = 'idle';
     busy = false;
     announcement = 'Team updated.';
-    if (panelEl) playTactile(panelEl, flashed ? 'miss' : 'select', flashed ? 0.6 : 0.9);
+    if (panelEl && flashed) playTactile(panelEl, 'dud', { level: -4.4 });
   }
 
   onDestroy(() => {
@@ -270,7 +270,7 @@
     justify-content: space-between;
     gap: var(--s-3);
     min-height: 56px;
-    padding: 0 var(--s-2) 0 14px;
+    padding: 0 var(--well-pad) 0 14px;
     border-bottom: 1px solid var(--ui-line);
   }
 
@@ -416,8 +416,8 @@
     display: grid;
     gap: 2px;
     transition:
-      opacity 160ms ease,
-      visibility 160ms;
+      opacity var(--t-quick) ease,
+      visibility var(--t-quick);
   }
 
   .ds-timing.is-off {
