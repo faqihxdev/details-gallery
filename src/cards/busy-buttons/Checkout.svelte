@@ -502,4 +502,14 @@
       transition: none;
     }
   }
+
+  @media (forced-colors: active) {
+    .order + .order {
+      border-top: 1px solid CanvasText;
+    }
+
+    .order-tag {
+      border: 1px solid CanvasText;
+    }
+  }
 </style>

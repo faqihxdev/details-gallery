@@ -461,4 +461,33 @@
       animation: none;
     }
   }
+
+  @media (forced-colors: active) {
+    .frame,
+    .address,
+    .levels {
+      border: 1px solid CanvasText;
+    }
+
+    .opt {
+      border: 1px solid transparent;
+    }
+
+    .opt[aria-pressed='true'] {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .reload {
+      border: 1px solid ButtonText;
+    }
+
+    select {
+      appearance: auto;
+      padding-right: 8px;
+      background-image: none;
+    }
+  }
 </style>

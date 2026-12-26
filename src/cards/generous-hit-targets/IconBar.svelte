@@ -339,4 +339,11 @@
       transform: scale(2.2);
     }
   }
+
+  @media (forced-colors: active) {
+    .icon-btn[aria-pressed='true'] {
+      forced-color-adjust: none;
+      color: Highlight;
+    }
+  }
 </style>

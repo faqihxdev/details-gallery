@@ -232,4 +232,14 @@
   .attach {
     flex: none;
   }
+
+  @media (forced-colors: active) {
+    .row {
+      border: 1px solid CanvasText;
+    }
+
+    .row.is-attached {
+      border: 2px solid Highlight;
+    }
+  }
 </style>

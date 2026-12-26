@@ -652,4 +652,17 @@
   .notes-reset {
     justify-self: end;
   }
+
+  @media (forced-colors: active) {
+    .note + .note {
+      border-top: 1px solid CanvasText;
+    }
+
+    .confirm,
+    .toast,
+    .toast-undo-face,
+    .toast-kbd {
+      border: 1px solid CanvasText;
+    }
+  }
 </style>

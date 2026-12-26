@@ -351,4 +351,15 @@
       box-shadow: inset 0 0 0 2px var(--ui-accent-vivid);
     }
   }
+
+  @media (forced-colors: active) {
+    .row,
+    .tag {
+      border: 1px solid CanvasText;
+    }
+
+    .row.is-bad {
+      border: 2px solid Highlight;
+    }
+  }
 </style>

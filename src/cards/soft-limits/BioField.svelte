@@ -422,4 +422,11 @@
       transition: none;
     }
   }
+
+  @media (forced-colors: active) {
+    .sl-dot {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
 </style>

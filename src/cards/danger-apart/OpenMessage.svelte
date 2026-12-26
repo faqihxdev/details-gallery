@@ -395,4 +395,14 @@
       opacity: 0;
     }
   }
+
+  @media (forced-colors: active) {
+    .is-danger {
+      border: 2px solid ButtonText;
+    }
+
+    .rule {
+      border-left: 1px solid CanvasText;
+    }
+  }
 </style>

@@ -642,4 +642,12 @@
       background: var(--ui-accent-soft);
     }
   }
+
+  @media (forced-colors: active) {
+    .tr-body,
+    .tr-new-top,
+    .tr-fab {
+      border: 1px solid ButtonText;
+    }
+  }
 </style>

@@ -495,4 +495,10 @@
       transition: none;
     }
   }
+
+  @media (forced-colors: active) {
+    .sm-row.is-marked {
+      border-left: 3px solid Highlight;
+    }
+  }
 </style>

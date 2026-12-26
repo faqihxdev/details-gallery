@@ -572,4 +572,11 @@
       transform: scaleX(1);
     }
   }
+
+  @media (forced-colors: active) {
+    .post,
+    .card {
+      border: 1px solid CanvasText;
+    }
+  }
 </style>

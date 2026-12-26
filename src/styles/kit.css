@@ -435,3 +435,91 @@
     display: inline;
   }
 }
+
+/* ---------- Forced colours: real borders here so normal drawing keeps its exact sizes ---------- */
+@media (forced-colors: active) {
+  .ui-well {
+    border: 1px solid CanvasText;
+  }
+
+  .ui-btn {
+    border: 1px solid ButtonText;
+  }
+
+  .ui-btn-primary,
+  .ui-btn-danger {
+    border: 2px solid ButtonText;
+  }
+
+  .ui-btn[aria-pressed="true"] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .ui-btn:disabled,
+  .ui-btn[aria-disabled="true"] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .pm-window
+    :is(
+      .ui-field,
+      .ui-field-box,
+      textarea,
+      select,
+      input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'])
+    ) {
+    border: 1.5px solid FieldText;
+  }
+
+  .pm-window .ui-field-box :is(input, textarea) {
+    border: 0;
+  }
+
+  .pm-window .ui-field[aria-invalid="true"],
+  .pm-window .ui-field-box.is-invalid {
+    border: 2px solid Highlight;
+  }
+
+  .pm-window input[type='checkbox']:not(.vh) {
+    -webkit-appearance: auto;
+    appearance: auto;
+    background-image: none;
+  }
+
+  .pm-window input[type='checkbox']:not(.vh)::after {
+    display: none;
+  }
+
+  .ui-count {
+    border: 1px solid CanvasText;
+  }
+
+  .ui-meter-dot {
+    border: 1px solid CanvasText;
+  }
+
+  .ui-meter-dot.is-lit {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  .ui-meter-track {
+    border: 1px solid CanvasText;
+  }
+
+  .ui-meter-fill {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .ui-hint.is-hit::before,
+  .ui-hint.is-miss::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

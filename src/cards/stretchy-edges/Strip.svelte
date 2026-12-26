@@ -506,4 +506,13 @@
   .se-px {
     min-width: 5em;
   }
+
+  @media (forced-colors: active) {
+    .se-key,
+    .se-lines i,
+    .se-lit {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
 </style>

@@ -581,4 +581,14 @@
       visibility: hidden;
     }
   }
+
+  @media (forced-colors: active) {
+    .status {
+      border: 1px solid CanvasText;
+    }
+
+    .status[data-status='Sent'] {
+      border: 0;
+    }
+  }
 </style>

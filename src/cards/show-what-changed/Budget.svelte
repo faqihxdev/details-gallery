@@ -280,4 +280,10 @@
       animation: none;
     }
   }
+
+  @media (forced-colors: active) {
+    dd.is-changed::before {
+      border: 1.5px solid Highlight;
+    }
+  }
 </style>

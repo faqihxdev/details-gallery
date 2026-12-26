@@ -540,4 +540,11 @@
       background: var(--ui-accent-soft);
     }
   }
+
+  @media (forced-colors: active) {
+    .ks-phone,
+    .ks-sheet {
+      border: 1px solid CanvasText;
+    }
+  }
 </style>

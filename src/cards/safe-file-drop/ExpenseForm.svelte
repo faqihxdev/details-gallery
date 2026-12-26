@@ -663,4 +663,11 @@
       animation: none;
     }
   }
+
+  @media (forced-colors: active) {
+    .sfd-catch,
+    .sfd-catch-label {
+      border: 2px solid Highlight;
+    }
+  }
 </style>

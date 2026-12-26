@@ -585,4 +585,10 @@
       animation: none;
     }
   }
+
+  @media (forced-colors: active) {
+    .preview {
+      border: 1px solid CanvasText;
+    }
+  }
 </style>

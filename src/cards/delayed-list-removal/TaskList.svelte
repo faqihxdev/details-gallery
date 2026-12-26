@@ -416,4 +416,10 @@
       background: var(--ui-accent-soft);
     }
   }
+
+  @media (forced-colors: active) {
+    li + li {
+      border-top: 1px solid CanvasText;
+    }
+  }
 </style>

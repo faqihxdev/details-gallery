@@ -687,4 +687,28 @@
     right: 6px;
     left: auto;
   }
+
+  @media (forced-colors: active) {
+    .row,
+    .add {
+      border: 1px solid ButtonText;
+    }
+
+    .track,
+    .lane {
+      border: 1px solid CanvasText;
+    }
+
+    .fill,
+    .seg.is-upload {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+
+    .seg,
+    .mark {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
 </style>

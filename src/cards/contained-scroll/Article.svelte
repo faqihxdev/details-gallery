@@ -562,4 +562,17 @@
   .place {
     min-width: 6.8em;
   }
+
+  @media (forced-colors: active) {
+    .frame,
+    .panel {
+      border: 1px solid CanvasText;
+    }
+
+    .month[aria-current="true"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
 </style>

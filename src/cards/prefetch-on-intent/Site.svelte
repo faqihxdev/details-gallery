@@ -596,4 +596,23 @@
       visibility: hidden;
     }
   }
+
+  @media (forced-colors: active) {
+    .link[aria-current='page'] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .part.is-early {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+
+    .part.is-late,
+    .click {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
 </style>

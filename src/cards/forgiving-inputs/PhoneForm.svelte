@@ -156,4 +156,11 @@
   .form-result {
     width: 100%;
   }
+
+  @media (forced-colors: active) {
+    .field[aria-invalid='true'] + .field-feedback .field-error::before {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
 </style>

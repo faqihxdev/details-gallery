@@ -685,4 +685,17 @@
       min-height: 330px;
     }
   }
+
+  @media (forced-colors: active) {
+    .fd-phone,
+    .fd-sheet,
+    .fd-close {
+      border: 1px solid CanvasText;
+    }
+
+    .fd-gauge::after {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
 </style>

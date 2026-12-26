@@ -632,4 +632,11 @@
       animation: none;
     }
   }
+
+  @media (forced-colors: active) {
+    .ddg-dialog,
+    .ddg-ask {
+      border: 1px solid CanvasText;
+    }
+  }
 </style>

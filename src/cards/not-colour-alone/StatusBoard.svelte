@@ -260,4 +260,15 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+
+  @media (forced-colors: active) {
+    .nca-row.is-ticked {
+      border: 1px solid Highlight;
+    }
+
+    .nca-dot {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
 </style>

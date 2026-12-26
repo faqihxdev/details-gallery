@@ -590,4 +590,28 @@
       transition: none;
     }
   }
+
+  @media (forced-colors: active) {
+    .rc-phone {
+      border: 1px solid CanvasText;
+    }
+
+    .rc-stage:not(.is-plain) .rc-pay {
+      border: 1px solid ButtonText;
+    }
+
+    .rc-pay.is-picked {
+      border: 2px solid Highlight;
+    }
+
+    .rc-strip i {
+      border: 1px solid CanvasText;
+    }
+
+    .rc-strip i.is-in {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+    }
+  }
 </style>

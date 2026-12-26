@@ -552,4 +552,15 @@
       animation: none;
     }
   }
+
+  @media (forced-colors: active) {
+    .dsb-row + .dsb-row {
+      border-top: 1px solid CanvasText;
+    }
+
+    .dsb-dialog,
+    .dsb-well {
+      border: 1px solid CanvasText;
+    }
+  }
 </style>

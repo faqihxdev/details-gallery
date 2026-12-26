@@ -425,4 +425,21 @@
       transform: scaleX(1);
     }
   }
+
+  @media (forced-colors: active) {
+    .tool-face {
+      border: 1px solid ButtonText;
+    }
+
+    .tool[aria-pressed='true'] .tool-face {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .tip {
+      border: 1px solid CanvasText;
+    }
+  }
 </style>

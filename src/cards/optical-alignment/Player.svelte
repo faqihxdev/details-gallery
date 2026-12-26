@@ -430,4 +430,25 @@
       animation: none;
     }
   }
+
+  @media (forced-colors: active) {
+    .bar [aria-pressed='true']::before {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+
+    .bar .bag[aria-pressed='true'] {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .badge {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+  }
 </style>

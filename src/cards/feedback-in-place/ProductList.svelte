@@ -463,4 +463,14 @@
       animation: blink 160ms step-end !important;
     }
   }
+
+  @media (forced-colors: active) {
+    .row + .row {
+      border-top: 1px solid CanvasText;
+    }
+
+    .message-face {
+      border: 1px solid CanvasText;
+    }
+  }
 </style>

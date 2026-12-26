@@ -533,4 +533,21 @@
       transition: none;
     }
   }
+
+  @media (forced-colors: active) {
+    .kd-tab {
+      border: 1px solid transparent;
+    }
+
+    .kd-tab[aria-selected='true'] {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .kd-bubble {
+      border: 1px solid CanvasText;
+    }
+  }
 </style>

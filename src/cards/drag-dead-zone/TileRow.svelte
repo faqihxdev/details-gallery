@@ -546,4 +546,21 @@
       transform: scale(2.4);
     }
   }
+
+  @media (forced-colors: active) {
+    .tile-face {
+      border: 1px solid ButtonText;
+    }
+
+    .tile[aria-pressed='true'] .tile-face {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .tile[aria-pressed='true'] .tile-label {
+      color: HighlightText;
+    }
+  }
 </style>

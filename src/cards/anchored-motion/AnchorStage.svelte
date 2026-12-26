@@ -492,4 +492,17 @@
       transition: none;
     }
   }
+
+  @media (forced-colors: active) {
+    .menu {
+      border: 1px solid CanvasText;
+    }
+
+    .trigger[aria-expanded='true'] {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
 </style>

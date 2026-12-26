@@ -579,4 +579,28 @@
       transition: none;
     }
   }
+
+  @media (forced-colors: active) {
+    .ds-lane {
+      border: 1px solid CanvasText;
+    }
+
+    .ds-load,
+    .ds-mark,
+    .ds-swatch-load,
+    .ds-swatch-mark {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    .ds-spin {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+
+    .ds-window,
+    .ds-swatch-window {
+      border: 1.5px solid Highlight;
+    }
+  }
 </style>

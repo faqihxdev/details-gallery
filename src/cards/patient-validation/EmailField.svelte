@@ -213,4 +213,11 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+
+  @media (forced-colors: active) {
+    .message-dot {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
 </style>

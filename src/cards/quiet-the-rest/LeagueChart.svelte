@@ -452,4 +452,10 @@
       transition: none;
     }
   }
+
+  @media (forced-colors: active) {
+    .qr-name[aria-pressed='true'] > span:first-child {
+      border: 1.5px solid Highlight;
+    }
+  }
 </style>

@@ -382,4 +382,17 @@
       transition: none;
     }
   }
+
+  @media (forced-colors: active) {
+    .ah-row + .ah-row {
+      border-top: 1px solid CanvasText;
+    }
+
+    .ah-act[aria-pressed='true'] .ah-face {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
 </style>

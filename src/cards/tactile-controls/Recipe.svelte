@@ -615,4 +615,44 @@
       transform: translateX(18px) !important;
     }
   }
+
+  @media (forced-colors: active) {
+    .disc,
+    .bar {
+      border: 1px solid ButtonText;
+    }
+
+    .row:last-child {
+      border-top: 1px solid CanvasText;
+    }
+
+    .box,
+    .track {
+      border: 1.5px solid ButtonText;
+    }
+
+    .row :checked ~ .box,
+    .row :checked ~ .track {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+    }
+
+    .row :checked ~ .box .box-fill {
+      background: Highlight;
+    }
+
+    .row :checked ~ .box svg {
+      stroke: HighlightText;
+    }
+
+    .thumb {
+      forced-color-adjust: none;
+      background: ButtonText;
+    }
+
+    .row :checked ~ .track .thumb {
+      background: HighlightText;
+    }
+  }
 </style>

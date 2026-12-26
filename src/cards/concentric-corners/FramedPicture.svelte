@@ -404,4 +404,17 @@
     font-size: var(--fs-label);
     line-height: 1.2;
   }
+
+  @media (forced-colors: active) {
+    .frame,
+    .lens {
+      border: 1px solid CanvasText;
+    }
+
+    .ball {
+      forced-color-adjust: none;
+      border: 2px solid CanvasText;
+      background: Highlight;
+    }
+  }
 </style>

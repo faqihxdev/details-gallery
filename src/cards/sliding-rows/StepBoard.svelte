@@ -357,4 +357,15 @@
       clip-path: inset(-6px);
     }
   }
+
+  @media (forced-colors: active) {
+    .row,
+    .face {
+      border: 1px solid CanvasText;
+    }
+
+    .row.is-me {
+      border: 2px solid Highlight;
+    }
+  }
 </style>

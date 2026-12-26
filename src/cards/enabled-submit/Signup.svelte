@@ -553,4 +553,23 @@
       transition: none;
     }
   }
+
+  @media (forced-colors: active) {
+    .summary {
+      border: 2px solid CanvasText;
+    }
+
+    .summary.is-clear {
+      border-color: Highlight;
+    }
+
+    .message-dot {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    .done-tick {
+      border: 1px solid CanvasText;
+    }
+  }
 </style>

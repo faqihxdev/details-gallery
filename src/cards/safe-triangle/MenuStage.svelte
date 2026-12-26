@@ -431,4 +431,21 @@
     gap: 10px;
     margin-top: auto;
   }
+
+  @media (forced-colors: active) {
+    .menu-item {
+      border: 1px solid transparent;
+    }
+
+    .menu-item[aria-expanded='true'] {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .submenu li + li .sub-item {
+      border-top: 1px solid CanvasText;
+    }
+  }
 </style>
