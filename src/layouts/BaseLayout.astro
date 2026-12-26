@@ -173,11 +173,6 @@ const matStyle = cardTheme
         },
         { capture: true },
       );
-      document.addEventListener('click', (event) => {
-        const pages = event.target instanceof Element ? event.target.closest<HTMLElement>('.pm-pages-btn') : null;
-        if (pages) playTactile(pages, 'press');
-      });
-
       // Keep the current page when offline instead of letting a failed navigation replace the site.
       let offlineTimer = 0;
       let hideOfflineTimer = 0;
@@ -193,7 +188,7 @@ const matStyle = cardTheme
         }, 200);
       };
       const showOffline = (from: Element) => {
-        playTactile(from, 'miss');
+        playTactile(from, 'dud');
         const note = document.querySelector<HTMLElement>('[data-pm-offline]');
         if (!note) return;
         window.clearTimeout(offlineTimer);

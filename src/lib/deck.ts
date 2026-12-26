@@ -2271,10 +2271,7 @@ export function mountDeck(): void {
     });
   }
   for (const showAllEl of Array.from(field.querySelectorAll<HTMLElement>('[data-pm-show-all]'))) {
-    on(showAllEl, 'click', () => {
-      playTactile(showAllEl, 'press');
-      refilter('All');
-    });
+    on(showAllEl, 'click', () => refilter('All'));
   }
 
   const segButtons = Array.from(segEl.querySelectorAll<HTMLButtonElement>('button[data-mode]'));
@@ -2481,7 +2478,6 @@ export function mountDeck(): void {
     });
     for (const el of clearEls) {
       on(el, 'click', (e) => {
-        playTactile(el, 'press');
         searchFromPointer = (e as MouseEvent).detail !== 0;
         searchInput.value = '';
         searchNow();
