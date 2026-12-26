@@ -31,7 +31,7 @@ body {
 }
 
 /* On a narrow screen the mat is the whole screen. Pulling the page past its end shows what is
-   behind it, so there that is close to the mat's own colour and not black. */
+   behind it, so there that is the colour of the mat's top edge and the cloth seems to go on. */
 @media (max-width: 619px) {
   :root {
     --rim-in: 9px;
@@ -77,6 +77,7 @@ body :where(:not(.pm-art *))::selection {
 @media (max-width: 619px) {
   .pm-mat {
     --r-mat: 18px;
+    border-radius: 0;
     box-shadow: inset 0 0 90px rgb(0 0 0 / 0.35);
   }
 }
@@ -95,6 +96,13 @@ body :where(:not(.pm-art *))::selection {
 @media (max-width: 619px) {
   .pm-mat::before {
     border-image-source: url("../assets/mat/rim-phone.webp");
+  }
+}
+
+/* A border image is kept where backgrounds are dropped: on paper, and in the visitor's own colours. */
+@media print, (forced-colors: active) {
+  .pm-mat::before {
+    display: none;
   }
 }
 
@@ -257,7 +265,8 @@ body :where(:not(.pm-art *))::selection {
   justify-self: stretch;
   overflow-x: auto;
   scrollbar-width: none;
-  --fade-clear: max(0px, var(--rim-in) - var(--bar-pad) + var(--mid-out));
+  /* Measured from the window, so the margin round the mat counts too. */
+  --fade-clear: calc(var(--rim-in) + var(--mat-margin));
   --fade-mask: linear-gradient(
     to right,
     rgb(0 0 0 / calc(1 - var(--fade-left))) 0,
@@ -279,7 +288,7 @@ body :where(:not(.pm-art *))::selection {
   display: flex;
   gap: var(--s-2);
   width: max-content;
-  padding: 12px calc(var(--mid-out) + 2px) calc(var(--rim-in) + 16px);
+  padding: 12px calc(var(--mid-out) + var(--mat-margin) + 2px) calc(var(--rim-in) + var(--mat-margin) + 16px);
 }
 
 @media (max-width: 719px), (max-height: 599px) {
