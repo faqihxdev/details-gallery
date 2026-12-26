@@ -336,6 +336,10 @@ export function initFlight(): void {
     hold(slot, 'out');
     signal.addEventListener('abort', () => putDown(slot));
   });
+  // It can have been filtered away or scrolled out of sight while its page was on the way.
+  document.addEventListener('astro:after-preparation', () => {
+    if (flying && !isOnMat(flying)) putDown(flying);
+  });
   // A key held down on such a link is one press.
   window.addEventListener(
     'keydown',
