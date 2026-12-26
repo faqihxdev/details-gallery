@@ -6,9 +6,12 @@
  *   card page shares
  * - When the pointer comes to rest on a link, or the link is pressed, tapped or focused: its page,
  *   and for a card the page's own scripts and styles
+ * - Once a card's pair has landed: the same for the next card
  *
  * Nothing is fetched when the visitor has asked to save data.
  */
+
+import { whenLanded } from './flight';
 
 const CARD_PATH = '/details/';
 const CARD_LINK = `a[href^="${CARD_PATH}"]`;
@@ -18,7 +21,11 @@ const FONTS = ['500 1em "Instrument Sans"', '400 1em "Instrument Sans"', '500 1e
 const REST_MS = 50;
 const STILL_PX = 5;
 
-const fetched = new Set<string>();
+/** How long the browser uses a page without asking for it again, less a little (public/_headers). */
+const PAGE_MS = 55_000;
+
+/** When each page and file was asked for. */
+const asked = new Map<string, number>();
 let started = false;
 let sharedDone = false;
 
@@ -30,37 +37,42 @@ const whenIdle = (fn: () => void): void => {
   else setTimeout(fn, 1500);
 };
 
+const isHere = (href: string): boolean => {
+  const at = asked.get(href);
+  return at !== undefined && (href.startsWith('/_astro/') || performance.now() - at < PAGE_MS);
+};
+
 function preloadModule(href: string): void {
-  if (fetched.has(href)) return;
-  fetched.add(href);
+  if (isHere(href)) return;
+  asked.set(href, performance.now());
   const link = document.createElement('link');
   link.rel = 'modulepreload';
   link.href = href;
   document.head.append(link);
 }
 
-function fetchQuietly(href: string): void {
-  if (fetched.has(href)) return;
-  fetched.add(href);
-  void fetch(href, { credentials: 'same-origin' }).catch(() => fetched.delete(href));
+function fetchQuietly(href: string, signal?: AbortSignal): void {
+  if (isHere(href)) return;
+  asked.set(href, performance.now());
+  void fetch(href, { credentials: 'same-origin', signal }).catch(() => asked.delete(href));
 }
 
-function warmFiles(element: HTMLElement | null): void {
+function warmFiles(element: HTMLElement | null, signal?: AbortSignal): void {
   const files = element?.dataset.warm;
   if (!files) return;
   for (const href of files.split(' ')) {
-    if (href.endsWith('.css')) fetchQuietly(href);
-    else preloadModule(href);
+    if (href.endsWith('.css')) fetchQuietly(href, signal);
+    // A script cannot be called off, so it waits until it is sure to be wanted.
+    else if (!signal) preloadModule(href);
   }
 }
 
-function warm(url: string): void {
-  if (fetched.has(url)) return;
-  fetchQuietly(url);
+function warm(url: string, signal?: AbortSignal): void {
+  fetchQuietly(url, signal);
   if (!url.startsWith(CARD_PATH)) return;
   // A tap can beat the idle callback. Navigation still uses the new page's own links after a deploy.
-  warmFiles(document.body);
-  warmFiles(document.querySelector(`a[href="${CSS.escape(url)}"]`));
+  warmFiles(document.body, signal);
+  warmFiles(document.querySelector(`a[href="${CSS.escape(url)}"]`), signal);
 }
 
 function warmShared(): void {
@@ -72,6 +84,12 @@ function warmShared(): void {
     warm(sample.pathname);
     for (const font of FONTS) void document.fonts?.load(font).catch(() => {});
   });
+}
+
+function warmNext(): void {
+  const next = document.querySelector<HTMLAnchorElement>('.pm-turn[rel="next"]');
+  if (!next || savingData()) return;
+  void whenLanded().then(() => whenIdle(() => next.isConnected && warm(next.pathname)));
 }
 
 /** The other page of this site that an event's link leads to. */
@@ -88,12 +106,17 @@ export function initWarm(): void {
   let aimed: string | null = null;
   let at = { x: 0, y: 0 };
   let resting = 0;
-  let tap: PointerEvent | null = null;
+  let tap: { down: PointerEvent; page: string; call: AbortController } | null = null;
 
+  /** The finger went on to scroll, so the page it came down on is not wanted. */
+  const dropTap = () => {
+    tap?.call.abort();
+    tap = null;
+  };
   const onMove = (e: PointerEvent) => {
     if (e.pointerType === 'touch') {
       // A sideways drag through a hand can end in pointerup instead of pointercancel.
-      if (tap && Math.hypot(e.clientX - tap.clientX, e.clientY - tap.clientY) > STILL_PX) tap = null;
+      if (tap && Math.hypot(e.clientX - tap.down.clientX, e.clientY - tap.down.clientY) > STILL_PX) dropTap();
       return;
     }
     const page = pageAt(e);
@@ -104,7 +127,7 @@ export function initWarm(): void {
     if (page) resting = window.setTimeout(() => warm(page), REST_MS);
   };
   const onScroll = () => {
-    tap = null;
+    dropTap();
     aimed = null;
     clearTimeout(resting);
   };
@@ -113,24 +136,34 @@ export function initWarm(): void {
     if (page) warm(page);
   };
   const onDown = (e: PointerEvent) => {
-    if (e.pointerType === 'touch') tap = e.isPrimary ? e : null;
-    else onChoice(e);
+    if (e.pointerType !== 'touch') {
+      onChoice(e);
+      return;
+    }
+    dropTap();
+    const page = e.isPrimary && pageAt(e);
+    if (!page) return;
+    tap = { down: e, page, call: new AbortController() };
+    warm(page, tap.call.signal);
   };
   const onUp = (e: PointerEvent) => {
-    if (e.pointerId !== tap?.pointerId) return;
+    if (!tap || e.pointerId !== tap.down.pointerId) return;
+    warm(tap.page);
     tap = null;
-    onChoice(e);
   };
-  const cancelTap = () => { tap = null; };
   // Not pointerover: it also fires for cards that slide or scroll under a pointer nobody moved.
   document.addEventListener('pointermove', onMove, { passive: true });
   document.addEventListener('scroll', onScroll, { passive: true, capture: true });
   document.addEventListener('pointerdown', onDown, { passive: true });
   document.addEventListener('pointerup', onUp, { passive: true });
-  document.addEventListener('pointercancel', cancelTap, { passive: true });
-  document.addEventListener('contextmenu', cancelTap, { passive: true });
+  document.addEventListener('pointercancel', dropTap, { passive: true });
+  document.addEventListener('contextmenu', dropTap, { passive: true });
   document.addEventListener('focusin', onChoice, { passive: true });
 
-  document.addEventListener('astro:page-load', warmShared);
-  warmShared();
+  const onPageLoad = () => {
+    warmShared();
+    warmNext();
+  };
+  document.addEventListener('astro:page-load', onPageLoad);
+  onPageLoad();
 }

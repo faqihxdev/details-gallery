@@ -1787,11 +1787,14 @@ html::-webkit-scrollbar,
 
 /* ---------- Flight: how cards travel when the page changes (see lib/flight.ts).
    From the deck, the card you opened travels to the With slot and turns over on the way.
-   From a card page, the pair on the mat flies back to the deck and the next pair is drawn
-   from it. The Without card is always drawn from the deck and returned to it.
+   Back to the deck, it turns over again and lands in its own place, on cards that lie there.
+   From one card page to another, the pair on the mat goes to the link that names it now, and
+   the next pair comes out of its own. The Without card is always drawn from the deck and
+   returned to it.
    Slots are part of the mat, so they stay where they are throughout. Only a card page's
    own pair flies: the sample pair on the design language page stays put. ---------- */
-.pm-stage .pm-with {
+.pm-stage .pm-with,
+.pm-slot[data-flying] .pm-card {
   view-transition-name: card;
 }
 
@@ -1799,18 +1802,52 @@ html::-webkit-scrollbar,
   view-transition-name: plain;
 }
 
-::view-transition-group(card),
-::view-transition-group(plain) {
-  animation-duration: 540ms;
-  animation-timing-function: var(--ease-settle);
+/* One curve and one length for a card's trip and its turn, so it turns while it travels. */
+:root {
+  --t-flight: 500ms;
+  --ease-flight: cubic-bezier(0.25, 0.1, 0.2, 1);
 }
 
 ::view-transition-group(card) {
   z-index: 10;
+  animation-duration: var(--t-flight);
+  animation-timing-function: var(--ease-flight);
 }
 
 ::view-transition-group(plain) {
   z-index: 9;
+}
+
+/* The card that was chosen is up off the mat at once, and stays up until its page is there. It
+   does not grow: drawing it larger holds up the first flight of a visit by a tenth of a second. */
+.pm-slot[data-flying="out"] {
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pm-cards .pm-slot .pm-float {
+    transition:
+      translate var(--t-spring) var(--ease-spring),
+      scale var(--t-spring) var(--ease-spring);
+  }
+
+  /* The dip of a quick tap shows only after its click. This outweighs it (deck.css). */
+  .pm-scroll .pm-field .pm-cards .pm-slot[data-flying="out"] .pm-float {
+    translate: 0 -8px;
+    scale: 1;
+    transition-duration: 200ms;
+  }
+
+  /* One that comes home has no shadow in its place until it touches the mat there. */
+  .pm-slot[data-flying="home"] .pm-shadow {
+    animation: pm-flight-shadow 388ms step-end;
+  }
+}
+
+@keyframes pm-flight-shadow {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Notes lies over the pair, and leaves over it. Its group holds the blur behind it, so the
@@ -1843,90 +1880,146 @@ html::-webkit-scrollbar,
   mix-blend-mode: normal;
 }
 
-/* Roughly where the deck is. flight.ts replaces these with the measured distance. */
-::view-transition-old(card),
-::view-transition-new(card) {
-  --fly-x: -150%;
-  --fly-y: -70%;
+/* Flip and home: the card that has a place in the deck, turning over one way and back the other. */
+html[data-flight="flip"]::view-transition-old(card),
+html[data-flight="flip"]::view-transition-new(card),
+html[data-flight="home"]::view-transition-old(card),
+html[data-flight="home"]::view-transition-new(card) {
+  animation: pm-flight-turn var(--t-flight) var(--ease-flight) both;
+  backface-visibility: hidden;
 }
 
-::view-transition-old(plain),
-::view-transition-new(plain) {
-  --fly-x: -45%;
-  --fly-y: -70%;
-}
-
-/* Flip: only the card that came from the deck. */
 html[data-flight="flip"]::view-transition-old(card) {
-  animation: pm-flight-face-down 540ms linear both;
+  --turn-to: 180deg;
 }
 
 html[data-flight="flip"]::view-transition-new(card) {
-  animation: pm-flight-face-up 540ms linear both;
+  --turn-from: -180deg;
 }
 
-/* Discard and draw: every other card. */
+html[data-flight="home"]::view-transition-old(card) {
+  --turn-to: -180deg;
+}
+
+html[data-flight="home"]::view-transition-new(card) {
+  --turn-from: 180deg;
+}
+
+@keyframes pm-flight-turn {
+  from {
+    transform: perspective(1400px) rotateY(var(--turn-from, 0deg));
+  }
+  to {
+    transform: perspective(1400px) rotateY(var(--turn-to, 0deg));
+  }
+}
+
+/* A card in the air is a little nearer, and the last of its way is a drop. Its end is the moment
+   the card touches the mat, which flight.ts takes from here: at 97% of the way, 388 of the
+   flight's 500 ms and 202 of the draw's 380. What is left it slides. */
+html[data-flight="flip"]::view-transition-image-pair(card),
+html[data-flight="home"]::view-transition-image-pair(card) {
+  animation: pm-flight-drop 388ms both;
+}
+
+html[data-flight="flip"]::view-transition-image-pair(plain),
+html[data-flight="step"]::view-transition-image-pair(plain),
+html[data-flight="step"]::view-transition-image-pair(card) {
+  animation: pm-flight-drop 202ms both;
+}
+
+@keyframes pm-flight-drop {
+  from,
+  to {
+    translate: 0 0;
+    scale: 1;
+  }
+  70% {
+    translate: 0 -6px;
+    scale: 1.03;
+    animation-timing-function: ease-in;
+  }
+}
+
+/* Clear of the fades at the mat's edges, for a deck that opens at one of its cards. */
+.pm-slot {
+  scroll-margin-block: calc(var(--fade-size) + 8px);
+}
+
+/* A card can come home to a place that is partly under the bar or off the edge of the mat. The
+   deck's own fades hold it in there: those of the scroll area, whose mask flight.ts copies, or
+   those at the window's edges where the page itself scrolls. */
+@media (min-width: 720px) and (min-height: 600px) {
+  .pm-scroll:has([data-pm-field]) {
+    view-transition-name: mat;
+    view-transition-group: contain;
+  }
+
+  @supports (view-transition-group: contain) {
+    html[data-flight="home"]::view-transition-image-pair(card) {
+      animation:
+        pm-flight-drop 388ms both,
+        pm-flight-join var(--t-flight) var(--ease-flight) both;
+    }
+  }
+}
+
+@media (max-width: 719px), (max-height: 599px) {
+  body:has(.pm-bar-deck) .pm-edge-top {
+    view-transition-name: edge-top;
+  }
+
+  body:has(.pm-bar-deck) .pm-edge-bottom {
+    view-transition-name: edge-bottom;
+  }
+
+  ::view-transition-group(edge-top),
+  ::view-transition-group(edge-bottom) {
+    z-index: 10;
+  }
+
+  ::view-transition-new(edge-top):only-child,
+  ::view-transition-new(edge-bottom):only-child {
+    animation: none;
+  }
+}
+
+/* Discard and draw: every card without a place of its own at the other end, which goes into the
+   bar or comes out of it. */
 html[data-flight]::view-transition-old(plain),
-html[data-flight="deal"]::view-transition-old(card) {
-  animation: pm-flight-discard 320ms var(--ease-leave) both;
+html[data-flight="step"]::view-transition-old(card),
+html[data-flight="away"]::view-transition-old(card) {
+  animation: pm-flight-discard 200ms var(--ease-leave) both;
 }
 
 html[data-flight]::view-transition-new(plain),
-html[data-flight="deal"]::view-transition-new(card) {
-  animation: pm-flight-draw 460ms var(--ease-settle) both;
+html[data-flight="step"]::view-transition-new(card) {
+  animation: pm-flight-draw 380ms var(--ease-settle) both;
 }
 
+html[data-flight="flip"]::view-transition-image-pair(plain),
 html[data-flight="flip"]::view-transition-new(plain) {
-  animation-delay: 110ms;
+  animation-delay: 120ms;
 }
 
-html[data-flight="deal"]::view-transition-new(plain) {
-  animation-delay: 190ms;
+/* Card to card. The next pair waits until the mat is clear. */
+html[data-flight="step"]::view-transition-group(card),
+html[data-flight="step"]::view-transition-group(plain) {
+  animation: none;
 }
 
-html[data-flight="deal"]::view-transition-new(card) {
-  animation-delay: 260ms;
+html[data-flight="step"]::view-transition-old(card) {
+  animation-delay: 30ms;
 }
 
-html[data-flight="deal"]::view-transition-old(card) {
-  animation-delay: 50ms;
+html[data-flight="step"]::view-transition-image-pair(plain),
+html[data-flight="step"]::view-transition-new(plain) {
+  animation-delay: 170ms;
 }
 
-@keyframes pm-flight-face-down {
-  0% {
-    transform: perspective(1400px) rotateY(0deg);
-    opacity: 1;
-  }
-  44% {
-    transform: perspective(1400px) rotateY(90deg);
-    opacity: 1;
-  }
-  45%,
-  100% {
-    transform: perspective(1400px) rotateY(90deg);
-    opacity: 0;
-  }
-}
-
-@keyframes pm-flight-face-up {
-  0%,
-  44% {
-    transform: perspective(1400px) rotateY(-90deg);
-    opacity: 0;
-  }
-  45% {
-    transform: perspective(1400px) rotateY(-90deg);
-    opacity: 1;
-    filter: brightness(1.22);
-  }
-  78% {
-    filter: brightness(1.06);
-  }
-  100% {
-    transform: perspective(1400px) rotateY(0deg);
-    opacity: 1;
-    filter: brightness(1);
-  }
+html[data-flight="step"]::view-transition-image-pair(card),
+html[data-flight="step"]::view-transition-new(card) {
+  animation-delay: 230ms;
 }
 
 @keyframes pm-flight-discard {
@@ -1938,14 +2031,14 @@ html[data-flight="deal"]::view-transition-old(card) {
     opacity: 1;
   }
   100% {
-    transform: translate(var(--fly-x), var(--fly-y)) rotate(-16deg) scale(0.2);
+    transform: translate(var(--fly-x), var(--fly-y)) rotate(var(--fly-roll)) scale(var(--fly-size, 0.2));
     opacity: 0;
   }
 }
 
 @keyframes pm-flight-draw {
   0% {
-    transform: translate(var(--fly-x), var(--fly-y)) rotate(-16deg) scale(0.2);
+    transform: translate(var(--fly-x), var(--fly-y)) rotate(var(--fly-roll)) scale(var(--fly-size, 0.2));
     opacity: 0;
   }
   20% {
@@ -1955,6 +2048,17 @@ html[data-flight="deal"]::view-transition-old(card) {
     transform: none;
     opacity: 1;
   }
+}
+
+/* Where no card flies, as from the deck to a page of text, the words of one lie over the cards of
+   the other while they change places. This keeps that to four frames. Both sides take the same
+   curve, so the mat they share stays as bright as it is. */
+html:not([data-flight])::view-transition-old(root),
+html:not([data-flight])::view-transition-new(root),
+html:not([data-flight])::view-transition-old(mat),
+html:not([data-flight])::view-transition-new(mat) {
+  animation-duration: var(--t-quick);
+  animation-timing-function: cubic-bezier(0.7, 0, 0.3, 1);
 }
 
 /* On a phone the cards lie between a bar and a row of controls that stay put. The flight keeps
@@ -1983,6 +2087,39 @@ html[data-flight="deal"]::view-transition-old(card) {
     mask-image: linear-gradient(#000 calc(100% - var(--fade-size)), transparent);
   }
 
+  /* The other card comes out from under the bar. */
+  html[data-flight="flip"]::view-transition-group(plain) {
+    clip-path: inset(-6px -100vw -100vh);
+  }
+
+  /* Card to card there are only the sides: off one, and in from the other. They are out of each
+     other's way, so the next pair does not wait for long. */
+  html[data-flight="step"]::view-transition-old(card),
+  html[data-flight="step"]::view-transition-old(plain) {
+    --fly-x: calc(var(--way) * -112%);
+    --fly-y: 0px;
+    --fly-roll: calc(var(--way) * -5deg);
+    --fly-size: 1;
+  }
+
+  html[data-flight="step"]::view-transition-new(card),
+  html[data-flight="step"]::view-transition-new(plain) {
+    --fly-x: calc(var(--way) * 112%);
+    --fly-y: 0px;
+    --fly-roll: calc(var(--way) * 5deg);
+    --fly-size: 1;
+  }
+
+  html[data-flight="step"]::view-transition-image-pair(plain),
+  html[data-flight="step"]::view-transition-new(plain) {
+    animation-delay: 100ms;
+  }
+
+  html[data-flight="step"]::view-transition-image-pair(card),
+  html[data-flight="step"]::view-transition-new(card) {
+    animation-delay: 160ms;
+  }
+
   .pm-bar-card {
     view-transition-name: bar;
   }
@@ -2005,6 +2142,14 @@ html[data-flight="deal"]::view-transition-old(card) {
 
   .pm-sections {
     view-transition-name: sections;
+  }
+
+  /* No other page has this bar, so nothing here holds in a flight that leaves the pair's. */
+  html[data-flight="home"]::view-transition-group-children(pair),
+  html[data-flight="away"]::view-transition-group-children(pair) {
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   ::view-transition-group(bar),
@@ -2043,15 +2188,24 @@ html[data-flight="deal"]::view-transition-old(card) {
     animation-delay: 110ms;
   }
 
-  /* A card from the deck joins the pair's group in the air, and its start is then counted from
-     the pair's corner and not the screen's. This takes the difference (flight.ts) off again. */
   @supports (view-transition-group: contain) {
     html[data-flight="flip"]::view-transition-image-pair(card) {
-      animation: pm-flight-join 540ms var(--ease-settle) both;
+      animation:
+        pm-flight-drop 388ms both,
+        pm-flight-join var(--t-flight) var(--ease-flight) both;
+    }
+  }
+
+  @supports not (view-transition-group: contain) {
+    html[data-flight="step"]::view-transition-group(card),
+    html[data-flight="step"]::view-transition-group(plain) {
+      clip-path: inset(var(--room, 0));
     }
   }
 }
 
+/* A card that joins the group of something that scrolls in the air has its start counted from
+   that group's corner and not the screen's. This takes the difference (flight.ts) off again. */
 @keyframes pm-flight-join {
   from {
     transform: translate(var(--join-x, 0), var(--join-y, 0));

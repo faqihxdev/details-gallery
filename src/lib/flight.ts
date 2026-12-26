@@ -1,130 +1,291 @@
 /**
  * Flight: how cards travel when the page changes. The motion itself is a view transition
- * (see mat.css); this module decides which kind it is and where the deck lies.
+ * (see mat.css); this module decides which kind it is, which card flies and where the deck lies.
  *
- *   flip  from the deck: the card you opened travels to the With slot and turns over
- *   deal  from a card page: the pair on the mat flies back to the deck, and the next
- *         pair is drawn from it
+ *   flip   from the deck: the card you opened travels to the With slot and turns over
+ *   home   back to the deck: the With card turns over again and lands in its own place
+ *   step   from card to card: the pair on the mat leaves to one side as the next one comes in
+ *          from the other, each by the link that names it
+ *   away   from a card page to one without that card: the pair flies back to the deck
+ *   still  the browser has shown the way itself, as it does for a swipe back, or cannot show
+ *          one, so nothing flies
  *
  * The Without card is always drawn from the deck and returned to it.
  */
 
-type Kind = 'flip' | 'deal';
-type Vector = { x: number; y: number };
-type Vectors = Partial<Record<'with' | 'without', Vector>>;
+type Kind = 'flip' | 'home' | 'step' | 'away' | 'still';
 
-const NAME = 'card';
-const CARDS = {
+const CARD_PATH = /^\/details\/([^/]+)/;
+/** What a flight starts from or ends at. */
+const PLACES = {
   with: '[data-pm-stage] .pm-pair-card.pm-with',
   without: '[data-pm-stage] .pm-pair-card.pm-without',
+  deck: '.pm-back .pm-deckico, [data-pm-brand]',
+  prev: '.pm-turn[rel="prev"]',
+  next: '.pm-turn[rel="next"]',
 } as const;
-/** When a pair flying back is small and close to the deck, a little before it is gone (mat.css). */
-const NEARLY_HOME = 300;
+type Place = keyof typeof PLACES;
+type Places = Partial<Record<Place, DOMRect>>;
 /** The view-transition name each card flies under. */
 const FLIES = { with: 'card', without: 'plain' } as const;
 
 let kind: Kind | null = null;
-let leaving: Vectors = {};
+/** Back or on through the deck, for a step. */
+let way: 'prev' | 'next' = 'next';
+/** The place in the deck whose card is in the air, or about to be. */
+let flying: HTMLElement | null = null;
+let closed: string | null = null;
+/** True when nothing remembers where the page now opening was left. */
+let fresh = false;
+let swiped = false;
+/** The page being left, as it was measured last. */
+let left: Places = {};
 let landed: Promise<unknown> = Promise.resolve();
-let cleared: Promise<void> = Promise.resolve();
+/** The change of page that is on the screen now. */
+let running: ViewTransition | null = null;
 let started = false;
 let routes: CSSStyleSheet | null = null;
 
-const canFly = (): boolean => typeof document !== 'undefined' && 'startViewTransition' in document;
+const noop = (): void => {};
 
-/** Call on the element that should take off, just before the navigation starts. */
-export function takeOff(card: HTMLElement): void {
-  if (!canFly()) return;
-  document.querySelectorAll<HTMLElement>('[data-flying]').forEach((el) => {
-    el.style.viewTransitionName = '';
-    delete el.dataset.flying;
-  });
-  card.style.viewTransitionName = NAME;
-  card.dataset.flying = '';
-  kind = 'flip';
+const canFly = (): boolean => 'startViewTransition' in document;
+
+/** Marks a place as the one whose card flies, out of the deck or home to it (mat.css). */
+function hold(slot: HTMLElement, way: 'out' | 'home'): void {
+  if (flying) putDown(flying);
+  flying = slot;
+  slot.dataset.flying = way;
 }
 
-/** True on a page whose cards arrived by flight. */
+function putDown(slot: HTMLElement): void {
+  delete slot.dataset.flying;
+  if (flying === slot) flying = null;
+}
+
+/** False for a card that waits for its turn to be dealt, that a filter has taken off the mat, or
+ *  that lies beyond the edge of the window. */
+function isOnMat(slot: HTMLElement): boolean {
+  const card = slot.querySelector('.pm-card');
+  if (!card?.checkVisibility({ opacityProperty: true })) return false;
+  const { top, bottom } = card.getBoundingClientRect();
+  return bottom > 0 && top < window.innerHeight;
+}
+
+/** True on a page whose cards arrive by flight, or lie there already. */
 export const isLanding = (): boolean => 'flight' in document.documentElement.dataset;
 
 /** Resolves once the cards in the air have landed or left. Anything that would compete with
- *  them for the same frames, such as dealing the deck, waits for this. */
-export const whenLanded = (): Promise<void> =>
-  landed.then(
-    () => undefined,
-    () => undefined,
-  );
+ *  them for the same frames waits for this. */
+export const whenLanded = (): Promise<void> => landed.then(noop, noop);
 
-/** Resolves once a pair flying back is nearly home, when the phone's deck may be dealt. */
-export const whenClear = (): Promise<void> => cleared;
-
-/** From the centre of each card on the mat to where the deck sits in the bar. */
-function toDeck(): Vectors {
-  const deck = document.querySelector<HTMLElement>('.pm-back .pm-deckico, [data-pm-brand]');
-  const home = deck?.getBoundingClientRect();
-  if (!home) return {};
-  const out: Vectors = {};
-  for (const key of ['with', 'without'] as const) {
-    const box = document.querySelector<HTMLElement>(CARDS[key])?.getBoundingClientRect();
-    if (!box || !box.width) continue;
-    out[key] = {
-      x: home.left + home.width / 2 - (box.left + box.width / 2),
-      y: home.top + home.height / 2 - (box.top + box.height / 2),
-    };
-  }
-  return out;
+/** Says ahead when each card in the air touches the mat, on performance.now()'s clock: at the end
+ *  of its drop (mat.css). What `plan` returns is called if the flight is cut short before that. */
+export function onTouchdown(plan: (card: 'with' | 'without', at: number) => () => void): void {
+  const flight = running;
+  flight?.ready.then(() => {
+    for (const drop of document.getAnimations()) {
+      if (!(drop instanceof CSSAnimation) || drop.animationName !== 'pm-flight-drop') continue;
+      const { pseudoElement } = drop.effect as KeyframeEffect;
+      const card = pseudoElement!.includes(`(${FLIES.with})`) ? 'with' : 'without';
+      drop.ready.then(() => {
+        const at = Number(drop.startTime) + Number(drop.effect!.getComputedTiming().endTime);
+        const callOff = plan(card, at);
+        flight.finished.then(() => performance.now() < at && callOff(), callOff);
+      }, noop);
+    }
+  }, noop);
 }
 
-/** Tells the flying cards where the deck is. The vectors go to the transition's own layers
- *  through a stylesheet, so setting them restyles the root alone: as inherited properties
- *  on the root they would restyle every element of a page that has only just been styled. */
-function chart(vectors: Vectors): void {
+/** The card whose place the deck opens at: the one just closed, or the one the address names
+ *  when nothing remembers where the deck was left. */
+export const cardToShow = (): string | null => closed ?? (fresh ? (/^#card-(.+)/.exec(location.hash)?.[1] ?? null) : null);
+
+function survey(): Places {
+  const places: Places = {};
+  for (const place of Object.keys(PLACES) as Place[]) {
+    const box = document.querySelector(PLACES[place])?.getBoundingClientRect();
+    if (box?.width) places[place] = box;
+  }
+  return places;
+}
+
+/** The distance between the middles of two places, and the side a card rolls to on the way. */
+function trip(a: DOMRect, b: DOMRect | undefined): string {
+  if (!b) return '';
+  const x = b.left + b.width / 2 - (a.left + a.width / 2);
+  const y = b.top + b.height / 2 - (a.top + a.height / 2);
+  return `--fly-x:${x.toFixed(0)}px;--fly-y:${y.toFixed(0)}px;--fly-roll:${x < 0 ? -16 : 16}deg;`;
+}
+
+/** Tells the flying cards their way. It goes to the transition's own layers through a
+ *  stylesheet, so setting it restyles the root alone: as inherited properties on the root it
+ *  would restyle every element of a page that has only just been styled. */
+function chart(kind: Kind, before: Places, after: Places): void {
   if (!routes) {
     routes = new CSSStyleSheet();
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, routes];
   }
-  const rules: string[] = [];
+  const step = kind === 'step';
+  const out = (step && after[way === 'next' ? 'prev' : 'next']) || before.deck;
+  const from = (step && before[way]) || after.deck;
+  // A flight that ends inside something that scrolls is held in by it (mat.css).
+  const scroller = document.querySelector('.pm-pair-main .pm-pair, .pm-scroll:has([data-pm-field])');
+  const room = scroller?.getBoundingClientRect();
+  const rules = [`html::view-transition{--way:${way === 'next' ? 1 : -1}}`];
   for (const key of ['with', 'without'] as const) {
-    const v = vectors[key];
-    if (!v) continue;
+    const old = before[key];
+    const now = after[key];
     const name = FLIES[key];
+    if (now) rules.push(`html::view-transition-new(${name}){${trip(now, from)}}`);
+    if (old) rules.push(`html::view-transition-old(${name}){${trip(old, out)}}`);
+    if (!step || !old || !now) continue;
+    // Both are drawn from the place of the card that comes in. The one that leaves had its own.
     rules.push(
-      `html::view-transition-old(${name}),html::view-transition-new(${name}){--fly-x:${v.x.toFixed(0)}px;--fly-y:${v.y.toFixed(0)}px}`,
+      `html::view-transition-old(${name}){left:${old.left - now.left}px;top:${old.top - now.top}px;width:${old.width}px;height:${old.height}px}`,
     );
+    if (room) rules.push(`html::view-transition-group(${name}){--room:${room.top - now.top}px -100vw ${now.bottom - room.bottom}px}`);
   }
-  const pair = document.querySelector('.pm-pair-main .pm-pair')?.getBoundingClientRect();
-  if (pair) rules.push(`html::view-transition-image-pair(card){--join-x:${-pair.left}px;--join-y:${-pair.top}px}`);
+  if (scroller && room) {
+    rules.push(`html::view-transition-image-pair(card){--join-x:${-room.left}px;--join-y:${-room.top}px}`);
+    rules.push(`html::view-transition-group-children(mat){mask-image:${getComputedStyle(scroller).maskImage}}`);
+  }
   routes.replaceSync(rules.join(''));
 }
 
-export function initFlight(): void {
-  if (started || !canFly()) return;
-  started = true;
-
-  document.addEventListener('astro:before-swap', ({ newDocument, viewTransition }) => {
-    leaving = toDeck();
-    if (!kind && document.querySelector(CARDS.with)) kind = 'deal';
-    landed = kind && viewTransition ? viewTransition.finished : Promise.resolve();
-    cleared = Promise.resolve();
-    if (!kind || !viewTransition) return;
-
-    // Astro copies the root attributes before restoring scroll. Keep the cards out of
-    // that first layout, even on a return deep into the phone deck.
-    newDocument.documentElement.dataset.air = '';
-    const flight = landed;
-    const nearlyHome = viewTransition.ready.then(() => new Promise((done) => setTimeout(done, NEARLY_HOME)));
-    const clear = () => {
-      if (landed === flight) delete document.documentElement.dataset.air;
-    };
-    cleared = Promise.race([flight, nearlyHome]).then(clear, clear);
+/** The link at this point that goes back or on through the deck. */
+const turnAt = (x: number, y: number): HTMLAnchorElement | undefined =>
+  Array.from(document.querySelectorAll<HTMLAnchorElement>('.pm-turn')).find((link) => {
+    const box = link.getBoundingClientRect();
+    return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
   });
 
-  // The mark stays for the life of the page. It is what keeps the cards' own deal-in
-  // switched off, and taking it away would start that animation from invisible.
-  document.addEventListener('astro:after-swap', () => {
+/** While cards are in the air the page is a picture of itself, and a press on it lands on the
+ *  root. Such a press ends the flight, and its click goes to what lies there. */
+function passPresses(): void {
+  const root = document.documentElement;
+  const under = (e: MouseEvent) => document.elementFromPoint(e.clientX, e.clientY);
+  let pressed: Element | null = null;
+  let held: HTMLAnchorElement | undefined;
+  let last: { x: number; y: number; at: number; way?: string } = { x: 0, y: 0, at: -Infinity };
+  let wheeled = -Infinity;
+
+  window.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (!e.isTrusted) return;
+      pressed = null;
+      const { clientX: x, clientY: y, timeStamp: at } = e;
+      held = turnAt(x, y);
+      const way = held?.rel;
+      // The second half of a double click was not meant for what has just arrived there. Next
+      // pressed twice was.
+      const twice = at - last.at < 500 && Math.hypot(x - last.x, y - last.y) < 24 && (!way || way !== last.way);
+      last = { x, y, at, way };
+      if (!running || e.target !== root || twice) return;
+      running.skipTransition();
+      pressed = under(e)?.closest('a, button, input, select, textarea, label, summary') ?? null;
+    },
+    { capture: true },
+  );
+  window.addEventListener(
+    'pointerup',
+    (e) => {
+      // A press on Next so soon after the last that the page changes under it gets no click from a mouse.
+      const old = held;
+      held = undefined;
+      if (e.pointerType !== 'mouse' || e.button || old?.isConnected !== false) return;
+      const link = turnAt(e.clientX, e.clientY);
+      if (link?.rel === old.rel) link.dispatchEvent(new MouseEvent('click', e));
+    },
+    { capture: true },
+  );
+  window.addEventListener(
+    'click',
+    (e) => {
+      const aim = pressed;
+      pressed = null;
+      if (e.target === root && aim?.contains(under(e))) aim.dispatchEvent(new MouseEvent('click', e));
+    },
+    { capture: true },
+  );
+  window.addEventListener(
+    'wheel',
+    (e) => {
+      // A flick can still be running out as a card is opened, and does not cut it short.
+      const begins = e.timeStamp - wheeled > 200;
+      wheeled = e.timeStamp;
+      if (running && begins && e.target === root) running.skipTransition();
+    },
+    { capture: true, passive: true },
+  );
+}
+
+export function initFlight(): void {
+  if (started) return;
+  started = true;
+
+  const visit = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  fresh = visit?.type === 'navigate';
+
+  // Caught on the way down, since the router's own listener starts the navigation at once.
+  window.addEventListener('popstate', (e) => (swiped = e.hasUAVisualTransition), { capture: true });
+  passPresses();
+
+  // The card is up off the mat before its page has been asked for, however it was opened.
+  document.addEventListener('astro:before-preparation', ({ from, to, navigationType, signal }) => {
+    const slug = from.pathname === '/' && CARD_PATH.exec(to.pathname)?.[1];
+    if (!slug || (navigationType === 'traverse' && swiped)) return;
+    const slot = document.getElementById(`card-${slug}`);
+    if (!slot || !isOnMat(slot)) return;
+    hold(slot, 'out');
+    signal.addEventListener('abort', () => putDown(slot));
+  });
+  // The browser can keep this page as it was left, and show it again.
+  window.addEventListener('pagehide', () => flying && putDown(flying));
+
+  document.addEventListener('astro:before-swap', ({ from, to, direction, navigationType, newDocument, viewTransition }) => {
+    running = viewTransition;
+    const over = () => {
+      if (running === viewTransition) running = null;
+    };
+    viewTransition.finished.then(over, over);
+    fresh = navigationType !== 'traverse';
+    left = survey();
+    landed = Promise.resolve();
+    // The browser's picture of the page under a swipe is the page as it was left, so it stays that way.
+    const shown = !fresh && swiped;
+    closed = (!shown && to.pathname === '/' && CARD_PATH.exec(from.pathname)?.[1]) || null;
+    if (shown || (closed && !canFly())) kind = 'still';
+    else if (!canFly()) kind = null;
+    else if (closed) kind = 'home';
+    else if (flying?.dataset.flying === 'out') {
+      kind = 'flip';
+      // Its place in the deck goes with the page.
+      flying = null;
+    } else if (left.with) {
+      const link = document.querySelector<HTMLAnchorElement>(`.pm-turn[href="${to.pathname}"]`);
+      way = (link ? link.rel === 'prev' : direction === 'back') ? 'prev' : 'next';
+      kind = CARD_PATH.test(to.pathname) ? 'step' : 'away';
+    }
     if (!kind) return;
-    chart({ ...leaving, ...toDeck() });
-    document.documentElement.dataset.flight = kind;
+
+    // The mark stays for the life of the page. It is what keeps the cards from dealing
+    // themselves in, and taking it away would start that from invisible.
+    newDocument.documentElement.dataset.flight = kind;
+    if (kind === 'still') return;
+    landed = viewTransition.finished;
+    if (kind !== 'home') return;
+    const slot = newDocument.getElementById(`card-${closed}`);
+    if (!slot) return;
+    hold(slot, 'home');
+    // By then it can have been chosen again.
+    void whenLanded().then(() => slot.dataset.flying === 'home' && putDown(slot));
+  });
+
+  document.addEventListener('astro:after-swap', () => {
+    // A filter can have taken the closed card off the mat meanwhile.
+    if (kind === 'home' && !flying?.querySelector('.pm-card')?.checkVisibility()) document.documentElement.dataset.flight = kind = 'away';
+    if (kind && kind !== 'still') chart(kind, left, survey());
     kind = null;
   });
 }

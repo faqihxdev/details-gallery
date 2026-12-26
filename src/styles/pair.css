@@ -485,7 +485,7 @@
 }
 
 @media (hover: hover) {
-  .pm-play:hover {
+  .pm-chip.pm-play:hover {
     background: #ffffff;
     color: var(--mat-raised-ink);
   }

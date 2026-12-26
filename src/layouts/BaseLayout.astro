@@ -12,6 +12,9 @@ import '@/styles/mat.css';
 import '@/styles/finish.css';
 import sans600 from '@fontsource/instrument-sans/files/instrument-sans-latin-600-normal.woff2?url';
 import sans700 from '@fontsource/instrument-sans/files/instrument-sans-latin-700-normal.woff2?url';
+import cloth from '@/assets/mat/cloth.webp?url';
+import rim from '@/assets/mat/rim.webp?url';
+import rimPhone from '@/assets/mat/rim-phone.webp?url';
 import type { CardTheme } from '@/cards/card-theme';
 import { X_HANDLE } from '@/docs/site';
 
@@ -49,6 +52,12 @@ const structuredData = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
 // Titles and controls are the first text seen, so their two weights are fetched early.
 // Preloading the body weights as well delayed first paint on a slow connection.
 const preloadFonts = [sans700, sans600];
+// The mat's weave and rim are only named in mat.css, which would have them arrive after the first paint.
+const preloadMat = [
+  { href: cloth, media: undefined },
+  { href: rimPhone, media: '(max-width: 619px)' },
+  { href: rim, media: '(min-width: 620px)' },
+];
 
 const matStyle = cardTheme
   ? `--card-c:${cardTheme.c};--card-hi:${cardTheme.hi};--card-lo:${cardTheme.lo};--card-k:${cardTheme.k};`
@@ -68,6 +77,7 @@ const matStyle = cardTheme
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {preloadMat.map(({ href, media }) => <link rel="preload" as="image" type="image/webp" fetchpriority="high" {href} {media} />)}
     {preloadFonts.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
     <link rel="sitemap" href="/sitemap-index.xml" />
 
@@ -131,7 +141,6 @@ const matStyle = cardTheme
 
       initTextures();
       initTactileAudio();
-      initFlight();
       initWarm();
 
       // On a direct visit Astro waits for window load. The module already has the whole body.
@@ -218,7 +227,10 @@ const matStyle = cardTheme
         },
         { capture: true },
       );
-      document.addEventListener('astro:page-load', boot);
+      // Before the browser takes its picture of the new page, which is what a card flies over.
+      document.addEventListener('astro:after-swap', boot);
+      // It measures the page once that is laid out.
+      initFlight();
       boot();
     </script>
   </body>
