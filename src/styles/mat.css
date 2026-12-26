@@ -149,12 +149,13 @@ body :where(:not(.pm-art *))::selection {
     grid-template-columns: auto 1fr;
   }
   /* A row that scrolls sideways also cuts off what hangs below it, so the row is made
-     deep and wide enough to hold the pills' shadows and is pulled back by the same amount. */
+     deep and wide enough to hold the pills' shadows and focus ring, and is pulled back by the same amount. */
   .pm-bar-deck .pm-bar-mid {
     grid-column: 1 / -1;
     grid-row: 2;
+    justify-self: start;
     max-width: calc(100% + var(--mid-out) * 2);
-    margin: 0 calc(var(--mid-out) * -1) -19px;
+    margin: -6px calc(var(--mid-out) * -1) -19px;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -162,7 +163,7 @@ body :where(:not(.pm-art *))::selection {
      the last pill comes to rest in line with the bar's edge. */
   .pm-bar-deck .pm-filters {
     width: max-content;
-    padding: 2px calc(var(--mid-out) + 2px) 26px;
+    padding: 8px var(--mid-out) 26px;
   }
   .pm-bar-deck .pm-bar-mid::-webkit-scrollbar {
     display: none;
@@ -296,7 +297,7 @@ body :where(:not(.pm-art *))::selection {
   display: flex;
   gap: var(--s-2);
   width: max-content;
-  padding: 12px calc(var(--mid-out) + var(--mat-margin) + 2px) calc(var(--rim-in) + var(--mat-margin) + 16px);
+  padding: 12px calc(var(--mid-out) + var(--mat-margin)) calc(var(--rim-in) + var(--mat-margin) + 16px);
 }
 
 .pm-sections .pm-chip:not([aria-current]) {
@@ -446,7 +447,18 @@ body :where(:not(.pm-art *))::selection {
   }
 
   .pm-bar-card .pm-back {
-    padding-right: 7px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .pm-bar-card .pm-back::after {
+    inset: -4px;
+  }
+
+  .pm-bar-card .pm-back .pm-deckico {
+    margin-right: 0;
   }
 
   .pm-bar-card .pm-back > span:last-child {
@@ -509,7 +521,16 @@ body :where(:not(.pm-art *))::selection {
 /* On the narrowest phones Back to deck is the deck alone on every page, so the row fits. */
 @media (max-width: 360px) {
   .pm-back {
-    padding-right: 7px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+  .pm-back::after {
+    inset: -4px;
+  }
+  .pm-back .pm-deckico {
+    margin-right: 0;
   }
   .pm-back > span:last-child {
     position: absolute;
@@ -547,6 +568,7 @@ body :where(:not(.pm-art *))::selection {
 }
 
 .pm-brand-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -561,6 +583,12 @@ body :where(:not(.pm-art *))::selection {
   cursor: pointer;
   transition: background var(--t-quick);
   -webkit-tap-highlight-color: transparent;
+}
+
+.pm-brand-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
 }
 
 .pm-brand-btn[aria-expanded="true"] {
@@ -621,12 +649,6 @@ body :where(:not(.pm-art *))::selection {
     opacity var(--t-quick),
     transform var(--t-spring) var(--ease-spring),
     visibility 0s;
-}
-
-@media (max-width: 619px) {
-  .pm-site-menu {
-    left: 0;
-  }
 }
 
 /* On a reading page the menu hangs from the bar's left edge and grows out of Pages. */
@@ -767,7 +789,7 @@ body :where(:not(.pm-art *))::selection {
 .pm-filters {
   display: flex;
   gap: var(--s-2);
-  padding: 2px 2px 7px;
+  padding: 5px 2px 5px;
 }
 
 .pm-pill {
@@ -845,6 +867,17 @@ body :where(:not(.pm-art *))::selection {
   transform: translateY(2px);
 }
 
+/* Frame the whole stack, including the layers hanging below the face. */
+.pm-pill:focus-visible {
+  outline: none;
+}
+
+.pm-pill:focus-visible::after {
+  inset: -5px -5px -10px;
+  border: 2px solid var(--mat-focus);
+  border-radius: calc(var(--r-control) + 5px);
+}
+
 /* The bookmarked pill shows the ribbon and how many cards carry one. */
 .pm-pill-marks {
   display: inline-flex;
@@ -882,11 +915,11 @@ body :where(:not(.pm-art *))::selection {
 
 .pm-pill-n {
   margin-left: 6px;
-  opacity: 0.6;
+  opacity: 0.72;
 }
 
 .pm-pill-marks:not(.has-marks) span {
-  opacity: 0.6;
+  opacity: 0.72;
 }
 
 /* ---------- Bookmark: a ribbon over the top edge of a card the visitor has marked.
@@ -2174,6 +2207,10 @@ html[data-flight="deal"]::view-transition-old(card) {
   .pm-pill-n,
   .pm-pill-marks:not(.has-marks) span {
     opacity: 1;
+  }
+
+  .pm-pill:focus-visible::after {
+    border-color: Highlight;
   }
 
   .pm-pill[aria-pressed="true"],
