@@ -1324,7 +1324,7 @@ body :where(:not(.pm-art *))::selection {
   inset: -4px;
 }
 
-.pm-chip-icon > span:not(.pm-sound-led) {
+.pm-chip-icon > span:not(.pm-led) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1333,7 +1333,7 @@ body :where(:not(.pm-art *))::selection {
   white-space: nowrap;
 }
 
-.pm-chip-icon .pm-sound-led {
+.pm-chip-icon .pm-led {
   position: absolute;
   top: 6px;
   right: 6px;
@@ -1349,7 +1349,7 @@ body :where(:not(.pm-art *))::selection {
   .pm-chip-compact::after {
     inset: -4px;
   }
-  .pm-chip-compact > span:not(.pm-sound-led) {
+  .pm-chip-compact > span:not(.pm-led) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1357,14 +1357,14 @@ body :where(:not(.pm-art *))::selection {
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .pm-chip-compact .pm-sound-led {
+  .pm-chip-compact .pm-led {
     position: absolute;
     top: 6px;
     right: 6px;
   }
 }
 
-.pm-sound-led {
+.pm-led {
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -1375,7 +1375,7 @@ body :where(:not(.pm-art *))::selection {
     box-shadow 160ms;
 }
 
-.pm-sound[aria-pressed="false"] .pm-sound-led {
+[aria-pressed="false"] > .pm-led {
   background: #46554f;
   box-shadow: none;
 }
@@ -2783,7 +2783,7 @@ html:not([data-flight])::view-transition-new(mat) {
     border: 2px solid Highlight;
   }
 
-  .pm-sound-led {
+  .pm-led {
     forced-color-adjust: none;
     width: 7px;
     height: 7px;
@@ -2792,7 +2792,7 @@ html:not([data-flight])::view-transition-new(mat) {
     box-shadow: none;
   }
 
-  .pm-sound[aria-pressed="false"] .pm-sound-led {
+  [aria-pressed="false"] > .pm-led {
     border-color: ButtonText;
     background: Canvas;
   }

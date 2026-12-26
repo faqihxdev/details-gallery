@@ -21,7 +21,7 @@ const { compact = false, icon = false } = Astro.props;
     <path class="pm-sound-waves" d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"></path>
   </svg>
   <span>Sound</span>
-  <span class="pm-sound-led" aria-hidden="true"></span>
+  <span class="pm-led" aria-hidden="true"></span>
 </button>
 {/* Reflect a saved mute choice before first paint so the LED never flashes green. */}
 <script is:inline>
@@ -35,7 +35,7 @@ const { compact = false, icon = false } = Astro.props;
 <style is:inline>
   @media (forced-colors: active) {
     /* Chromium stalls transitioning between system colours (Highlight to Canvas). */
-    .pm-sound-led {
+    .pm-led {
       transition: none;
     }
   }
