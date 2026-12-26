@@ -110,6 +110,8 @@ function inspect() {
     const over = part.scrollWidth - part.clientWidth;
     if (over > 0) found.push(`has content ${over}px too wide for ${part.localName}`);
   }
+  const real = document.querySelector('.pm-mat')?.style.getPropertyValue('--bar-h');
+  if (real) found.push(`has a bar ${real} tall, which --bar-h in mat.css does not say, so its script restyles the whole page`);
   const targets = [...document.querySelectorAll('a[href^="/"]')].map((link) => link.getAttribute('href'));
   if (location.pathname.startsWith('/details/')) {
     if (!document.querySelector('astro-island .pm-pair')) found.push('has no running demo; its page needs client:load');
