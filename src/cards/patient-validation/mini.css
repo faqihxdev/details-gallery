@@ -1,5 +1,5 @@
 /* Patient validation */
-.pm-mini.mini-patient-validation { --dur: 6.4s; }
+.pm-mini.mini-patient-validation { --dur: 6.4s; --still: 0.8; }
 .pm-mini.mini-patient-validation .lab { left: 2.2em; top: 5.3em; width: 5.4em; height: 0.5em; border-radius: 0.25em; background: #8a96a4; }
 .pm-mini.mini-patient-validation .fld {
   left: 1.9em;

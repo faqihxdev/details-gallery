@@ -1,5 +1,5 @@
 /* Skeleton screens */
-.pm-mini.mini-skeleton-screens { --dur: 5.6s; }
+.pm-mini.mini-skeleton-screens { --dur: 5.6s; --still: 0.3; }
 .pm-mini.mini-skeleton-screens .pg { left: 1.9em; top: 2.2em; width: 14em; height: 15.8em; overflow: hidden; }
 .pm-mini.mini-skeleton-screens .sk,
 .pm-mini.mini-skeleton-screens .ct { position: absolute; inset: 0; }

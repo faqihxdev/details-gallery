@@ -1,5 +1,5 @@
 /* Safe triangle */
-.pm-mini.mini-safe-triangle { --dur: 5s; }
+.pm-mini.mini-safe-triangle { --dur: 5s; --still: 0.38; }
 .pm-mini.mini-safe-triangle .menu { left: 1.2em; top: 3.3em; width: 6.6em; height: 10.9em; }
 .pm-mini.mini-safe-triangle .sub { left: 9.2em; top: 5.5em; width: 7.4em; height: 8.85em; }
 .pm-mini.mini-safe-triangle .menu i,

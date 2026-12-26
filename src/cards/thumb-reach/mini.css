@@ -1,5 +1,5 @@
 /* Thumb reach */
-.pm-mini.mini-thumb-reach { --dur: 6s; }
+.pm-mini.mini-thumb-reach { --dur: 6s; --still: 0.3; }
 /* Both layers use the 320-unit drawing from HeldPhone, with the phone at (70, 6). */
 .pm-mini.mini-thumb-reach .hand,
 .pm-mini.mini-thumb-reach .th {

@@ -1,5 +1,5 @@
 /* Enabled submit */
-.pm-mini.mini-enabled-submit { --dur: 7s; }
+.pm-mini.mini-enabled-submit { --dur: 7s; --still: 0.3; }
 .pm-mini.mini-enabled-submit .frm { left: 1.8em; top: 2em; width: 14.2em; height: 16.2em; overflow: hidden; }
 .pm-mini.mini-enabled-submit .sum {
   left: 0.9em;
