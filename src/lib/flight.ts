@@ -78,6 +78,41 @@ export const isLanding = (): boolean => 'flight' in document.documentElement.dat
  *  them for the same frames waits for this. */
 export const whenLanded = (): Promise<void> => landed.then(noop, noop);
 
+/** A non-landing moment of a flight, read from its running animation on performance.now()'s clock. */
+export type FlightCue =
+  | { kind: 'turn'; at: number }
+  | { kind: 'leave'; at: number; way: 'prev' | 'next' }
+  | { kind: 'away'; at: number };
+
+const reachCache = new Map<string, number>();
+
+/** When an animation reaches `share` of its progress, in ms from its startTime, read from its own easing. */
+export function reachAt(anim: Animation, share = 0.97): number {
+  const { delay, duration } = anim.effect!.getComputedTiming();
+  const d = Number(duration) || 0;
+  const start = Number(delay) || 0;
+  if (d <= 0 || share >= 1) return start + d;
+  const effect = anim.effect as KeyframeEffect;
+  const effectEasing = effect.getTiming().easing;
+  const easing = effectEasing && effectEasing !== 'linear' ? effectEasing : effect.getKeyframes()[0]?.easing || 'linear';
+  const key = `${easing}|${share}`;
+  let frac = reachCache.get(key);
+  if (frac === undefined) {
+    const probe = new Animation(new KeyframeEffect(null, null, { duration: 1000, easing, fill: 'both' }), null);
+    let lo = 0;
+    let hi = 1000;
+    for (let i = 0; i < 18; i++) {
+      const mid = (lo + hi) / 2;
+      probe.currentTime = mid;
+      if ((probe.effect!.getComputedTiming().progress ?? 0) < share) lo = mid;
+      else hi = mid;
+    }
+    frac = hi / 1000;
+    reachCache.set(key, frac);
+  }
+  return start + frac * d;
+}
+
 /** Says ahead when each card in the air touches the mat, on performance.now()'s clock: at the end
  *  of its drop (mat.css). What `plan` returns is called if the flight is cut short before that. */
 export function onTouchdown(plan: (card: 'with' | 'without', at: number) => () => void): void {
@@ -92,6 +127,39 @@ export function onTouchdown(plan: (card: 'with' | 'without', at: number) => () =
         const callOff = plan(card, at);
         flight.finished.then(() => performance.now() < at && callOff(), callOff);
       }, noop);
+    }
+  }, noop);
+}
+
+/** Reports mid-flight cues (card flip midpoint, leaving pair discard) from the running animations. */
+export function onFlightCue(plan: (cue: FlightCue) => () => void): void {
+  const flight = running;
+  const stepWay = way;
+  flight?.ready.then(() => {
+    const flightKind = document.documentElement.dataset.flight;
+    for (const anim of document.getAnimations()) {
+      if (!(anim instanceof CSSAnimation)) continue;
+      const { pseudoElement } = anim.effect as KeyframeEffect;
+      if (flightKind === 'flip' && anim.animationName === 'pm-flight-turn' && pseudoElement === `::view-transition-new(${FLIES.with})`) {
+        anim.ready.then(() => {
+          const at = Number(anim.startTime) + reachAt(anim, 0.5);
+          const callOff = plan({ kind: 'turn', at });
+          flight.finished.then(() => performance.now() < at && callOff(), callOff);
+        }, noop);
+      } else if (flightKind === 'step' && anim.animationName === 'pm-flight-discard' && pseudoElement === `::view-transition-old(${FLIES.without})`) {
+        anim.ready.then(() => {
+          const at = Number(anim.startTime);
+          const end = at + Number(anim.effect!.getComputedTiming().endTime);
+          const callOff = plan({ kind: 'leave', at, way: stepWay });
+          flight.finished.then(() => performance.now() < end && callOff(), callOff);
+        }, noop);
+      } else if (flightKind === 'away' && anim.animationName === 'pm-flight-discard' && pseudoElement === `::view-transition-old(${FLIES.with})`) {
+        anim.ready.then(() => {
+          const at = Number(anim.startTime) + Number(anim.effect!.getComputedTiming().endTime);
+          const callOff = plan({ kind: 'away', at });
+          flight.finished.then(() => performance.now() < at && callOff(), callOff);
+        }, noop);
+      }
     }
   }, noop);
 }

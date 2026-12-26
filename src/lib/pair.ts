@@ -7,7 +7,7 @@
 
 import { onActivity, touchActivity } from './activity';
 import { isBookmarked, onBookmarksElsewhere, setBookmark } from './bookmarks';
-import { isLanding, onTouchdown, whenLanded } from './flight';
+import { isLanding, onFlightCue, onTouchdown, whenLanded } from './flight';
 import { onTilt, tilt } from './tilt';
 import { playTactile } from './tactile-audio';
 
@@ -38,6 +38,7 @@ export function mountPair(): void {
   // --- Floating Notes popover ---
   let notesOpen = false;
   let hideTimer = 0;
+  let cancelNotesSound: (() => void) | null = null;
   const notesBody = notesPanel?.querySelector<HTMLElement>('.pm-notes-body') ?? null;
   const notesBeside = () => window.matchMedia('(min-width: 87.5em) and (min-height: 600px)').matches;
 
@@ -47,17 +48,19 @@ export function mountPair(): void {
     notesBtn.setAttribute('aria-expanded', String(open));
     notesPanel.inert = !open;
     window.clearTimeout(hideTimer);
+    cancelNotesSound?.();
+    cancelNotesSound = null;
     if (open) {
       notesPanel.hidden = false;
       if (focus) notesBody?.focus({ preventScroll: true });
       requestAnimationFrame(() => notesPanel.classList.add('is-open'));
-      if (!quiet) playTactile(notesBtn, 'panel-open');
+      if (!quiet) cancelNotesSound = playTactile(notesBtn, 'sheet', reduce ? undefined : { at: performance.now() + 150 });
     } else {
       notesPanel.classList.remove('is-open');
       hideTimer = window.setTimeout(() => {
         if (!notesOpen) notesPanel.hidden = true;
       }, 190);
-      if (!quiet) playTactile(notesBtn, 'panel-close');
+      if (!quiet) cancelNotesSound = playTactile(notesBtn, 'tidy', reduce ? undefined : { at: performance.now() + 118 });
     }
   }
 
@@ -124,7 +127,7 @@ export function mountPair(): void {
       const marked = !isBookmarked(markSlug);
       setBookmark(markSlug, marked);
       showMark();
-      playTactile(markChip, marked ? 'lift' : 'drop');
+      playTactile(markChip, 'ribbon', marked ? undefined : { size: 1.2, level: -3 });
       if (reduce) return;
       markChip.querySelector('svg')?.animate([{ transform: 'translateY(-2px) scale(1.4)' }, { transform: 'none' }], {
         duration: 420,
@@ -304,8 +307,26 @@ export function mountPair(): void {
   rmQuery.addEventListener('change', onRmChange);
 
   onTouchdown((card, at) =>
-    playTactile(stage.querySelector(`.pm-${card}`) ?? stage, 'land', { at, level: card === 'with' ? 0 : -5 }),
+    playTactile(stage.querySelector(`.pm-${card}`) ?? stage, 'land', {
+      at,
+      level: card === 'with' ? 0 : -5,
+      size: card === 'with' ? 1.1 : 1,
+    }),
   );
+  onFlightCue((cue) => {
+    if (cue.kind === 'turn') {
+      return playTactile(stage.querySelector('.pm-with') ?? stage, 'snap', { at: cue.at });
+    }
+    if (cue.kind === 'leave') {
+      return playTactile(stage, 'sweep', {
+        at: cue.at,
+        size: 0.85,
+        level: -2,
+        pan: cue.way === 'next' ? -0.18 : 0.18,
+      });
+    }
+    return () => {};
+  });
 
   activeCleanup = () => {
     destroyed = true;
@@ -313,6 +334,8 @@ export function mountPair(): void {
     stopTilt();
     if (raf) cancelAnimationFrame(raf);
     window.clearTimeout(hideTimer);
+    cancelNotesSound?.();
+    cancelNotesSound = null;
     if (withCleanup) withCleanup();
     rmQuery.removeEventListener('change', onRmChange);
     for (const off of listeners) off();
