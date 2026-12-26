@@ -90,19 +90,24 @@ export function initTactileAudio(): void {
   let primed = false;
   let sharedCtx: AudioContext | null = null;
   let engine: ClothEngine | null = null;
-  let loading: Promise<ClothEngine> | null = null;
+  let loading: Promise<ClothEngine | null> | null = null;
   const queued = new Set<() => void>();
 
   const canWarm = () => enabled && !document.hidden && hasSoundPage();
 
-  const loadEngine = (): Promise<ClothEngine> => {
+  const loadEngine = (): Promise<ClothEngine | null> => {
     if (engine) return Promise.resolve(engine);
     if (!loading) {
-      loading = import('./tactile-voices').then(({ ClothEngine: Engine }) => {
-        engine = new Engine();
-        if (sharedCtx) engine.attach(sharedCtx);
-        return engine;
-      });
+      loading = import('./tactile-voices')
+        .then(({ ClothEngine: Engine }) => {
+          engine = new Engine();
+          if (sharedCtx) engine.attach(sharedCtx);
+          return engine;
+        })
+        .catch(() => {
+          loading = null;
+          return null;
+        });
     }
     return loading;
   };
@@ -123,7 +128,7 @@ export function initTactileAudio(): void {
     }
     if (sharedCtx && sharedCtx.state !== 'running') void sharedCtx.resume().catch(noop);
     void loadEngine().then((eng) => {
-      if (canWarm()) eng.wake(sharedCtx);
+      if (eng && canWarm()) eng.wake(sharedCtx);
     });
   };
 
@@ -145,7 +150,7 @@ export function initTactileAudio(): void {
       return;
     }
     void loadEngine().then((eng) => {
-      if (canWarm()) eng.startWarming(canWarm, fresh);
+      if (eng && canWarm()) eng.startWarming(canWarm, fresh);
     });
   };
 
@@ -168,8 +173,8 @@ export function initTactileAudio(): void {
     };
     queued.add(cancel);
     void loadEngine().then((eng) => {
-      if (off || (opts.at === undefined && performance.now() - queuedAt > 70)) return;
       queued.delete(cancel);
+      if (!eng || off || (opts.at === undefined && performance.now() - queuedAt > 70)) return;
       cancelReal = eng.playAny(voice, opts, () => enabled, sharedCtx, target, reducedMotion());
     });
     return cancel;

@@ -110,18 +110,34 @@ function inspect() {
     const over = part.scrollWidth - part.clientWidth;
     if (over > 0) found.push(`has content ${over}px too wide for ${part.localName}`);
   }
+  const real = document.querySelector('.pm-mat')?.style.getPropertyValue('--bar-h');
+  if (real) found.push(`has a bar ${real} tall, which --bar-h in mat.css does not say, so its script restyles the whole page`);
   const targets = [...document.querySelectorAll('a[href^="/"]')].map((link) => link.getAttribute('href'));
   if (location.pathname.startsWith('/details/')) {
     if (!document.querySelector('astro-island .pm-pair')) found.push('has no running demo; its page needs client:load');
     const cards = ['.pm-without', '.pm-with'].map((name) => document.querySelector(`.pm-pair > ${name}`)?.getBoundingClientRect());
     if (cards.some((card) => !card || card.width < 200 || card.height < 200)) found.push('is missing its Without or With card');
     else {
-      const tray = document.querySelector('.pm-tray')?.getBoundingClientRect();
+      const trayEl = document.querySelector('.pm-tray');
+      const tray = trayEl?.getBoundingClientRect();
       // On a phone the pair scrolls over a tray of one row, at the foot of the screen.
       if (innerWidth < 620) {
         const pair = document.querySelector('.pm-pair');
         if (tray && (tray.top < pair.getBoundingClientRect().bottom || tray.bottom > innerHeight)) found.push('has its tray on its cards or off the screen');
         if (tray && tray.height > 48) found.push('has a tray of more than one row');
+        if (trayEl && tray && trayEl.scrollWidth - trayEl.clientWidth > 1) {
+          let lastRight = tray.left;
+          for (const control of trayEl.querySelectorAll('button, a[href], input, select, textarea, label')) {
+            if (control.closest('.vh, [aria-hidden="true"]')) continue;
+            const cs = getComputedStyle(control);
+            if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+            const rect = control.getBoundingClientRect();
+            if (rect.width > 1 && rect.height > 1 && rect.right > lastRight) lastRight = rect.right;
+          }
+          if (lastRight - tray.right > 1) {
+            found.push(`runs its phone tray past its row, cutting the last control by ${Math.round(lastRight - tray.right)}px`);
+          }
+        }
         if (pair.scrollHeight <= pair.clientHeight || document.documentElement.scrollHeight > innerHeight) found.push('scrolls its page and not its pair');
       } else if (tray && tray.bottom > Math.min(...cards.map((card) => card.top))) found.push('has its tray on or under its cards');
     }
@@ -136,6 +152,54 @@ async function stopDemo(page, where) {
   await is(false).catch(() => report(where, 'has a demo that does not start by itself'));
   await page.keyboard.press('Escape');
   await is(true).catch(() => report(where, 'has a demo that Escape does not stop'));
+}
+
+/** Runs in the page at 1536x730 on arrival: whether every card's instruction line is whole in view. */
+function checkLaptopHint() {
+  const found = [];
+  const scroll = document.querySelector('.pm-scroll');
+  const bar = document.querySelector('.pm-bar');
+  const mat = document.querySelector('.pm-mat');
+  const topLimit = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+  const scrollBottom = scroll ? Math.min(innerHeight, scroll.getBoundingClientRect().bottom) : innerHeight;
+  const rimIn = parseFloat(mat ? getComputedStyle(mat).getPropertyValue('--rim-in') : '') || 0;
+  const fadeSize = parseFloat(scroll ? getComputedStyle(scroll).getPropertyValue('--fade-size') : '') || 0;
+  const fadeBottom = scroll ? parseFloat(getComputedStyle(scroll).getPropertyValue('--fade-bottom')) || 0 : 0;
+  const bottomLimit = scrollBottom - rimIn - (fadeBottom > 0.05 ? fadeSize * fadeBottom : 0);
+
+  for (const win of document.querySelectorAll('.pm-window')) {
+    const side = win.closest('.pm-without') ? 'Without' : 'With';
+    const hint = win.querySelector('.ui-hint');
+    if (!hint) {
+      found.push(`${side} has no instruction line`);
+      continue;
+    }
+    const rect = hint.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) {
+      found.push(`${side} hides its instruction line`);
+      continue;
+    }
+    const padTop = parseFloat(getComputedStyle(hint).paddingTop) || 0;
+    const textTop = rect.top + padTop;
+    if (textTop < topLimit - 1) {
+      found.push(`${side} puts its instruction line ${Math.round(topLimit - textTop)}px under the bar`);
+      continue;
+    }
+    if (rect.bottom > bottomLimit + 1) {
+      found.push(`${side} clips or fades its instruction line by ${Math.round(rect.bottom - bottomLimit)}px`);
+      continue;
+    }
+    const x = rect.left + rect.width / 2;
+    const probes = [Math.min(textTop + 4, rect.bottom - 1), rect.bottom - 1];
+    for (const y of probes) {
+      const hit = document.elementFromPoint(x, y);
+      if (!hit || !win.contains(hit)) {
+        found.push(`${side} covers its instruction line`);
+        break;
+      }
+    }
+  }
+  return found;
 }
 
 /** Runs in the page at 720 wide: whether any visible text or control inside a card window is cut sideways. */
@@ -292,6 +356,12 @@ async function visit(context, path, view) {
     if (values.shots) {
       const name = path === '/' ? 'home' : path.slice(1).replaceAll('/', '-');
       await page.screenshot({ path: join(values.shots, `${name}-${view.name}.png`) });
+    }
+    if (view.name === '1440' && path.startsWith('/details/')) {
+      await page.setViewportSize({ width: 1536, height: 730 });
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      for (const what of await page.evaluate(checkLaptopHint)) report(`${path} at 1536x730`, what);
+      if (values.play) await page.setViewportSize({ width: 1440, height: 900 });
     }
     if (values.play && path.startsWith('/details/')) await playDemo(page, where, view);
     if (path === '/') {
