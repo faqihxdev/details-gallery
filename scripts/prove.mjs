@@ -341,6 +341,32 @@ async function findSvgTransforms() {
   }
 }
 
+/** Turns the wheel under a resting mouse and counts how often the shade over the other cards comes or goes. */
+async function wheelFlashes(page) {
+  const { x, y } = await page.evaluate(() => {
+    const box = document.querySelector('.pm-hit').getBoundingClientRect();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  });
+  await page.mouse.move(x, y, { steps: 3 });
+  await page.waitForSelector('.pm-field .is-dim', { state: 'attached' });
+  await page.evaluate(() => {
+    const field = document.querySelector('.pm-field');
+    const shaded = () => field.querySelector('.is-dim') !== null;
+    let was = shaded();
+    window.flashes = 0;
+    new MutationObserver(() => {
+      if (shaded() !== was) window.flashes++;
+      was = shaded();
+    }).observe(field, { subtree: true, attributeFilter: ['class'] });
+  });
+  for (let i = 0; i < 6; i++) {
+    await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(350);
+  }
+  await page.mouse.move(0, 0);
+  return page.evaluate(() => window.flashes);
+}
+
 /** Runs in the page: scrolls the deck to its end, then deals only one category. */
 async function filterFromEnd() {
   const field = document.querySelector('.pm-field');
@@ -399,6 +425,11 @@ async function visit(context, path, view) {
     if (values.play && path.startsWith('/details/')) await playDemo(page, where, view);
     if (path === '/') {
       for (const what of await page.evaluate(findSvgTransforms)) report(where, what);
+      if (!view.isMobile) {
+        const flashes = await wheelFlashes(page);
+        // A mouse that comes to rest on a gap between two cards lifts the shade and brings it back once.
+        if (flashes > 3) report(where, `flashes as it scrolls: its shade came or went ${flashes} times in six turns of the wheel`);
+      }
       await page.evaluate(filterFromEnd);
       await page.waitForFunction(endsWithCards, null, { timeout: 8_000 }).catch(() => report(where, 'scrolls past the last card, or starts below the first, after a filter'));
     }
