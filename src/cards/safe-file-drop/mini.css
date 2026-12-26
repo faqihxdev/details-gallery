@@ -1,7 +1,7 @@
 /* Safe file drop: a receipt is carried onto the expense form and let go just below the dashed
    box. While it is over the form, all of the form is the target, so it lands in the box and the
    typed fields stay. */
-.pm-mini.mini-safe-file-drop { --dur: 6.4s; --still: 0.42; }
+.pm-mini.mini-safe-file-drop { --dur: 6.4s; --still: 0.42; border-radius: inherit; }
 .pm-mini.mini-safe-file-drop .pg { left: 1.2em; top: 2.4em; width: 15.4em; height: 12.8em; }
 .pm-mini.mini-safe-file-drop .hd { left: 1.1em; top: 1.1em; width: 6.2em; height: 0.55em; border-radius: 999px; background: var(--mini-ink); }
 .pm-mini.mini-safe-file-drop .lb { height: 0.4em; border-radius: 999px; background: #8a96a4; }
