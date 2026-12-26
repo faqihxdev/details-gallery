@@ -2513,6 +2513,7 @@ html[data-flight="deal"]::view-transition-old(card) {
   .pm-mat > .pm-notes[hidden] {
     display: block;
     position: static;
+    z-index: auto;
     order: 2;
     width: min(924px, calc(100% - 2 * var(--gutter)));
     max-height: none;
@@ -2525,6 +2526,12 @@ html[data-flight="deal"]::view-transition-old(card) {
     overflow: visible;
     -webkit-mask-image: none;
     mask-image: none;
+  }
+}
+
+@media (scripting: none) and (max-width: 619px) {
+  .pm-mat > .pm-notes[hidden] {
+    margin-bottom: calc(var(--gutter) + 48px);
   }
 }
 

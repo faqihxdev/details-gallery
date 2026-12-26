@@ -1194,6 +1194,17 @@
   }
 }
 
+@media (scripting: none) {
+  .pm-pair-main,
+  .pm-pair-main :is(.pm-stage, .pm-set, .pm-pair) {
+    flex: none;
+    max-height: none;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
 /* ---------- Forced colours: cards, Notes and tray controls ---------- */
 @media (forced-colors: active) {
   .pm-pair::before,
