@@ -8,6 +8,8 @@ import type { AstroIntegration } from 'astro';
 export function modulePreloads(): AstroIntegration {
   /** Each client chunk, and the chunks it imports. */
   const graph = new Map<string, string[]>();
+  /** The drawing worker started by textures.ts on pages with cards. */
+  let worker: string | null = null;
 
   const collect = (name: string, into: Set<string>): Set<string> => {
     if (into.has(name)) return into;
@@ -32,6 +34,7 @@ export function modulePreloads(): AstroIntegration {
                 writeBundle(_, bundle) {
                   for (const chunk of Object.values(bundle)) {
                     if (chunk.type === 'chunk') graph.set(chunk.fileName, chunk.imports);
+                    else if (/^_astro\/plates-[^/]+\.js$/.test(chunk.fileName)) worker = chunk.fileName;
                   }
                 },
               },
@@ -40,15 +43,21 @@ export function modulePreloads(): AstroIntegration {
         });
       },
       'astro:build:done': async ({ assets }) => {
-        const pages = [...assets.values()].flat().filter((file) => file.pathname.endsWith('.html'));
+        const plates = worker;
+        if (!plates) throw new Error('The plates worker is missing from the client build.');
+        const pages = [...assets].flatMap(([path, files]) =>
+          files.filter((file) => file.pathname.endsWith('.html')).map((file) => ({ path, file })),
+        );
         await Promise.all(
-          pages.map(async (file) => {
+          pages.map(async ({ path, file }) => {
             const html = await readFile(file, 'utf8');
             const islands = [...html.matchAll(/ (?:component|renderer)-url="\/([^"]+)"/g)].map((match) => match[1]!);
             const scripts = [...html.matchAll(/<script\b(?=[^>]*\btype="module")[^>]*\bsrc="\/([^"]+)"/g)].map((match) => match[1]!);
             const modules = new Set<string>();
             for (const name of [...islands, ...scripts]) collect(name, modules);
             for (const name of scripts) modules.delete(name);
+            // Card pages paint the With card's print as their largest paint; fetching the worker early saves a round trip.
+            if (path.startsWith('/details/')) modules.add(plates);
             if (!modules.size) return;
             const links = [...modules].map((name) => `<link rel="modulepreload" href="/${name}">`).join('');
             await writeFile(file, html.replace('</head>', () => `${links}</head>`));
