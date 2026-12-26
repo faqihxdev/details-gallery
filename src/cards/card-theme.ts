@@ -38,7 +38,7 @@ export const CATEGORY_FINISH: Record<CardCategory, Finish> = {
 };
 
 export const FINISH_NOTE: Record<Finish, string> = {
-  rainbow: 'A guilloche rosette, as on a banknote',
+  rainbow: 'The contour lines of a map',
   diamond: 'Rows of cut studs',
   cosmos: 'A star chart',
   beam: 'The sunrays of a watch dial',
