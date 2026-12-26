@@ -50,7 +50,15 @@
     }
     if (done) return { text: 'Joined. Every press either said what was missing or sent the form.', tone: 'hit' };
     if (reported.length > 0 && left === 0) return { text: 'All fixed. Press Join the list again.', tone: 'hit' };
-    if (reported.length > 0) return { text: 'Each problem links to its field, and clears once it is fixed.' };
+    if (reported.length > 0) {
+      return {
+        text:
+          reported.length === 1
+            ? 'Said what was missing, and linked straight to it.'
+            : `Listed ${reported.length} problems, each linked to its field.`,
+        tone: 'hit',
+      };
+    }
     return { text: '' };
   });
 

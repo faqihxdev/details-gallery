@@ -29,6 +29,7 @@
 
   let notes = $state<Note[]>([...NOTES]);
   let statusText = $state('');
+  let statusTone = $state<'hit' | 'miss' | null>(null);
   let isMac = $state(false);
 
   // Without: one question per delete.
@@ -78,6 +79,7 @@
       trash = [];
       stopTimer();
       statusText = 'Undo window closed.';
+      statusTone = null;
       return;
     }
     frame = requestAnimationFrame(stepTimer);
@@ -100,8 +102,10 @@
       toastTitle = note.title;
       startTimer();
       statusText = `Deleted “${note.title}”. Undo or press ${shortcut}.`;
+      statusTone = 'hit';
     } else {
       statusText = `Deleted “${note.title}” for good.`;
+      statusTone = 'miss';
     }
 
     await tick();
@@ -121,6 +125,7 @@
 
     notes.splice(Math.min(last.index, notes.length), 0, last.note);
     statusText = `Restored “${last.note.title}”.`;
+    statusTone = 'hit';
     const previous = trash.at(-1);
     if (previous) {
       toastTitle = previous.note.title;
@@ -147,6 +152,7 @@
     const refocus = Boolean(dialogEl?.contains(document.activeElement));
     asking = false;
     statusText = `Kept “${askedNote.title}”.`;
+    statusTone = null;
     await tick();
     if (refocus) openerEl?.focus();
   }
@@ -170,6 +176,7 @@
     asking = false;
     stopTimer();
     statusText = 'List reset.';
+    statusTone = null;
     await tick();
     if (refocus) document.getElementById(deleteId(NOTES[0]))?.focus();
   }
@@ -279,6 +286,8 @@
   <div class="notes-foot" class:has-removed={removedCount > 0} inert={asking}>
     <p
       class="ui-hint notes-status"
+      class:is-hit={statusTone === 'hit'}
+      class:is-miss={statusTone === 'miss'}
       aria-hidden={(isUndo && trash.length > 0) || Boolean(statusText) ? 'true' : undefined}
     >
       {#if isUndo && trash.length > 0}

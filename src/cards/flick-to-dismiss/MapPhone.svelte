@@ -351,7 +351,12 @@
 
 <p class="ui-stats">
   <span class="ui-stat">Flicks <span class="ui-count">{flicks}</span></span>
-  <span class="ui-stat">Ignored <span class="ui-count" class:is-error={ignored > 0}>{ignored}</span></span>
+  <span class="ui-stat">
+    Ignored
+    <span class="ui-count" class:is-ok={readsSpeed && flicks > 0 && ignored === 0} class:is-error={ignored > 0}>
+      {ignored}
+    </span>
+  </span>
 </p>
 
 <p class="ui-hint" class:is-hit={result?.tone === 'hit'} class:is-miss={result?.tone === 'miss'}>

@@ -63,7 +63,7 @@
     const valid = isEmail(value);
 
     if (!patient) {
-      setStatus(filled && !valid ? 'error' : 'quiet');
+      setStatus(filled ? (valid ? 'ok' : 'error') : 'quiet');
       if (status === 'error') flagged += 1;
       return;
     }
@@ -136,7 +136,7 @@
 
 {#if patient}
   <div class="ui-meter" class:is-off={!showState}>
-    <span class="ui-meter-dot" class:is-lit={activity === 'fixing'}></span>
+    <span class="ui-meter-dot" class:is-lit={status !== 'quiet'}></span>
     <span class="ui-meter-label">{ACTIVITY[activity]}</span>
   </div>
 {:else}

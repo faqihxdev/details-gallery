@@ -368,12 +368,12 @@
 
 <p class="ui-stats">
   <span class="ui-stat">
-    Article moved
-    <span class="ui-count wide" class:is-ok={contained && result?.tone === 'hit'} class:is-error={slid !== 0}>{Math.abs(slid)} px</span>
-  </span>
-  <span class="ui-stat">
     Reading
     <span class="ui-count place">{monthAt(reading)}</span>
+  </span>
+  <span class="ui-stat">
+    Article moved
+    <span class="ui-count wide" class:is-ok={contained && result?.tone === 'hit'} class:is-error={slid !== 0}>{Math.abs(slid)} px</span>
   </span>
 </p>
 

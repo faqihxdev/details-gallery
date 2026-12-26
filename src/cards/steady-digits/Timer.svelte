@@ -170,9 +170,7 @@
 </div>
 
 <p class="ui-stats">
-  <span class="ui-stat"
-    >Moves <span class="ui-count moves" class:is-error={moves > 0} class:is-ok={edges.length > 1 && !moves}>{moves}</span></span
-  >
+  <span class="ui-stat">Moves <span class="ui-count moves">{moves}</span></span>
   <span class="ui-stat"
     >Shift <span class="ui-count" class:is-error={moves > 0} class:is-ok={edges.length > 1 && !moves}>{shift} px</span></span
   >

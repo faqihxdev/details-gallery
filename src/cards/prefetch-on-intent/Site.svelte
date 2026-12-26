@@ -293,7 +293,7 @@
     Waited
     <span
       class="ui-count"
-      class:is-ok={waited !== null && waited <= INSTANT_MS}
+      class:is-ok={note?.tone === 'hit' || (waited !== null && waited <= INSTANT_MS)}
       class:is-error={note?.tone === 'miss'}
     >
       {span(waited ?? 0)}

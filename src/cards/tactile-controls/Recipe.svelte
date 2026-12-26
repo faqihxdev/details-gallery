@@ -186,11 +186,17 @@
   <span class="ui-stat">Presses <span class="ui-count">{presses}</span></span>
   <span class="ui-stat">
     First sign
-    <span class="ui-count sign" class:is-ok={tactile && firstSign !== null}>{firstSign === null ? '–' : time(firstSign)}</span>
+    <span
+      class="ui-count sign"
+      class:is-ok={tactile && firstSign !== null}
+      class:is-error={!tactile && firstSign !== null}
+    >
+      {firstSign === null ? '–' : time(firstSign)}
+    </span>
   </span>
 </p>
 
-<p class="ui-hint" class:is-hit={tactile && Boolean(result)}>
+<p class="ui-hint" class:is-hit={tactile && Boolean(result)} class:is-miss={!tactile && Boolean(result)}>
   {#if result}
     {result}
   {:else}

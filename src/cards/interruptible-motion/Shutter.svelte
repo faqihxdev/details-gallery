@@ -193,7 +193,7 @@
   <p class="ui-stats">
     <span class="ui-stat">
       {isSpring ? 'Reversals' : 'Ignored clicks'}
-      <span class="ui-count">{count}</span>
+      <span class="ui-count" class:is-ok={isSpring && count > 0} class:is-error={!isSpring && count > 0}>{count}</span>
     </span>
   </p>
 </div>

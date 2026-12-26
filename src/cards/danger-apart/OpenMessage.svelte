@@ -115,9 +115,13 @@
       handled += 1;
     }
 
-    result = outcome(aim, on, subject);
+    result = isApart && slipped && !costly
+      ? on
+        ? `Slipped onto ${TOOLS[on].label}, not Delete. Nothing lost.`
+        : 'Slipped into the gap, not Delete. Nothing lost.'
+      : outcome(aim, on, subject);
     if (costly) tone = 'miss';
-    else tone = slipped ? null : 'hit';
+    else tone = isApart && slipped ? 'hit' : slipped ? null : 'hit';
     if (slipped) playTactile(bar, 'miss');
     void say(on ? `${result} Now open: “${message.subject}”, from ${message.from}.` : result);
   }
@@ -191,7 +195,10 @@
 
 <p class="ui-stats">
   <span class="ui-stat">Slips <span class="ui-count">{slips}</span></span>
-  <span class="ui-stat">Deleted by mistake <span class="ui-count" class:is-error={lost > 0}>{lost}</span></span>
+  <span class="ui-stat">
+    Deleted by mistake
+    <span class="ui-count" class:is-ok={isApart && presses > 0 && lost === 0} class:is-error={lost > 0}>{lost}</span>
+  </span>
 </p>
 
 <p class="ui-hint" class:is-hit={tone === 'hit'} class:is-miss={tone === 'miss'} aria-hidden={result ? 'true' : undefined}>

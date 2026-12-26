@@ -96,8 +96,13 @@
 </form>
 
 <p class="ui-stats">
-  <span class="ui-stat">Fixed <span class="ui-count" class:is-ok={fixed > 0}>{fixed}</span></span>
-  <span class="ui-stat">Needless restarts <span class="ui-count" class:is-error={needless > 0}>{needless}</span></span>
+  <span class="ui-stat">Fixed <span class="ui-count">{fixed}</span></span>
+  <span class="ui-stat">
+    Needless restarts
+    <span class="ui-count" class:is-ok={shapes && fixed > 0 && needless === 0} class:is-error={needless > 0}>
+      {needless}
+    </span>
+  </span>
 </p>
 
 <p class="ui-hint" class:is-hit={outcome?.tone === 'hit'} class:is-miss={outcome?.tone === 'miss'}>

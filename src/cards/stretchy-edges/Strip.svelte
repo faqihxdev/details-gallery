@@ -345,7 +345,16 @@
 
 <p class="ui-stats">
   <span class="ui-stat">Past the end <span class="ui-count se-px">{pulled} px</span></span>
-  <span class="ui-stat">Gave <span class="ui-count se-px">{moved} px</span></span>
+  <span class="ui-stat">
+    Gave
+    <span
+      class="ui-count se-px"
+      class:is-ok={gives && (moved > 0 || result?.tone === 'hit')}
+      class:is-error={!gives && ((pulled > 0 && moved === 0) || result?.tone === 'miss')}
+    >
+      {moved} px
+    </span>
+  </span>
 </p>
 
 <p class="ui-hint" class:is-hit={result?.tone === 'hit'} class:is-miss={result?.tone === 'miss'}>
