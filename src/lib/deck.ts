@@ -8,9 +8,9 @@
 
 import { bookmarks, onBookmarksElsewhere, setBookmark } from './bookmarks';
 import { isLanding, takeOff, whenClear, whenLanded } from './flight';
-import { measureScroll, savedDeckTop, scrollFrame } from './scroll';
-import { onTilt, tilt } from './tilt';
+import { measureScroll, savedDeckTop } from './scroll';
 import { panAt, playTactile } from './tactile-audio';
+import { LAMP, lightOf, type Light } from './tilt';
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
@@ -68,9 +68,7 @@ type Drawn = 'near' | 'far' | 'none';
 interface CardBody {
   el: HTMLElement;
   card: HTMLElement;
-  /** The layers that show foil. Light is written on these, not on the card, so a frame
-   *  of tilt restyles five leaves instead of the card and its animated miniature. */
-  light: HTMLElement[];
+  light: Light;
   shadow: HTMLElement;
   w: number;
   h: number;
@@ -104,11 +102,9 @@ interface CardBody {
   lastT: string;
   lastC: string;
   lastS: string;
-  lastF: string;
   lastO: number;
   drawn: Drawn;
   lastCrisp: boolean;
-  lastLit: boolean;
   /** True for a card sliding off the mat: it stays solid until it is over the edge. */
   hold: boolean;
 }
@@ -245,7 +241,7 @@ export function mountDeck(): void {
     const b: CardBody = {
       el,
       card,
-      light: Array.from(card.querySelectorAll<HTMLElement>('.pm-foil-base, .pm-foil-tex, .pm-foil-glare, .pm-art-glint, .pm-lit')),
+      light: lightOf(card),
       shadow,
       w: 0,
       h: 0,
@@ -278,11 +274,9 @@ export function mountDeck(): void {
       lastT: '',
       lastC: '',
       lastS: '',
-      lastF: '',
       lastO: -1,
       drawn: el.dataset.drawn as Drawn,
       lastCrisp: false,
-      lastLit: false,
       hold: false,
     };
     b.sp = [b.x, b.y, b.r, b.s, b.ox, b.oy, b.or, b.lift, b.pop, b.rx, b.ry, b.rz, b.foil];
@@ -507,26 +501,10 @@ export function mountDeck(): void {
       b.lastO = b.o;
     }
 
-    const px = clamp(50 - (ry / b.tiltY + b.gx) * 34, 2, 98);
-    const py = clamp(50 + (rx / b.tiltX - b.gy) * 34, 2, 98);
-    const lit = b.foil.x > 0.002;
-    if (lit !== b.lastLit) {
-      b.card.classList.toggle('is-lit', lit);
-      b.lastLit = lit;
-    }
-    const f = `${b.foil.x.toFixed(3)}|${px.toFixed(1)}|${py.toFixed(1)}|${b.mx.toFixed(3)}|${b.my.toFixed(3)}`;
-    if (f !== b.lastF) {
-      const foil = clamp(b.foil.x, 0, 1.25).toFixed(3);
-      for (const layer of b.light) {
-        const st = layer.style;
-        st.setProperty('--foil', foil);
-        st.setProperty('--px', `${px.toFixed(1)}%`);
-        st.setProperty('--py', `${py.toFixed(1)}%`);
-        st.setProperty('--mx', `${(b.mx * 100).toFixed(1)}%`);
-        st.setProperty('--my', `${(b.my * 100).toFixed(1)}%`);
-      }
-      b.lastF = f;
-    }
+    // The light goes where the card leans, which is where the pointer is.
+    const foil = clamp(b.foil.x, 0, 1);
+    if (reduce) b.light(foil, LAMP.x, LAMP.y);
+    else b.light(foil, 0.5 + (ry / b.tiltY + b.gx) / 2, 0.5 + (b.gy - rx / b.tiltX) / 2);
   }
 
   function tick(now: number) {
@@ -1171,7 +1149,7 @@ export function mountDeck(): void {
   // Light does not stop at the edge of the card under the pointer. Cards near it catch some
   // too, on the side that faces it, so the pointer reads as one light moving over the mat.
   const GLOW = 0.36;
-  const REACH = 0.85;
+  const REACH = 0.5;
   function glow() {
     glowing = false;
     for (const c of cards) {
@@ -1189,8 +1167,6 @@ export function mountDeck(): void {
         near = clamp(1 - far / REACH, 0, 1);
         near = near * near * (3 - 2 * near);
         if (near > 0) {
-          b.mx = clamp(u + 0.5, 0.03, 0.97);
-          b.my = clamp(v + 0.5, 0.03, 0.97);
           b.gx = clamp(u, -1, 1) * near;
           b.gy = clamp(v, -1, 1) * near;
           b.dirty = true;
@@ -1249,7 +1225,7 @@ export function mountDeck(): void {
       b.hover = true;
       b.lift.t = 16;
       b.pop.t = 0.06;
-      b.foil.t = 1;
+      b.foil.t = reduce ? 0.5 : 1;
       b.mx = 0.5;
       b.my = 0.5;
       b.gx = 0;
@@ -1305,8 +1281,6 @@ export function mountDeck(): void {
     const at = onCard(c, e);
     if (!at) return;
     const b = c.body;
-    b.mx = (at.u + 1) / 2;
-    b.my = (at.v + 1) / 2;
     b.gx = at.u;
     b.gy = at.v;
     b.dirty = true;
@@ -1365,11 +1339,9 @@ export function mountDeck(): void {
       if (!c.hit.matches(':focus-visible')) return;
       c.slot.classList.add('is-focus');
       setHover(c);
-      // No pointer to tilt it, so a focused card turns a little on its own and shows its foil.
-      c.body.ry.t = 3.5;
-      c.body.rx.t = -2.5;
-      c.body.mx = 0.64;
-      c.body.my = 0.34;
+      // No pointer to tilt it, so a focused card turns a little to the lamp and shows its foil.
+      c.body.ry.t = -3.5;
+      c.body.rx.t = 2.5;
     });
     on(c.hit, 'blur', (e) => {
       c.slot.classList.remove('is-focus');
@@ -1584,8 +1556,6 @@ export function mountDeck(): void {
         setHover(c);
         c.body.ry.t = -3.5;
         c.body.rx.t = 2.5;
-        c.body.mx = 0.3;
-        c.body.my = 0.2;
       });
       on(mark, 'blur', () => {
         c.slot.classList.remove('is-marking');
@@ -1999,94 +1969,15 @@ export function mountDeck(): void {
 
   let landTimer = 0;
 
-  // --- Phone: there is no pointer to tilt a card, so the foil follows the scroll and,
-  //     where the device reports it, the way the phone is held ---
-  const inView = new Set<CardItem>();
-  const glares = new Map<CardItem, HTMLElement | null>();
-  const lit = new Set<CardItem>();
   const phoneTimers: number[] = [];
-  const heights = new Map<CardItem, number>();
-  let leaned = false;
-  const setLight = (style: CSSStyleDeclaration, px: number, py: number) => {
-    style.setProperty('--px', `${px.toFixed(1)}%`);
-    style.setProperty('--py', `${py.toFixed(1)}%`);
-    style.setProperty('--mx', `${px.toFixed(1)}%`);
-    style.setProperty('--my', `${py.toFixed(1)}%`);
-  };
-  const measurePhone = () => {
-    heights.clear();
-    if (!isMobile()) return;
-    const vh = window.innerHeight;
-    for (const c of inView) {
-      const r = c.slot.getBoundingClientRect();
-      heights.set(c, reduce ? 0.5 : clamp((r.top + r.height / 2) / vh, 0, 1));
-    }
-  };
-  const paintPhone = () => {
-    const lean = reduce ? null : tilt();
-    const all = leaned;
-    leaned = false;
-    for (const [c, v] of heights) {
-      const side = c.index % 2 ? 9 : -9;
-      const px = clamp(50 + (lean ? lean.x * 40 : (v - 0.5) * 34 + side), 4, 96);
-      const py = clamp(16 + v * 68 + (lean ? lean.y * 22 : 0), 4, 96);
-
-      // The colour layers are costly to repaint, so they are set once and again only when
-      // the phone is tilted. While scrolling, just the glare band travels.
-      if (!lit.has(c) || all) {
-        lit.add(c);
-        for (const layer of c.body.light) {
-          layer.style.setProperty('--foil', reduce ? '0.4' : '0.72');
-          setLight(layer.style, lean ? px : 50 + side * 2, lean ? py : 38 + (c.index % 3) * 12);
-        }
-      }
-      let glare = glares.get(c);
-      if (glare === undefined) {
-        glare = c.body.card.querySelector<HTMLElement>('.pm-foil-glare');
-        glares.set(c, glare);
-      }
-      if (glare) setLight(glare.style, px, py);
-    }
-  };
-  const phoneFrame = scrollFrame(measurePhone, paintPhone);
-  const wakePhone = () => {
-    if (!destroyed && isMobile()) phoneFrame.refresh();
-  };
-  const phoneObserver = new IntersectionObserver(
-    (entries) => {
-      if (!isMobile()) return;
-      for (const entry of entries) {
-        const c = cards.find((item) => item.slot === entry.target);
-        if (!c) continue;
-        if (entry.isIntersecting) inView.add(c);
-        else inView.delete(c);
-      }
-      wakePhone();
-    },
-    { rootMargin: '48px 0px' },
-  );
   let watchingPhone = false;
   const watchPhone = () => {
     if (watchingPhone === isMobile()) return;
     watchingPhone = isMobile();
-    if (watchingPhone) {
-      for (const c of cards) {
-        drawObserver.observe(c.slot);
-        phoneObserver.observe(c.slot);
-      }
-    } else {
-      drawObserver.disconnect();
-      phoneObserver.disconnect();
-      inView.clear();
-      lit.clear();
-    }
+    if (watchingPhone) for (const c of cards) drawObserver.observe(c.slot);
+    else drawObserver.disconnect();
   };
   watchPhone();
-  on(window, 'scroll', wakePhone, { passive: true });
-  const stopTilt = onTilt(() => {
-    leaned = true;
-    wakePhone();
-  });
   const ro = new ResizeObserver(() => {
     watchPhone();
     const before = seen;
@@ -2188,8 +2079,6 @@ export function mountDeck(): void {
       const b = target.body;
       b.ry.t = 6.5;
       b.rx.t = 4.5;
-      b.mx = 0.7;
-      b.my = 0.3;
       bodies.forEach(snapBody);
     }
   }
@@ -2204,10 +2093,7 @@ export function mountDeck(): void {
     for (const token of Array.from(document.querySelectorAll('.pm-token'))) token.remove();
     for (const timer of phoneTimers) window.clearTimeout(timer);
     settlePhone();
-    phoneFrame.cancel();
-    phoneObserver.disconnect();
     drawObserver.disconnect();
-    stopTilt();
     ro.disconnect();
     rmQuery.removeEventListener('change', onRmChange);
     for (const c of cards) window.clearTimeout(c.zt);

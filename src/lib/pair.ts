@@ -1,14 +1,14 @@
 /**
  * Pair page controller:
  * - Notes panel (open/close, outside click, Esc)
- * - Lights the foil on the With card from a lamp at the pointer. The card lies still, so
- *   the light moves only when the lamp does.
+ * - Lights the foil on the With card while a pointer is on it or a phone is tipped, and once
+ *   as the card arrives. A card left alone has no light on it.
  */
 
 import { onActivity, touchActivity } from './activity';
 import { isBookmarked, onBookmarksElsewhere, setBookmark } from './bookmarks';
 import { isLanding, whenLanded } from './flight';
-import { onTilt, tilt } from './tilt';
+import { LAMP, lightOf, onTilt, tilt, type Light } from './tilt';
 import { playTactile } from './tactile-audio';
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -101,23 +101,21 @@ export function mountPair(): void {
     listeners.push(onBookmarksElsewhere(showMark));
   }
 
-  // --- Enhance Without / With cards with foil + grain layers ---
+  // --- The light on the With card ---
   let activeWithCard: HTMLElement | null = null;
-  // Light is written on the foil layers only, so a frame of shimmer does not restyle the demo.
-  let layers: HTMLElement[] = [];
+  let light: Light | null = null;
   let withCleanup: (() => void) | null = null;
   /** Where the pointer is in the window, or null when it is off the mat. */
   let pointer: { x: number; y: number } | null = null;
-  /** The room's light when no lamp is held over the card: high and to the left. */
-  const REST = { x: 0.32, y: 0.14 };
-  let targetMx = REST.x;
-  let targetMy = REST.y;
-  // The light comes in from beyond the top-left corner, so a card catches it once as it arrives.
-  let curMx = -0.2;
-  let curMy = -0.2;
-  // Starts at the resting level the stylesheet gives the card, so the light rises from it.
-  let curFoil = 0.3;
-  let targetFoil = 0.45;
+  let targetMx = LAMP.x;
+  let targetMy = LAMP.y;
+  let curMx = LAMP.x;
+  let curMy = LAMP.y;
+  let curFoil = 0;
+  let targetFoil = 0;
+  /** A light passes over the card once as it arrives, for this long, in milliseconds. */
+  const GREETING = 900;
+  let greetedAt = 0;
 
   function ensureCardFx() {
     const withCard = stage!.querySelector<HTMLElement>('.pm-with');
@@ -129,20 +127,20 @@ export function mountPair(): void {
         withCleanup = null;
       }
       activeWithCard = withCard;
-      withCard.dataset.light = 'lamp';
-      layers =Array.from(withCard.querySelectorAll<HTMLElement>('.pm-foil-base, .pm-foil-tex, .pm-foil-glare'));
+      light = lightOf(withCard);
 
-      // The card catches the light of a pointer anywhere on the mat: brightest under it,
-      // and from the side that faces it when the pointer is somewhere else. A finger has
-      // no hover, so it lights the card only while it is on it.
+      // The card catches the light of a pointer on it, and a little of one that is close by.
+      // A finger has no hover, so it lights the card only while it is on it. The hand of a
+      // demo is not a pointer, and leaves the light with the reader.
       const mat = withCard.closest<HTMLElement>('.pm-mat') ?? withCard;
       const onMove = (e: Event) => {
         const pe = e as PointerEvent;
+        if (!pe.isTrusted) return;
         if (pe.pointerType === 'touch' && !withCard.contains(pe.target as Node)) return;
         pointer = { x: pe.clientX, y: pe.clientY };
       };
       const onEnd = (e: Event) => {
-        if (e.type === 'pointerleave' || (e as PointerEvent).pointerType === 'touch') pointer = null;
+        if (e.isTrusted && (e.type === 'pointerleave' || (e as PointerEvent).pointerType === 'touch')) pointer = null;
       };
       const moves = ['pointermove', 'pointerdown'] as const;
       const leaves = ['pointerleave', 'pointerup', 'pointercancel'] as const;
@@ -158,26 +156,9 @@ export function mountPair(): void {
 
   ensureCardFx();
 
-  // --- Ambient and pointer-tracked foil on the With card ---
   let raf = 0;
   let destroyed = false;
   let lastStep = 0;
-  let shown = '';
-
-  const light = (foil: string, px: string, py: string, mx: string, my: string) => {
-    const key = `${foil}|${px}|${py}|${mx}|${my}`;
-    if (key === shown) return;
-    shown = key;
-    for (const layer of layers) {
-      layer.style.setProperty('--foil', foil);
-      layer.style.setProperty('--px', px);
-      layer.style.setProperty('--py', py);
-      layer.style.setProperty('--tx', px);
-      layer.style.setProperty('--ty', py);
-      layer.style.setProperty('--mx', mx);
-      layer.style.setProperty('--my', my);
-    }
-  };
 
   // How far a value closes on its target in one frame. The rates are per frame at 60 Hz;
   // scaling by the real frame time keeps the light as quick on a 120 Hz screen as on a slow one.
@@ -186,62 +167,56 @@ export function mountPair(): void {
   const step = (now: number) => {
     raf = 0;
     if (destroyed) return;
-    if (!activeWithCard || !activeWithCard.isConnected) {
-      ensureCardFx();
-      shown = '';
-    }
+    if (!activeWithCard || !activeWithCard.isConnected) ensureCardFx();
     const card = activeWithCard;
     const frames = lastStep ? clamp((now - lastStep) / (1000 / 60), 0.25, 4) : 1;
     lastStep = now;
-    if (card && card.isConnected) {
+    if (card && card.isConnected && light && document.visibilityState === 'visible') {
+      const box = pointer ? card.getBoundingClientRect() : null;
+      const u = pointer && box ? (pointer.x - box.left) / box.width : -1;
+      const v = pointer && box ? (pointer.y - box.top) / box.height : -1;
+      const over = u >= 0 && u <= 1 && v >= 0 && v <= 1;
       if (reduce) {
-        light('0.5', `${50 + (REST.x - 0.5) * 64}%`, `${50 + (REST.y - 0.5) * 60}%`, `${REST.x * 100}%`, `${REST.y * 100}%`);
+        light(over ? 0.5 : 0, LAMP.x, LAMP.y);
         lastStep = 0;
         return;
       }
 
-      if (document.visibilityState === 'visible') {
-        const box = pointer ? card.getBoundingClientRect() : null;
-        if (pointer && box && box.width && box.height) {
-          const u = (pointer.x - box.left) / box.width;
-          const v = (pointer.y - box.top) / box.height;
-          if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
-            targetMx = u;
-            targetMy = v;
-            targetFoil = 1;
-          } else {
-            // Beyond the card: the light sits at the edge nearest the pointer and fades with distance.
-            const far = Math.hypot(Math.max(0, -u, u - 1) * box.width, Math.max(0, -v, v - 1) * box.height);
-            const near = clamp(1 - far / (box.width * 1.5), 0, 1);
-            targetMx = clamp(u, 0.05, 0.95);
-            targetMy = clamp(v, 0.05, 0.95);
-            targetFoil = 0.45 + near * 0.3;
-          }
+      greetedAt ||= now;
+      const greeting = (now - greetedAt) / GREETING;
+      if (!pointer && greeting < 1) {
+        curMx = curMy = -0.3 + greeting * 1.5;
+        curFoil = Math.sin(greeting * Math.PI);
+      } else {
+        if (over) {
+          targetMx = u;
+          targetMy = v;
+          targetFoil = 1;
+        } else if (box) {
+          // Beyond the card: the light sits at the edge nearest the pointer and fades with distance.
+          const far = Math.hypot(Math.max(0, -u, u - 1) * box.width, Math.max(0, -v, v - 1) * box.height);
+          targetMx = clamp(u, 0.05, 0.95);
+          targetMy = clamp(v, 0.05, 0.95);
+          targetFoil = 0.6 * clamp(1 - far / (box.width * 0.4), 0, 1);
         } else {
-          // A phone that is tipped turns the card under the room's light.
-          const lean = tilt();
-          targetMx = lean ? REST.x + lean.x * 0.45 : REST.x;
-          targetMy = lean ? REST.y + lean.y * 0.45 : REST.y;
-          targetFoil = lean ? 0.8 : 0.45;
+          // Tipping a phone turns the card under the lamp. Held still in its new way, it goes dark again.
+          const lean = tilt() ?? { x: 0, y: 0 };
+          targetMx = LAMP.x + lean.x * 0.6;
+          targetMy = LAMP.y + lean.y * 0.6;
+          targetFoil = clamp(Math.hypot(lean.x, lean.y) * 2.4 - 0.15, 0, 0.9);
         }
         curMx += (targetMx - curMx) * ease(0.14, frames);
         curMy += (targetMy - curMy) * ease(0.14, frames);
         curFoil += (targetFoil - curFoil) * ease(0.12, frames);
-
-        const px = clamp(50 + (curMx - 0.5) * 64, 4, 96);
-        const py = clamp(50 + (curMy - 0.5) * 60, 4, 96);
-
-        light(curFoil.toFixed(3), `${px.toFixed(1)}%`, `${py.toFixed(1)}%`, `${(curMx * 100).toFixed(1)}%`, `${(curMy * 100).toFixed(1)}%`);
-
         const atRest =
-          Math.abs(targetMx - curMx) < 0.002 &&
-          Math.abs(targetMy - curMy) < 0.002 &&
-          Math.abs(targetFoil - curFoil) < 0.004;
+          Math.abs(targetMx - curMx) < 0.002 && Math.abs(targetMy - curMy) < 0.002 && Math.abs(targetFoil - curFoil) < 0.004;
         if (atRest) {
+          curFoil = targetFoil;
           lastStep = 0;
-          return;
         }
       }
+      light(curFoil, curMx, curMy);
+      if (!lastStep) return;
     }
 
     raf = requestAnimationFrame(step);
@@ -251,7 +226,7 @@ export function mountPair(): void {
   // would only take frames from the flight. The light starts when the card has landed.
   let landedYet = !isLanding();
   const wake = () => {
-    if (landedYet && !raf && !destroyed && !reduce) raf = requestAnimationFrame(step);
+    if (landedYet && !raf && !destroyed) raf = requestAnimationFrame(step);
   };
   const stopWaking = onActivity(wake);
   const stopTilt = onTilt(touchActivity);

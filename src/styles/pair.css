@@ -133,28 +133,25 @@
   min-width: 0;
   padding: 18px 18px 0;
   border-radius: var(--r-card);
-  box-shadow:
-    inset 0 0 0 3px var(--card-frame),
-    inset 0 0 0 4px rgba(0, 0, 0, 0.16),
-    var(--shadow-card);
+  box-shadow: var(--frame), var(--shadow-card);
 }
 
 .pm-without {
-  background: linear-gradient(168deg, var(--card-plain-1) 0%, var(--card-plain-2) 40%, var(--card-plain-3) 100%);
-  box-shadow:
+  --frame:
+    inset -1px -1px 0 #b3babf,
     inset 0 0 0 3px var(--card-plain-frame),
-    inset 0 0 0 4px rgba(0, 0, 0, 0.16),
-    var(--shadow-card);
+    inset 0 0 0 4px rgba(0, 0, 0, 0.16);
+  background: linear-gradient(168deg, var(--card-plain-1) 0%, var(--card-plain-2) 40%, var(--card-plain-3) 100%);
   animation: pm-deal-left var(--t-deal) var(--ease-settle) both;
 }
 
+/* Its colour, print and light are in finish.css. */
 .pm-with {
-  --px: 50%;
-  --py: 50%;
-  --mx: 50%;
-  --my: 50%;
-  --foil: 0.3;
-  background: linear-gradient(168deg, var(--card-hi) 0%, var(--card-c) 36%, var(--card-lo) 100%);
+  --frame:
+    inset -1px -1px 0 #c9d2dc,
+    inset 0 0 0 3px var(--card-frame),
+    inset 0 0 0 4px rgba(0, 0, 0, 0.16);
+  --bed: 8px;
   animation: pm-deal-right var(--t-deal) 55ms var(--ease-settle) both;
 }
 
@@ -164,33 +161,20 @@
   z-index: 1;
   border-radius: inherit;
   pointer-events: none;
-  background: var(--grain-tile, none) 0 0 / 64px 64px;
+  background-size: 64px 64px;
   opacity: 0.72;
   mix-blend-mode: multiply;
 }
 
+/* Half way between the card's edge and its window, with the card's corner less the inset. */
 .pm-card-line {
+  --in: 9px;
   position: absolute;
-  inset: 9px;
-  z-index: 1;
-  border-radius: 17px;
+  inset: var(--in);
+  z-index: 2;
+  border-radius: calc(var(--r-card) - var(--in));
   border: 1px solid rgba(255, 255, 255, 0.34);
   pointer-events: none;
-}
-
-.pm-with .pm-foil-base {
-  z-index: 1;
-  opacity: calc(0.36 + var(--foil, 0.3) * 0.52);
-}
-
-.pm-with .pm-foil-tex {
-  z-index: 1;
-  opacity: calc(0.26 + var(--foil, 0.3) * 0.62);
-}
-
-.pm-with .pm-foil-glare {
-  z-index: 1;
-  opacity: calc(0.22 + var(--foil, 0.3) * 0.6);
 }
 
 /* ---------- Window frame (its contents are the kit, in kit.css) ---------- */
@@ -213,8 +197,7 @@
 .pm-with .pm-window {
   box-shadow:
     0 0 0 1px rgba(0, 0, 0, 0.26),
-    0 0 0 2.5px rgba(255, 255, 255, 0.36),
-    0 0 34px color-mix(in srgb, var(--card-hi) 64%, transparent);
+    0 0 0 2.5px rgba(255, 255, 255, 0.36);
 }
 
 /* On a phone the cards are stacked and the height is precious, so the slots go and each
@@ -287,6 +270,11 @@
   .pm-pair-card {
     padding: var(--s-3) var(--s-3) 0;
   }
+
+  .pm-card-line {
+    --in: 6px;
+  }
+
   .pm-window {
     --r-window: 12px;
     padding: var(--s-3);
@@ -311,6 +299,13 @@
   letter-spacing: var(--tracking-tight);
   color: #ffffff;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
+}
+
+.pm-with .pm-pair-name {
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 0 5px var(--card-lo),
+    0 0 12px var(--card-lo);
 }
 
 .pm-pip {

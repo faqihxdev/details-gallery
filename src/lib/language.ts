@@ -4,19 +4,20 @@
  * - A field that tries any colour against the rules for a card's colour, and tints the page
  *   with it while it keeps them
  * - Curve playback and voice previews
- * - Foil on the sample cards, lit by a lamp at the pointer
+ * - The light on a sample card while the pointer is on it
  */
 
 import { colourChecks, nearestCard, paletteOf, tooAlike } from '../cards/card-theme';
 import { isHex } from '../cards/colour';
 import { onActivity, touchActivity } from './activity';
 import { playTactile, type Voice } from './tactile-audio';
+import { LAMP, lightOf, type Light } from './tilt';
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
 interface FoilCard {
   el: HTMLElement;
-  layers: HTMLElement[];
+  light: Light;
   visible: boolean;
   mx: number;
   my: number;
@@ -25,10 +26,6 @@ interface FoilCard {
   targetMy: number;
   targetFoil: number;
 }
-
-const REST_FOIL = 0.45;
-/** The room's light on a sample card that no pointer is over: high and to the left. */
-const REST = { x: 0.32, y: 0.14 };
 
 let cleanup: (() => void) | null = null;
 
@@ -183,20 +180,19 @@ export function mountLanguage(): void {
     root.querySelectorAll<HTMLElement>('[data-dl-foil]'),
     (el) => ({
       el,
-      layers: Array.from(el.querySelectorAll<HTMLElement>('.pm-foil-base, .pm-foil-tex, .pm-foil-glare, .pm-art-glint')),
+      light: lightOf(el),
       visible: false,
-      mx: REST.x,
-      my: REST.y,
-      foil: REST_FOIL,
-      targetMx: REST.x,
-      targetMy: REST.y,
-      targetFoil: REST_FOIL,
+      mx: LAMP.x,
+      my: LAMP.y,
+      foil: 0,
+      targetMx: LAMP.x,
+      targetMy: LAMP.y,
+      targetFoil: 0,
     }),
   );
 
   // The sample cards lie still, so the pointer is a lamp over them, not a hand that tilts them.
   for (const card of cards) {
-    card.el.dataset.light = 'lamp';
     card.el.addEventListener(
       'pointermove',
       (e) => {
@@ -212,37 +208,19 @@ export function mountLanguage(): void {
     card.el.addEventListener(
       'pointerleave',
       () => {
-        card.targetMx = REST.x;
-        card.targetMy = REST.y;
-        card.targetFoil = REST_FOIL;
+        card.targetMx = LAMP.x;
+        card.targetMy = LAMP.y;
+        card.targetFoil = 0;
       },
       { signal },
     );
   }
 
-  const paint = (card: FoilCard, px: number, py: number) => {
-    for (const layer of card.layers) {
-      const style = layer.style;
-      style.setProperty('--foil', card.foil.toFixed(3));
-      style.setProperty('--px', `${px.toFixed(1)}%`);
-      style.setProperty('--py', `${py.toFixed(1)}%`);
-      style.setProperty('--tx', `${px.toFixed(1)}%`);
-      style.setProperty('--ty', `${py.toFixed(1)}%`);
-      style.setProperty('--mx', `${(card.mx * 100).toFixed(1)}%`);
-      style.setProperty('--my', `${(card.my * 100).toFixed(1)}%`);
-    }
-  };
-
   let raf = 0;
   const step = () => {
     raf = 0;
     if (rmQuery.matches) {
-      for (const card of cards) {
-        card.foil = 0.5;
-        card.mx = REST.x;
-        card.my = REST.y;
-        paint(card, 50 + (REST.x - 0.5) * 64, 50 + (REST.y - 0.5) * 60);
-      }
+      for (const card of cards) card.light(card.targetFoil / 2, LAMP.x, LAMP.y);
       return;
     }
     let moving = false;
@@ -258,8 +236,8 @@ export function mountLanguage(): void {
           Math.abs(card.targetMy - card.my) > 0.002
         ) {
           moving = true;
-        }
-        paint(card, clamp(50 + (card.mx - 0.5) * 64, 4, 96), clamp(50 + (card.my - 0.5) * 60, 4, 96));
+        } else card.foil = card.targetFoil;
+        card.light(card.foil, card.mx, card.my);
       }
     }
     if (moving && cards.some((card) => card.visible)) raf = requestAnimationFrame(step);

@@ -29,8 +29,8 @@ interface Tracked extends ScrollWork {
 const pending = new Set<ScrollWork>();
 let frame = 0;
 
-/** The rails, fades and phone glare need the same layout. Measure all of them before any writes. */
-export function scrollFrame(read: () => void, write: () => void) {
+/** The rails and fades need the same layout. Measure all of them before any writes. */
+function scrollFrame(read: () => void, write: () => void) {
   const work = { read, write };
   const refresh = () => {
     pending.add(work);

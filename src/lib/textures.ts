@@ -1,200 +1,171 @@
 /**
- * Generates deterministic procedural textures (the grain of a card + faceted
- * foil masks for diamond, cosmos, and cracked-ice shards) once per session and
- * binds them as CSS custom properties on the elements that draw them. Zero network requests.
+ * Has the cards on the page printed, and the grain of a Without card. A worker draws the pictures
+ * (plates.ts), so the page never waits for one, and a page without cards asks for nothing.
  *
- * The properties live in a stylesheet adopted by the document, which outlasts a page change.
- * Setting them restyles those elements alone, since all of them are empty. The masks stay unregistered, because Chrome copies the whole
- * image into every element that sets a registered property, each time it is styled.
+ * Each picture is named by a rule of its own, in a stylesheet the document adopts, which outlasts
+ * a page change. Never through a custom property: Chrome paints an element again each time it is
+ * styled when its picture comes from one, and a card in the light is styled every frame.
  */
+import type { Box, Drawn, Job, Part, PlateName, Quiet } from './plates';
 
-let generated = false;
+/** How long a card keeps its size before it is printed again at that size. */
+const SETTLE = 250;
 
-/** Every tile is drawn once and read straight back as an image. Drawn in memory, that
- *  read is immediate; drawn on the GPU, it waits for the GPU to hand the pixels back. */
-const READ_BACK: CanvasRenderingContext2DSettings = { willReadFrequently: true };
-
-/** What draws the grain, and what draws the foil masks. */
 const GRAIN = '.pm-card-grain';
-const FOIL = '.pm-foil-tex';
+const DIAL = '[data-finish="beam"]';
+const CARDS = '.pm-card[data-finish], .pm-with';
 
-/** Gives the properties to every page of this document, for as long as it lives. */
-function publish(vars: Map<string, string>): void {
-  const css = [...vars].map(([name, value]) => `${name === '--grain-tile' ? GRAIN : FOIL}{${name}:${value}}`).join('');
-  if ('adoptedStyleSheets' in document && 'replaceSync' in CSSStyleSheet.prototype) {
-    const sheet = new CSSStyleSheet();
-    sheet.replaceSync(css);
-    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-    return;
-  }
-  // A browser can support non-inherited properties before it supports adopted stylesheets.
-  const style = document.createElement('style');
-  style.textContent = css;
-  const apply = () => document.head.append(style);
-  apply();
-  document.addEventListener('astro:after-swap', apply);
+/** What each part of a plate is for, given its picture. */
+const RULES: Record<Part, (card: string, box: Box, url: string) => string> = {
+  print: (card, _box, print) => `${card}::before,${card} .pm-foil-tex::before{background-image:url(${print})}`,
+  // The lights have no box until there is a surface to shine through.
+  holes: (card, { cx, cy }, holes) =>
+    `${card}{--hub-x:${cx}px;--hub-y:${cy}px}` +
+    `${card} .pm-foil-tex{-webkit-mask-image:url(${holes});mask-image:url(${holes})}` +
+    `${card} .pm-foil-base::before{content:""}`,
+};
+
+interface Asked {
+  size: string;
+  css: (url: string) => string;
+  sheet?: CSSStyleSheet;
+  url?: string;
 }
 
-function makeRng(initialSeed: number) {
-  let seed = initialSeed;
-  return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+/** The latest of each picture, drawn or on its way. A new size takes the place of the old one. */
+const pictures = new Map<string, Asked>();
+let worker: Worker | null = null;
+let due = 0;
+
+async function publish({ key, size, blob }: Drawn): Promise<void> {
+  const url = URL.createObjectURL(blob);
+  // A mask that is still being read hides its whole element.
+  await Object.assign(new Image(), { src: url }).decode();
+  const picture = pictures.get(key);
+  if (picture?.size !== size) return URL.revokeObjectURL(url);
+  if (!picture.sheet) {
+    picture.sheet = new CSSStyleSheet();
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, picture.sheet];
+  }
+  picture.sheet.replaceSync(picture.css(url));
+  if (picture.url) URL.revokeObjectURL(picture.url);
+  picture.url = url;
+}
+
+function ask(key: string, size: string, job: Job, css: Asked['css']): void {
+  const had = pictures.get(key);
+  if (had?.size === size) return;
+  pictures.set(key, { ...had, size, css });
+  if (!worker) {
+    worker = new Worker(new URL('./plates.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data }: MessageEvent<Drawn>) => {
+      void publish(data);
+      if (--due) return;
+      worker?.terminate();
+      worker = null;
+    };
+  }
+  due++;
+  worker.postMessage({ key, size, job });
+}
+
+/** Where a With card is written on: its name, its switch and its star. */
+function written(card: HTMLElement): Quiet[] {
+  const from = card.getBoundingClientRect();
+  const strip = card.querySelector('.pm-pair-name');
+  const name = document.createRange();
+  const text = Array.from(strip?.childNodes ?? []).find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
+  if (text) name.selectNode(text);
+  const place = (what: Element | Range | null | undefined, wide: number, tall: number, share = 1): Quiet[] => {
+    const at = what?.getBoundingClientRect();
+    if (!at?.width) return [];
+    return [{ x: at.left - from.left + at.width / 2, y: at.top - from.top + at.height / 2, a: at.width / 2 + wide, b: at.height / 2 + tall, share }];
+  };
+  return [...place(name, 24, 12), ...place(strip?.querySelector('.pm-switch'), 8, 6, 0.85), ...place(strip?.querySelector('.pm-pip'), 14, 12)];
+}
+
+/** The sizes here are those of the card in deck.css and pair.css. */
+function boxOf(card: HTMLElement): Box {
+  const size = { w: card.offsetWidth, h: card.offsetHeight };
+  if (card.matches('.pm-with')) {
+    const quiet = written(card);
+    const [name = { x: 47, y: size.h - 35 }] = quiet;
+    const pane = card.querySelector<HTMLElement>('.pm-window');
+    return {
+      ...size,
+      edge: 4,
+      corner: parseFloat(getComputedStyle(card).borderTopLeftRadius),
+      cx: name.x,
+      cy: name.y,
+      s: 1.35,
+      eye: 9,
+      quiet,
+      // Short of the window's edge, for its round corners.
+      hidden: pane ? [pane.offsetLeft + 6, pane.offsetTop + 6, pane.offsetWidth - 12, pane.offsetHeight - 12] : undefined,
+    };
+  }
+  const em = size.w / 20;
+  const name = { x: size.w / 2, y: 24.3 * em };
+  return {
+    ...size,
+    edge: 0.27 * em,
+    corner: 1.25 * em,
+    cx: name.x,
+    cy: name.y,
+    s: em / 11.4,
+    eye: 66,
+    quiet: [{ ...name, a: 8.8 * em, b: 1.5 * em }],
+    hidden: card.matches('.pm-card-skill') ? undefined : [1.5 * em, 1.5 * em, 17 * em, 19.4 * em],
+  };
+}
+
+/** One card of each finish and kind on the page, in the order they lie. */
+function kinds(): Map<string, HTMLElement> {
+  const found = new Map<string, HTMLElement>();
+  for (const card of document.querySelectorAll<HTMLElement>(CARDS)) {
+    const finish = card.closest<HTMLElement>('[data-finish]')?.dataset.finish;
+    const name = `${card.matches('.pm-with') ? 'with' : 'card'} ${finish}`;
+    if (finish && card.offsetWidth && !found.has(name)) found.set(name, card);
+  }
+  return found;
+}
+
+/** Asks for whatever the cards on the page are still without: every print first, then its holes. */
+function print(): void {
+  const cards = kinds();
+  const dots = Math.min(3, window.devicePixelRatio);
+  for (const part of ['print', 'holes'] as const) {
+    for (const [name, card] of cards) {
+      const [kind, finish] = name.split(' ') as ['with' | 'card', PlateName];
+      const here = `[data-finish="${finish}"]`;
+      const selector = kind === 'card' ? `.pm-card${here}` : `:is(${here} .pm-with,.pm-with${here})`;
+      const box = boxOf(card);
+      ask(`${part} ${name}`, `${box.w}x${box.h}@${dots}`, { part, finish, dots, box }, (url) => RULES[part](selector, box, url));
+    }
+  }
+}
+
+let settled = 0;
+const watcher = 'OffscreenCanvas' in globalThis
+  ? new ResizeObserver(() => {
+      window.clearTimeout(settled);
+      // A card that has a print wears it, stretched, until its new size has settled.
+      const bare = Array.from(kinds().keys()).some((name) => !pictures.has(`print ${name}`));
+      settled = window.setTimeout(print, bare ? 0 : SETTLE);
+    })
+  : null;
+
+function watch(): void {
+  if (!watcher) return;
+  watcher.disconnect();
+  for (const card of document.querySelectorAll(CARDS)) watcher.observe(card);
+  if (document.querySelector(GRAIN)) ask('grain', '', { part: 'grain' }, (grain) => `${GRAIN}{background-image:url(${grain})}`);
+  if (document.querySelector(DIAL)) {
+    ask('wedges', '', { part: 'wedges' }, (wedges) => `${DIAL} .pm-foil-base + .pm-foil-base::before{background-image:url(${wedges})}`);
+  }
 }
 
 export function initTextures(): void {
-  if (generated || typeof document === 'undefined') return;
-  generated = true;
-
-  const vars = new Map<string, string>();
-  const rnd = makeRng(20261208);
-
-  // 1. Woven card grain tile (192x192)
-  const grain = document.createElement('canvas');
-  grain.width = grain.height = 192;
-  const fg = grain.getContext('2d', READ_BACK);
-  if (fg) {
-    const img = fg.createImageData(192, 192);
-    for (let y = 0, p = 0; y < 192; y++) {
-      for (let x = 0; x < 192; x++, p += 4) {
-        const weave = ((x + y) % 4 === 0 ? 0.55 : 0) - ((x - y + 384) % 4 === 0 ? 0.55 : 0);
-        const v = (rnd() - 0.5) * 1.1 + weave * 0.5 + (rnd() < 0.01 ? 0.9 : 0);
-        const c = v > 0 ? 255 : 0;
-        img.data[p] = c;
-        img.data[p + 1] = c;
-        img.data[p + 2] = c;
-        img.data[p + 3] = Math.min(1, Math.abs(v)) * 30;
-      }
-    }
-    fg.putImageData(img, 0, 0);
-    vars.set('--grain-tile', `url(${grain.toDataURL()})`);
-  }
-
-  // 2. Diamond prism triangular facets tile (192x192)
-  const diam = document.createElement('canvas');
-  diam.width = diam.height = 192;
-  const dg = diam.getContext('2d', READ_BACK);
-  if (dg) {
-    dg.fillStyle = '#000';
-    dg.fillRect(0, 0, 192, 192);
-    const shade = () => {
-      const r = rnd();
-      return r < 0.14 ? 200 + rnd() * 55 : r < 0.5 ? 50 + rnd() * 60 : rnd() * 26;
-    };
-    const tri = (ax: number, ay: number, bx: number, by: number, cx: number, cy: number) => {
-      const v = shade() | 0;
-      dg.fillStyle = `rgb(${v},${v},${v})`;
-      dg.beginPath();
-      dg.moveTo(ax, ay);
-      dg.lineTo(bx, by);
-      dg.lineTo(cx, cy);
-      dg.closePath();
-      dg.fill();
-    };
-    for (let y = 0; y < 192; y += 16) {
-      for (let x = 0; x < 192; x += 16) {
-        if (((x + y) / 16) % 2) {
-          tri(x, y, x + 16, y, x, y + 16);
-          tri(x + 16, y, x + 16, y + 16, x, y + 16);
-        } else {
-          tri(x, y, x + 16, y, x + 16, y + 16);
-          tri(x, y, x + 16, y + 16, x, y + 16);
-        }
-      }
-    }
-    vars.set('--sparkle-diamond', `url(${diam.toDataURL()})`);
-  }
-
-  // 3. Cosmos / starlight twinkling dot & 4-point star tile (192x192)
-  const cos = document.createElement('canvas');
-  cos.width = cos.height = 192;
-  const cg = cos.getContext('2d', READ_BACK);
-  if (cg) {
-    cg.fillStyle = '#000';
-    cg.fillRect(0, 0, 192, 192);
-    // Fine stardust bokeh circles
-    for (let i = 0; i < 110; i++) {
-      const x = rnd() * 192;
-      const y = rnd() * 192;
-      const r = 0.7 + rnd() * 2.4;
-      const v = (110 + rnd() * 145) | 0;
-      const grad = cg.createRadialGradient(x, y, 0, x, y, r * 1.9);
-      grad.addColorStop(0, `rgb(${v},${v},${v})`);
-      grad.addColorStop(0.5, `rgba(${v},${v},${v},0.45)`);
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      cg.fillStyle = grad;
-      cg.beginPath();
-      cg.arc(x, y, r * 1.9, 0, Math.PI * 2);
-      cg.fill();
-    }
-    // Crisp 4-point star sparkles
-    for (let i = 0; i < 16; i++) {
-      const x = 10 + rnd() * 172;
-      const y = 10 + rnd() * 172;
-      const arm = 4.5 + rnd() * 6.5;
-      const v = (205 + rnd() * 50) | 0;
-      cg.fillStyle = `rgb(${v},${v},${v})`;
-      cg.beginPath();
-      cg.moveTo(x, y - arm);
-      cg.quadraticCurveTo(x, y, x + arm, y);
-      cg.quadraticCurveTo(x, y, x, y + arm);
-      cg.quadraticCurveTo(x, y, x - arm, y);
-      cg.quadraticCurveTo(x, y, x, y - arm);
-      cg.closePath();
-      cg.fill();
-    }
-    vars.set('--sparkle-cosmos', `url(${cos.toDataURL()})`);
-  }
-
-  // 4. Cracked-ice crystal shards tile (192x192 jittered Voronoi-like polygon facets)
-  const sh = document.createElement('canvas');
-  sh.width = sh.height = 192;
-  const sg = sh.getContext('2d', READ_BACK);
-  if (sg) {
-    sg.fillStyle = '#000';
-    sg.fillRect(0, 0, 192, 192);
-    const cols = 6;
-    const step = 192 / cols;
-    const pts: { x: number; y: number }[][] = [];
-    for (let gy = 0; gy <= cols; gy++) {
-      const row: { x: number; y: number }[] = [];
-      for (let gx = 0; gx <= cols; gx++) {
-        // Wrap seam points cleanly so the 192x192 tile is seamless
-        const jx = gx === 0 || gx === cols ? 0 : (rnd() - 0.5) * step * 0.72;
-        const jy = gy === 0 || gy === cols ? 0 : (rnd() - 0.5) * step * 0.72;
-        row.push({ x: gx * step + jx, y: gy * step + jy });
-      }
-      pts.push(row);
-    }
-    const drawShard = (a: { x: number; y: number }, b: { x: number; y: number }, c: { x: number; y: number }) => {
-      const r = rnd();
-      const v = (r < 0.2 ? 195 + rnd() * 60 : r < 0.55 ? 65 + rnd() * 75 : 12 + rnd() * 34) | 0;
-      sg.fillStyle = `rgb(${v},${v},${v})`;
-      sg.beginPath();
-      sg.moveTo(a.x, a.y);
-      sg.lineTo(b.x, b.y);
-      sg.lineTo(c.x, c.y);
-      sg.closePath();
-      sg.fill();
-      sg.strokeStyle = 'rgba(255,255,255,0.22)';
-      sg.lineWidth = 0.7;
-      sg.stroke();
-    };
-    for (let gy = 0; gy < cols; gy++) {
-      for (let gx = 0; gx < cols; gx++) {
-        const tl = pts[gy][gx];
-        const tr = pts[gy][gx + 1];
-        const bl = pts[gy + 1][gx];
-        const br = pts[gy + 1][gx + 1];
-        if (rnd() > 0.5) {
-          drawShard(tl, tr, br);
-          drawShard(tl, br, bl);
-        } else {
-          drawShard(tl, tr, bl);
-          drawShard(tr, br, bl);
-        }
-      }
-    }
-    vars.set('--sparkle-shards', `url(${sh.toDataURL()})`);
-  }
-
-  publish(vars);
+  watch();
+  document.addEventListener('astro:after-swap', watch);
 }

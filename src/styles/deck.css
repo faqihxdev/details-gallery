@@ -49,7 +49,7 @@ html[data-filtering] .pm-field:not([data-watched]) {
   font-size: calc(var(--cw) / 20);
 }
 
-/* A card away from the screen has no window, foil or shadow, and the browser skips the rest of
+/* A card away from the screen has no window or shadow, and the browser skips the rest of
    it until it comes close. find still sees its name, and its link and button are outside what
    is skipped: inside, a screen reader would also be told of the ones that are not displayed.
    deck.ts says which cards are near before they show. A near one is not contained, since that
@@ -63,7 +63,7 @@ html[data-filtering] .pm-field:not([data-watched]) {
     content-visibility: hidden;
   }
 
-  .pm-slot[data-drawn="far"] :is(.pm-shadow, .pm-foil-base, .pm-foil-tex, .pm-foil-glare) {
+  .pm-slot[data-drawn="far"] .pm-shadow {
     visibility: hidden;
   }
 }
@@ -321,20 +321,19 @@ html[data-filtering] .pm-field:not([data-watched]) {
   }
 }
 
+/* Its colour, print and light are in finish.css. The white edge has a thickness: it is a shade
+   darker on the side away from the lamp. */
 .pm-card {
-  --px: 50%;
-  --py: 50%;
-  --mx: 50%;
-  --my: 50%;
-  --foil: 0;
+  --frame:
+    inset -0.05em -0.07em 0 #c9d2dc,
+    inset 0 0 0 0.2em var(--card-frame),
+    inset 0 0 0 0.27em rgba(0, 0, 0, 0.16);
+  --bed: 0.4em;
   position: absolute;
   inset: 0;
   border-radius: 1.25em;
   isolation: isolate;
-  background: linear-gradient(168deg, var(--card-hi) 0%, var(--card-c) 36%, var(--card-lo) 100%);
-  box-shadow:
-    inset 0 0 0 0.2em var(--card-frame),
-    inset 0 0 0 0.27em rgba(0, 0, 0, 0.16);
+  box-shadow: var(--frame);
 }
 
 /* The skill card is the deck's last card and opens the skill page. It is not a
@@ -379,7 +378,7 @@ html[data-filtering] .pm-field:not([data-watched]) {
 .pm-card-skill .pm-line {
   padding: 0.1em;
   border: 0;
-  background: var(--foil-rainbow) var(--px, 50%) var(--py, 50%) / 300% 300%;
+  background: linear-gradient(118deg, #ff3d92, #b356ff 22%, #478cff 42%, #14d8ff 60%, #0aff9d 80%, #14d8ff);
   -webkit-mask:
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
@@ -387,16 +386,6 @@ html[data-filtering] .pm-field:not([data-watched]) {
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
   opacity: 0.8;
-}
-
-/* A card that is not lit has foil layers that are fully transparent, yet each still costs
-   a blend on every frame the miniatures draw. They are taken out until light reaches the
-   card (deck.ts sets is-lit). The phone deck lights its cards another way and keeps them. */
-@media (min-width: 620px) and (scripting: enabled) {
-  .pm-cards .pm-card:not(.is-lit) :is(.pm-foil-glare, .pm-art-glint),
-  .pm-cards .pm-card:not(.is-lit):is(:not([data-finish]), [data-finish="diamond"], [data-finish="rainbow"], [data-finish="beam"]) .pm-foil-tex {
-    visibility: hidden;
-  }
 }
 
 .pm-slot.is-focus .pm-card {
@@ -455,19 +444,26 @@ html[data-filtering] .pm-field:not([data-watched]) {
     0 0 0 0.16em rgba(255, 255, 255, 0.28);
 }
 
+/* A streak of light on the window of the card the pointer is on. */
 .pm-art-glint {
   position: absolute;
   inset: 0;
+  display: none;
   pointer-events: none;
-  background: linear-gradient(
-    113deg,
-    transparent 40%,
-    rgba(255, 255, 255, 0.9) 50%,
-    transparent 60%
-  );
-  background-size: 300% 300%;
-  background-position: var(--px) var(--py);
-  opacity: calc(var(--foil) * 0.3);
+}
+
+.is-bright .pm-art-glint {
+  display: block;
+}
+
+.pm-art-glint::before {
+  content: "";
+  position: absolute;
+  inset: 33.333%;
+  background: linear-gradient(113deg, transparent 40%, #fff 50%, transparent 60%);
+  transform: translate(calc(var(--u) * 200%), calc(var(--v) * 200%)) scale(9);
+  opacity: calc(var(--foil, 0.01) * 0.27);
+  will-change: transform, opacity;
 }
 
 .pm-name {
@@ -490,13 +486,19 @@ html[data-filtering] .pm-field:not([data-watched]) {
   letter-spacing: var(--tracking-tight);
   color: #ffffff;
   white-space: nowrap;
-  text-shadow: 0 0.07em 0.12em rgba(0, 0, 0, 0.35);
+  /* The name lies on its own patch of the card's shade, whatever is lit behind it. */
+  text-shadow:
+    0 0.07em 0.12em rgba(0, 0, 0, 0.4),
+    0 0 0.4em var(--card-lo),
+    0 0 0.95em var(--card-lo);
 }
 
 .pm-line {
   position: absolute;
+  z-index: 1;
   inset: 0.58em;
-  border-radius: 0.9em;
+  /* The card's corner, less the inset. */
+  border-radius: 0.67em;
   border: 0.07em solid rgba(255, 255, 255, 0.34);
   pointer-events: none;
 }
@@ -672,6 +674,7 @@ html[data-filtering] .pm-field:not([data-watched]) {
 @media (prefers-reduced-motion: reduce) {
   /* Even the base stylesheet's 0.01ms transition would snapshot the old positions on return. */
   .pm-slot,
+  .pm-card,
   .pm-hit,
   .pm-mark-box {
     transition-property: none;

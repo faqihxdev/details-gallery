@@ -1,431 +1,170 @@
-/* Finishes: the foil on a With card, one per category. No yellow in any of them.
-   Three layers (base, texture, glare) driven by --px, --py, --mx, --my and --foil.
-   A pattern (facets, stars, stripes, shards) is printed on the card and never moves;
-   the colour and the light travel across it.
-     rainbow  Navigation   diagonal prism over fine grooves
-     diamond  Motion       faceted sparkle (the default)
-     cosmos   Feedback     star field over a nebula sweep
-     beam     Controls     vertical pinstripes with a scanning beam
-     silk     Actions      brushed diagonal sheen
-     shards   Forms        cracked-ice mosaic
-     prism    the skill card only: the whole spectrum on black */
+/* Finishes: what a card is printed with, and the light on it. One per category. No yellow in any.
+     rainbow  Navigation   a guilloche rosette
+     diamond  Motion       cut studs
+     cosmos   Feedback     a star chart
+     beam     Controls     a sunray dial
+     silk     Actions      watered silk
+     shards   Forms        cracked ice
+     prism    the skill card only: nested prisms
+   A still card is its colour with the print over it (::before), and no more than that.
+   A lit card gains two lights that cross as they move (.pm-foil-base, twice), under a copy of its
+   surface with the lines cut out of it (.pm-foil-tex), so the light shines from the lines.
+   Only transform and opacity change, the mask lies still and nothing is blended or filtered, so a
+   frame of light paints nothing. The pictures come from textures.ts, and tilt.ts moves the light:
+   --u and --v are where it is, -1 to 1 from the card's middle, and --foil is its strength. */
 
-:root {
-  --foil-rainbow: repeating-linear-gradient(
-    118deg,
-    hsl(332 100% 62%) 0%,
-    hsl(276 100% 67%) 7%,
-    hsl(222 100% 64%) 14%,
-    hsl(189 100% 54%) 21%,
-    hsl(158 100% 52%) 28%,
-    hsl(189 100% 54%) 35%,
-    hsl(222 100% 64%) 42%,
-    hsl(276 100% 67%) 49%,
-    hsl(332 100% 62%) 56%
-  );
-  --foil-nebula: repeating-linear-gradient(
-    132deg,
-    hsl(292 98% 64%) 0%,
-    hsl(242 98% 66%) 9%,
-    hsl(198 100% 56%) 18%,
-    hsl(168 95% 54%) 27%,
-    hsl(328 96% 64%) 36%,
-    hsl(292 98% 64%) 45%
-  );
-  --foil-ice: repeating-linear-gradient(
-    104deg,
-    hsl(192 100% 62%) 0%,
-    hsl(226 98% 68%) 10%,
-    hsl(278 96% 72%) 20%,
-    hsl(172 95% 56%) 30%,
-    hsl(192 100% 62%) 40%
-  );
+.pm-card,
+.pm-with {
+  /* The shade is reached where the name begins, so a name stands on the colour it is checked against. */
+  --ground: linear-gradient(168deg, var(--card-hi) 0%, var(--card-c) 34%, var(--card-lo) 76%);
+  /* A card's light runs from its own hue to a quarter turn away from yellow: up through green and
+     blue, or down through red and pink. */
+  --way: min(clamp(-1, (h - 108) * 99, 1), clamp(-1, (300 - h) * 99, 1));
+  --light-1: oklch(from var(--card-c) 0.86 0.125 calc(h + var(--way) * 28));
+  --light-2: oklch(from var(--card-c) 0.8 0.15 calc(h + var(--way) * 58));
+  --light-3: oklch(from var(--card-c) 0.76 0.16 calc(h + var(--way) * 90));
+  background: var(--ground);
 }
 
-.pm-foil-base,
-.pm-foil-tex,
-.pm-foil-glare {
+.pm-card::before,
+.pm-with::before,
+.pm-foil-tex::before {
+  content: "";
   position: absolute;
   inset: 0;
-  border-radius: inherit;
+  background-size: 100% 100%;
   pointer-events: none;
 }
 
-/* Diamond is the default; the other finishes override these three layers. */
+.pm-foil-base,
+.pm-foil-tex {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+}
+
+.is-lit > :is(.pm-foil-base, .pm-foil-tex) {
+  display: block;
+}
+
+/* The light needs no round corners of its own: the surface over it is whole along the card's edge.
+   Two lights in one box would cost a surface of their own on every card that leans. */
 .pm-foil-base {
-  background: var(--foil-rainbow);
-  background-size: 280% 280%;
-  background-position: var(--px, 50%) var(--py, 50%);
-  filter: brightness(0.52) contrast(1.38) saturate(1.5);
-  mix-blend-mode: color-dodge;
-  opacity: calc(0.14 + var(--foil, 0) * 0.72);
-  -webkit-mask-image: radial-gradient(
-    farthest-corner circle at var(--mx, 50%) var(--my, 50%),
-    #000 8%,
-    rgba(0, 0, 0, 0.62) 46%,
-    rgba(0, 0, 0, 0.3) 95%
-  );
-  mask-image: radial-gradient(
-    farthest-corner circle at var(--mx, 50%) var(--my, 50%),
-    #000 8%,
-    rgba(0, 0, 0, 0.62) 46%,
-    rgba(0, 0, 0, 0.3) 95%
-  );
+  inset: var(--bed);
+  overflow: hidden;
 }
 
 .pm-foil-tex {
-  background-image: var(--sparkle-diamond, none), var(--foil-rainbow);
-  background-size: 96px 96px, 340% 340%;
-  background-position:
-    0 0,
-    var(--tx, calc(100% - var(--px, 50%))) var(--ty, calc(100% - var(--py, 50%)));
-  background-blend-mode: multiply;
-  filter: brightness(0.92) contrast(1.55) saturate(1.35);
-  mix-blend-mode: color-dodge;
-  opacity: calc(var(--foil, 0) * 0.88);
-  -webkit-mask-image: radial-gradient(
-    circle at var(--mx, 50%) var(--my, 50%),
-    #000 0%,
-    rgba(0, 0, 0, 0.56) 36%,
-    transparent 74%
-  );
-  mask-image: radial-gradient(
-    circle at var(--mx, 50%) var(--my, 50%),
-    #000 0%,
-    rgba(0, 0, 0, 0.56) 36%,
-    transparent 74%
-  );
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ground);
+  box-shadow: var(--frame);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
 }
 
-.pm-foil-glare {
-  background: linear-gradient(
-    113deg,
-    transparent 37%,
-    rgba(255, 255, 255, 0.16) 44%,
-    rgba(255, 255, 255, 0.84) 50%,
-    rgba(255, 255, 255, 0.16) 56%,
-    transparent 63%
-  );
-  background-size: 300% 300%;
-  background-position: var(--px, 50%) var(--py, 50%);
-  mix-blend-mode: overlay;
-  opacity: calc(var(--foil, 0) * 0.88);
+/* Laid out small and enlarged by its transform, a light is a hundred kilobytes and not three thousand.
+   tilt.ts sets where it is a frame after it comes in. */
+.pm-foil-base::before {
+  position: absolute;
+  inset: 33.333%;
+  will-change: transform, opacity;
+  opacity: var(--foil, 0.01);
 }
 
-/* Rainbow (Navigation) */
-[data-finish="rainbow"] .pm-foil-base {
-  background:
-    repeating-linear-gradient(
-      -52deg,
-      rgba(255, 255, 255, 0) 0 1.5px,
-      rgba(255, 255, 255, 0.34) 1.5px 2.5px
-    ),
-    var(--foil-rainbow);
-  background-size: auto, 300% 300%;
-  background-position: 0 0, var(--px, 50%) var(--py, 50%);
-  filter: brightness(0.55) contrast(1.68) saturate(1.45);
-  opacity: calc(0.18 + var(--foil, 0) * 0.74);
-  -webkit-mask-image: none;
-  mask-image: none;
+/* On a phone nothing points, so the card under a finger is lit, by the lamp of tilt.ts. It lies still
+   and its lights need no layers. */
+@media (max-width: 619px) {
+  .pm-slot:has(.pm-mobile-link:active) :is(.pm-foil-base, .pm-foil-tex) {
+    display: block;
+    --foil: 1;
+    --u: -0.36;
+    --v: -0.72;
+  }
+
+  .pm-slot:has(.pm-mobile-link:active) .pm-foil-base::before {
+    will-change: auto;
+  }
 }
 
-[data-finish="rainbow"] .pm-foil-tex {
+/* The light's colours lie in a field that slides one way. Plain bands of bright and dark cross it the
+   other way, so the lines flash in turn. Chrome stops for a tenth of a second at the first gradient of
+   a kind it has not met, so these are of kinds that every page has drawn by then: lines of at most 4
+   colours, or 8 plain ones, and rings of at most 4 plain ones. */
+.pm-foil-base::before {
+  background: repeating-linear-gradient(60deg, var(--light-3) 0%, var(--light-1) 9%, var(--light-2) 18%, var(--light-3) 27%);
+  transform: translate(calc(var(--u) * -120%), calc(var(--v) * 130%)) scale(9);
+}
+
+/* The two finishes that are about the whole spectrum. */
+:is([data-finish="rainbow"], [data-finish="prism"]) .pm-foil-base::before {
   background: repeating-linear-gradient(
-    118deg,
-    hsl(322 92% 84%) 0,
-    hsl(266 92% 86%) 24px,
-    hsl(206 96% 84%) 48px,
-    hsl(170 84% 82%) 72px,
-    hsl(214 96% 86%) 96px,
-    hsl(322 92% 84%) 118px
+    60deg,
+    #ff5fbf 0%, #b983ff 4%, #5f9dff 8%, #35dcff 12%, #4bf0b4 16%, #35dcff 20%, #b983ff 25%, #ff5fbf 29%
   );
-  background-size: 300% 300%;
-  background-position: var(--px, 50%) var(--py, 50%);
-  background-blend-mode: normal;
-  mix-blend-mode: multiply;
-  filter: none;
-  opacity: calc(var(--foil, 0) * 0.36);
-  -webkit-mask-image: none;
-  mask-image: none;
 }
 
-[data-finish="rainbow"] .pm-foil-glare {
-  background: radial-gradient(
-    farthest-corner circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 255, 255, 0.68) 0%,
-    rgba(255, 255, 255, 0.16) 28%,
-    rgba(0, 0, 0, 0.18) 95%
-  );
+.pm-foil-base + .pm-foil-base::before {
+  --dim: rgba(0, 0, 0, 0.3);
+  --band: var(--dim) 0%, transparent 5%, #fff 9.5%, transparent 13%, transparent 22%, var(--dim) 28%, var(--dim) 36%;
+  background: repeating-linear-gradient(118deg, var(--band));
+  transform: translate(calc(var(--u) * 170%), calc(var(--v) * 170%)) scale(9);
+}
+
+/* Few studs are bright at once, so they sparkle as the card turns. */
+[data-finish="diamond"] .pm-foil-base + .pm-foil-base::before {
+  --band:
+    var(--dim) 0%, #fff 4%, transparent 8%, transparent 14%, var(--dim) 19%, #fff 23%, transparent 27%, var(--dim) 37%;
+}
+
+/* About half the splinters are dark at any moment. */
+[data-finish="shards"] .pm-foil-base + .pm-foil-base::before {
+  --dim: rgba(0, 0, 0, 0.42);
+  --band: var(--dim) 0%, transparent 3%, #fff 7%, transparent 11%, transparent 17%, var(--dim) 21%, var(--dim) 34%;
+}
+
+/* One soft fold after another. */
+[data-finish="silk"] .pm-foil-base + .pm-foil-base::before {
+  --band: var(--dim) 0%, transparent 7%, #fff 13%, transparent 21%, var(--dim) 31%, var(--dim) 42%;
+}
+
+[data-finish="prism"] .pm-foil-base + .pm-foil-base::before {
+  --band: var(--dim) 0%, transparent 7%, #fff 9.5%, transparent 12%, transparent 26%, var(--dim) 32%, var(--dim) 37%;
+}
+
+/* A rosette and a dial are lit round their middle, which is the card's name (textures.ts says where). */
+:is([data-finish="rainbow"], [data-finish="beam"]) .pm-foil-base + .pm-foil-base::before {
+  inset: 0 auto auto 0;
+  width: 48%;
+  aspect-ratio: 1;
+  margin: -24% 0 0 -24%;
+  translate: calc(var(--hub-x) - var(--bed)) calc(var(--hub-y) - var(--bed));
+}
+
+/* A rosette's light lies in rings, which spread as it comes near. */
+[data-finish="rainbow"] .pm-foil-base + .pm-foil-base::before {
+  --dim: rgba(0, 0, 60, 0.36);
+  background: repeating-radial-gradient(50% 42%, var(--dim) 0%, transparent 5%, rgba(255, 255, 255, 0.5) 7.5%, var(--dim) 16%);
+  transform: translate(calc(var(--u) * 45%), calc(var(--v) * 45%)) scale(calc(10 + (var(--u) + var(--v)) * 1.6));
+}
+
+/* A dial shines in two wedges, across from each other, that turn with the light. No gradient above
+   is a wedge, so this one is a picture (textures.ts). */
+[data-finish="beam"] .pm-foil-base + .pm-foil-base::before {
   background-size: 100% 100%;
-  opacity: calc(var(--foil, 0) * 0.72);
+  transform: rotate(calc(var(--u) * 70deg + var(--v) * 30deg)) scale(9);
 }
 
-/* Cosmos (Feedback) */
-[data-finish="cosmos"] .pm-foil-base {
-  background: var(--foil-nebula);
-  background-size: 290% 290%;
-  background-position: var(--px, 50%) var(--py, 50%);
-  filter: brightness(0.48) contrast(1.45) saturate(1.55);
-  opacity: calc(0.14 + var(--foil, 0) * 0.64);
-}
+@media (forced-colors: active) {
+  .pm-card,
+  .pm-with {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
 
-[data-finish="cosmos"] .pm-foil-tex {
-  background-image: var(--sparkle-cosmos, none), var(--foil-nebula);
-  background-size: 128px 128px, 300% 300%;
-  background-position:
-    0 0,
-    var(--tx, calc(100% - var(--px, 50%))) var(--py, 50%);
-  background-blend-mode: multiply;
-  filter: brightness(1.15) contrast(1.75) saturate(1.45);
-  mix-blend-mode: color-dodge;
-  opacity: calc(0.12 + var(--foil, 0) * 0.92);
-  -webkit-mask-image: radial-gradient(
-    farthest-corner circle at var(--mx, 50%) var(--my, 50%),
-    #000 10%,
-    rgba(0, 0, 0, 0.68) 44%,
-    rgba(0, 0, 0, 0.16) 86%
-  );
-  mask-image: radial-gradient(
-    farthest-corner circle at var(--mx, 50%) var(--my, 50%),
-    #000 10%,
-    rgba(0, 0, 0, 0.68) 44%,
-    rgba(0, 0, 0, 0.16) 86%
-  );
-}
-
-/* Beam (Controls) */
-[data-finish="beam"] .pm-foil-base {
-  background: repeating-linear-gradient(
-    90deg,
-    hsl(332 100% 62%) 0%,
-    hsl(268 100% 68%) 8%,
-    hsl(206 100% 58%) 16%,
-    hsl(166 98% 52%) 24%,
-    hsl(206 100% 58%) 32%,
-    hsl(268 100% 68%) 40%,
-    hsl(332 100% 62%) 48%
-  );
-  background-size: 320% 100%;
-  background-position: var(--px, 50%) 50%;
-  filter: brightness(0.54) contrast(1.5) saturate(1.5);
-  opacity: calc(0.14 + var(--foil, 0) * 0.7);
-}
-
-/* The pinstripes are laid on plainly. White dodged over a colour is white as well, but a
-   dodge divides by what is left of the stripe's colour, and on stripes that are partly
-   transparent some graphics chips turn that into stray black and coloured lines. The
-   gradient repeats by itself; cut into 6px tiles, its stripes come out uneven on screens
-   where 6px is not a whole number of dots. */
-[data-finish="beam"] .pm-foil-tex {
-  background: repeating-linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0 2px,
-    rgba(255, 255, 255, 0.5) 2px 3px,
-    rgba(255, 255, 255, 0) 3px 6px
-  );
-  background-blend-mode: normal;
-  mix-blend-mode: normal;
-  filter: none;
-  opacity: calc(var(--foil, 0) * 0.52);
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    transparent 12%,
-    #000 44%,
-    #000 56%,
-    transparent 88%
-  );
-  mask-image: linear-gradient(
-    90deg,
-    transparent 12%,
-    #000 44%,
-    #000 56%,
-    transparent 88%
-  );
-}
-
-[data-finish="beam"] .pm-foil-glare {
-  background: linear-gradient(
-    90deg,
-    transparent 34%,
-    rgba(255, 255, 255, 0.22) 45%,
-    rgba(255, 255, 255, 0.88) 50%,
-    rgba(255, 255, 255, 0.22) 55%,
-    transparent 66%
-  );
-  background-size: 280% 100%;
-  background-position: var(--px, 50%) 50%;
-  opacity: calc(var(--foil, 0) * 0.86);
-}
-
-/* Silk (Actions) */
-[data-finish="silk"] .pm-foil-base {
-  background: linear-gradient(
-    115deg,
-    transparent 24%,
-    rgba(164, 198, 255, 0.44) 37%,
-    rgba(255, 255, 255, 0.92) 47%,
-    rgba(255, 178, 224, 0.38) 55%,
-    rgba(148, 240, 216, 0.42) 63%,
-    transparent 76%
-  );
-  background-size: 270% 270%;
-  background-position: var(--px, 50%) var(--py, 50%);
-  filter: brightness(0.95) contrast(1.25) saturate(1.18);
-  mix-blend-mode: color-dodge;
-  opacity: calc(0.2 + var(--foil, 0) * 0.78);
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
-[data-finish="silk"] .pm-foil-tex {
-  background: repeating-linear-gradient(
-    115deg,
-    rgba(255, 255, 255, 0.36) 0 1px,
-    transparent 1px 3px
-  );
-  background-size: auto;
-  background-blend-mode: normal;
-  mix-blend-mode: overlay;
-  filter: none;
-  opacity: calc(0.18 + var(--foil, 0) * 0.56);
-  -webkit-mask-image: radial-gradient(
-    farthest-corner circle at var(--mx, 50%) var(--my, 50%),
-    #000 8%,
-    rgba(0, 0, 0, 0.5) 54%,
-    transparent 92%
-  );
-  mask-image: radial-gradient(
-    farthest-corner circle at var(--mx, 50%) var(--my, 50%),
-    #000 8%,
-    rgba(0, 0, 0, 0.5) 54%,
-    transparent 92%
-  );
-}
-
-/* Shards (Forms) */
-[data-finish="shards"] .pm-foil-base {
-  background: var(--foil-ice);
-  background-size: 270% 270%;
-  background-position: var(--px, 50%) var(--py, 50%);
-  filter: brightness(0.55) contrast(1.42) saturate(1.48);
-  opacity: calc(0.15 + var(--foil, 0) * 0.68);
-}
-
-[data-finish="shards"] .pm-foil-tex {
-  background-image: var(--sparkle-shards, none), var(--foil-ice);
-  background-size: 136px 136px, 320% 320%;
-  background-position:
-    0 0,
-    var(--tx, calc(100% - var(--px, 50%))) var(--ty, calc(100% - var(--py, 50%)));
-  background-blend-mode: multiply;
-  filter: brightness(1.04) contrast(1.65) saturate(1.4);
-  mix-blend-mode: color-dodge;
-  opacity: calc(0.14 + var(--foil, 0) * 0.88);
-  -webkit-mask-image: radial-gradient(
-    farthest-corner circle at var(--mx, 50%) var(--my, 50%),
-    #000 0%,
-    rgba(0, 0, 0, 0.64) 40%,
-    transparent 80%
-  );
-  mask-image: radial-gradient(
-    farthest-corner circle at var(--mx, 50%) var(--my, 50%),
-    #000 0%,
-    rgba(0, 0, 0, 0.64) 40%,
-    transparent 80%
-  );
-}
-
-/* Prism (the skill card). The other finishes dodge a coloured card; this one adds its light
-   to a black one. */
-[data-finish="prism"] .pm-foil-base {
-  background: var(--foil-rainbow);
-  background-size: 250% 250%;
-  background-position: var(--px, 50%) var(--py, 50%);
-  filter: saturate(1.2);
-  mix-blend-mode: screen;
-  opacity: calc(0.3 + var(--foil, 0) * 0.5);
-  -webkit-mask-image: radial-gradient(
-    farthest-corner circle at var(--mx, 50%) var(--my, 50%),
-    #000 6%,
-    rgba(0, 0, 0, 0.56) 44%,
-    rgba(0, 0, 0, 0.22) 94%
-  );
-  mask-image: radial-gradient(
-    farthest-corner circle at var(--mx, 50%) var(--my, 50%),
-    #000 6%,
-    rgba(0, 0, 0, 0.56) 44%,
-    rgba(0, 0, 0, 0.22) 94%
-  );
-}
-
-[data-finish="prism"] .pm-foil-tex {
-  background-image: var(--sparkle-diamond, none), var(--foil-rainbow);
-  background-size: 96px 96px, 340% 340%;
-  background-position:
-    0 0,
-    var(--tx, calc(100% - var(--px, 50%))) var(--ty, calc(100% - var(--py, 50%)));
-  background-blend-mode: multiply;
-  filter: brightness(1.5) contrast(1.5) saturate(1.3);
-  mix-blend-mode: screen;
-  opacity: calc(0.2 + var(--foil, 0) * 0.8);
-  -webkit-mask-image: radial-gradient(
-    circle at var(--mx, 50%) var(--my, 50%),
-    #000 0%,
-    rgba(0, 0, 0, 0.6) 42%,
-    transparent 84%
-  );
-  mask-image: radial-gradient(
-    circle at var(--mx, 50%) var(--my, 50%),
-    #000 0%,
-    rgba(0, 0, 0, 0.6) 42%,
-    transparent 84%
-  );
-}
-
-[data-finish="prism"] .pm-foil-glare {
-  mix-blend-mode: screen;
-  opacity: calc(var(--foil, 0) * 0.26);
-}
-
-/* A card lying still on the mat (an exhibit's With card, the samples in the design language)
-   is lit by a lamp at the pointer instead of being tilted by it. The script sets --tx and --ty
-   to --px and --py, so the texture's colour moves with the base's: one printed surface has
-   no depth. The highlight sits under the lamp; grooved finishes stretch it across their grain. */
-[data-light="lamp"] .pm-foil-glare {
-  background: radial-gradient(
-    circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 255, 255, 0.74) 0%,
-    rgba(255, 255, 255, 0.24) 13%,
-    rgba(255, 255, 255, 0) 36%
-  );
-  background-size: 100% 100%;
-  background-position: 0 0;
-}
-
-[data-finish="silk"][data-light="lamp"] .pm-foil-glare,
-[data-finish="silk"] [data-light="lamp"] .pm-foil-glare {
-  background: linear-gradient(
-    113deg,
-    transparent 41%,
-    rgba(255, 255, 255, 0.18) 47%,
-    rgba(255, 255, 255, 0.72) 50%,
-    rgba(255, 255, 255, 0.18) 53%,
-    transparent 59%
-  );
-  background-size: 300% 300%;
-  background-position: calc((150% - var(--mx, 50%)) / 2) calc((150% - var(--my, 50%)) / 2);
-}
-
-[data-finish="beam"][data-light="lamp"] .pm-foil-glare,
-[data-finish="beam"] [data-light="lamp"] .pm-foil-glare {
-  background: linear-gradient(
-    90deg,
-    transparent 44%,
-    rgba(255, 255, 255, 0.22) 48%,
-    rgba(255, 255, 255, 0.8) 50%,
-    rgba(255, 255, 255, 0.22) 52%,
-    transparent 56%
-  );
-  background-size: 280% 100%;
-  background-position: calc((140% - var(--mx, 50%)) / 1.8) 50%;
+  .pm-card::before,
+  .pm-with::before,
+  .is-lit > :is(.pm-foil-base, .pm-foil-tex) {
+    display: none;
+  }
 }
