@@ -52,19 +52,22 @@ async function publish({ key, size, blob }: Drawn): Promise<void> {
   picture.url = url;
 }
 
+function hire(): Worker {
+  const hired = new Worker(new URL('./plates.ts', import.meta.url), { type: 'module' });
+  hired.onmessage = ({ data }: MessageEvent<Drawn>) => {
+    void publish(data);
+    if (--due) return;
+    hired.terminate();
+    worker = null;
+  };
+  return hired;
+}
+
 function ask(key: string, size: string, job: Job, css: Asked['css']): void {
   const had = pictures.get(key);
   if (had?.size === size) return;
   pictures.set(key, { ...had, size, css });
-  if (!worker) {
-    worker = new Worker(new URL('./plates.ts', import.meta.url), { type: 'module' });
-    worker.onmessage = ({ data }: MessageEvent<Drawn>) => {
-      void publish(data);
-      if (--due) return;
-      worker?.terminate();
-      worker = null;
-    };
-  }
+  worker ??= hire();
   due++;
   worker.postMessage({ key, size, job });
 }
@@ -130,8 +133,9 @@ function kinds(): Map<string, HTMLElement> {
   return found;
 }
 
-/** Asks for whatever the cards on the page are still without: every print first, then its holes. */
+/** Asks for whatever the cards on the page are still without: first what shows on a still card, then what a light needs. */
 function print(): void {
+  if (document.querySelector(GRAIN)) ask('grain', '', { part: 'grain' }, (grain) => `${GRAIN}{background-image:url(${grain})}`);
   const cards = kinds();
   const dots = Math.min(3, window.devicePixelRatio);
   for (const part of ['print', 'holes'] as const) {
@@ -142,6 +146,9 @@ function print(): void {
       const box = boxOf(card);
       ask(`${part} ${name}`, `${box.w}x${box.h}@${dots}`, { part, finish, dots, box }, (url) => RULES[part](selector, box, url));
     }
+  }
+  if (document.querySelector(DIAL)) {
+    ask('wedges', '', { part: 'wedges' }, (wedges) => `${DIAL} .pm-foil-base + .pm-foil-base::before{background-image:url(${wedges})}`);
   }
 }
 
@@ -158,11 +165,10 @@ const watcher = 'OffscreenCanvas' in globalThis
 function watch(): void {
   if (!watcher) return;
   watcher.disconnect();
-  for (const card of document.querySelectorAll(CARDS)) watcher.observe(card);
-  if (document.querySelector(GRAIN)) ask('grain', '', { part: 'grain' }, (grain) => `${GRAIN}{background-image:url(${grain})}`);
-  if (document.querySelector(DIAL)) {
-    ask('wedges', '', { part: 'wedges' }, (wedges) => `${DIAL} .pm-foil-base + .pm-foil-base::before{background-image:url(${wedges})}`);
-  }
+  const cards = document.querySelectorAll(CARDS);
+  // On a first visit the worker's file is on its way while the cards are being measured.
+  if (cards.length && !pictures.size) worker ??= hire();
+  for (const card of cards) watcher.observe(card);
 }
 
 export function initTextures(): void {

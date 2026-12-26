@@ -514,7 +514,8 @@ function draw(job: Job): OffscreenCanvas {
   return (job.part === 'print' ? drawPrint : drawHoles)(job.finish, job.box, job.dots);
 }
 
-addEventListener('message', async ({ data }: MessageEvent<{ key: string; size: string; job: Job }>) => {
-  const { key, size, job } = data;
-  postMessage({ key, size, blob: await draw(job).convertToBlob() } satisfies Drawn);
+// One picture is sent before the next is begun, or the first print would wait for the last.
+let sent = Promise.resolve();
+addEventListener('message', ({ data: { key, size, job } }: MessageEvent<{ key: string; size: string; job: Job }>) => {
+  sent = sent.then(async () => postMessage({ key, size, blob: await draw(job).convertToBlob() } satisfies Drawn));
 });
