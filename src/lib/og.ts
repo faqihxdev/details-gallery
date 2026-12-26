@@ -152,7 +152,7 @@ function card({ kind, colours = GREEN, label, width, left, top, rotate }: CardOp
       ? 'linear-gradient(168deg, #5a636b 0%, #3d444a 40%, #272c30 100%)'
       : kind === 'rules'
         ? 'linear-gradient(168deg, #2b2f35 0%, #15181c 45%, #07080a 100%)'
-        : `linear-gradient(168deg, ${colours.hi} 0%, ${colours.c} 36%, ${colours.lo} 100%)`;
+        : `linear-gradient(168deg, ${colours.hi} 0%, ${colours.c} 34%, ${colours.lo} 76%)`;
   const edge =
     kind === 'rules'
       ? 'linear-gradient(135deg, #ff7a7a, #ffd36e, #6ff0b5, #7fa7ff, #c38bff)'
