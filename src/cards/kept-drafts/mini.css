@@ -124,6 +124,7 @@
   background: var(--card-c);
 }
 .pm-mini.mini-kept-drafts .send { left: 10.6em; top: 12.9em; width: 4em; height: 1.8em; border-radius: 0.5em; background: var(--card-c); }
+.pm-mini.mini-kept-drafts .send::after { content: ""; position: absolute; inset: 0; margin: auto; width: 45%; height: 0.45em; border-radius: 999px; background: #fff; }
 .pm-mini.mini-kept-drafts .cur { animation: pm-kept-drafts-cur var(--dur) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
 @keyframes pm-kept-drafts-hl {
   0%, 42% { transform: translateX(0); }

@@ -50,13 +50,13 @@
   27% { transform: translate(4.3em, 9.1em); }
   33% { transform: translate(5.8em, 9.4em); }
   40% { transform: translate(6.5em, 9.3em); }
-  60%, 76% { transform: translate(8.8em, 13.1em); }
+  60%, 76% { transform: translate(7.7em, 13.1em); }
   88% { transform: translate(5em, 8.5em); }
   100% { transform: translate(9.5em, 15.6em); }
 }
 @keyframes pm-drag-dead-zone-row {
   0%, 41% { transform: none; }
-  60%, 76% { transform: translate(2.3em, 3.8em) rotate(2.2deg) scale(1.03); }
+  60%, 76% { transform: translate(1.2em, 3.8em) rotate(2.2deg) scale(1.03); }
   88%, 100% { transform: none; }
 }
 @keyframes pm-drag-dead-zone-zone {

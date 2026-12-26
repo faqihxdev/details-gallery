@@ -12,6 +12,8 @@
   border-radius: 0.5em;
   background:
     radial-gradient(circle at 72% 30%, #fff 0 0.9em, transparent 0.95em),
+    radial-gradient(90% 80% at 20% 118%, var(--card-hi) 0 60%, transparent 61%),
+    radial-gradient(80% 70% at 82% 125%, var(--card-c) 0 60%, transparent 61%),
     linear-gradient(160deg, color-mix(in srgb, var(--card-c) 24%, #fff), color-mix(in srgb, var(--card-c) 9%, #fff));
 }
 .pm-mini.mini-optimistic-updates .heart { position: absolute; left: 0.85em; top: 11.9em; width: 2.6em; height: 2.6em; }
