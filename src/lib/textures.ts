@@ -20,9 +20,8 @@ const RULES: Record<Part, (card: string, box: Box, url: string) => string> = {
   print: (card, _box, print) => `${card}::before,${card} .pm-foil-tex::before{background-image:url(${print})}`,
   // The lights have no box until there is a surface to shine through.
   holes: (card, { cx, cy }, holes) =>
-    `${card}{--hub-x:${cx}px;--hub-y:${cy}px}` +
     `${card} .pm-foil-tex{-webkit-mask-image:url(${holes});mask-image:url(${holes})}` +
-    `${card} .pm-foil-base::before{content:""}`,
+    `${card} .pm-foil-base::before{content:"";--hub-x:${cx}px;--hub-y:${cy}px}`,
 };
 
 interface Asked {
@@ -128,7 +127,8 @@ function kinds(): Map<string, HTMLElement> {
   for (const card of document.querySelectorAll<HTMLElement>(CARDS)) {
     const finish = card.closest<HTMLElement>('[data-finish]')?.dataset.finish;
     const name = `${card.matches('.pm-with') ? 'with' : 'card'} ${finish}`;
-    if (finish && card.offsetWidth && !found.has(name)) found.set(name, card);
+    // Asking a card far down the deck for its size has that card laid out, so it comes last.
+    if (finish && !found.has(name) && card.offsetWidth) found.set(name, card);
   }
   return found;
 }
