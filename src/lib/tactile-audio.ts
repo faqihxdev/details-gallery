@@ -4,7 +4,7 @@
  * reading pages and initial paint never pay for them.
  */
 
-import type { ClothEngine, InternalPlayOptions, LegacyVoice, PlayOptions, Voice } from './tactile-voices';
+import type { ClothEngine, InternalPlayOptions, PlayOptions, Voice } from './tactile-voices';
 
 export type { PlayOptions, Voice };
 
@@ -18,7 +18,7 @@ const MODIFIER_RE = /^(Shift|Control|Alt|Meta)$/;
 const SCROLL_KEY_RE = /^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/;
 
 interface TactileDetail {
-  voice: Voice | LegacyVoice;
+  voice: Voice;
   options: PlayOptions;
   cancel?: () => void;
 }
@@ -29,23 +29,7 @@ const noop = () => {};
  * Plays or plans a voice panned to `target`, returning a function that cancels it if still pending.
  * Stays silent while muted, hidden, hushed for an auto-demo, or on a page without a sound switch.
  */
-export function playTactile(target: Element, voice: Voice, options?: PlayOptions): () => void;
-export function playTactile(target: Element, voice: Voice | LegacyVoice, amount?: number, pan?: number): () => void;
-export function playTactile(
-  target: Element,
-  voice: Voice | LegacyVoice,
-  optionsOrAmount?: PlayOptions | number,
-  pan?: number,
-): () => void {
-  const options: PlayOptions =
-    typeof optionsOrAmount === 'object' && optionsOrAmount !== null
-      ? optionsOrAmount
-      : {
-          ...(typeof optionsOrAmount === 'number' && optionsOrAmount > 0 && optionsOrAmount !== 1
-            ? { level: 20 * Math.log10(optionsOrAmount) }
-            : {}),
-          ...(pan !== undefined ? { pan } : {}),
-        };
+export function playTactile(target: Element, voice: Voice, options: PlayOptions = {}): () => void {
   const detail: TactileDetail = { voice, options };
   target.dispatchEvent(new CustomEvent<TactileDetail>(TACTILE_EVENT, { bubbles: true, detail }));
   return detail.cancel ?? noop;
@@ -90,7 +74,7 @@ export function initTactileAudio(): void {
   let sharedCtx: AudioContext | null = null;
   let engine: ClothEngine | null = null;
   let loading: Promise<ClothEngine | null> | null = null;
-  const queued = new Set<() => void>();
+  const queued = new Map<() => void, boolean>();
 
   const canWarm = () => enabled && !document.hidden && hasSoundPage();
 
@@ -131,10 +115,11 @@ export function initTactileAudio(): void {
     });
   };
 
-  const hush = () => {
-    for (const cancel of Array.from(queued)) cancel();
-    queued.clear();
-    engine?.hush();
+  const hush = (all = true) => {
+    for (const [cancel, keepOnSwap] of Array.from(queued)) {
+      if (all || !keepOnSwap) cancel();
+    }
+    engine?.hush(all);
   };
 
   const suspend = () => {
@@ -159,9 +144,9 @@ export function initTactileAudio(): void {
     suspend();
   };
 
-  const play = (voice: Voice | LegacyVoice, opts: InternalPlayOptions = {}, target: Element | null = null): (() => void) => {
+  const play = (voice: Voice, opts: InternalPlayOptions = {}): (() => void) => {
     if (!enabled || !primed || (hushed && !opts.own) || document.hidden || !hasSoundPage()) return noop;
-    if (engine) return engine.playAny(voice, opts, () => enabled, sharedCtx, target, reducedMotion());
+    if (engine) return engine.play(voice, opts, () => enabled, sharedCtx);
     const queuedAt = performance.now();
     let off = false;
     let cancelReal: (() => void) | null = null;
@@ -170,11 +155,12 @@ export function initTactileAudio(): void {
       queued.delete(cancel);
       cancelReal?.();
     };
-    queued.add(cancel);
+    const keepOnSwap = opts.at === undefined && (voice === 'pick' || voice === 'press' || voice === 'release');
+    queued.set(cancel, keepOnSwap);
     void loadEngine().then((eng) => {
       queued.delete(cancel);
       if (!eng || off || (opts.at === undefined && performance.now() - queuedAt > 70)) return;
-      cancelReal = eng.playAny(voice, opts, () => enabled, sharedCtx, target, reducedMotion());
+      cancelReal = eng.play(voice, opts, () => enabled, sharedCtx);
     });
     return cancel;
   };
@@ -313,16 +299,7 @@ export function initTactileAudio(): void {
     if (!enabled || !primed || hushed || document.hidden || !hasSoundPage()) return;
     const detail = (e as CustomEvent<TactileDetail>).detail;
     const target = e.target instanceof Element ? e.target : null;
-    // Dedupe legacy press calls from deck.ts pills and pager buttons during part 1.
-    if (detail.voice === 'press' && target instanceof HTMLElement && recentlyHandled(target)) {
-      detail.cancel = noop;
-      return;
-    }
-    detail.cancel = play(
-      detail.voice,
-      { ...detail.options, pan: detail.options.pan ?? panOf(target), touch: lastTouch },
-      target,
-    );
+    detail.cancel = play(detail.voice, { ...detail.options, pan: detail.options.pan ?? panOf(target), touch: lastTouch });
   });
 
   // --- Sound chip -----------------------------------------------------------
@@ -353,7 +330,7 @@ export function initTactileAudio(): void {
     const sw = input.closest('.pm-switch');
     if (sw) {
       play('latch', {
-        at: performance.now() + (reducedMotion() ? 0 : 130),
+        ...(reducedMotion() ? {} : { at: performance.now() + 130 }),
         size: input.checked ? 0.95 : 1.07,
         level: input.checked ? 0 : -1.5,
         pan: panOf(sw),
@@ -426,7 +403,7 @@ export function initTactileAudio(): void {
     else startWarming(false);
   });
   window.addEventListener('pagehide', stopAndSleep);
-  document.addEventListener('astro:before-swap', hush);
+  document.addEventListener('astro:before-swap', () => hush(false));
   document.addEventListener('astro:after-swap', syncSoundButtons);
 
   const onPageLoad = () => {
