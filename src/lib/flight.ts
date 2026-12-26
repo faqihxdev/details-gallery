@@ -34,6 +34,8 @@ let fresh = false;
 let swiped = false;
 let leaving: Vectors = {};
 let landed: Promise<unknown> = Promise.resolve();
+/** The change of page that is on the screen now. */
+let running: ViewTransition | null = null;
 let started = false;
 let routes: CSSStyleSheet | null = null;
 
@@ -115,6 +117,60 @@ function chart(vectors: Vectors): void {
   routes.replaceSync(rules.join(''));
 }
 
+/** The way through the deck, back or on, that the link at this point goes. */
+const turnAt = (x: number, y: number): string | undefined =>
+  Array.from(document.querySelectorAll<HTMLAnchorElement>('.pm-turn')).find((link) => {
+    const box = link.getBoundingClientRect();
+    return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+  })?.rel;
+
+/** While cards are in the air the page is a picture of itself, and a press on it lands on the
+ *  root. Such a press ends the flight, and its click goes to what lies there. */
+function passPresses(): void {
+  const root = document.documentElement;
+  const under = (e: MouseEvent) => document.elementFromPoint(e.clientX, e.clientY);
+  let pressed: Element | null = null;
+  let last: { x: number; y: number; at: number; turn?: string } = { x: 0, y: 0, at: -Infinity };
+  let wheeled = -Infinity;
+
+  window.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (!e.isTrusted) return;
+      pressed = null;
+      const { clientX: x, clientY: y, timeStamp: at } = e;
+      const turn = turnAt(x, y);
+      // The second half of a double click was not meant for what has just arrived there. Next
+      // pressed twice was.
+      const twice = at - last.at < 500 && Math.hypot(x - last.x, y - last.y) < 24 && (!turn || turn !== last.turn);
+      last = { x, y, at, turn };
+      if (!running || e.target !== root || twice) return;
+      running.skipTransition();
+      pressed = under(e)?.closest('a, button, input, select, textarea, label, summary') ?? null;
+    },
+    { capture: true },
+  );
+  window.addEventListener(
+    'click',
+    (e) => {
+      const aim = pressed;
+      pressed = null;
+      if (e.target === root && aim?.contains(under(e))) aim.dispatchEvent(new MouseEvent('click', e));
+    },
+    { capture: true },
+  );
+  window.addEventListener(
+    'wheel',
+    (e) => {
+      // A flick can still be running out as a card is opened, and does not cut it short.
+      const begins = e.timeStamp - wheeled > 200;
+      wheeled = e.timeStamp;
+      if (running && begins && e.target === root) running.skipTransition();
+    },
+    { capture: true, passive: true },
+  );
+}
+
 export function initFlight(): void {
   if (started) return;
   started = true;
@@ -124,8 +180,14 @@ export function initFlight(): void {
 
   // Caught on the way down, since the router's own listener starts the navigation at once.
   window.addEventListener('popstate', (e) => (swiped = e.hasUAVisualTransition), { capture: true });
+  passPresses();
 
   document.addEventListener('astro:before-swap', ({ from, to, navigationType, newDocument, viewTransition }) => {
+    running = viewTransition;
+    const over = () => {
+      if (running === viewTransition) running = null;
+    };
+    viewTransition.finished.then(over, over);
     fresh = navigationType !== 'traverse';
     leaving = toDeck();
     landed = Promise.resolve();
