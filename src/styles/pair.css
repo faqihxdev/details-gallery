@@ -76,7 +76,7 @@
 
   .pm-pair-name {
     min-height: 58px;
-    padding-block: var(--s-2) 10px;
+    padding: var(--s-2) 10px 10px;
   }
 
   /* When a card extends below the mat's fold, keep Without and With in sight above the bottom fade. */
@@ -84,17 +84,19 @@
     position: sticky;
     bottom: calc(var(--rim-in) + 18px);
     z-index: 4;
-    padding-inline: 10px;
     border-radius: var(--r-control);
-    box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.28);
+    box-shadow:
+      0 3px 0 1px var(--held),
+      0 -6px 16px rgba(0, 0, 0, 0.28);
+    background: var(--held);
   }
 
   .pm-scroll[data-more-bottom] .pm-without .pm-pair-name {
-    background: var(--card-plain-3);
+    --held: var(--card-plain-3);
   }
 
   .pm-scroll[data-more-bottom] .pm-with .pm-pair-name {
-    background: var(--card-lo);
+    --held: var(--card-lo);
   }
 }
 
@@ -908,7 +910,7 @@
     grid-template-rows: 15px 29px;
     align-items: start;
     gap: 0 6px;
-    min-width: max(116px, max-content);
+    min-width: 116px;
     height: 44px;
     padding-inline: 3px;
     font-size: var(--fs-micro);

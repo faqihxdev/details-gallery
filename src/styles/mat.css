@@ -144,7 +144,7 @@ body :where(:not(.pm-art *))::selection {
   grid-template-columns: minmax(max-content, 1fr) auto minmax(24rem, 1fr);
 }
 
-@media (max-width: 92.5em) {
+@media (max-width: 87.4em) {
   .pm-bar-deck {
     grid-template-columns: auto 1fr;
   }
@@ -1518,7 +1518,7 @@ html::-webkit-scrollbar,
   }
 }
 
-@media (min-width: 720px) and (max-width: 92.5em) and (min-height: 600px) {
+@media (min-width: 720px) and (max-width: 87.4em) and (min-height: 600px) {
   .pm-mat:has(.pm-bar-deck) {
     --bar-h: 129px;
   }
@@ -1650,7 +1650,7 @@ html::-webkit-scrollbar,
   }
 }
 
-@media (max-width: 92.5em) {
+@media (max-width: 87.4em) {
   .pm-bar-deck .pm-bar-mid {
     /* How far the rim reaches into the row from each end. */
     --fade-clear: max(0px, var(--rim-in) - var(--bar-pad) + var(--mid-out));
