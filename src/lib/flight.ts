@@ -397,6 +397,7 @@ export function initFlight(): void {
     // A filter can have taken the closed card off the mat meanwhile.
     if (kind === 'home' && !flying?.querySelector('.pm-card')?.checkVisibility()) document.documentElement.dataset.flight = kind = 'away';
     if (kind && kind !== 'still') chart(kind, left, survey());
+    else routes?.replaceSync('');
     kind = null;
 
     const next = turning && beyond > 0 ? turnTo(turning.rel) : null;

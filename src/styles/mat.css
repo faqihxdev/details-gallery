@@ -2051,12 +2051,11 @@ html[data-flight="step"]::view-transition-new(card) {
 }
 
 /* Where no card flies, as from the deck to a page of text, the words of one lie over the cards of
-   the other while they change places. This keeps that to four frames. Both sides take the same
-   curve, so the mat they share stays as bright as it is. */
-html:not([data-flight])::view-transition-old(root),
-html:not([data-flight])::view-transition-new(root),
-html:not([data-flight])::view-transition-old(mat),
-html:not([data-flight])::view-transition-new(mat) {
+   the other while they change places. This keeps that to four frames, for every part at once. Both
+   sides take the same curve, so the mat they share stays as bright as it is. */
+html:not([data-flight])::view-transition-group(*),
+html:not([data-flight])::view-transition-old(*),
+html:not([data-flight])::view-transition-new(*) {
   animation-duration: var(--t-quick);
   animation-timing-function: cubic-bezier(0.7, 0, 0.3, 1);
 }
