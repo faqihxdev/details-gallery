@@ -108,15 +108,21 @@
     .ds-choices .pm-tray-list {
       flex: 1 0 auto;
       flex-wrap: nowrap;
-      gap: 8px;
+      gap: 3px;
     }
 
     .ds-choice {
       flex: 1 0 auto;
       justify-content: center;
-      min-width: 44px;
-      padding: 0 10px;
+      padding: 0 5px;
       font-size: var(--fs-micro);
+    }
+  }
+
+  /* Forced colours adds a 1 px border on each chip; trim 1 px of side padding so all five choices still fit at 390 wide. */
+  @media (forced-colors: active) and (max-width: 619px) {
+    .ds-choice {
+      padding: 0 4px;
     }
   }
 </style>

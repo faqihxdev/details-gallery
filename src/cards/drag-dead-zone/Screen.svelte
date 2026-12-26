@@ -55,7 +55,7 @@
   .screen {
     position: relative;
     flex: 1 1 0;
-    min-height: 144px;
+    min-height: 120px;
     border-radius: var(--r-well) var(--r-well) 0 0;
     overflow: hidden;
   }

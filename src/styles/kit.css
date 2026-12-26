@@ -107,6 +107,7 @@
   --scroll-fade: 28px;
   --scroll-fade-top: 0px;
   --scroll-fade-bottom: 0px;
+  scroll-padding-block: min(var(--scroll-fade), 30%);
   scrollbar-width: none;
 }
 

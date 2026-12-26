@@ -188,7 +188,7 @@
 
   .post-media {
     flex: 1 1 0;
-    min-height: 112px;
+    min-height: 96px;
     border-radius: var(--r-well);
     overflow: hidden;
   }

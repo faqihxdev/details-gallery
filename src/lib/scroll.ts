@@ -175,7 +175,6 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
     }
     if (end !== shownEnd) {
       endEl?.style.setProperty(endVar, end);
-      if (axis === 'y' && !isDocument) el.toggleAttribute('data-more-bottom', end !== '0');
       shownEnd = end;
     }
 
@@ -286,7 +285,6 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
       rail?.remove();
       startEl?.style.removeProperty(startVar);
       endEl?.style.removeProperty(endVar);
-      if (axis === 'y' && !isDocument) el.removeAttribute('data-more-bottom');
     },
   };
 }

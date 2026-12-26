@@ -2556,6 +2556,7 @@ export function mountDeck(): void {
       }
     });
     on(searchInput, 'blur', () => {
+      searchFromPointer = false;
       searchBox.classList.remove('is-kbd-focus');
       if (!tokens.length && hovered && !hovered.hit.matches(':hover') && !gal?.useHand) setHover(null, true);
     });
@@ -2574,6 +2575,7 @@ export function mountDeck(): void {
       const palette = ke.key.toLowerCase() === 'k' && (ke.ctrlKey || ke.metaKey) && !ke.altKey;
       if (!slash && !palette) return;
       ke.preventDefault();
+      searchFromPointer = false;
       searchInput.focus();
       searchInput.select();
     });
