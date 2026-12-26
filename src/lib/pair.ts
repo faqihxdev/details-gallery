@@ -7,7 +7,7 @@
 
 import { onActivity, touchActivity } from './activity';
 import { isBookmarked, onBookmarksElsewhere, setBookmark } from './bookmarks';
-import { isLanding, onFlightCue, onTouchdown, whenLanded } from './flight';
+import { isLanding, onFlight, whenLanded } from './flight';
 import { onTilt, tilt } from './tilt';
 import { playTactile } from './tactile-audio';
 
@@ -306,14 +306,14 @@ export function mountPair(): void {
   };
   rmQuery.addEventListener('change', onRmChange);
 
-  onTouchdown((card, at) =>
-    playTactile(stage.querySelector(`.pm-${card}`) ?? stage, 'land', {
-      at,
-      level: card === 'with' ? 0 : -5,
-      size: card === 'with' ? 1.1 : 1,
-    }),
-  );
-  onFlightCue((cue) => {
+  onFlight((cue) => {
+    if (cue.kind === 'touch') {
+      return playTactile(stage.querySelector(`.pm-${cue.card}`) ?? stage, 'land', {
+        at: cue.at,
+        level: cue.card === 'with' ? 0 : -5,
+        size: cue.card === 'with' ? 1.1 : 1,
+      });
+    }
     if (cue.kind === 'turn') {
       return playTactile(stage.querySelector('.pm-with') ?? stage, 'snap', { at: cue.at });
     }
@@ -325,7 +325,6 @@ export function mountPair(): void {
         pan: cue.way === 'next' ? -0.18 : 0.18,
       });
     }
-    return () => {};
   });
 
   activeCleanup = () => {

@@ -7,7 +7,7 @@
  */
 
 import { bookmarks, onBookmarksElsewhere, setBookmark } from './bookmarks';
-import { cardToShow, isLanding, onFlightCue, onTouchdown, reachAt } from './flight';
+import { cardToShow, isLanding, onFlight, reachAt } from './flight';
 import { type Hay, nearestByName, normalise, rankDeck, splitTokens } from './search';
 import { measureScroll, savedDeckTop, scrollFrame } from './scroll';
 import { onTilt, tilt } from './tilt';
@@ -2865,10 +2865,12 @@ export function mountDeck(): void {
       if (isMobile()) applyLayout({ instant: true });
       else settle();
     }
-    onTouchdown((_, at) => playTactile(shown.slot, 'land', { at, level: -5, size: 0.84 }));
+    onFlight((cue) =>
+      cue.kind === 'touch' ? playTactile(shown.slot, 'land', { at: cue.at, level: -5, size: 0.84 }) : undefined,
+    );
   } else if (isLanding()) {
-    onFlightCue((cue) =>
-      cue.kind === 'away' ? playTactile(brandEl ?? field, 'tuck', { at: cue.at, level: -2 }) : () => {},
+    onFlight((cue) =>
+      cue.kind === 'away' ? playTactile(brandEl ?? field, 'tuck', { at: cue.at, level: -2 }) : undefined,
     );
   }
   measureScroll();

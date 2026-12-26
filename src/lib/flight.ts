@@ -78,8 +78,9 @@ export const isLanding = (): boolean => 'flight' in document.documentElement.dat
  *  them for the same frames waits for this. */
 export const whenLanded = (): Promise<void> => landed.then(noop, noop);
 
-/** A non-landing moment of a flight, read from its running animation on performance.now()'s clock. */
+/** A moment of a flight, read from its running animation on performance.now()'s clock. */
 export type FlightCue =
+  | { kind: 'touch'; card: 'with' | 'without'; at: number }
   | { kind: 'turn'; at: number }
   | { kind: 'leave'; at: number; way: 'prev' | 'next' }
   | { kind: 'away'; at: number };
@@ -113,52 +114,46 @@ export function reachAt(anim: Animation, share = 0.97): number {
   return start + frac * d;
 }
 
-/** Says ahead when each card in the air touches the mat, on performance.now()'s clock: at the end
- *  of its drop (mat.css). What `plan` returns is called if the flight is cut short before that. */
-export function onTouchdown(plan: (card: 'with' | 'without', at: number) => () => void): void {
-  const flight = running;
-  flight?.ready.then(() => {
-    for (const drop of document.getAnimations()) {
-      if (!(drop instanceof CSSAnimation) || drop.animationName !== 'pm-flight-drop') continue;
-      const { pseudoElement } = drop.effect as KeyframeEffect;
-      const card = pseudoElement!.includes(`(${FLIES.with})`) ? 'with' : 'without';
-      drop.ready.then(() => {
-        const at = Number(drop.startTime) + Number(drop.effect!.getComputedTiming().endTime);
-        const callOff = plan(card, at);
-        flight.finished.then(() => performance.now() < at && callOff(), callOff);
-      }, noop);
-    }
-  }, noop);
-}
-
-/** Reports mid-flight cues (card flip midpoint, leaving pair discard) from the running animations. */
-export function onFlightCue(plan: (cue: FlightCue) => () => void): void {
+/** Reports each card's touch, turn midpoint and discard on performance.now()'s clock, read from
+ *  the running view-transition animations. What `plan` returns is called if the flight is cut
+ *  short before that cue ends. */
+export function onFlight(plan: (cue: FlightCue) => (() => void) | void): void {
   const flight = running;
   const stepWay = way;
   flight?.ready.then(() => {
     const flightKind = document.documentElement.dataset.flight;
+    const cue = (anim: Animation, make: () => { item: FlightCue; until: number }) => {
+      anim.ready.then(() => {
+        const { item, until } = make();
+        const callOff = plan(item);
+        if (callOff) flight.finished.then(() => performance.now() < until && callOff(), callOff);
+      }, noop);
+    };
     for (const anim of document.getAnimations()) {
       if (!(anim instanceof CSSAnimation)) continue;
       const { pseudoElement } = anim.effect as KeyframeEffect;
-      if (flightKind === 'flip' && anim.animationName === 'pm-flight-turn' && pseudoElement === `::view-transition-new(${FLIES.with})`) {
-        anim.ready.then(() => {
-          const at = Number(anim.startTime) + reachAt(anim, 0.5);
-          const callOff = plan({ kind: 'turn', at });
-          flight.finished.then(() => performance.now() < at && callOff(), callOff);
-        }, noop);
-      } else if (flightKind === 'step' && anim.animationName === 'pm-flight-discard' && pseudoElement === `::view-transition-old(${FLIES.without})`) {
-        anim.ready.then(() => {
-          const at = Number(anim.startTime);
-          const end = at + Number(anim.effect!.getComputedTiming().endTime);
-          const callOff = plan({ kind: 'leave', at, way: stepWay });
-          flight.finished.then(() => performance.now() < end && callOff(), callOff);
-        }, noop);
-      } else if (flightKind === 'away' && anim.animationName === 'pm-flight-discard' && pseudoElement === `::view-transition-old(${FLIES.with})`) {
-        anim.ready.then(() => {
+      if (anim.animationName === 'pm-flight-drop') {
+        const card = pseudoElement!.includes(`(${FLIES.with})`) ? 'with' : 'without';
+        cue(anim, () => {
           const at = Number(anim.startTime) + Number(anim.effect!.getComputedTiming().endTime);
-          const callOff = plan({ kind: 'away', at });
-          flight.finished.then(() => performance.now() < at && callOff(), callOff);
-        }, noop);
+          return { item: { kind: 'touch', card, at }, until: at };
+        });
+      } else if (flightKind === 'flip' && anim.animationName === 'pm-flight-turn' && pseudoElement === `::view-transition-new(${FLIES.with})`) {
+        cue(anim, () => {
+          const at = Number(anim.startTime) + reachAt(anim, 0.5);
+          return { item: { kind: 'turn', at }, until: at };
+        });
+      } else if (flightKind === 'step' && anim.animationName === 'pm-flight-discard' && pseudoElement === `::view-transition-old(${FLIES.without})`) {
+        cue(anim, () => {
+          const at = Number(anim.startTime);
+          const until = at + Number(anim.effect!.getComputedTiming().endTime);
+          return { item: { kind: 'leave', at, way: stepWay }, until };
+        });
+      } else if (flightKind === 'away' && anim.animationName === 'pm-flight-discard' && pseudoElement === `::view-transition-old(${FLIES.with})`) {
+        cue(anim, () => {
+          const at = Number(anim.startTime) + Number(anim.effect!.getComputedTiming().endTime);
+          return { item: { kind: 'away', at }, until: at };
+        });
       }
     }
   }, noop);
