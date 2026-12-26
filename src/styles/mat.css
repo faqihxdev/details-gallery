@@ -204,7 +204,7 @@ body :where(:not(.pm-art *))::selection {
   }
 
   body:has(.pm-bar-deck) .pm-edge-bottom {
-    height: 84px;
+    height: calc(var(--rim-in) + 88px);
     background: var(--fade-pills);
   }
 }
@@ -299,6 +299,12 @@ body :where(:not(.pm-art *))::selection {
   padding: 12px calc(var(--mid-out) + var(--mat-margin) + 2px) calc(var(--rim-in) + var(--mat-margin) + 16px);
 }
 
+.pm-sections .pm-chip:not([aria-current]) {
+  background: var(--mat-panel);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
 @media (max-width: 719px), (max-height: 599px) {
   .pm-sections {
     display: block;
@@ -313,7 +319,7 @@ body :where(:not(.pm-art *))::selection {
   }
 
   body:has(.pm-sections) .pm-edge-bottom {
-    height: 80px;
+    height: calc(var(--rim-in) + var(--mat-margin) + 88px);
     background: var(--fade-pills);
   }
 
@@ -630,6 +636,15 @@ body :where(:not(.pm-art *))::selection {
   max-height: calc(100dvh - 110px);
   overflow-y: auto;
   overscroll-behavior: contain;
+  --fade-mask: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / calc(1 - var(--fade-top))) 0,
+    #000 var(--fade-size),
+    #000 calc(100% - var(--fade-size)),
+    rgb(0 0 0 / calc(1 - var(--fade-bottom))) 100%
+  );
+  -webkit-mask-image: var(--fade-mask);
+  mask-image: var(--fade-mask);
 }
 
 .pm-site-menu ul {
@@ -1384,13 +1399,15 @@ body :where(:not(.pm-art *))::selection {
 
 html,
 .pm-scroll,
-.pm-notes-body {
+.pm-notes-body,
+.pm-site-menu {
   scrollbar-width: none;
 }
 
 html::-webkit-scrollbar,
 .pm-scroll::-webkit-scrollbar,
-.pm-notes-body::-webkit-scrollbar {
+.pm-notes-body::-webkit-scrollbar,
+.pm-site-menu::-webkit-scrollbar {
   display: none;
 }
 
@@ -1496,11 +1513,12 @@ html::-webkit-scrollbar,
   }
 }
 
-/* Where the page itself scrolls, the fade is laid over the window's edges instead. */
+/* Where the page itself scrolls, the fade is laid over the window's edges instead,
+   kept inside the wound rim at the sides. */
 .pm-edge {
   position: fixed;
-  left: 0;
-  right: 0;
+  left: calc(var(--mat-margin) + var(--rim-in));
+  right: calc(var(--mat-margin) + var(--rim-in));
   z-index: 65;
   height: var(--fade-size);
   pointer-events: none;

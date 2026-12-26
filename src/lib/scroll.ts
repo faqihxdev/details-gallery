@@ -319,6 +319,8 @@ export function mountScroll(): void {
     const host = el === main ? mat : el.parentElement;
     tracked.push(track(el, axis, host, signal));
   });
+  const siteMenu = document.querySelector<HTMLElement>('.pm-bar-page .pm-site-menu:not([data-pm-scroll])');
+  if (siteMenu) tracked.push(track(siteMenu, 'y', null, signal));
   if (!main?.querySelector('[data-pm-field]')) measureScroll();
 
   if (main) {
