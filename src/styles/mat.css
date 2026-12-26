@@ -1474,6 +1474,28 @@ html::-webkit-scrollbar,
   }
 }
 
+/* On a low laptop window, tighten the card bar so the pair keeps its height. */
+@media (min-width: 720px) and (min-height: 600px) and (max-height: 700px) {
+  .pm-bar-card {
+    padding-block: 14px 4px;
+    min-height: 54px;
+  }
+
+  .pm-bar-card .pm-bar-left {
+    min-height: 36px;
+  }
+
+  .pm-mat:has(.pm-bar-card) {
+    --bar-h: 54px;
+  }
+}
+
+@media (min-width: 720px) and (max-width: 60em) and (min-height: 600px) and (max-height: 700px) {
+  .pm-mat:has(.pm-bar-card) {
+    --bar-h: 102px;
+  }
+}
+
 /* Where the page itself scrolls, the fade is laid over the window's edges instead. */
 .pm-edge {
   position: fixed;
