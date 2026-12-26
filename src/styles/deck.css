@@ -292,13 +292,15 @@ html[data-filtering] .pm-field:not([data-watched]) {
   touch-action: pan-y;
 }
 
+/* Its soft edge is a second shadow and not a blur, which would be drawn again on every frame a card moves. */
 .pm-shadow {
+  --soft: 1.5em;
   position: absolute;
-  inset: 3% 4% 0;
-  border-radius: 1.5em;
+  inset: calc(3% + var(--soft) / 2) calc(4% + var(--soft) / 2) calc(var(--soft) / 2);
+  border-radius: 0.8em;
   background: rgba(0, 0, 0, 0.62);
-  filter: blur(0.75em);
-  transform: translate3d(0, 0.7em, 0);
+  box-shadow: 0 0 var(--soft) calc(var(--soft) / 2) rgba(0, 0, 0, 0.62);
+  transform: translate(0.2em, 0.7em);
 }
 
 .pm-float {
@@ -424,7 +426,8 @@ html[data-filtering] .pm-field:not([data-watched]) {
 }
 
 @media (forced-colors: active) {
-  .pm-slot .pm-card::after {
+  .pm-slot .pm-card::after,
+  .pm-shadow {
     display: none;
   }
 }
