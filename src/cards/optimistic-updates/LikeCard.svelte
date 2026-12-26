@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import Picture from '../../components/Picture.svelte';
+  import { NOOK } from './nook';
 
   interface Props {
     mode: 'wait' | 'optimistic';
@@ -7,51 +9,45 @@
     fail: boolean;
   }
 
-  const POST = {
-    author: 'Mira Tan',
-    initials: 'MT',
-    when: '2 hours ago',
-    body: 'Finished the reading nook at last. Cushions from the flea market, lamp from my grandmother’s flat.',
-    likes: 128,
-  };
+  const LIKES = 128;
+  const HEART = 'M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z';
 
   let { mode, delay, fail }: Props = $props();
 
   let buttonEl: HTMLButtonElement | undefined = $state();
-  let confirmed = $state(false);
   let shown = $state(false);
-  let pending = $state(false);
   let popping = $state(false);
-  let errorMessage = $state('');
-  /** How long the last change that was saved took, in ms. */
-  let savedIn = $state<number | null>(null);
+  /** What the server has said to the latest press. */
+  let answer = $state<'none' | 'sent' | 'saved' | 'failed'>('none');
+  /** How long the server takes over the latest press, in ms. */
+  let took = $state(0);
+  /** How long the post took to change after it, in ms. It counts up during the wait. */
+  let waited = $state<number | null>(null);
   let retryTarget = $state<boolean | null>(null);
+  let sent = $state(0);
 
-  let latest = 0;
+  /** What the server has. */
+  let confirmed = false;
   const timers = new Set<ReturnType<typeof setTimeout>>();
+  let clock: ReturnType<typeof setInterval> | undefined;
 
   const isOptimistic = $derived(mode === 'optimistic');
-  const likeCount = $derived(POST.likes + (shown ? 1 : 0));
-  const result = $derived.by(() => {
-    if (savedIn === null) return '';
-    if (savedIn === 0) return 'You saw it at once, since the server answered at once.';
-    const took = `${(savedIn / 1000).toFixed(1)} s`;
-    if (isOptimistic) return `You saw it at once. The server took ${took} to save it.`;
-    return `You saw it ${took} after you pressed, once the server had saved it.`;
-  });
+  const pending = $derived(!isOptimistic && answer === 'sent');
+  const changed = $derived(answer === 'saved' || (isOptimistic && answer === 'sent'));
+  const seconds = (ms: number) => `${(ms / 1000).toFixed(1)}\u00a0s`;
 
-  function fakeRequest(): Promise<void> {
-    const d = delay;
-    const shouldFail = fail;
-    return new Promise((resolve, reject) => {
-      const id = setTimeout(() => {
-        timers.delete(id);
-        if (shouldFail) reject(new Error('Request failed'));
-        else resolve();
-      }, d);
-      timers.add(id);
-    });
-  }
+  const errorMessage = $derived.by(() => {
+    if (answer !== 'failed') return '';
+    if (!isOptimistic) return 'That didn’t save. Check your connection and try again.';
+    return `Not saved, so your like is ${retryTarget ? 'undone' : 'back'}.`;
+  });
+  const result = $derived.by(() => {
+    if (answer === 'none') return '';
+    if (pending) return 'Waiting for the server.';
+    if (took === 0) return 'You saw it at once, since the server answered at once.';
+    if (!isOptimistic) return `You saw it after ${seconds(took)}, once the server had saved it.`;
+    return `You saw it at once.${answer === 'saved' ? ` The server took ${seconds(took)} to save it.` : ''}`;
+  });
 
   function triggerPop() {
     popping = false;
@@ -59,87 +55,62 @@
     popping = true;
   }
 
-  function sendOptimistic(want: boolean) {
-    errorMessage = '';
-    retryTarget = null;
-    savedIn = null;
-    const id = ++latest;
-    const took = delay;
-
-    fakeRequest().then(
-      () => {
-        confirmed = want;
-        if (id === latest) savedIn = took;
-      },
-      () => {
-        if (id !== latest) return;
-        shown = confirmed;
-        errorMessage = 'That didn’t save, so the post is back to how it was.';
-        retryTarget = want;
-      },
-    );
+  function change(want: boolean) {
+    shown = want;
+    if (want) triggerPop();
   }
 
-  function onLikeClick() {
+  function send(want: boolean) {
+    const id = ++sent;
+    const failing = fail;
+    took = delay;
+    answer = 'sent';
+    waited = 0;
+    retryTarget = null;
     if (isOptimistic) {
-      const next = !shown;
-      shown = next;
-      if (next) triggerPop();
-      sendOptimistic(next);
-      return;
+      change(want);
+    } else {
+      const pressed = performance.now();
+      clock = setInterval(() => (waited = performance.now() - pressed), 100);
     }
 
-    if (pending) return;
-    pending = true;
-    const want = !confirmed;
-    const took = delay;
-    errorMessage = '';
-    retryTarget = null;
-    savedIn = null;
-
-    fakeRequest()
-      .then(
-        () => {
-          confirmed = want;
-          shown = want;
-          savedIn = took;
-        },
-        () => {
-          errorMessage = 'That didn’t save. Check your connection and try again.';
-        },
-      )
-      .finally(() => {
-        pending = false;
-      });
+    const timer = setTimeout(() => {
+      timers.delete(timer);
+      if (!failing) confirmed = want;
+      // An answer to an older press says nothing about the latest one.
+      if (id !== sent) return;
+      answer = failing ? 'failed' : 'saved';
+      if (!isOptimistic) {
+        clearInterval(clock);
+        waited = took;
+        if (!failing) change(want);
+      } else if (failing) {
+        shown = confirmed;
+        retryTarget = want;
+      }
+    }, took);
+    timers.add(timer);
   }
 
   function onRetry() {
     if (retryTarget === null) return;
-    const want = retryTarget;
-    shown = want;
-    if (want) triggerPop();
-    sendOptimistic(want);
+    send(retryTarget);
     buttonEl?.focus();
   }
 
   onDestroy(() => {
     timers.forEach((id) => clearTimeout(id));
-    timers.clear();
+    clearInterval(clock);
   });
 </script>
 
-<article class="post">
-  <div class="post-head">
-    <span class="avatar" aria-hidden="true">{POST.initials}</span>
-    <div>
-      <p class="author">{POST.author}</p>
-      <p class="when">{POST.when}</p>
-    </div>
+<article class="post" data-answer={answer}>
+  <div class="post-media"><Picture picture={NOOK} /></div>
+
+  <div>
+    <p class="author">Mira Tan</p>
+    <p>Finished the reading nook at last.</p>
   </div>
-
-  <div class="post-media" aria-hidden="true"></div>
-
-  <p class="post-body">{POST.body}</p>
 
   <div class="post-actions">
     <button
@@ -150,35 +121,54 @@
       aria-pressed={shown}
       aria-busy={pending ? 'true' : undefined}
       bind:this={buttonEl}
-      onclick={onLikeClick}
+      onclick={() => !pending && send(!shown)}
       onanimationend={() => {
         popping = false;
       }}
     >
       <span class="like-icon" aria-hidden="true">
-        <svg class="heart" viewBox="0 0 24 24">
-          <path
-            d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"
-          />
-        </svg>
+        <svg class="heart" viewBox="0 0 24 24"><path d={HEART} /></svg>
         <span class="spinner"></span>
       </span>
       Like
     </button>
-    <span class="like-count">{likeCount} likes</span>
+    <span class="like-count">{LIKES + (shown ? 1 : 0)} likes</span>
   </div>
+
+  <!-- From the press to the server's answer, with a heart where the post changed. -->
+  <div class="ui-meter" class:is-failed={answer === 'failed'} style:--took={`${took}ms`} aria-hidden="true">
+    <span class="ui-meter-label">Pressed</span>
+    <span class="wait">
+      <span class="ui-meter-track">
+        {#key sent}
+          <span class="ui-meter-fill" class:is-sent={answer !== 'none'}></span>
+        {/key}
+      </span>
+      {#if changed}
+        <svg class="changed" class:is-late={!isOptimistic} class:is-off={!shown} viewBox="0 0 24 24"><path d={HEART} /></svg>
+      {/if}
+    </span>
+    <span class="ui-meter-label answer">{answer === 'failed' ? 'Failed' : 'Saved'}</span>
+  </div>
+
+  <p class="ui-stats">
+    <span class="ui-stat">
+      You waited
+      <span class="ui-count" class:is-ok={waited === 0 && !pending} class:is-error={waited !== null && waited > 0}>{seconds(waited ?? 0)}</span>
+    </span>
+  </p>
 
   <div class="post-foot" class:has-retry={retryTarget !== null}>
     <p
-      class="ui-hint post-error"
-      class:is-hit={isOptimistic && Boolean(savedIn)}
-      class:is-miss={Boolean(errorMessage) || (!isOptimistic && Boolean(savedIn))}
+      class="ui-hint post-hint"
+      class:is-hit={isOptimistic && changed && took > 0}
+      class:is-miss={answer === 'failed' || (!isOptimistic && answer === 'saved' && took > 0)}
       aria-hidden={errorMessage ? 'true' : undefined}
     >
       {errorMessage || result || 'Press Like, or turn on failure first to test rollback.'}
     </p>
     {#if retryTarget !== null}
-      <button type="button" class="ui-btn ui-btn-sm retry" onclick={onRetry}>Try again</button>
+      <button type="button" class="ui-btn ui-btn-sm" onclick={onRetry}>Try again</button>
     {/if}
   </div>
   <p class="vh" aria-live="polite">{errorMessage}</p>
@@ -189,61 +179,25 @@
     display: flex;
     flex-direction: column;
     flex: 1;
-    gap: 13px;
+    gap: var(--s-3);
   }
 
-  .post-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .avatar {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: var(--ui-accent);
-    color: #ffffff;
-    font-size: var(--fs-label);
-    font-weight: 700;
-    letter-spacing: 0.02em;
-  }
-
-  /* The white disc is a drawn sun, not a highlight. */
   .post-media {
-    flex: 1 1 80px;
-    min-height: 80px;
+    flex: 1 1 0;
+    min-height: 112px;
     border-radius: var(--r-well);
-    background:
-      radial-gradient(circle at 74% 30%, var(--ui-surface) 0 18px, transparent 19px),
-      var(--ui-accent-strong);
+    overflow: hidden;
   }
 
   .author {
     font-weight: 600;
-    line-height: 1.2;
     letter-spacing: -0.014em;
-  }
-
-  .when {
-    color: var(--ui-muted);
-    font-size: var(--fs-small);
-    line-height: 1.3;
-  }
-
-  .post-body {
-    letter-spacing: -0.006em;
-    text-wrap: pretty;
   }
 
   .post-actions {
     display: flex;
     align-items: center;
     gap: 14px;
-    padding-top: 2px;
   }
 
   .like {
@@ -288,9 +242,9 @@
     transform-box: fill-box;
     transform-origin: center;
     transition:
-      fill 70ms ease,
-      stroke 70ms ease,
-      opacity 120ms ease;
+      fill var(--t-press) ease,
+      stroke var(--t-press) ease,
+      opacity var(--t-quick) ease;
   }
 
   .like[aria-pressed='true'] .heart {
@@ -299,11 +253,11 @@
   }
 
   .like.is-popping .heart {
-    animation: heart-pop 460ms var(--ease-pop) both;
+    animation: heart-pop var(--t-spring) var(--ease-pop) both;
   }
 
   .like.is-popping .like-icon::after {
-    animation: heart-ring 460ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    animation: heart-ring var(--t-spring) var(--ease-settle) both;
   }
 
   .spinner {
@@ -314,7 +268,7 @@
     border-radius: 50%;
     opacity: 0;
     animation: spin 760ms linear infinite;
-    transition: opacity 120ms ease;
+    transition: opacity var(--t-quick) ease;
   }
 
   .like.is-pending .heart {
@@ -331,12 +285,57 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .wait {
+    position: relative;
+    flex: 1;
+    margin-inline: 6px;
+  }
+
+  .ui-meter-track {
+    display: block;
+  }
+
+  .ui-meter-fill.is-sent {
+    animation: fill var(--took) linear both;
+  }
+
+  .is-failed .ui-meter-fill {
+    background: var(--ui-error);
+  }
+
+  .answer {
+    min-width: 2.9em;
+  }
+
+  .changed {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    fill: var(--ui-accent-vivid);
+    stroke: var(--ui-surface);
+    stroke-width: 3;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    animation: heart-pop var(--t-spring) var(--ease-pop) both;
+  }
+
+  .changed.is-late {
+    left: 100%;
+  }
+
+  .changed.is-off {
+    fill: var(--ui-line);
+  }
+
   .post-foot {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    gap: 10px 12px;
-    margin-top: auto;
+    gap: var(--s-3);
+    min-height: 51px;
     padding-top: 10px;
     border-top: 1px solid var(--ui-line);
   }
@@ -345,30 +344,23 @@
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .post-error {
+  .post-hint {
+    align-self: start;
     margin-top: 0;
-    min-height: 2.8em;
+    min-height: 0;
     padding-top: 0;
     border-top: 0;
-  }
-
-  .retry {
-    justify-self: end;
-  }
-
-  @media (max-width: 399px) {
-    .post-foot.has-retry {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .retry {
-      justify-self: start;
-    }
   }
 
   @keyframes spin {
     to {
       transform: rotate(1turn);
+    }
+  }
+
+  @keyframes fill {
+    to {
+      transform: scaleX(1);
     }
   }
 
@@ -389,6 +381,17 @@
     100% {
       opacity: 0;
       transform: scale(2.1);
+    }
+  }
+
+  /* Without motion the track stays empty until the server answers. */
+  @media (prefers-reduced-motion: reduce) {
+    .ui-meter-fill.is-sent {
+      animation: none;
+    }
+
+    .post:is([data-answer='saved'], [data-answer='failed']) .ui-meter-fill {
+      transform: scaleX(1);
     }
   }
 </style>
