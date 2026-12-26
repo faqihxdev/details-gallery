@@ -154,7 +154,7 @@
     const hit = name === TARGET;
     statusText = hit ? `Picked ${name}.` : `Picked ${name} instead of ${TARGET}.`;
     statusState = hit ? 'hit' : 'miss';
-    if (stageEl) playTactile(stageEl, hit ? 'select' : 'miss');
+    if (stageEl && !hit) playTactile(stageEl, 'dud');
   }
 
   onDestroy(() => {

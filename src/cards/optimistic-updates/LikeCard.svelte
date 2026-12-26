@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte';
+  import { onDestroy, tick } from 'svelte';
+  import { playTactile } from '../../lib/tactile-audio';
 
   interface Props {
     mode: 'wait' | 'optimistic';
@@ -73,9 +74,16 @@
       },
       () => {
         if (id !== latest) return;
+        if (buttonEl) buttonEl.dataset.tactileSkip = 'true';
         shown = confirmed;
         errorMessage = 'That didn’t save, so the post is back to how it was.';
         retryTarget = want;
+        if (buttonEl) {
+          playTactile(buttonEl, 'dud', { level: -1.9 });
+          void tick().then(() => {
+            if (buttonEl) delete buttonEl.dataset.tactileSkip;
+          });
+        }
       },
     );
   }
@@ -106,6 +114,7 @@
         },
         () => {
           errorMessage = 'That didn’t save. Check your connection and try again.';
+          if (buttonEl) playTactile(buttonEl, 'dud', { level: -1.9 });
         },
       )
       .finally(() => {

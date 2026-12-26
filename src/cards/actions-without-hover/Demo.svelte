@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { playTactile } from '../../lib/tactile-audio';
   import PairCard from '../../components/PairCard.svelte';
   import Tray from '../../components/Tray.svelte';
   import { play } from './demo';
@@ -17,10 +16,9 @@
     trayNote = text;
   }
 
-  function pointWith(next: Pointer, event: MouseEvent) {
+  function pointWith(next: Pointer) {
     if (next === pointer) return;
     pointer = next;
-    playTactile(event.currentTarget as Element, 'select');
     void announce(
       next === 'touch'
         ? 'Pointing with a touch screen, which has no hover. In With, the buttons now show on every message.'
@@ -47,8 +45,8 @@
       aria-labelledby="ah-point-label"
       data-on={pointer === 'mouse' ? '1' : '2'}
     >
-      <button type="button" aria-pressed={pointer === 'mouse'} onclick={(e) => pointWith('mouse', e)}>Mouse</button>
-      <button type="button" aria-pressed={pointer === 'touch'} onclick={(e) => pointWith('touch', e)}>Touch screen</button>
+      <button type="button" aria-pressed={pointer === 'mouse'} onclick={() => pointWith('mouse')}>Mouse</button>
+      <button type="button" aria-pressed={pointer === 'touch'} onclick={() => pointWith('touch')}>Touch screen</button>
       <span class="pm-seg-thumb" aria-hidden="true"></span>
     </div>
     <p class="pm-tray-label ah-touch-only">On a touch screen, which has no hover.</p>

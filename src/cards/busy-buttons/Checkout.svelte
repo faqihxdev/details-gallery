@@ -59,7 +59,7 @@
   function receive(duplicate: boolean): Order {
     const order = { id: orders.length + 1, duplicate };
     orders.push(order);
-    if (listEl) playTactile(listEl, 'drop', 0.6);
+    if (listEl) playTactile(listEl, 'tuck', { level: -4.4 });
     return order;
   }
 
@@ -79,7 +79,7 @@
     const now = performance.now();
     if (!buttonEl || now - lastMissAt < MISS_SOUND_GAP_MS) return;
     lastMissAt = now;
-    playTactile(buttonEl, 'miss', 0.5);
+    playTactile(buttonEl, 'dud', { level: -6 });
   }
 
   function sendGuarded() {

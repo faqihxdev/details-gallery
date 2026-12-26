@@ -91,7 +91,7 @@
         hits += 1;
         statusState = 'hit';
         statusText = `${icon.label} ${on ? 'on' : 'off'}${off > 0 ? `, ${off} px off the icon` : ''}.`;
-        playTactile(buttons[hit], on ? 'check-on' : 'check-off');
+        playTactile(buttons[hit], 'notch', { size: 0.8, level: 2 });
         addPulse(bar, x, y, true);
         return;
       }
@@ -109,7 +109,7 @@
       misses += 1;
       statusState = 'miss';
       statusText = `Missed ${BAR_ICONS[nearest].label} by ${Math.max(1, Math.round(gap))} px.`;
-      playTactile(bar, 'miss');
+      playTactile(bar, 'dud');
       addPulse(bar, x, y, false);
     };
 

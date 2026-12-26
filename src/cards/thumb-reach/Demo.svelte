@@ -1,6 +1,5 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import { playTactile } from '../../lib/tactile-audio';
   import PairCard from '../../components/PairCard.svelte';
   import Tray from '../../components/Tray.svelte';
   import { play } from './demo';
@@ -18,10 +17,9 @@
     trayNote = text;
   }
 
-  function hold(next: Hand, event: MouseEvent) {
+  function hold(next: Hand) {
     if (next === hand) return;
     hand = next;
-    playTactile(event.currentTarget as Element, 'select');
     void announce(
       next === 'left'
         ? 'Held in the left hand. In With, New moved to the bottom left.'
@@ -39,8 +37,8 @@
   <Tray {play} pointer="drawn" label="Both phones">
     <p class="pm-tray-label" id="tr-hold-label">Hold in</p>
     <div class="pm-seg" role="group" aria-labelledby="tr-hold-label" data-on={hand === 'right' ? '1' : '2'}>
-      <button type="button" aria-pressed={hand === 'right'} onclick={(e) => hold('right', e)}>Right hand</button>
-      <button type="button" aria-pressed={hand === 'left'} onclick={(e) => hold('left', e)}>Left hand</button>
+      <button type="button" aria-pressed={hand === 'right'} onclick={() => hold('right')}>Right hand</button>
+      <button type="button" aria-pressed={hand === 'left'} onclick={() => hold('left')}>Left hand</button>
       <span class="pm-seg-thumb" aria-hidden="true"></span>
     </div>
     <button type="button" class="pm-chip" onclick={reset}>

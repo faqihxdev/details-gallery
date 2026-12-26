@@ -35,7 +35,7 @@
     const box = e.currentTarget as HTMLInputElement;
     ticked = box.checked ? SERVICES.filter((s) => s === service || ticked.includes(s)) : ticked.filter((s) => s !== service);
     outcome = null;
-    playTactile(box, box.checked ? 'check-on' : 'check-off');
+    playTactile(box, 'notch', { size: 0.8, level: 2 });
   }
 
   function onSubmit(e: SubmitEvent) {
@@ -51,7 +51,7 @@
     }
     sayNow(result.text);
     const button = e.submitter;
-    if (button && result.tone) playTactile(button, result.tone === 'hit' ? 'select' : 'miss', 0.8);
+    if (button && result.tone && result.tone !== 'hit') playTactile(button, 'dud', { level: -1.9 });
   }
 
   onMount(() => () => clearTimeout(sayTimer));

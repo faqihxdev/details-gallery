@@ -121,7 +121,7 @@
           text: end === 0 ? `Followed ${name} back to round 1, where they were ${ordinal(places[0])}.` : `Followed ${name} to round ${ROUNDS}, where they finished ${ordinal(places[LAST])}.`,
         };
     say(outcome.text);
-    if (chartEl) playTactile(chartEl, outcome.tone === 'hit' ? 'select' : 'miss', 0.8);
+    if (chartEl && outcome.tone !== 'hit') playTactile(chartEl, 'dud', { level: -1.9 });
   }
 
   function onMove(event: PointerEvent) {
@@ -164,7 +164,9 @@
 
   function hold(team: number | null) {
     held = team === held ? null : team;
-    if (chartEl) playTactile(chartEl, held === null ? 'switch-off' : 'switch-on');
+    if (chartEl) {
+      playTactile(chartEl, 'latch', held === null ? { size: 1.07, level: -1.5 } : { size: 0.95 });
+    }
   }
 
   /** A tap holds a line until the next tap. A drag along a line is not a tap. */
