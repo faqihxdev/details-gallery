@@ -42,6 +42,7 @@
   let openTimer = 0;
   let leaveTimer = 0;
   let hovering = false;
+  let pinned = false;
   let reachedThisOpen = false;
   let escapedThisOpen = false;
   let lastPointer = 'mouse';
@@ -78,6 +79,7 @@
   function hide(next: Phase = 'closed') {
     clearTimeout(openTimer);
     clearTimeout(leaveTimer);
+    pinned = false;
     phase = next;
     open = false;
   }
@@ -145,7 +147,7 @@
       phase = 'closed';
       return;
     }
-    if (anchorEl?.querySelector(':focus-visible')) return;
+    if (pinned || anchorEl?.querySelector(':focus-visible')) return;
     phase = 'leaving';
     leaveTimer = window.setTimeout(() => {
       hide();
@@ -183,7 +185,7 @@
   }
 
   function onAnchorFocusOut(e: FocusEvent) {
-    if (!forgiving) return;
+    if (!forgiving || pinned) return;
     if (e.relatedTarget instanceof Node && anchorEl?.contains(e.relatedTarget)) return;
     if (phase === 'dismissed') {
       if (!hovering) phase = 'closed';
@@ -205,6 +207,7 @@
 
   function onFollow(e: MouseEvent) {
     if (!open) return;
+    pinned = true;
     following = !following;
     playTactile(e.currentTarget as Element, following ? 'check-on' : 'check-off');
     said = following ? `Following ${PROFILE.name}.` : `Stopped following ${PROFILE.name}.`;
@@ -535,6 +538,10 @@
     background:
       repeating-linear-gradient(135deg, var(--ui-accent-strong) 0 4px, transparent 4px 8px),
       var(--ui-sunken);
+  }
+
+  .ui-meter-label {
+    min-width: 5.4em;
   }
 
   .ui-meter[data-phase='opening'] .ui-meter-fill {

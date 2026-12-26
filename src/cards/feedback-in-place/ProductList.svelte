@@ -32,7 +32,16 @@
   let answering = $state<Record<string, number>>({});
 
   const timers = new Map<string | number, ReturnType<typeof setTimeout>>();
+  const hovered = new Set<string>();
+  const focused = new Set<string>();
+  const expired = new Set<string>();
   const ms = (duration: number) => (prefersReducedMotion.current ? 0 : duration);
+
+  function release(id: string) {
+    if (!expired.has(id) || hovered.has(id) || focused.has(id)) return;
+    expired.delete(id);
+    delete answering[id];
+  }
 
   function endAfter(key: string | number, end: () => void) {
     clearTimeout(timers.get(key));
@@ -72,7 +81,11 @@
 
     if (inPlace) {
       answering[product.id] = (answering[product.id] ?? 0) + 1;
-      endAfter(product.id, () => delete answering[product.id]);
+      expired.delete(product.id);
+      endAfter(product.id, () => {
+        expired.add(product.id);
+        release(product.id);
+      });
       together = Object.keys(answering).length;
     } else {
       const id = added;
@@ -114,6 +127,9 @@
   onDestroy(() => {
     timers.forEach((id) => clearTimeout(id));
     timers.clear();
+    hovered.clear();
+    focused.clear();
+    expired.clear();
   });
 </script>
 
@@ -134,8 +150,22 @@
           class:is-added={presses > 0}
           onclick={(e) => add(product, e.currentTarget)}
           onkeydown={onKeydown}
-          onfocus={(e) => look(e.currentTarget)}
-          onpointerenter={(e) => onPointerEnter(e.currentTarget)}
+          onfocus={(e) => {
+            focused.add(product.id);
+            look(e.currentTarget);
+          }}
+          onblur={() => {
+            focused.delete(product.id);
+            release(product.id);
+          }}
+          onpointerenter={(e) => {
+            hovered.add(product.id);
+            onPointerEnter(e.currentTarget);
+          }}
+          onpointerleave={() => {
+            hovered.delete(product.id);
+            release(product.id);
+          }}
         >
           <span class="face" class:is-on={presses === 0} aria-hidden={presses > 0}>Add</span>
           {#if inPlace}
@@ -323,9 +353,9 @@
     opacity: 0;
     transform: translateY(-7px);
     transition:
-      opacity var(--t-quick) ease,
-      transform var(--t-settle) var(--ease-settle),
-      visibility 0s var(--t-quick);
+      opacity 80ms ease,
+      transform var(--t-quick) var(--ease-settle),
+      visibility 0s 80ms;
   }
 
   .face.is-answer {
@@ -336,7 +366,10 @@
     visibility: visible;
     opacity: 1;
     transform: none;
-    transition-delay: 0s;
+    transition:
+      opacity var(--t-quick) 80ms ease,
+      transform var(--t-settle) 80ms var(--ease-settle),
+      visibility 0s 80ms;
   }
 
   .add.is-added {

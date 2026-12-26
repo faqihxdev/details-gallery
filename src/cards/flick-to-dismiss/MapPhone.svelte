@@ -611,6 +611,38 @@
     fill: #e08b74;
   }
 
+  :global(.pm-without) .fd-park {
+    fill: #d5dade;
+  }
+
+  :global(.pm-without) .fd-water {
+    fill: #c6cdd4;
+  }
+
+  :global(.pm-without) .fd-photo {
+    background: #dcdfe3;
+  }
+
+  :global(.pm-without) .fd-wall {
+    fill: #e6e9ec;
+  }
+
+  :global(.pm-without) .fd-glass {
+    fill: #6c757e;
+  }
+
+  :global(.pm-without) .fd-awning {
+    fill: #59626a;
+  }
+
+  :global(.pm-without) .fd-book-a {
+    fill: #a6afb8;
+  }
+
+  :global(.pm-without) .fd-book-c {
+    fill: #8b949d;
+  }
+
   .fd-home {
     position: absolute;
     left: 50%;

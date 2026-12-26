@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { onDestroy, tick } from 'svelte';
+  import { tick } from 'svelte';
   import { playTactile } from '../../lib/tactile-audio';
-  import { MARK_MS, MESSAGES } from './messages';
+  import { MESSAGES } from './messages';
 
   interface Props {
     mode: 'reset' | 'remember';
@@ -30,7 +30,7 @@
   let hasMoved = $state(false);
 
   let rowHeight = 0;
-  let markTimer = 0;
+  let restoredTop = 0;
 
   const remembers = $derived(mode === 'remember');
   const opened = $derived(openIndex === null ? null : MESSAGES[openIndex]);
@@ -56,6 +56,7 @@
     if (!listEl) return;
     offset = listEl.scrollTop;
     range = Math.max(0, listEl.scrollHeight - listEl.clientHeight);
+    if (markedIndex !== null && Math.abs(offset - restoredTop) > 2) markedIndex = null;
   }
 
   async function open(index: number) {
@@ -63,7 +64,6 @@
     offset = listEl.scrollTop;
     rowHeight = listEl.scrollHeight / MESSAGES.length;
 
-    clearTimeout(markTimer);
     markedIndex = null;
     outcome = null;
     hasMoved = true;
@@ -105,9 +105,9 @@
     if (!listEl) return;
 
     if (remembers) {
+      restoredTop = saved;
       listEl.scrollTop = saved;
       markedIndex = index;
-      markTimer = window.setTimeout(() => (markedIndex = null), MARK_MS);
     }
     rowEl(tabStop)?.focus({ preventScroll: true });
 
@@ -143,10 +143,6 @@
     e.preventDefault();
     void back();
   }
-
-  onDestroy(() => {
-    clearTimeout(markTimer);
-  });
 </script>
 
 <svelte:window onkeydown={onWindowKeydown} />
