@@ -30,7 +30,8 @@ const cardTheme = getCardTheme(card);
 const { prev, next } = getAdjacentCards(card.slug);
 const cardIndex = DECK.findIndex((item) => item.slug === card.slug);
 const codeNumber = cardIndex >= 0 ? String(cardIndex + 1).padStart(2, '0') : '00';
-const totalCode = String(DECK.length).padStart(2, '0');
+// The deck's last card is SKILL.md, so Notes and the deck agree on the total.
+const totalCode = String(DECK.length + 1).padStart(2, '0');
 
 const siteUrl = Astro.site ?? new URL('https://details.gallery');
 const canonicalPath = `/details/${card.slug}`;

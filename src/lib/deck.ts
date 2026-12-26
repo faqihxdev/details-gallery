@@ -2075,16 +2075,41 @@ export function mountDeck(): void {
     { capture: true },
   );
 
-  // Left and right move from card to card, and bring the next one into a hand that is full.
+  // Arrows move across the deck: Left and Right in both layouts, Up and Down between rows in Spread.
   for (const c of cards) {
     on(c.hit, 'keydown', (e) => {
       const ke = e as KeyboardEvent;
-      if ((ke.key !== 'ArrowLeft' && ke.key !== 'ArrowRight') || ke.altKey || ke.ctrlKey || ke.metaKey) return;
+      if (ke.altKey || ke.ctrlKey || ke.metaKey) return;
       const list = visible();
-      const next = list[list.indexOf(c) + (ke.key === 'ArrowRight' ? 1 : -1)];
+      let next: CardItem | undefined;
+      if (ke.key === 'ArrowLeft' || ke.key === 'ArrowRight') {
+        next = list[list.indexOf(c) + (ke.key === 'ArrowRight' ? 1 : -1)];
+      } else if ((ke.key === 'ArrowUp' || ke.key === 'ArrowDown') && gal && !gal.useHand && c.pose) {
+        const down = ke.key === 'ArrowDown';
+        let targetY = down ? Infinity : -Infinity;
+        for (const item of list) {
+          if (!item.pose) continue;
+          if (down && item.pose.y > c.pose.y + 4 && item.pose.y < targetY) targetY = item.pose.y;
+          if (!down && item.pose.y < c.pose.y - 4 && item.pose.y > targetY) targetY = item.pose.y;
+        }
+        if (Number.isFinite(targetY)) {
+          let bestDx = Infinity;
+          for (const item of list) {
+            if (!item.pose || Math.abs(item.pose.y - targetY) >= 4) continue;
+            const dx = Math.abs(item.pose.x - c.pose.x);
+            if (dx < bestDx) {
+              bestDx = dx;
+              next = item;
+            }
+          }
+        }
+      } else {
+        return;
+      }
       if (!next) return;
       ke.preventDefault();
       reveal(next);
+      setDrawn(next.body, 'near');
       next.hit.focus();
     });
   }
@@ -2174,7 +2199,30 @@ export function mountDeck(): void {
     }
   }
 
+  const syncRoving = (buttons: readonly HTMLButtonElement[], active?: HTMLButtonElement | null) => {
+    const keep = active ?? buttons.find((b) => b.getAttribute('aria-pressed') === 'true') ?? buttons[0];
+    for (const b of buttons) b.tabIndex = b === keep ? 0 : -1;
+  };
+  const wireRoving = (buttons: readonly HTMLButtonElement[]) => {
+    for (let i = 0; i < buttons.length; i++) {
+      on(buttons[i], 'keydown', (e) => {
+        const ke = e as KeyboardEvent;
+        if (ke.altKey || ke.ctrlKey || ke.metaKey) return;
+        let to = -1;
+        if (ke.key === 'ArrowRight') to = (i + 1) % buttons.length;
+        else if (ke.key === 'ArrowLeft') to = (i - 1 + buttons.length) % buttons.length;
+        else if (ke.key === 'Home') to = 0;
+        else if (ke.key === 'End') to = buttons.length - 1;
+        if (to < 0) return;
+        ke.preventDefault();
+        syncRoving(buttons, buttons[to]);
+        buttons[to].focus();
+      });
+    }
+  };
+
   const filterButtons = Array.from(filtersEl.querySelectorAll<HTMLButtonElement>('.pm-pill'));
+  wireRoving(filterButtons);
   function syncPillCounts() {
     const searching = tokens.length > 0;
     for (const pill of filterButtons) {
@@ -2206,6 +2254,7 @@ export function mountDeck(): void {
     filterButtons.forEach((p) => {
       p.setAttribute('aria-pressed', p.dataset.cat === cat ? 'true' : 'false');
     });
+    syncRoving(filterButtons, pill);
     if (!quiet) playTactile(filtersEl!, 'card-riffle', 1, panOfX(pt.x));
     applyLayout({ stagger: 32, budget: 340, from: pt, hide: pt, flick: !quiet, phoneFirst });
     announce();
@@ -2229,6 +2278,7 @@ export function mountDeck(): void {
   }
 
   const segButtons = Array.from(segEl.querySelectorAll<HTMLButtonElement>('button[data-mode]'));
+  wireRoving(segButtons);
   function setMode(next: 'spread' | 'hand', quiet = false) {
     if (next === mode) return;
     cancelLand();
@@ -2242,6 +2292,7 @@ export function mountDeck(): void {
     }
     noteView();
     segButtons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === next ? 'true' : 'false'));
+    syncRoving(segButtons);
     setHover(null, true);
     restHand();
     toTop();
@@ -2579,12 +2630,14 @@ export function mountDeck(): void {
   // Sync initial UI state
   if (root.dataset.mode !== mode) root.dataset.mode = mode;
   segButtons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false'));
+  syncRoving(segButtons);
 
   const reqCat = params.get('cat');
   if (reqCat && filterButtons.some((b) => b.dataset.cat === reqCat)) {
     filter = reqCat;
     filterButtons.forEach((p) => p.setAttribute('aria-pressed', p.dataset.cat === reqCat ? 'true' : 'false'));
   }
+  syncRoving(filterButtons);
   // The field shows before this runs, so what has been typed in it by now comes before the address.
   const reqQuery = searchInput?.value || params.get('q');
   if (reqQuery && searchInput) {

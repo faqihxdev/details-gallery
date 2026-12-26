@@ -58,7 +58,11 @@ export function mountLanguage(): void {
       if (picked) {
         const group = picked.closest<HTMLElement>('[data-dl-pick]')!;
         const buttons = Array.from(group.querySelectorAll('button'));
-        buttons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn === picked)));
+        buttons.forEach((btn) => {
+          const on = btn === picked;
+          btn.setAttribute('aria-pressed', String(on));
+          btn.tabIndex = on ? 0 : -1;
+        });
         if (group.dataset.on) group.dataset.on = String(buttons.indexOf(picked) + 1);
         playTactile(picked, 'select');
         return;
@@ -80,6 +84,30 @@ export function mountLanguage(): void {
     },
     { signal },
   );
+
+  for (const group of Array.from(root.querySelectorAll<HTMLElement>('[data-dl-pick]'))) {
+    const buttons = Array.from(group.querySelectorAll<HTMLButtonElement>('button'));
+    const active = buttons.find((b) => b.getAttribute('aria-pressed') === 'true') ?? buttons[0];
+    buttons.forEach((b) => (b.tabIndex = b === active ? 0 : -1));
+    group.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        const at = buttons.indexOf(e.target as HTMLButtonElement);
+        if (at < 0) return;
+        let to = -1;
+        if (e.key === 'ArrowRight') to = (at + 1) % buttons.length;
+        else if (e.key === 'ArrowLeft') to = (at - 1 + buttons.length) % buttons.length;
+        else if (e.key === 'Home') to = 0;
+        else if (e.key === 'End') to = buttons.length - 1;
+        if (to < 0) return;
+        e.preventDefault();
+        buttons.forEach((b, idx) => (b.tabIndex = idx === to ? 0 : -1));
+        buttons[to].focus();
+      },
+      { signal },
+    );
+  }
 
   root.addEventListener(
     'input',

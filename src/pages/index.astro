@@ -129,6 +129,7 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
                 class="pm-pill"
                 data-cat={category}
                 aria-pressed={idx === 0 ? 'true' : 'false'}
+                tabindex={idx === 0 ? 0 : -1}
                 aria-label={`${category}, ${dealt(category)} ${dealt(category) === 1 ? 'card' : 'cards'}`}
               >
                 {category}<span class="pm-pill-n" style={`--digits:${String(dealt(category)).length}`}>{dealt(category)}</span>
@@ -139,6 +140,7 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
                   class="pm-pill pm-pill-marks"
                   data-cat="Bookmarked"
                   aria-pressed="false"
+                  tabindex={-1}
                   aria-label="Bookmarked, 0 cards"
                   title="Bookmarked"
                 >
@@ -178,7 +180,7 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
       </div>
 
       <div class="pm-seg pm-seg-icons" data-pm-seg role="group" aria-label="Layout">
-        <button type="button" data-mode="spread" aria-pressed="true" aria-label="Spread" title="Spread">
+        <button type="button" data-mode="spread" aria-pressed="true" tabindex="0" aria-label="Spread" title="Spread">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <rect x="4" y="3.5" width="6.5" height="7.5" rx="1.6"></rect>
             <rect x="13.5" y="3.5" width="6.5" height="7.5" rx="1.6"></rect>
@@ -186,7 +188,7 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
             <rect x="13.5" y="13" width="6.5" height="7.5" rx="1.6"></rect>
           </svg>
         </button>
-        <button type="button" data-mode="hand" aria-pressed="false" aria-label="Hand" title="Hand">
+        <button type="button" data-mode="hand" aria-pressed="false" tabindex="-1" aria-label="Hand" title="Hand">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <rect x="9" y="5" width="6" height="9.5" rx="1.5" opacity="0.6" transform="rotate(-30 12 22)"></rect>
             <rect x="9" y="5" width="6" height="9.5" rx="1.5" opacity="0.6" transform="rotate(30 12 22)"></rect>
@@ -212,12 +214,18 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
         }
         const pills = [...document.querySelectorAll('[data-cat]')];
         if (pills.some((pill) => pill.dataset.cat === category)) {
-          for (const pill of pills) pill.setAttribute('aria-pressed', String(pill.dataset.cat === category));
+          for (const pill of pills) {
+            const on = pill.dataset.cat === category;
+            pill.setAttribute('aria-pressed', String(on));
+            pill.tabIndex = on ? 0 : -1;
+          }
         }
         if (params.get('mode') === 'hand') {
           document.documentElement.dataset.mode = 'hand';
           for (const btn of document.querySelectorAll('button[data-mode]')) {
-            btn.setAttribute('aria-pressed', String(btn.dataset.mode === 'hand'));
+            const on = btn.dataset.mode === 'hand';
+            btn.setAttribute('aria-pressed', String(on));
+            btn.tabIndex = on ? 0 : -1;
           }
         }
         if (query || category) document.documentElement.dataset.filtering = '';
@@ -294,7 +302,7 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
                     <i class="pm-art-sheen" />
                     <i class="pm-art-glint" />
                   </div>
-                  <div class="pm-name">
+                  <div class="pm-name" aria-hidden="true">
                     <span>{card.title}</span>
                   </div>
                   <i class="pm-line" aria-hidden="true" />
@@ -348,7 +356,7 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
               </svg>
               <i class="pm-art-glint" />
             </div>
-            <div class="pm-name">
+            <div class="pm-name" aria-hidden="true">
               <span>SKILL.md</span>
             </div>
             <i class="pm-line pm-lit" aria-hidden="true" />
