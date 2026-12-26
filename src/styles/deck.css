@@ -434,13 +434,6 @@ html[data-filtering] .pm-field:not([data-watched]) {
   animation-play-state: paused !important;
 }
 
-@media (forced-colors: active) {
-  .pm-slot .pm-card::after,
-  .pm-shadow {
-    display: none;
-  }
-}
-
 .pm-art {
   position: absolute;
   z-index: 2;
@@ -520,6 +513,16 @@ html[data-filtering] .pm-field:not([data-watched]) {
   border-radius: 0.67em;
   border: 0.07em solid rgba(255, 255, 255, 0.34);
   pointer-events: none;
+}
+
+/* The card's edge is a line there (finish.css), and one line is enough. */
+@media (forced-colors: active) {
+  .pm-slot .pm-card::after,
+  .pm-card .pm-art-glint,
+  .pm-shadow,
+  .pm-line {
+    display: none;
+  }
 }
 
 /* ---------- Static two-column grid under 620 px, and without JavaScript ---------- */
