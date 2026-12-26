@@ -78,12 +78,19 @@ const dot = (x: number, y: number, r: number) => {
   return p;
 };
 const reach = ({ w, h, cx, cy }: Box) => Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy));
+/** Whether a place is seen, give or take a stroke: it is on the card and not under its window. */
+const inSight = ({ w, h, s, hidden: [left, top, wide, tall] = [0, 0, 0, 0] }: Box) => {
+  const m = 8 * s;
+  return (x: number, y: number) =>
+    x > -m && y > -m && x < w + m && y < h + m && (x < left + m || y < top + m || x > left + wide - m || y > top + tall - m);
+};
 
 const ART: Record<PlateName, (box: Box, rnd: () => number) => Mark[]> = {
   /** Navigation: a guilloche rosette, as on a banknote, each ring woven of waves that cross. */
   rainbow(box) {
     const { cx, cy, s, eye } = box;
     const marks: Mark[] = [];
+    const seen = inSight(box);
     // The petals of the first ring point inwards to three depths, so the lace thins out towards the name.
     const rings = [{ r: 47.5, wave: 0, lobes: 13, weave: 9, petals: [37, 20, 28] }];
     for (let r = 62; r * s < (reach(box) + 20 * s) * 1.12; r += 27.5) {
@@ -91,14 +98,21 @@ const ART: Record<PlateName, (box: Box, rnd: () => number) => Mark[]> = {
     }
     rings.forEach(({ r, wave, lobes, weave, petals }, ring) => {
       for (let j = 0; j < weave; j++) {
-        const points: Point[] = [];
+        const d = new Path2D();
+        // Nine tenths of a wide ring are off the card or under its window. The pen is lifted there.
+        let down = false;
         for (let i = 0, n = lobes * 24; i <= n; i++) {
           const t = (i / n) * TAU;
           const a = lobes * t + (j / weave) * TAU;
           const at = petals.length ? r - petals[j % 3] * (1 - Math.abs(Math.sin(a / 2))) : r + wave * Math.sin(a);
-          points.push([cx + (at * 1.02 + eye) * s * Math.cos(t), cy + at * 0.9 * s * Math.sin(t)]);
+          const x = cx + (at * 1.02 + eye) * s * Math.cos(t);
+          const y = cy + at * 0.9 * s * Math.sin(t);
+          const drawn = seen(x, y);
+          if (drawn && down) d.lineTo(x, y);
+          else if (drawn) d.moveTo(x, y);
+          down = drawn;
         }
-        marks.push({ d: path(points), w: 0.75, g: (ring + (j % 2)) % 3, tone: 1 });
+        marks.push({ d, w: 0.75, g: (ring + (j % 2)) % 3, tone: 1 });
       }
     });
     return marks;
