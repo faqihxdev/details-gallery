@@ -6,9 +6,6 @@ export interface Message {
   body: string;
 }
 
-/** How long the row that was opened stays marked after the return. */
-export const MARK_MS = 1600;
-
 export const MESSAGES: readonly Message[] = [
   {
     id: 'budget',

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { flip } from 'svelte/animate';
+  import { scrollFade } from '../../lib/scroll-fade';
   import { playTactile } from '../../lib/tactile-audio';
   import { COMPARE, listOf, outOfOrder, pieces, shortName, type SortMode } from './lessons';
 
@@ -128,33 +129,42 @@
   </button>
 </div>
 
-<ol class="list" aria-labelledby={`${id}-title`} aria-describedby={`${id}-order`} tabindex={scrolls ? 0 : undefined} bind:this={listEl}>
-  {#each shown as name (name)}
-    {@const bad = misplaced.has(name)}
-    <li class="row" class:is-bad={bad} class:is-new={name === fresh} animate:flip={{ duration: still ? 0 : 320 }}>
-      <span class="name">
-        {#each pieces(name) as piece, i (i)}
-          {#if piece.digits && natural && showNumbers}
-            <b class="num">{piece.text}</b>
-          {:else}
-            {piece.text}
-          {/if}
-        {/each}
-      </span>
-      {#if name === fresh}
-        <span class="tag tag-new">New</span>
-      {/if}
-      {#if bad}
-        <span class="tag tag-bad">
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M8 2.5v8M8 13.4v.1" />
-          </svg>
-          Out of order
+<div class="list-wrap">
+  <ol
+    class="list ui-scroll"
+    aria-labelledby={`${id}-title`}
+    aria-describedby={`${id}-order`}
+    tabindex={scrolls ? 0 : undefined}
+    bind:this={listEl}
+    use:scrollFade
+  >
+    {#each shown as name (name)}
+      {@const bad = misplaced.has(name)}
+      <li class="row" class:is-bad={bad} class:is-new={name === fresh} animate:flip={{ duration: still ? 0 : 320 }}>
+        <span class="name">
+          {#each pieces(name) as piece, i (i)}
+            {#if piece.digits && natural && showNumbers}
+              <b class="num">{piece.text}</b>
+            {:else}
+              {piece.text}
+            {/if}
+          {/each}
         </span>
-      {/if}
-    </li>
-  {/each}
-</ol>
+        {#if name === fresh}
+          <span class="tag tag-new">New</span>
+        {/if}
+        {#if bad}
+          <span class="tag tag-bad">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 2.5v8M8 13.4v.1" />
+            </svg>
+            Out of order
+          </span>
+        {/if}
+      </li>
+    {/each}
+  </ol>
+</div>
 <p class="vh" role="status">{said}</p>
 
 <p class="ui-stats" id={`${id}-order`}>
@@ -211,44 +221,46 @@
     stroke-linejoin: round;
   }
 
+  .list-wrap {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-radius: var(--r-chip);
+  }
+
+  /* Focus sits on the wrapper so .ui-scroll's edge mask never clips the outline. */
+  .list-wrap:has(> .list:focus-visible) {
+    outline: 2px solid var(--ui-focus);
+    outline-offset: 2px;
+  }
+
   .list {
-    --ns-thumb: color-mix(in srgb, var(--ui-ink) 28%, transparent);
     display: flex;
     flex-direction: column;
     gap: 3px;
-    margin: 0 calc(var(--s-2) * -1);
-    padding: 0 var(--s-2);
+    margin: 0;
+    padding: 0;
     border-radius: var(--r-chip);
     list-style: none;
+  }
+
+  .list:focus-visible {
+    outline: none;
   }
 
   /* Where the pair is side by side at a card's full height (pair.css), the list takes the
      height the card has left and scrolls inside it. Elsewhere the page scrolls instead. */
   @media (min-width: 720px) and (min-height: 600px) {
-    .list {
+    .list-wrap {
       flex: 1 1 0;
       min-height: 9.5rem;
+    }
+
+    .list {
+      flex: 1 1 0;
+      min-height: 0;
       overflow-y: auto;
       overscroll-behavior: contain;
-    }
-  }
-
-  @supports not selector(::-webkit-scrollbar) {
-    .list {
-      scrollbar-width: thin;
-      scrollbar-color: var(--ns-thumb) transparent;
-    }
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .list::-webkit-scrollbar {
-      width: 8px;
-    }
-
-    .list::-webkit-scrollbar-thumb {
-      border: 2px solid transparent;
-      border-radius: var(--r-pill);
-      background: var(--ns-thumb) padding-box;
     }
   }
 

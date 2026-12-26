@@ -14,7 +14,7 @@ export const play: Play = async (hand) => {
   const save = hand.find('.save').getBoundingClientRect();
   const lean = (link.left + link.width / 2 - from.x) / (link.top + link.height / 2 - from.y);
   const x = from.x + lean * (save.top + save.height / 2 - from.y);
-  await hand.move('.save', { at: [Math.min(0.85, Math.max(0.15, (x - save.left) / save.width)), 0.5], ms: 700 });
+  await hand.move('.save', { at: [Math.min(0.85, Math.max(0.15, (x - save.left) / save.width)), 0.5], ms: 480 });
   await hand.wait(260);
   await hand.press();
   await hand.release();

@@ -9,7 +9,7 @@ export const play: Play = async (hand) => {
   await hand.move('.qr-title', { at: [0, 0.5] });
   await hand.move('.qr-reading', { at: [1, 0.5] });
   await hand.click(hand.find('.qr-name', 'Foxes'), { at: [0.3, 0.5] });
-  await hand.wait(450);
+  await hand.wait(280);
   const line = hand.root.querySelector<SVGPathElement>('.qr-line[data-team="Foxes"] path');
   const onScreen = line?.getScreenCTM();
   if (!line || !onScreen) throw new Error(`The ${hand.side} card has no line for Foxes`);
@@ -25,9 +25,9 @@ export const play: Play = async (hand) => {
   });
   const chart = hand.find('.qr-chart');
   const box = chart.getBoundingClientRect();
-  await hand.move(chart, { at: [0, 0], by: [way[0].x - box.left, way[0].y - box.top], ms: 380 });
+  await hand.move(chart, { at: [0, 0], by: [way[0].x - box.left, way[0].y - box.top], ms: 280 });
   // A finger has to be on the screen to be followed, and a mouse has not.
   if (hand.touch) await hand.press();
-  await hand.trace(way, 3200);
+  await hand.trace(way, 2100);
   if (hand.touch) await hand.release();
 };

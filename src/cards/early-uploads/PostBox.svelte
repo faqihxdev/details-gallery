@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, tick } from 'svelte';
   import { prefersReducedMotion } from 'svelte/motion';
+  import { scrollFade } from '../../lib/scroll-fade';
   import { playTactile } from '../../lib/tactile-audio';
   import Clip from './Clip.svelte';
   import { CLIP, FAIL_AT, REPLY_MS, SHORT_MS, SPAN_MS, seconds, type Try } from './upload';
@@ -244,7 +245,7 @@
     </div>
     <div class="shown">
       <div class="big"><Clip /></div>
-      {#if caption.trim()}<p class="words">{caption}</p>{/if}
+      {#if caption.trim()}<p class="words ui-scroll" use:scrollFade={caption}>{caption}</p>{/if}
     </div>
   {:else}
     <div class="bar">
@@ -298,16 +299,19 @@
       </div>
     {/if}
 
-    <textarea
-      class="caption"
-      aria-label="Caption"
-      placeholder="Write a caption"
-      autocomplete="off"
-      maxlength="300"
-      readonly={stage === 'posting'}
-      bind:this={captionEl}
-      bind:value={caption}
-    ></textarea>
+    <div class="caption-box ui-field-box">
+      <textarea
+        class="caption ui-scroll"
+        aria-label="Caption"
+        placeholder="Write a caption"
+        autocomplete="off"
+        maxlength="300"
+        readonly={stage === 'posting'}
+        bind:this={captionEl}
+        bind:value={caption}
+        use:scrollFade={caption}
+      ></textarea>
+    </div>
 
     <div class="foot">
       <span class="wait">
@@ -391,7 +395,7 @@
     justify-content: space-between;
     gap: var(--s-3);
     height: 46px;
-    padding: 0 var(--s-1) 0 14px;
+    padding: 0 var(--well-pad) 0 14px;
     border-bottom: 1px solid var(--ui-line);
   }
 
@@ -529,24 +533,33 @@
     padding: 0 10px;
   }
 
-  .caption {
+  .caption-box {
     flex: 1 1 0;
-    display: block;
+    display: flex;
     width: calc(100% - 20px);
     min-height: 66px;
     margin: 10px 10px 0;
-    padding: 9px 12px;
-    border: 0;
     border-radius: var(--r-control);
     background: var(--ui-surface);
     box-shadow: inset 0 0 0 1px var(--ui-line);
+    transition: box-shadow var(--t-quick) ease;
+  }
+
+  .caption {
+    flex: 1 1 auto;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
     color: var(--ui-ink);
     font: inherit;
     font-size: 1rem;
     line-height: 1.45;
     caret-color: var(--ui-accent);
     resize: none;
-    scrollbar-width: none;
   }
 
   .caption::placeholder {

@@ -167,7 +167,7 @@
   {#each [['play', 'Play'], ['save', 'Save'], ['count', 'Bag']] as const as [key, name] (key)}
     <span class="ui-stat"
       >{name}
-      <span class="ui-count" class:is-ok={ready && near(off[key])} class:is-error={ready && !near(off[key])}>{ready ? px(off[key]) : '–'}</span></span
+      <span class="ui-count" class:is-ok={ready && near(off[key])} class:is-error={ready && !near(off[key])}>{ready ? round(off[key]) : '–'}</span></span
     >
   {/each}
 </p>

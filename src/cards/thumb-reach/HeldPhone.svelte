@@ -207,105 +207,113 @@
   });
 </script>
 
-<div class="tr-stage" bind:this={stageEl}>
-  <div class="tr-rig" bind:this={rigEl}>
-    <svg class="tr-art" class:is-left={left} viewBox="0 0 320 320" aria-hidden="true">
-      <path class="tr-skin tr-shade" d="M121 268C141 205 184 149 224 171C244 182 251 193 261 212C277 242 293 258 291 333H151C129 324 119 305 121 268Z" />
-    </svg>
-    <div
-      class="tr-phone"
-      bind:this={phoneEl}
-      style:left="calc(var(--u) * {phoneLeft})"
-      style:transform-origin="calc(var(--u) * {origin.x}) calc(var(--u) * {origin.y})"
-    >
-      <div class="tr-body">
-      <div class="tr-screen">
-        <i class="tr-notch" aria-hidden="true"></i>
-        <div class="tr-head">
-          <p class="tr-title">Notes</p>
-          {#if placement === 'top'}
-            <button type="button" class="tr-new tr-new-top" class:is-pressed={pressed} aria-disabled={busy} onclick={reach}>
+<div class="tr-stage">
+  <div class="tr-scene" bind:this={stageEl}>
+    <div class="tr-rig" bind:this={rigEl}>
+      <svg class="tr-art tr-arm" class:is-left={left} viewBox="0 0 320 320" aria-hidden="true">
+        <path class="tr-skin tr-shade" d="M121 268C141 205 184 149 224 171C244 182 251 193 261 212C277 242 293 258 291 333H151C129 324 119 305 121 268Z" />
+      </svg>
+      <div
+        class="tr-phone"
+        bind:this={phoneEl}
+        style:left="calc(var(--u) * {phoneLeft})"
+        style:transform-origin="calc(var(--u) * {origin.x}) calc(var(--u) * {origin.y})"
+      >
+        <div class="tr-body">
+        <div class="tr-screen">
+          <i class="tr-notch" aria-hidden="true"></i>
+          <div class="tr-head">
+            <p class="tr-title">Notes</p>
+            {#if placement === 'top'}
+              <button type="button" class="tr-new tr-new-top" class:is-pressed={pressed} aria-disabled={busy} onclick={reach}>
+                New
+              </button>
+            {/if}
+          </div>
+          <ul class="tr-list">
+            {#each notes as note (note.id)}
+              <li class:is-fresh={note.fresh}>
+                <span class="tr-note">{note.title}</span>
+                <span class="tr-line">{note.line}</span>
+              </li>
+            {/each}
+          </ul>
+          {#if placement === 'bottom'}
+            <button
+              type="button"
+              class="tr-new tr-fab"
+              class:is-left={left}
+              class:is-pressed={pressed}
+              aria-disabled={busy}
+              onclick={reach}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
               New
             </button>
           {/if}
         </div>
-        <ul class="tr-list">
-          {#each notes as note (note.id)}
-            <li class:is-fresh={note.fresh}>
-              <span class="tr-note">{note.title}</span>
-              <span class="tr-line">{note.line}</span>
-            </li>
-          {/each}
+        </div>
+        <svg class="tr-fingers" class:is-left={left} viewBox="-40 0 240 306" aria-hidden="true">
+          <g class="tr-skin">
+            <path class="tr-shade" d="M0 127Q-33 154 -26 195L-18 230C-18 245 -14 262 0 271Z" />
+            <path d="M0 148C-11 148 -22 147 -26 138C-29 131 -28 123 -23 117L-14 106C-6 97 3 99 5 108C8 118 5 128 0 131Z" />
+            <path d="M0 189C-18 190 -34 184 -37 172C-39 164 -37 157 -32 152Q-19 140 -7 139C4 138 10 144 10 156C10 165 7 174 0 175Z" />
+            <path d="M0 227C-17 226 -27 222 -31 214C-35 206 -34 195 -29 191Q-20 183 -9 182C2 181 7 186 7 198C7 207 4 214 0 215Z" />
+            <path d="M0 261C-9 258 -17 252 -20 244C-23 237 -25 226 -17 222C-9 218 1 224 3 230C6 238 4 248 0 251Z" />
+          </g>
+        </svg>
+      </div>
+
+      {#if showZone}
+        <svg class="tr-art" class:is-left={left} viewBox="0 0 320 320" aria-hidden="true">
+          <defs>
+            <clipPath id={clipId}>
+              <rect
+                x={SCREEN_RECT.x}
+                y={SCREEN_RECT.y}
+                width={SCREEN_RECT.width}
+                height={SCREEN_RECT.height}
+                rx={SCREEN_RECT.radius}
+              />
+            </clipPath>
+          </defs>
+          <g clip-path="url(#{clipId})">
+            <path class="tr-zone-shift" d={ZONES.shift} fill-rule="evenodd" />
+            <path class="tr-zone-stretch" d={ZONES.stretch} fill-rule="evenodd" />
+            <path class="tr-zone-easy" d={ZONES.easy} />
+            <path class="tr-edge" d={ZONES.easy} />
+            <path class="tr-edge" d={ZONES.stretchEdge} />
+          </g>
+        </svg>
+        <ul class="tr-key tr-key-side" class:is-left={left} aria-hidden="true">
+          <li><i class="tr-key-easy"></i>Easy</li>
+          <li><i class="tr-key-stretch"></i>Stretch</li>
+          <li><i class="tr-key-shift"></i>Shift grip</li>
         </ul>
-        {#if placement === 'bottom'}
-          <button
-            type="button"
-            class="tr-new tr-fab"
-            class:is-left={left}
-            class:is-pressed={pressed}
-            aria-disabled={busy}
-            onclick={reach}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
-            New
-          </button>
-        {/if}
-      </div>
-      </div>
-      <svg class="tr-fingers" class:is-left={left} viewBox="-40 0 240 306" aria-hidden="true">
-        <g class="tr-skin">
-          <path class="tr-shade" d="M0 127Q-33 154 -26 195L-18 230C-18 245 -14 262 0 271Z" />
-          <path d="M0 148C-11 148 -22 147 -26 138C-29 131 -28 123 -23 117L-14 106C-6 97 3 99 5 108C8 118 5 128 0 131Z" />
-          <path d="M0 189C-18 190 -34 184 -37 172C-39 164 -37 157 -32 152Q-19 140 -7 139C4 138 10 144 10 156C10 165 7 174 0 175Z" />
-          <path d="M0 227C-17 226 -27 222 -31 214C-35 206 -34 195 -29 191Q-20 183 -9 182C2 181 7 186 7 198C7 207 4 214 0 215Z" />
-          <path d="M0 261C-9 258 -17 252 -20 244C-23 237 -25 226 -17 222C-9 218 1 224 3 230C6 238 4 248 0 251Z" />
+      {/if}
+
+      <svg class="tr-art tr-hand" class:is-left={left} viewBox="0 0 320 320" aria-hidden="true">
+        <g class="tr-thumb" transform={art.transform}>
+          <defs>
+            <clipPath id={palmId}>
+              <path d={art.outline} />
+            </clipPath>
+          </defs>
+          <g clip-path="url(#{palmId})">
+            <rect x="-320" y="-320" width="640" height="640" fill="var(--skin)" />
+            <rect class="tr-nail" x="-14" y="-9" width="27" height="21" rx="8" />
+          </g>
+          <path class="tr-skin" d={art.outline} fill-opacity="0" />
         </g>
       </svg>
     </div>
-
-    {#if showZone}
-      <svg class="tr-art" class:is-left={left} viewBox="0 0 320 320" aria-hidden="true">
-        <defs>
-          <clipPath id={clipId}>
-            <rect
-              x={SCREEN_RECT.x}
-              y={SCREEN_RECT.y}
-              width={SCREEN_RECT.width}
-              height={SCREEN_RECT.height}
-              rx={SCREEN_RECT.radius}
-            />
-          </clipPath>
-        </defs>
-        <g clip-path="url(#{clipId})">
-          <path class="tr-zone-shift" d={ZONES.shift} fill-rule="evenodd" />
-          <path class="tr-zone-stretch" d={ZONES.stretch} fill-rule="evenodd" />
-          <path class="tr-zone-easy" d={ZONES.easy} />
-          <path class="tr-edge" d={ZONES.easy} />
-          <path class="tr-edge" d={ZONES.stretchEdge} />
-        </g>
-      </svg>
-      <ul class="tr-key" class:is-left={left} aria-hidden="true">
-        <li><i class="tr-key-easy"></i>Easy</li>
-        <li><i class="tr-key-stretch"></i>Stretch</li>
-        <li><i class="tr-key-shift"></i>Shift grip</li>
-      </ul>
-    {/if}
-
-    <svg class="tr-art tr-hand" class:is-left={left} viewBox="0 0 320 320" aria-hidden="true">
-      <g class="tr-thumb" transform={art.transform}>
-        <defs>
-          <clipPath id={palmId}>
-            <path d={art.outline} />
-          </clipPath>
-        </defs>
-        <g clip-path="url(#{palmId})">
-          <rect x="-320" y="-320" width="640" height="640" fill="var(--skin)" />
-          <rect class="tr-nail" x="-14" y="-9" width="27" height="21" rx="8" />
-        </g>
-        <path class="tr-skin" d={art.outline} fill-opacity="0" />
-      </g>
-    </svg>
   </div>
+
+  <ul class="tr-key tr-key-row" class:is-off={!showZone} aria-hidden="true">
+    <li><i class="tr-key-easy"></i>Easy</li>
+    <li><i class="tr-key-stretch"></i>Stretch</li>
+    <li><i class="tr-key-shift"></i>Shift grip</li>
+  </ul>
 </div>
 
 <p class="ui-stats">
@@ -327,8 +335,17 @@
   .tr-stage {
     position: relative;
     flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
     min-height: 250px;
     container-type: inline-size;
+    overflow: hidden;
+  }
+
+  .tr-scene {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 250px;
     overflow: hidden;
   }
 
@@ -353,6 +370,12 @@
     height: 100%;
     overflow: visible;
     pointer-events: none;
+  }
+
+  .tr-arm,
+  .tr-hand {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
   }
 
   .tr-art.is-left {
@@ -386,14 +409,14 @@
 
   .tr-zone-easy,
   .tr-key-easy {
-    fill: color-mix(in srgb, var(--ui-accent-vivid) 30%, transparent);
-    background: color-mix(in srgb, var(--ui-accent-vivid) 30%, transparent);
+    fill: color-mix(in srgb, var(--ui-accent-vivid) 34%, transparent);
+    background: color-mix(in srgb, var(--ui-accent-vivid) 34%, transparent);
   }
 
   .tr-zone-stretch,
   .tr-key-stretch {
-    fill: color-mix(in srgb, var(--ui-accent-vivid) 11%, transparent);
-    background: color-mix(in srgb, var(--ui-accent-vivid) 11%, transparent);
+    fill: color-mix(in srgb, var(--ui-accent-vivid) 17%, transparent);
+    background: color-mix(in srgb, var(--ui-accent-vivid) 17%, transparent);
   }
 
   .tr-zone-shift,
@@ -412,24 +435,55 @@
   }
 
   .tr-key {
-    position: absolute;
-    top: calc(var(--u) * 14);
-    left: calc(var(--u) * 2);
-    display: grid;
-    gap: calc(var(--u) * 5);
     margin: 0;
     padding: 0;
     list-style: none;
-    width: calc(var(--u) * 64);
     font-size: max(11px, calc(var(--u) * 10.5));
     font-weight: 600;
     line-height: 1.15;
     color: var(--ui-muted);
   }
 
-  .tr-key.is-left {
+  .tr-key-side {
+    position: absolute;
+    top: calc(var(--u) * 14);
+    left: calc(var(--u) * 2);
+    display: grid;
+    gap: calc(var(--u) * 5);
+    width: calc(var(--u) * 64);
+  }
+
+  .tr-key-side.is-left {
     left: auto;
     right: calc(var(--u) * 2);
+  }
+
+  .tr-key-row {
+    display: none;
+    flex: none;
+    justify-content: center;
+    gap: 12px;
+    padding-top: 6px;
+    font-size: var(--fs-micro);
+    white-space: nowrap;
+  }
+
+  .tr-key-row.is-off {
+    visibility: hidden;
+  }
+
+  @container (max-width: 350px) {
+    .tr-scene {
+      min-height: 236px;
+    }
+
+    .tr-key-side {
+      display: none;
+    }
+
+    .tr-key-row {
+      display: flex;
+    }
   }
 
   .tr-key li {

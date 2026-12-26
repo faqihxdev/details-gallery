@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import { scrollFade } from '../../lib/scroll-fade';
   import { playTactile } from '../../lib/tactile-audio';
   import { MONTHS, NOTCH, START } from './months';
 
@@ -70,7 +71,7 @@
   const result = $derived.by((): Note | null => {
     if (slid !== 0) {
       const places = slidFrom === reading ? '' : `, from ${monthAt(slidFrom)} to ${monthAt(reading)}`;
-      return { text: `The list ran out, so the article moved ${Math.abs(slid)} px${places}.`, tone: 'miss' };
+      return { text: `The list ran out, so the article moved ${Math.abs(slid)}\u00a0px${places}.`, tone: 'miss' };
     }
     if (past && contained) {
       return { text: `The list stopped at its ${past}, and the article stayed at ${monthAt(reading)}.`, tone: 'hit' };
@@ -118,15 +119,22 @@
   };
 
   function readPlace() {
-    if (!articleEl || atPick) return;
+    if (!articleEl || !headEl || atPick) return;
     const { scrollTop, scrollHeight, clientHeight } = articleEl;
     if (scrollTop >= scrollHeight - clientHeight - 1) {
       reading = MONTHS.length - 1;
       return;
     }
-    // A month is the one being read until its own heading has gone under the bar.
-    let index = 0;
-    while (index < MONTHS.length - 1 && topOf(index + 1) <= scrollTop + GAP) index += 1;
+    // The first heading whose bottom still sits clear below the bar is the one the reader sees.
+    const cutoff = scrollTop + headEl.offsetHeight + 4;
+    const headings = articleEl.querySelectorAll<HTMLElement>('h3');
+    let index = MONTHS.length - 1;
+    for (let i = 0; i < headings.length; i += 1) {
+      if (headings[i].offsetTop + headings[i].offsetHeight >= cutoff) {
+        index = i;
+        break;
+      }
+    }
     reading = index;
   }
 
@@ -297,7 +305,7 @@
 </script>
 
 <div class="frame" bind:this={frameEl}>
-  <div class="article" bind:this={articleEl} onscroll={onArticleScroll}>
+  <div class="article" bind:this={articleEl} use:scrollFade onscroll={onArticleScroll}>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="head" bind:this={headEl} onkeydown={onKeydown}>
       <h2 class="title">The kitchen garden</h2>
@@ -307,7 +315,15 @@
       </button>
       {#if open}
         <div class="panel">
-          <nav class="list" class:is-contained={contained} id={`cs-${mode}-list`} aria-label="Months" bind:this={listEl} onscroll={onListScroll}>
+          <nav
+            class="list ui-scroll"
+            class:is-contained={contained}
+            id={`cs-${mode}-list`}
+            aria-label="Months"
+            bind:this={listEl}
+            use:scrollFade
+            onscroll={onListScroll}
+          >
             <ul>
               {#each MONTHS as [month], index (month)}
                 <li>
@@ -332,6 +348,8 @@
       {/each}
     </div>
   </div>
+  <i class="fade fade-top" aria-hidden="true"></i>
+  <i class="fade fade-bottom" aria-hidden="true"></i>
 </div>
 <p class="vh" role="status">{said}</p>
 
@@ -350,12 +368,12 @@
 
 <p class="ui-stats">
   <span class="ui-stat">
-    Article moved
-    <span class="ui-count wide" class:is-ok={contained && result?.tone === 'hit'} class:is-error={slid !== 0}>{Math.abs(slid)} px</span>
-  </span>
-  <span class="ui-stat">
     Reading
     <span class="ui-count place">{monthAt(reading)}</span>
+  </span>
+  <span class="ui-stat">
+    Article moved
+    <span class="ui-count wide" class:is-ok={contained && result?.tone === 'hit'} class:is-error={slid !== 0}>{Math.abs(slid)} px</span>
   </span>
 </p>
 
@@ -373,6 +391,7 @@
 <style>
   .frame {
     position: relative;
+    isolation: isolate;
     display: flex;
     flex: 1 1 0;
     min-height: 268px;
@@ -380,12 +399,20 @@
     overflow: hidden;
     border-radius: var(--r-well);
     background: var(--ui-surface);
-    box-shadow: 0 0 0 1px var(--ui-line);
+  }
+
+  .frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+    pointer-events: none;
   }
 
   .article,
   .list {
-    --thumb: color-mix(in srgb, var(--ui-ink) 28%, transparent);
     overflow: hidden auto;
   }
 
@@ -394,6 +421,11 @@
     flex: 1 1 auto;
     min-width: 0;
     overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .article::-webkit-scrollbar {
+    display: none;
   }
 
   /* A finger that reaches the end of this article carries on to the real page. */
@@ -408,38 +440,43 @@
     overscroll-behavior: contain;
   }
 
-  @supports not selector(::-webkit-scrollbar) {
-    .article,
-    .list {
-      scrollbar-width: thin;
-      scrollbar-color: var(--thumb) transparent;
-    }
+  /* Fades the article text without masking the sticky header or the floating months list inside it. */
+  .fade {
+    position: absolute;
+    left: 1px;
+    right: 1px;
+    z-index: 1;
+    height: 28px;
+    opacity: 0;
+    pointer-events: none;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .article::-webkit-scrollbar,
-    .list::-webkit-scrollbar {
-      width: 10px;
-    }
+  .fade-top {
+    top: 52px;
+    background: linear-gradient(to bottom, var(--ui-surface), transparent);
+  }
 
-    .article::-webkit-scrollbar-thumb,
-    .list::-webkit-scrollbar-thumb {
-      border: 3px solid transparent;
-      border-radius: var(--r-pill);
-      background: var(--thumb) padding-box;
-    }
+  .fade-bottom {
+    bottom: 1px;
+    border-radius: 0 0 calc(var(--r-well) - 1px) calc(var(--r-well) - 1px);
+    background: linear-gradient(to top, var(--ui-surface), transparent);
+  }
+
+  .article:global(.is-above) ~ .fade-top,
+  .article:global(.is-below) ~ .fade-bottom {
+    opacity: 1;
   }
 
   .head {
     position: sticky;
     top: 0;
-    z-index: 1;
+    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--s-2);
     height: 52px;
-    padding: 0 6px 0 14px;
+    padding: 0 var(--well-pad) 0 14px;
     border-bottom: 1px solid var(--ui-line);
     background: var(--ui-surface);
   }
@@ -474,7 +511,7 @@
   }
 
   .list {
-    height: 196px;
+    height: 184px;
     border-radius: inherit;
   }
 
@@ -564,6 +601,10 @@
   }
 
   @media (forced-colors: active) {
+    .fade {
+      display: none;
+    }
+
     .frame,
     .panel {
       border: 1px solid CanvasText;

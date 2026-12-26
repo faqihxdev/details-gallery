@@ -22,4 +22,4 @@ export interface Try {
   fails: boolean;
 }
 
-export const seconds = (ms: number) => `${(Math.max(0, ms) / 1000).toFixed(1)} s`;
+export const seconds = (ms: number) => `${(Math.max(0, ms) / 1000).toFixed(1)}\u00a0s`;

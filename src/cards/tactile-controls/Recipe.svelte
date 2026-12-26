@@ -186,11 +186,17 @@
   <span class="ui-stat">Presses <span class="ui-count">{presses}</span></span>
   <span class="ui-stat">
     First sign
-    <span class="ui-count sign" class:is-ok={tactile && firstSign !== null}>{firstSign === null ? '–' : time(firstSign)}</span>
+    <span
+      class="ui-count sign"
+      class:is-ok={tactile && firstSign !== null}
+      class:is-error={!tactile && firstSign !== null}
+    >
+      {firstSign === null ? '–' : time(firstSign)}
+    </span>
   </span>
 </p>
 
-<p class="ui-hint" class:is-hit={tactile && Boolean(result)}>
+<p class="ui-hint" class:is-hit={tactile && Boolean(result)} class:is-miss={!tactile && Boolean(result)}>
   {#if result}
     {result}
   {:else}
@@ -248,6 +254,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--s-3);
+    padding-right: 14px;
   }
 
   .dish {
@@ -489,7 +496,7 @@
     transform: scale(calc(1 - var(--shrunk) * var(--fresh)));
     transition:
       transform var(--back) var(--pop),
-      opacity 90ms ease;
+      opacity var(--t-press) ease;
   }
 
   .is-tactile .heart[aria-pressed='true'] .heart-fill,
@@ -498,7 +505,7 @@
   }
 
   .is-tactile .box svg {
-    transition: opacity 90ms ease;
+    transition: opacity var(--t-press) ease;
   }
 
   /* The tick is drawn from its short end. */
@@ -593,7 +600,7 @@
   }
 
   .ui-meter-fill {
-    transition: transform var(--t-settle) var(--ease-settle);
+    transition: transform var(--t-quick) ease-out;
   }
 
   .ui-meter-value {

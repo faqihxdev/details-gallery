@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { flip } from 'svelte/animate';
+  import { scrollFade } from '../../lib/scroll-fade';
   import { playTactile } from '../../lib/tactile-audio';
   import { fetchOrders, news, span, type Order } from './orders';
 
@@ -96,7 +97,7 @@
       changed = answer.filter((order) => statuses.has(order.id) && statuses.get(order.id) !== order.status).map((order) => order.id);
       if (!before) placed = answer.map((order) => order.id);
       copy = answer;
-      asOf = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      asOf = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     }
     trip = answer ? 'back' : 'failed';
     await drawn();
@@ -241,7 +242,7 @@
         {/if}
       </div>
       {#if copy}
-        <ul class="list" aria-label="Orders">
+        <ul class="list ui-scroll" aria-label="Orders" use:scrollFade={rows.length}>
           {#each rows as order (order.id)}
             <li animate:flip={{ duration: still ? 0 : 240 }}>
               <button
@@ -310,13 +311,13 @@
 <p class="vh" role="status">{said}</p>
 
 <style>
-  /* Room for the five orders there can be, so nothing under the list moves. */
+  /* Ends cleanly at the four starting orders; a fifth scrolls inside the same height. */
   .stage {
     --row: 44px;
     flex: none;
     display: flex;
     flex-direction: column;
-    height: calc(52px + 5 * var(--row));
+    height: calc(52px + 4 * var(--row));
     overflow: hidden;
   }
 
@@ -338,12 +339,12 @@
     justify-content: space-between;
     gap: var(--s-2);
     height: 52px;
-    padding: 0 var(--s-2) 0 14px;
+    padding: 0 var(--well-pad) 0 14px;
     border-bottom: 1px solid var(--ui-line);
   }
 
   .bar.is-back {
-    padding: 0 14px 0 var(--s-2);
+    padding: 0 14px 0 var(--well-pad);
   }
 
   .back {
@@ -388,8 +389,12 @@
   }
 
   .list {
+    flex: 1 1 0;
+    min-height: 0;
     margin: 0;
     padding: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     list-style: none;
   }
 
@@ -413,12 +418,16 @@
     transition: background-color var(--t-quick) ease;
   }
 
+  li:last-child .row {
+    border-bottom: 0;
+  }
+
   .row:focus-visible {
     outline-offset: -2px;
     border-radius: 0;
   }
 
-  li:nth-child(5) .row:focus-visible {
+  li:last-child .row:focus-visible {
     border-bottom-left-radius: var(--r-well);
     border-bottom-right-radius: var(--r-well);
   }
@@ -457,13 +466,11 @@
     text-align: center;
   }
 
-  .status[data-status='Sent'] {
-    background: transparent;
-    box-shadow: none;
-  }
-
   .status.is-new {
-    animation: icv-new 2.4s ease;
+    background: var(--ui-accent-strong);
+    box-shadow: inset 0 0 0 1px var(--ui-accent);
+    color: var(--ui-ink);
+    animation: icv-new var(--t-settle) ease;
   }
 
   .order {
@@ -538,11 +545,8 @@
   }
 
   @keyframes icv-new {
-    0%,
-    45% {
-      background: var(--ui-accent-strong);
-      box-shadow: inset 0 0 0 1px var(--ui-accent);
-      color: var(--ui-ink);
+    from {
+      opacity: 0.4;
     }
   }
 
@@ -569,12 +573,6 @@
       animation: none;
     }
 
-    .status.is-new {
-      background: var(--ui-accent-strong);
-      box-shadow: inset 0 0 0 1px var(--ui-accent);
-      color: var(--ui-ink);
-    }
-
     .trip[data-trip='out'] {
       visibility: hidden;
     }
@@ -585,8 +583,8 @@
       border: 1px solid CanvasText;
     }
 
-    .status[data-status='Sent'] {
-      border: 0;
+    .status.is-new {
+      border: 2px solid Highlight;
     }
   }
 </style>

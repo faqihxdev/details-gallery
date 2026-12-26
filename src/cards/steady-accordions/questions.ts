@@ -31,7 +31,7 @@ export const QUESTIONS: readonly Question[] = [
   { title: 'When are quiet hours?', answer: ['From 10 pm to 7 am. Please keep voices low and music off, and leave the car where it is.'] },
   { title: 'Can I light a fire?', answer: ['Yes, in a fire pit that stands off the grass. Pits and dry logs are for hire at the hut.'] },
   { title: 'Where do I park?', answer: ['One car fits beside each pitch. Any others go in the field by the gate, at no cost.'] },
-  { title: 'Is there electricity?', answer: ['Pitches 1 to 12 have a hook-up. Bring a lead of 25 m with a blue plug.'] },
+  { title: 'Is there electricity?', answer: ['Pitches 1 to 12 have a hook-up. Bring a lead of 25\u00a0m with a blue plug.'] },
   { title: 'Can I get a signal?', answer: ['It comes and goes. The bench by the hut is the best place, and the hut has Wi-Fi.'] },
   { title: 'Can friends visit?', answer: ['Yes, until 9 pm. Ask them to say hello at the hut first.'] },
   { title: 'Is there a shower?', answer: ['Six, all free, in the block behind the hut. The water is hottest before 8 am.'] },
