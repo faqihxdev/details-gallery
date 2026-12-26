@@ -4,7 +4,6 @@
  * reading pages and initial paint never pay for them.
  */
 
-import { whenLanded } from './flight';
 import type { ClothEngine, InternalPlayOptions, PlayOptions, Voice } from './tactile-voices';
 
 export type { PlayOptions, Voice };
@@ -407,46 +406,7 @@ export function initTactileAudio(): void {
   document.addEventListener('astro:before-swap', () => hush(false));
   document.addEventListener('astro:after-swap', syncSoundButtons);
 
-  // --- Back to deck restores scroll and focus on the home page --------------
-  let openedFromDeck = false;
-  let pendingReturnSlug: string | null = null;
-  document.addEventListener('astro:before-preparation', ({ from, navigationType }) => {
-    openedFromDeck = navigationType === 'push' && from.pathname === '/';
-  });
-
-  document.addEventListener('click', (e) => {
-    const back = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('[data-back-to-deck]') : null;
-    if (!back || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    if ((window.history.state as { afterDeck?: boolean } | null)?.afterDeck) {
-      e.preventDefault();
-      pendingReturnSlug = back.dataset.backToDeck ?? null;
-      window.history.back();
-    }
-  });
-
   const onPageLoad = () => {
-    // Kept with the card's place in the history, so it still holds after a reload or Forward.
-    if (openedFromDeck) window.history.replaceState({ ...window.history.state, afterDeck: true }, '');
-    openedFromDeck = false;
-    if (window.location.pathname === '/' && pendingReturnSlug) {
-      const slug = pendingReturnSlug;
-      // A card has one link for the desktop deck and one for the phone's, and only one is displayed.
-      // The phone's deck is not drawn while a card is in the air, and cannot take focus till then.
-      const focusCard = () => {
-        if (document.activeElement !== document.body) return;
-        const links = document.querySelectorAll<HTMLElement>(
-          `[data-deck-slug="${slug}"], #card-${slug} .pm-mobile-link`,
-        );
-        const link = Array.from(links).find((el) => el.getClientRects().length > 0);
-        if (!link) return;
-        // The deck is where it was left, unless the window has changed since.
-        const { top, bottom } = link.getBoundingClientRect();
-        link.focus({ preventScroll: bottom > 0 && top < window.innerHeight });
-      };
-      requestAnimationFrame(focusCard);
-      void whenLanded().then(focusCard);
-    }
-    pendingReturnSlug = null;
     heldKey = null;
     touchStart = null;
     syncSoundButtons();

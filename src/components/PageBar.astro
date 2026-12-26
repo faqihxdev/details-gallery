@@ -2,6 +2,7 @@
 import BackChip from '@/components/BackChip.astro';
 import SoundChip from '@/components/SoundChip.astro';
 import { PAGES } from '@/docs/site';
+import { applyPile } from '@/lib/pile-apply';
 
 interface Props {
   heading: string;
@@ -17,7 +18,7 @@ const { heading, path, sections = [] } = Astro.props;
 
 <header class="pm-bar pm-bar-page pm-bar-read">
   <div class="pm-bar-left">
-    <BackChip />
+    <BackChip direct />
     <button
       type="button"
       class="pm-chip pm-pages-btn"
@@ -75,3 +76,4 @@ const { heading, path, sections = [] } = Astro.props;
     )
   }
 </header>
+<script is:inline data-pm-pile-boot set:html={`(${applyPile.toString()})(document)`} />

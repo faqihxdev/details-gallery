@@ -8,6 +8,7 @@
 
 import { bookmarks, onBookmarksElsewhere, setBookmark } from './bookmarks';
 import { cardToShow, isLanding, onFlight, reachAt } from './flight';
+import { pileName, savePile } from './pile';
 import { type Hay, nearestByName, normalise, rankDeck, splitTokens } from './search';
 import { measureScroll, savedDeckTop, scrollFrame } from './scroll';
 import { onTilt, tilt } from './tilt';
@@ -2485,19 +2486,53 @@ export function mountDeck(): void {
 
 
   // --- Search: typing re-deals the deck to the cards that match, best match raised ---
-  function visible(): CardItem[] {
-    const list = cards.filter((c) => c.vis);
-    return tokens.length ? list.sort((a, b) => b.rank - a.rank || a.index - b.index) : list;
+  const inFilter = (c: CardItem) => filter === 'All' || (filter === 'Bookmarked' ? c.marked : c.category === filter);
+
+  function orderCards(list: CardItem[], rankOf: (c: CardItem) => number, ranked: boolean): CardItem[] {
+    return ranked ? list.sort((a, b) => rankOf(b) - rankOf(a) || a.index - b.index) : list;
+  }
+
+  function visible(forTokens?: readonly string[]): CardItem[] {
+    if (!forTokens) return orderCards(cards.filter((c) => c.vis), (c) => c.rank, tokens.length > 0);
+    const ranks = rankDeck(cards, forTokens);
+    return orderCards(
+      cards.filter((c, i) => inFilter(c) && ranks[i] > 0),
+      (c) => ranks[c.index],
+      forTokens.length > 0,
+    );
   }
 
   function recompute() {
     const ranks = rankDeck(cards, tokens);
     cards.forEach((c, i) => {
       c.rank = ranks[i];
-      const dealt = filter === 'All' || (filter === 'Bookmarked' ? c.marked : c.category === filter);
-      c.vis = dealt && c.rank > 0;
+      c.vis = inFilter(c) && c.rank > 0;
     });
     field!.classList.toggle('is-narrowed', cards.some((c) => !c.vis));
+    rememberPile();
+  }
+
+  /** Keeps the narrowed pile in sessionStorage so card pages walk it in the order shown. */
+  function rememberPile() {
+    if (window.location.pathname !== path) return;
+    const query = searchInput?.value.trim() ?? '';
+    const liveTokens = searchTimer ? splitTokens(query) : tokens;
+    if (filter === 'All' && liveTokens.length === 0) {
+      savePile(null);
+      return;
+    }
+    const list = searchTimer ? visible(liveTokens) : visible();
+    const items = list
+      .filter((c) => c.slug !== 'skill')
+      .map((c) => {
+        const warm = c.slot.querySelector<HTMLAnchorElement>('a[href^="/details/"]')?.dataset.warm;
+        return {
+          slug: c.slug,
+          title: c.slot.dataset.title || c.slug,
+          ...(warm ? { warm } : {}),
+        };
+      });
+    savePile(items.length ? { name: pileName(filter, query), items } : null);
   }
 
   function searchPoint() {
@@ -2630,7 +2665,10 @@ export function mountDeck(): void {
       else searchTimer = window.setTimeout(searchNow, SEARCH_WAIT_MS);
     });
     // A card can be opened before typing has paused.
-    on(document, 'astro:before-preparation', noteView);
+    on(document, 'astro:before-preparation', () => {
+      noteView();
+      rememberPile();
+    });
     on(searchInput, 'keydown', (e) => {
       const ke = e as KeyboardEvent;
       if (searchTimer && (ke.key === 'ArrowDown' || ke.key === 'ArrowUp' || ke.key === 'Enter')) searchNow();
