@@ -102,6 +102,7 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
           details.gallery
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.5l4 4 4-4"></path></svg>
         </button>
+        <span class="pm-brand-static">details.gallery</span>
       </h1>
       <nav id="pm-site-menu" class="pm-site-menu pm-panel" aria-label="Site" data-site-menu>
         <ul>
@@ -234,7 +235,9 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
   </header>
 
   <main id="main" tabindex="-1" class="pm-field" data-pm-field aria-label="Deck">
-    <div class="pm-zones" data-pm-zones aria-hidden="true"></div>
+    <div class="pm-zones" data-pm-zones aria-hidden="true">
+      {Array.from({ length: 15 }, () => <div class="pm-zone" />)}
+    </div>
 
     <div class="pm-empty pm-nomatch" data-pm-nomatch hidden>
       <p class="pm-eyebrow">Search</p>

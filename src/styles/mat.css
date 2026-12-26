@@ -1133,13 +1133,6 @@ body :where(:not(.pm-art *))::selection {
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--card-c) 72%, transparent));
 }
 
-@media (scripting: none) {
-  .pm-ribbon,
-  .pm-mark-chip {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .pm-ribbon {
     transition: none !important;
@@ -1663,6 +1656,26 @@ html::-webkit-scrollbar,
   bottom: 0;
   background: linear-gradient(transparent, var(--mat-bg));
   opacity: var(--fade-bottom);
+}
+
+/* Start with the bottom fade on pages taller than one screen so pills, section chips and the
+   bottom rim never show bare content before scroll.ts measures them. */
+@media (min-width: 720px) and (min-height: 600px) and (scripting: enabled) {
+  .pm-mat:has(.pm-bar-deck, .tx-main, .dl-main) .pm-scroll {
+    --fade-bottom: 1;
+  }
+}
+
+@media (max-width: 719px) and (scripting: enabled), (max-height: 599px) and (scripting: enabled) {
+  body:has(.pm-bar-deck, .tx-main, .dl-main) .pm-edge-bottom {
+    --fade-bottom: 1;
+  }
+}
+
+@media (max-width: 619px) and (scripting: enabled) {
+  .pm-bar.pm-bar-deck .pm-bar-mid {
+    --fade-right: 1;
+  }
 }
 
 /* The rail is the strip at the edge that can be hovered, pressed or dragged. */
@@ -2225,16 +2238,8 @@ html[data-flight="deal"]::view-transition-old(card) {
   display: none;
 }
 
-@media (max-width: 619px), (scripting: none) {
+@media (max-width: 619px) {
   .pm-bar-deck .pm-seg {
-    display: none;
-  }
-}
-
-@media (scripting: none) {
-  .pm-bar-deck .pm-filters,
-  .pm-bar-deck .pm-sound,
-  .pm-search-dock {
     display: none;
   }
 }
@@ -2337,6 +2342,141 @@ html[data-flight="deal"]::view-transition-old(card) {
     position: static;
     margin: var(--s-2) auto 0;
     translate: none;
+  }
+}
+
+/* ---------- Without scripts: hide script-only controls, keep every page reachable, and lay Notes out statically ---------- */
+@media (scripting: none) {
+  .pm-ribbon,
+  .pm-chip.pm-mark-chip,
+  .pm-chip.pm-sound,
+  .pm-chip[data-pm-notes-btn],
+  .pm-chip.pm-pages-btn,
+  .pm-brand-btn,
+  .pm-bar-deck .pm-filters,
+  .pm-bar-deck .pm-seg,
+  .pm-search-dock,
+  .pm-pair-main .pm-tray,
+  .pm-pair-main .pm-tray-gap,
+  .pm-pair-main .pm-switch {
+    display: none;
+  }
+
+  .pm-brand-static {
+    display: inline;
+  }
+
+  .pm-bar.pm-bar-deck,
+  .pm-bar.pm-bar-404 {
+    grid-template-columns: auto 1fr;
+  }
+
+  .pm-bar.pm-bar-deck .pm-bar-left,
+  .pm-bar.pm-bar-404 .pm-bar-left {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+  }
+
+  .pm-bar.pm-bar-read {
+    grid-template-columns: 1fr;
+    gap: var(--s-2);
+  }
+
+  .pm-bar.pm-bar-read .pm-bar-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+  }
+
+  .pm-bar.pm-bar-read .pm-bar-mid {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .pm-bar.pm-bar-read .pm-bar-right {
+    display: none;
+  }
+
+  .pm-bar .pm-site-menu {
+    position: static;
+    width: auto;
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+
+  .pm-bar .pm-site-menu > ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .pm-bar .pm-site-menu a {
+    min-height: 36px;
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .pm-bar .pm-site-menu-title {
+    font-size: var(--fs-label);
+    font-weight: 600;
+  }
+
+  .pm-bar .pm-site-menu-icon,
+  .pm-bar .pm-site-menu-sections {
+    display: none;
+  }
+
+  .pm-bar .pm-site-menu a[aria-current="page"] {
+    background: var(--mat-glass);
+  }
+
+  body,
+  body:has(.pm-pair-main) {
+    height: auto;
+    overflow: visible;
+  }
+
+  .pm-mat,
+  .pm-mat:has(.pm-pair-main),
+  .pm-scroll,
+  .pm-scroll:has(.pm-pair-main) {
+    flex: 1 0 auto;
+    overflow: visible;
+    margin-top: 0;
+    padding-top: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .pm-notes[hidden] {
+    display: block;
+    position: static;
+    order: 2;
+    width: min(924px, calc(100% - 2 * var(--gutter)));
+    max-height: none;
+    margin: 0 auto var(--s-6);
+    opacity: 1;
+    transform: none;
+  }
+
+  .pm-notes-body {
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 
