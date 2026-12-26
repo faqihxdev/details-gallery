@@ -38,12 +38,11 @@ export interface Box {
   hidden?: [number, number, number, number];
 }
 
-export type Part = 'print' | 'holes';
-export type Job = { part: Part; finish: PlateName; box: Box; dots: number } | { part: 'grain' } | { part: 'wedges' };
+export type Job = { part: 'print' | 'holes'; finish: PlateName; box: Box; dots: number } | { part: 'grain' } | { part: 'wedges' };
 export interface Drawn {
   key: string;
-  size: string;
-  blob: Blob;
+  /** Not there when the picture could not be drawn. */
+  blob?: Blob;
 }
 
 type Point = [number, number];
@@ -530,6 +529,12 @@ function draw(job: Job): OffscreenCanvas {
 
 // One picture is sent before the next is begun, or the first print would wait for the last.
 let sent = Promise.resolve();
-addEventListener('message', ({ data: { key, size, job } }: MessageEvent<{ key: string; size: string; job: Job }>) => {
-  sent = sent.then(async () => postMessage({ key, size, blob: await draw(job).convertToBlob() } satisfies Drawn));
+addEventListener('message', ({ data: { key, job } }: MessageEvent<{ key: string; job: Job }>) => {
+  const send = (blob?: Blob) => postMessage({ key, blob } satisfies Drawn);
+  sent = sent
+    .then(() => draw(job).convertToBlob())
+    .then(send, (error) => {
+      console.error(error);
+      send();
+    });
 });
