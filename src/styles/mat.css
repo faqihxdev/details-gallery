@@ -1674,8 +1674,9 @@ html::-webkit-scrollbar,
 /* ---------- Flight: how cards travel when the page changes (see lib/flight.ts).
    From the deck, the card you opened travels to the With slot and turns over on the way.
    Back to the deck, it turns over again and lands in its own place, on cards that lie there.
-   From one card page to another, the pair on the mat flies back to the deck and the next pair
-   is drawn from it. The Without card is always drawn from the deck and returned to it.
+   From one card page to another, the pair on the mat goes to the link that names it now, and
+   the next pair comes out of its own. The Without card is always drawn from the deck and
+   returned to it.
    Slots are part of the mat, so they stay where they are throughout. Only a card page's
    own pair flies: the sample pair on the design language page stays put. ---------- */
 .pm-stage .pm-with {
@@ -1732,19 +1733,6 @@ html::-webkit-scrollbar,
   mix-blend-mode: normal;
 }
 
-/* Roughly where the deck is. flight.ts replaces these with the measured distance. */
-::view-transition-old(card),
-::view-transition-new(card) {
-  --fly-x: -150%;
-  --fly-y: -70%;
-}
-
-::view-transition-old(plain),
-::view-transition-new(plain) {
-  --fly-x: -45%;
-  --fly-y: -70%;
-}
-
 /* Flip and home: the card that has a place in the deck, turning over one way and back the other. */
 html[data-flight="flip"]::view-transition-old(card),
 html[data-flight="flip"]::view-transition-new(card),
@@ -1768,12 +1756,6 @@ html[data-flight="home"]::view-transition-old(card) {
 
 html[data-flight="home"]::view-transition-new(card) {
   --turn-from: 180deg;
-}
-
-/* A card that a filter has taken off the mat meanwhile goes to the deck in the bar. */
-html[data-flight="home"]::view-transition-old(plain),
-html[data-flight="home"]::view-transition-old(card):only-child {
-  animation: pm-flight-discard 260ms var(--ease-leave) both;
 }
 
 @keyframes pm-flight-turn {
@@ -1826,33 +1808,39 @@ html[data-flight="home"]::view-transition-old(card):only-child {
   }
 }
 
-/* Discard and draw: every other card. */
-html[data-flight="flip"]::view-transition-old(plain),
-html[data-flight="deal"]::view-transition-old(plain),
-html[data-flight="deal"]::view-transition-old(card) {
-  animation: pm-flight-discard 320ms var(--ease-leave) both;
+/* Discard and draw: every card without a place of its own at the other end, which goes into the
+   bar or comes out of it. So does one that a filter has taken off the mat meanwhile. */
+html[data-flight]::view-transition-old(plain),
+html:not([data-flight="flip"])::view-transition-old(card):only-child,
+html[data-flight="step"]::view-transition-old(card) {
+  animation: pm-flight-discard 200ms var(--ease-leave) both;
 }
 
 html[data-flight]::view-transition-new(plain),
-html[data-flight="deal"]::view-transition-new(card) {
-  animation: pm-flight-draw 460ms var(--ease-settle) both;
+html[data-flight="step"]::view-transition-new(card) {
+  animation: pm-flight-draw 380ms var(--ease-settle) both;
 }
 
 html[data-flight="flip"]::view-transition-new(plain) {
-  animation-duration: 380ms;
   animation-delay: 120ms;
 }
 
-html[data-flight="deal"]::view-transition-new(plain) {
-  animation-delay: 190ms;
+/* Card to card. The next pair waits until the mat is clear. */
+html[data-flight="step"]::view-transition-group(card),
+html[data-flight="step"]::view-transition-group(plain) {
+  animation: none;
 }
 
-html[data-flight="deal"]::view-transition-new(card) {
-  animation-delay: 260ms;
+html[data-flight="step"]::view-transition-old(card) {
+  animation-delay: 30ms;
 }
 
-html[data-flight="deal"]::view-transition-old(card) {
-  animation-delay: 50ms;
+html[data-flight="step"]::view-transition-new(plain) {
+  animation-delay: 170ms;
+}
+
+html[data-flight="step"]::view-transition-new(card) {
+  animation-delay: 230ms;
 }
 
 @keyframes pm-flight-discard {
@@ -1864,14 +1852,14 @@ html[data-flight="deal"]::view-transition-old(card) {
     opacity: 1;
   }
   100% {
-    transform: translate(var(--fly-x), var(--fly-y)) rotate(-16deg) scale(0.2);
+    transform: translate(var(--fly-x), var(--fly-y)) rotate(var(--fly-roll)) scale(var(--fly-size, 0.2));
     opacity: 0;
   }
 }
 
 @keyframes pm-flight-draw {
   0% {
-    transform: translate(var(--fly-x), var(--fly-y)) rotate(-16deg) scale(0.2);
+    transform: translate(var(--fly-x), var(--fly-y)) rotate(var(--fly-roll)) scale(var(--fly-size, 0.2));
     opacity: 0;
   }
   20% {
@@ -1912,6 +1900,32 @@ html[data-flight="deal"]::view-transition-old(card) {
   /* The other card comes out from under the bar. */
   html[data-flight="flip"]::view-transition-group(plain) {
     clip-path: inset(-6px -100vw -100vh);
+  }
+
+  /* Card to card there are only the sides: off one, and in from the other. They are out of each
+     other's way, so the next pair does not wait for long. */
+  html[data-flight="step"]::view-transition-old(card),
+  html[data-flight="step"]::view-transition-old(plain) {
+    --fly-x: calc(var(--way) * -112%);
+    --fly-y: 0px;
+    --fly-roll: calc(var(--way) * -5deg);
+    --fly-size: 1;
+  }
+
+  html[data-flight="step"]::view-transition-new(card),
+  html[data-flight="step"]::view-transition-new(plain) {
+    --fly-x: calc(var(--way) * 112%);
+    --fly-y: 0px;
+    --fly-roll: calc(var(--way) * 5deg);
+    --fly-size: 1;
+  }
+
+  html[data-flight="step"]::view-transition-new(plain) {
+    animation-delay: 100ms;
+  }
+
+  html[data-flight="step"]::view-transition-new(card) {
+    animation-delay: 160ms;
   }
 
   .pm-bar-card {
@@ -1984,6 +1998,13 @@ html[data-flight="deal"]::view-transition-old(card) {
   @supports (view-transition-group: contain) {
     html[data-flight="flip"]::view-transition-image-pair(card) {
       animation: pm-flight-join var(--t-flight) var(--ease-flight) both;
+    }
+  }
+
+  @supports not (view-transition-group: contain) {
+    html[data-flight="step"]::view-transition-group(card),
+    html[data-flight="step"]::view-transition-group(plain) {
+      clip-path: inset(var(--room, 0));
     }
   }
 }
