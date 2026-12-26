@@ -138,8 +138,88 @@ async function stopDemo(page, where) {
   await is(true).catch(() => report(where, 'has a demo that Escape does not stop'));
 }
 
+/** Runs in the page at 720 wide: whether any visible text or control inside a card window is cut sideways. */
+function findSidewaysCuts() {
+  const found = [];
+  const range = document.createRange();
+  for (const win of document.querySelectorAll('.pm-window')) {
+    const side = win.closest('.pm-without') ? 'Without' : 'With';
+    if (win.scrollWidth - win.clientWidth > 1) {
+      found.push(`${side} window overflows sideways by ${Math.round(win.scrollWidth - win.clientWidth)}px`);
+    }
+    const walker = document.createTreeWalker(win, NodeFilter.SHOW_TEXT);
+    for (let node; (node = walker.nextNode()); ) {
+      const text = node.nodeValue?.trim();
+      if (!text) continue;
+      const el = node.parentElement;
+      if (!el || el.closest('.vh, [aria-hidden="true"]')) continue;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') continue;
+      let ellipsised = false;
+      for (let ancestor = el; ancestor && ancestor !== win; ancestor = ancestor.parentElement) {
+        if (getComputedStyle(ancestor).textOverflow === 'ellipsis') {
+          ellipsised = true;
+          break;
+        }
+      }
+      if (ellipsised) continue;
+      range.selectNodeContents(node);
+      const rect = range.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      for (let ancestor = el; ancestor && win.contains(ancestor); ancestor = ancestor.parentElement) {
+        const acs = getComputedStyle(ancestor);
+        if (ancestor === win || acs.overflowX === 'hidden' || acs.overflowX === 'clip') {
+          const box = ancestor.getBoundingClientRect();
+          const over = Math.max(rect.right - box.right, box.left - rect.left);
+          if (over > 2) {
+            found.push(`${side} cuts "${text.slice(0, 28)}" sideways by ${Math.round(over)}px`);
+            break;
+          }
+        }
+      }
+    }
+    for (const control of win.querySelectorAll('button, select, input, a[href]')) {
+      if (control.closest('.vh, [aria-hidden="true"]')) continue;
+      const cs = getComputedStyle(control);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') continue;
+      const rect = control.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      for (let ancestor = control.parentElement; ancestor && win.contains(ancestor); ancestor = ancestor.parentElement) {
+        const acs = getComputedStyle(ancestor);
+        if (ancestor === win || acs.overflowX === 'hidden' || acs.overflowX === 'clip') {
+          const box = ancestor.getBoundingClientRect();
+          const over = Math.max(rect.right - box.right, box.left - rect.left);
+          if (over > 2) {
+            found.push(`${side} cuts ${control.localName} sideways by ${Math.round(over)}px`);
+            break;
+          }
+        }
+      }
+    }
+  }
+  return found;
+}
+
 /** Plays a card's demo as a visitor would. Whatever it logs or throws is reported like any other error. */
 async function playDemo(page, where, { isMobile }) {
+  await page.evaluate(() => {
+    window.__proveHeights = {};
+    window.__proveObservers = [];
+    for (const side of ['without', 'with']) {
+      const card = document.querySelector(`.pm-pair > .pm-${side}`);
+      if (!(card instanceof HTMLElement)) continue;
+      const start = card.offsetHeight;
+      const entry = { start, min: start, max: start };
+      window.__proveHeights[side] = entry;
+      const observer = new ResizeObserver(() => {
+        const h = card.offsetHeight;
+        if (h < entry.min) entry.min = h;
+        if (h > entry.max) entry.max = h;
+      });
+      observer.observe(card);
+      window.__proveObservers.push(observer);
+    }
+  });
   const button = page.locator('[data-pm-play]');
   const sides = new Set();
   const from = Date.now();
@@ -152,6 +232,16 @@ async function playDemo(page, where, { isMobile }) {
     await page.waitForTimeout(100);
   }
   if (!sides.has('with')) report(where, 'has a demo that stops before the With card');
+  const heights = await page.evaluate(() => {
+    for (const observer of window.__proveObservers ?? []) observer.disconnect();
+    window.__proveObservers = [];
+    return window.__proveHeights;
+  });
+  for (const [side, { start, min, max }] of Object.entries(heights ?? {})) {
+    if (max - min > 1) {
+      report(where, `changes ${side} card height while its demo plays (${min}px to ${max}px, started at ${start}px)`);
+    }
+  }
 }
 
 /** Runs in the page: scrolls the deck to its end, then deals only one category. */
@@ -215,6 +305,27 @@ async function visit(context, path, view) {
   }
 }
 
+async function checkNarrowCuts(context, path) {
+  const where = `${path} at 720`;
+  const page = await context.newPage();
+  page.on('pageerror', (error) => report(where, `threw ${error.message}`));
+  try {
+    const response = await page.goto(origin + path, { waitUntil: 'load' });
+    if (!response.ok()) report(where, `answered ${response.status()}`);
+    await page
+      .waitForFunction(() => !document.querySelector('astro-island[ssr]'), null, { timeout: 15_000 })
+      .catch(() => report(where, 'has a demo that never started'));
+    await stopDemo(page, where);
+    await page.waitForFunction(atRest, null, { timeout: 15_000 }).catch(() => report(where, 'never comes to rest'));
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    for (const what of await page.evaluate(findSidewaysCuts)) report(where, what);
+  } catch (error) {
+    report(where, error.message.split('\n')[0]);
+  } finally {
+    await page.close();
+  }
+}
+
 try {
   for (const { name, width, height, ...rest } of VIEWS) {
     const queue = [...pages];
@@ -226,6 +337,19 @@ try {
         await context.close();
       }),
     );
+  }
+  if (values.play) {
+    const detailPages = pages.filter((path) => path.startsWith('/details/'));
+    if (detailPages.length) {
+      const queue = [...detailPages];
+      await Promise.all(
+        Array.from({ length: Math.min(AT_ONCE, detailPages.length) }, async () => {
+          const context = await browser.newContext({ viewport: { width: 720, height: 450 } });
+          for (let path = queue.shift(); path; path = queue.shift()) await checkNarrowCuts(context, path);
+          await context.close();
+        }),
+      );
+    }
   }
 } finally {
   await browser.close();

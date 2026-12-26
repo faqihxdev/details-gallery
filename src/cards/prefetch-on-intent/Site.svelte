@@ -288,10 +288,7 @@
 </div>
 
 <p class="ui-stats">
-  <span class="ui-stat">
-    Early
-    <span class="ui-count" class:is-ok={before >= HEAD_START_MS}>{span(before)}</span>
-  </span>
+  <span class="ui-stat">Unused <span class="ui-count">{unused}</span></span>
   <span class="ui-stat">
     Waited
     <span
@@ -302,7 +299,6 @@
       {span(waited ?? 0)}
     </span>
   </span>
-  <span class="ui-stat">Unused <span class="ui-count">{unused}</span></span>
 </p>
 
 <p
@@ -519,7 +515,7 @@
   }
 
   .ui-meter-label {
-    min-width: 5.4em;
+    min-width: 6.4em;
   }
 
   .ui-meter-value {

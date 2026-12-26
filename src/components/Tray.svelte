@@ -43,6 +43,8 @@
   /** What started a demo. */
   type By = 'press' | 'key' | 'itself';
   let run: { hand?: Hand; abort: AbortController; by: By } | null = null;
+  /** Nothing has touched the cards since this page opened, so the first auto-play needs no rebuild. */
+  let fresh = true;
   /** What the button said when it was pressed. The demo can end by itself before the press is let go. */
   let pressed: 'play' | 'stop' | null = null;
 
@@ -121,8 +123,11 @@
       const hand = new Hand(drawing, pointer, abort.signal);
       run.hand = hand;
       before?.();
-      runs.count += 1;
-      await tick();
+      if (by !== 'itself' || !fresh) {
+        runs.count += 1;
+        await tick();
+      }
+      fresh = false;
       if (abort.signal.aborted) return;
       overlayEl?.showPopover();
       for (const side of ['without', 'with'] as const) {
@@ -168,7 +173,11 @@
     if (!auto || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const waiting = new AbortController();
     const { signal } = waiting;
-    const begun = (event: Event) => event.isTrusted && !isModifier(event) && waiting.abort();
+    const begun = (event: Event) => {
+      if (!event.isTrusted || isModifier(event)) return;
+      fresh = false;
+      waiting.abort();
+    };
     for (const type of ['pointerdown', 'keydown', 'wheel', 'dragenter']) {
       window.addEventListener(type, begun, { capture: true, passive: true, signal });
     }

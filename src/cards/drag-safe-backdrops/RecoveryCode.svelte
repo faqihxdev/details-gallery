@@ -313,7 +313,7 @@
   <p class="ui-stats">
     <span class="ui-stat">Drags off the dialog <span class="ui-count">{drags}</span></span>
     <span class="ui-stat">
-      {safe ? 'Kept open' : 'Closed by a drag'}
+      {safe ? 'Kept open' : 'Closed'}
       <span class="ui-count" class:is-ok={safe && settled > 0} class:is-error={!safe && settled > 0}>{settled}</span>
     </span>
   </p>

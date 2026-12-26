@@ -112,12 +112,7 @@
     gap: 2px;
     width: 100%;
     margin-top: 6px;
-  }
-
-  @media (min-width: 720px) and (max-width: 1099px) {
-    .field-feedback {
-      min-height: 66px;
-    }
+    min-height: 66px;
   }
 
   @media (min-width: 1100px) {
