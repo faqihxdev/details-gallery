@@ -1705,7 +1705,6 @@ export function mountDeck(): void {
   };
   on(window, 'pointerup', () => releasePress(false));
   on(window, 'pointercancel', () => releasePress(true));
-  on(window, 'blur', () => releasePress(true));
 
   // --- Bookmarks: a ribbon marks a card to come back to, and one pill deals only those ---
   const marksPill = filtersEl.querySelector<HTMLElement>('[data-cat="Bookmarked"]');
@@ -2290,12 +2289,18 @@ export function mountDeck(): void {
     },
     { passive: true },
   );
-  on(field, 'pointerleave', () => {
+  const pointerGone = () => {
     pointerAt = null;
     restedAt = null;
-    if (!over) return;
     over = null;
     wake();
+  };
+  on(field, 'pointerleave', pointerGone);
+  // Once another window is in use, a pointer still lying on a card is not pointing at it.
+  on(window, 'blur', () => {
+    releasePress(true);
+    if (spot) letGo(spot);
+    pointerGone();
   });
 
   // On a phone the link sits inside the card itself.
