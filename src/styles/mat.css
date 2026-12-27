@@ -157,7 +157,7 @@ body :where(:not(.pm-art *))::selection {
 }
 
 .pm-bar-deck {
-  grid-template-columns: minmax(max-content, 1fr) auto minmax(24rem, 1fr);
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
 }
 
 @media (max-width: 87.4em) {
@@ -169,7 +169,6 @@ body :where(:not(.pm-art *))::selection {
   .pm-bar-deck .pm-bar-mid {
     grid-column: 1 / -1;
     grid-row: 2;
-    justify-self: start;
     max-width: calc(100% + var(--mid-out) * 2);
     margin: -6px calc(var(--mid-out) * -1) -19px;
     overflow-x: auto;
