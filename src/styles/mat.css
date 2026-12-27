@@ -1851,23 +1851,30 @@ html::-webkit-scrollbar,
 }
 
 /* Notes lies over the pair, and leaves over it. Its group holds the blur behind it, so the
-   group is what fades. */
+   group is what fades. The first picture of a flight can stand still for a moment, so it keeps
+   the blur, or the cards' words would show through. The blur is gone once anything moves. */
 .pm-notes.is-open {
   view-transition-name: notes;
 }
 
 ::view-transition-group(notes) {
   z-index: 12;
-  animation: pm-flight-fade 110ms ease both;
+  border-radius: var(--r-panel);
+  opacity: 0;
+  animation: pm-flight-notes 110ms ease both;
 }
 
 ::view-transition-old(notes) {
   animation: none;
 }
 
-@keyframes pm-flight-fade {
+@keyframes pm-flight-notes {
+  from {
+    opacity: 1;
+  }
+  1%,
   to {
-    opacity: 0;
+    backdrop-filter: none;
   }
 }
 
