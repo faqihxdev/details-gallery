@@ -8,7 +8,7 @@
  *   and for a card the page's own scripts and styles
  * - Once a card's pair has landed: the same for the next card
  *
- * Nothing is fetched when the visitor has asked to save data.
+ * Nothing is fetched for a visitor who has asked to save data, or has no connection.
  */
 
 import { whenLanded } from './flight';
@@ -29,8 +29,8 @@ const asked = new Map<string, number>();
 let started = false;
 let sharedDone = false;
 
-const savingData = (): boolean =>
-  (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+const mayFetch = (): boolean =>
+  navigator.onLine && (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData !== true;
 
 const whenIdle = (fn: () => void): void => {
   if ('requestIdleCallback' in window) window.requestIdleCallback(fn, { timeout: 4000 });
@@ -76,31 +76,24 @@ function warm(url: string, signal?: AbortSignal): void {
 }
 
 function warmShared(): void {
-  if (sharedDone || savingData()) return;
+  if (sharedDone) return;
   const sample =
     document.querySelector<HTMLAnchorElement>(`[data-pm-field] .pm-slot[data-filtered="false"] ${CARD_LINK}`) ??
     document.querySelector<HTMLAnchorElement>(`[data-pm-field] ${CARD_LINK}`);
   if (!sample) return;
   sharedDone = true;
-  whenIdle(() => {
-    if (!sample.isConnected) {
-      sharedDone = false;
-      return;
-    }
-    warm(sample.pathname);
-    for (const font of FONTS) void document.fonts?.load(font).catch(() => {});
-  });
+  warm(sample.pathname);
+  for (const font of FONTS) void document.fonts?.load(font).catch(() => {});
 }
 
 function warmNext(): void {
   const next = document.querySelector<HTMLAnchorElement>('.pm-turn[rel="next"]');
-  if (!next || savingData()) return;
-  void whenLanded().then(() => whenIdle(() => next.isConnected && warm(next.pathname)));
+  if (next) warm(next.pathname);
 }
 
 /** The other page of this site that an event's link leads to. */
 function pageAt(e: Event): string | null {
-  if (savingData() || !(e.target instanceof Element)) return null;
+  if (!mayFetch() || !(e.target instanceof Element)) return null;
   const path = e.target.closest<HTMLAnchorElement>('a[href^="/"]')?.pathname;
   return path && path !== window.location.pathname ? path : null;
 }
@@ -167,10 +160,14 @@ export function initWarm(): void {
   document.addEventListener('focusin', onChoice, { passive: true });
 
   document.addEventListener('astro:before-swap', onScroll);
-  const onPageLoad = () => {
-    warmShared();
-    warmNext();
+  const onPage = async () => {
+    await whenLanded();
+    whenIdle(() => {
+      if (!mayFetch()) return;
+      warmShared();
+      warmNext();
+    });
   };
-  document.addEventListener('astro:page-load', onPageLoad);
-  onPageLoad();
+  document.addEventListener('astro:after-swap', onPage);
+  void onPage();
 }
