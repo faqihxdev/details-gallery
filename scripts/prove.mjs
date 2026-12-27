@@ -145,13 +145,34 @@ function inspect() {
   return { found, targets };
 }
 
-/** Waits for a card's demo to start by itself, and stops it with a key. */
+/** Waits for a card's demo to start by itself, and stops it with a key, which turns autoplay off and shows its switch. */
 async function stopDemo(page, where) {
   const is = (idle) =>
     page.waitForFunction((want) => (document.querySelector('[data-pm-play]')?.dataset.state === 'idle') === want, idle, { timeout: 15_000 });
   await is(false).catch(() => report(where, 'has a demo that does not start by itself'));
   await page.keyboard.press('Escape');
   await is(true).catch(() => report(where, 'has a demo that Escape does not stop'));
+  const found = await page.evaluate(checkSwitch);
+  for (const problem of found) report(where, problem);
+}
+
+/** Runs in the page: whether the Autoplay switch has room. Then takes it away, for the checks and pages that follow. */
+function checkSwitch() {
+  const found = [];
+  const seen = [...document.querySelectorAll('.pm-autoplay')].filter((el) => el.getClientRects().length);
+  if (seen.length !== 1) found.push(`shows ${seen.length} Autoplay switches once its demo is stopped`);
+  for (const el of seen) {
+    const box = el.getBoundingClientRect();
+    if (box.left < 12 || box.right > innerWidth - 12) found.push('has its Autoplay switch over the rim');
+    for (const other of el.closest('.pm-tray')?.querySelectorAll('button, label, input') ?? []) {
+      const { left, right, top, bottom, width } = other.getBoundingClientRect();
+      if (other === el || width <= 1 || bottom <= box.top || top >= box.bottom) continue;
+      if (right > box.left - 8 && left < box.right + 8) found.push(`has its Autoplay switch ${Math.round(box.left - right)}px from what stands before it`);
+    }
+    el.style.display = 'none';
+  }
+  localStorage.removeItem('dg-demo-auto');
+  return found;
 }
 
 /** Runs in the page at 1536x730 on arrival: whether every card's instruction line is whole in view. */

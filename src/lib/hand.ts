@@ -286,7 +286,7 @@ export class Hand {
 
   /** Presses where the pointer is. */
   async press(): Promise<void> {
-    const target = document.elementFromPoint(this.#x, this.#y);
+    const target = this.under;
     if (!target) return;
     if (this.touch) this.#enter(target);
     this.#pressed = target;
@@ -310,7 +310,7 @@ export class Hand {
   async release(): Promise<void> {
     const down = this.#pressed;
     if (!down) return;
-    let up = document.elementFromPoint(this.#x, this.#y);
+    let up = this.under;
     this.#draw.down = false;
     this.#acted = performance.now();
     this.#mark('active', null);
@@ -325,7 +325,7 @@ export class Hand {
         this.#mouseDown(up);
         // A page that changes as a field loses focus has changed by the time a tap's click finds its target.
         await this.#frame();
-        up = document.elementFromPoint(this.#x, this.#y);
+        up = this.under;
       }
     }
     if (up) this.#mouse('mouseup', up);
@@ -386,7 +386,7 @@ export class Hand {
 
   /** Lets go of the file. What is under it hears of the drop only if it takes files, as in the browser. */
   async drop(): Promise<void> {
-    const target = document.elementFromPoint(this.#x, this.#y);
+    const target = this.under;
     this.#enter(target);
     if (target && this.#drag('dragover', target)) this.#leave();
     else if (target) this.#drag('drop', target);
@@ -446,7 +446,7 @@ export class Hand {
   /** Scrolls what is under the pointer, down for a positive `by`, or `[across, down]`: a wheel for a mouse, a swipe for a finger. */
   async scroll(by: number | [number, number], ms = 600): Promise<void> {
     const [across, down] = typeof by === 'number' ? [0, by] : by;
-    const under = document.elementFromPoint(this.#x, this.#y);
+    const under = this.under;
     const scroller = this.#scrollerFrom(under, across, down);
     if (this.touch) {
       // Once a swipe scrolls, the browser takes the pointer away from the page, and goes on sending touches.
@@ -498,7 +498,7 @@ export class Hand {
 
   /** What the pointer is over. */
   get under(): Element | null {
-    return document.elementFromPoint(this.#x, this.#y);
+    return document.elementsFromPoint(this.#x, this.#y).find((el) => !el.closest('.pm-notes')) ?? null;
   }
 
   /** Where the pointer is in the window. */
@@ -647,7 +647,7 @@ export class Hand {
   }
 
   #travel(): void {
-    const raw = this.#held ?? document.elementFromPoint(this.#x, this.#y);
+    const raw = this.#held ?? this.under;
     const card = raw?.closest('.pm-pair-card');
     const target = card && !card.contains(this.root) ? null : raw;
     this.#enter(target);

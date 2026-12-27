@@ -94,11 +94,15 @@ export function mountPair(): void {
         if (!notesOpen) return;
         const next = (e as FocusEvent).relatedTarget as Node | null;
         if (next && (leadsAway(next) || notesPanel.contains(next) || notesBtn.contains(next))) return;
-        if (next && (!notesBeside() || !stage.contains(next))) setNotes(false);
+        // A press on something in a card that takes no focus gives it to the page around the cards.
+        const onCards = next !== null && (stage.contains(next) || next.contains(stage));
+        // A demo goes on under open Notes, and moves the focus as it types and presses.
+        if (onCards && (notesBeside() || document.querySelector('.pm-hand:popover-open'))) return;
+        if (next) setNotes(false);
       });
     }
     on(document, 'pointerdown', (e) => {
-      if (!notesOpen) return;
+      if (!notesOpen || !e.isTrusted) return;
       const target = e.target as Node | null;
       if (!target || leadsAway(target) || notesPanel.contains(target) || notesBtn.contains(target)) return;
       if (notesBeside() && stage.contains(target)) return;
