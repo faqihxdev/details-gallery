@@ -462,7 +462,8 @@ async function checkNarrowCuts(context, path) {
 }
 
 /** Walks a filtered pile: open a card, press Next, press Next twice quickly, Back to deck,
- *  then browser Forward, checking each page, its flight, the kept filter and [data-flying]. */
+ *  then browser Forward, checking each page, its flight, the kept filter and [data-flying].
+ *  Last, Back to deck after so many pages that the browser has dropped the deck's own. */
 async function checkFilteredWalk({ name, width, height, ...rest }) {
   const where = `filtered walk at ${name}`;
   const context = await browser.newContext({ viewport: { width, height }, ...rest });
@@ -591,6 +592,18 @@ async function checkFilteredWalk({ name, width, height, ...rest }) {
     await checkStep('Forward', `/details/${c0}`, 'flip', (state) => {
       if (state.prevHref !== null) report(where, `Forward kept Previous (${state.prevHref}) at start of Forms`);
       if (state.nextHref !== `/details/${c1}`) report(where, `Forward Next was ${state.nextHref}, expected /details/${c1}`);
+    });
+
+    await page.evaluate(() => {
+      for (let n = 0; n < 60; n++) {
+        const { index, deckSteps, ...state } = history.state;
+        history.pushState({ ...state, index: index + 1, deckSteps: deckSteps + 1 }, '', location.href);
+      }
+    });
+    await press(page.locator('[data-back-to-deck]'));
+    await checkStep('Back to deck after 60 pages', '/', 'home', (state) => {
+      if (state.search !== '?cat=Forms') report(where, `Back to deck after 60 pages search was "${state.search}", expected "?cat=Forms"`);
+      if (state.pill !== 'Forms') report(where, `Back to deck after 60 pages pill was "${state.pill}", expected "Forms"`);
     });
   } catch (error) {
     report(where, error.message.split('\n')[0]);

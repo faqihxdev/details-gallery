@@ -4,6 +4,8 @@
  *   when storage is blocked
  * - History entries opened from the deck count their steps back to it in history.state.deckSteps,
  *   so Back to deck returns to the same filter, search, mode and scroll after any number of steps
+ * - Browsers keep only the last 50 or so entries, so they also carry the deck's search part of the
+ *   address, and Back to deck opens the deck anew with it once its own entry has been dropped
  * - Rewrites the incoming document in astro:before-swap before the swap and view transition, so
  *   links, Notes and the back chip are right before they can be painted, warmed or pressed
  */
@@ -43,6 +45,17 @@ function readSteps(state: unknown): number {
   return typeof deckSteps === 'number' && Number.isInteger(deckSteps) && deckSteps > 0 ? deckSteps : 0;
 }
 
+function readSearch(state: unknown): string {
+  const { deckSearch } = (state ?? {}) as { deckSearch?: unknown };
+  return typeof deckSearch === 'string' ? deckSearch : '';
+}
+
+/** Going back further than the browser remembers does nothing and says nothing. */
+function remembers(steps: number): boolean {
+  const here = 'navigation' in window ? window.navigation.currentEntry?.index : undefined;
+  return steps <= (here ?? window.history.length - 1);
+}
+
 function markBootDone(doc: Document): void {
   for (const script of doc.querySelectorAll<HTMLScriptElement>('script[data-pm-pile-boot]')) {
     script.dataset.astroExec = '';
@@ -53,26 +66,23 @@ export function initPile(): void {
   if (started || typeof document === 'undefined') return;
   started = true;
 
-  let pendingSteps: number | null = null;
+  let pending: { deckSteps: number; deckSearch: string } | null = null;
   let pendingReturnSlug: string | null = null;
   /** The address has moved but the deck is not here yet. A second press would find no steps left and lose the pile. */
   let returning = false;
 
   document.addEventListener('astro:before-swap', ({ from, to, navigationType, newDocument }) => {
-    let nextSteps = 0;
-    if (to.pathname === '/') {
-      pendingSteps = null;
-    } else if (navigationType === 'traverse') {
-      nextSteps = readSteps(window.history.state);
-      pendingSteps = null;
-    } else if (navigationType === 'replace') {
-      nextSteps = readSteps(window.history.state);
-      pendingSteps = nextSteps > 0 ? nextSteps : null;
-    } else {
-      const prevSteps = readSteps(window.history.state);
-      nextSteps = from.pathname === '/' ? 1 : prevSteps > 0 ? prevSteps + 1 : 0;
-      pendingSteps = nextSteps > 0 ? nextSteps : null;
+    let nextSteps = readSteps(window.history.state);
+    let deckSearch = readSearch(window.history.state);
+    if (navigationType !== 'traverse' && navigationType !== 'replace') {
+      if (from.pathname === '/') {
+        nextSteps = 1;
+        deckSearch = window.location.search;
+      } else if (nextSteps > 0) {
+        nextSteps += 1;
+      }
     }
+    pending = to.pathname !== '/' && navigationType !== 'traverse' && nextSteps > 0 ? { deckSteps: nextSteps, deckSearch } : null;
 
     if (to.pathname !== '/') {
       applyPile(newDocument, nextSteps, storageBlocked ? memoryPile : undefined);
@@ -82,9 +92,9 @@ export function initPile(): void {
 
   // Written right after ClientRouter's pushState so rapid Next presses always see the new count.
   document.addEventListener('astro:after-swap', () => {
-    if (pendingSteps === null) return;
-    window.history.replaceState({ ...window.history.state, deckSteps: pendingSteps }, '');
-    pendingSteps = null;
+    if (!pending) return;
+    window.history.replaceState({ ...window.history.state, ...pending }, '');
+    pending = null;
   });
 
   // Capture runs before ClientRouter's bubble click listener so Back to deck never starts a push
@@ -101,14 +111,15 @@ export function initPile(): void {
       }
       const slug = back.dataset.backToDeck || null;
       const steps = readSteps(window.history.state);
-      if (steps > 0) {
+      if (steps > 0 && remembers(steps)) {
         e.preventDefault();
         pendingReturnSlug = slug;
         returning = true;
         window.history.go(-steps);
-      } else if (slug) {
-        pendingReturnSlug = slug;
+        return;
       }
+      if (steps > 0) back.search = readSearch(window.history.state);
+      if (slug) pendingReturnSlug = slug;
     },
     { capture: true },
   );
