@@ -643,6 +643,14 @@ html[data-filtering] .pm-field:not([data-watched]) {
 
 /* Room under the last row for the pills at the foot of the screen (mat.css). */
 @media (max-width: 619px) and (scripting: enabled) {
+  /* A card on its way in or out goes under the rim, which the dark behind the pills leaves clear. */
+  .pm-field {
+    width: auto;
+    margin-inline: var(--rim-in);
+    padding-inline: calc(var(--gutter) - var(--rim-in));
+    overflow-x: clip;
+  }
+
   .pm-field {
     padding-bottom: 112px;
   }
