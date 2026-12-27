@@ -87,18 +87,20 @@ export function mountPair(): void {
         notesBtn.focus({ preventScroll: true });
       }
     });
+    /** Back to deck, Previous or Next. Notes then leaves with the page, and is not closed first. */
+    const leadsAway = (to: Node) => to instanceof Element && to.closest('.pm-bar a') !== null;
     for (const el of [notesBtn, notesPanel]) {
       on(el, 'focusout', (e) => {
         if (!notesOpen) return;
         const next = (e as FocusEvent).relatedTarget as Node | null;
-        if (next && (notesPanel.contains(next) || notesBtn.contains(next))) return;
+        if (next && (leadsAway(next) || notesPanel.contains(next) || notesBtn.contains(next))) return;
         if (next && (!notesBeside() || !stage.contains(next))) setNotes(false);
       });
     }
     on(document, 'pointerdown', (e) => {
       if (!notesOpen) return;
       const target = e.target as Node | null;
-      if (!target || notesPanel.contains(target) || notesBtn.contains(target)) return;
+      if (!target || leadsAway(target) || notesPanel.contains(target) || notesBtn.contains(target)) return;
       if (notesBeside() && stage.contains(target)) return;
       setNotes(false);
     });
