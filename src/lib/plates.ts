@@ -10,14 +10,13 @@ import type { Finish } from '../cards/card-theme';
 
 export type PlateName = Finish | 'prism';
 
-/** A place where something is written, and how far the lines step back behind it. */
+/** A place where something is written, which a star chart puts no star behind. */
 export interface Quiet {
   x: number;
   y: number;
   /** Half its width and half its height. */
   a: number;
   b: number;
-  share?: number;
 }
 
 /** The surface to draw for, in CSS pixels. */
@@ -31,19 +30,16 @@ export interface Box {
   cx: number;
   cy: number;
   s: number;
-  /** Half the width of the clearing in the middle of a rosette. */
-  eye: number;
   quiet: Quiet[];
   /** What a window covers, where drawing would be wasted: left, top, width and height. */
   hidden?: [number, number, number, number];
 }
 
-export type Part = 'print' | 'holes';
-export type Job = { part: Part; finish: PlateName; box: Box; dots: number } | { part: 'grain' } | { part: 'wedges' };
+export type Job = { part: 'print' | 'holes'; finish: PlateName; box: Box; dots: number } | { part: 'grain' } | { part: 'wedges' };
 export interface Drawn {
   key: string;
-  size: string;
-  blob: Blob;
+  /** Not there when the picture could not be drawn. */
+  blob?: Blob;
 }
 
 type Point = [number, number];
@@ -86,36 +82,39 @@ const inSight = ({ w, h, s, hidden: [left, top, wide, tall] = [0, 0, 0, 0] }: Bo
 };
 
 const ART: Record<PlateName, (box: Box, rnd: () => number) => Mark[]> = {
-  /** Navigation: a guilloche rosette, as on a banknote, each ring woven of waves that cross. */
+  /** Navigation: a map. Contour lines run round hills the whole way across, and every fourth is drawn thicker. */
   rainbow(box) {
-    const { cx, cy, s, eye } = box;
-    const marks: Mark[] = [];
+    const { w, h, cx, cy, s } = box;
     const seen = inSight(box);
-    // The petals of the first ring point inwards to three depths, so the lace thins out towards the name.
-    const rings = [{ r: 47.5, wave: 0, lobes: 13, weave: 9, petals: [37, 20, 28] }];
-    for (let r = 62; r * s < (reach(box) + 20 * s) * 1.12; r += 27.5) {
-      rings.push({ r, wave: 12.5, lobes: Math.round((TAU * (r + eye * 0.45)) / 33), weave: 7, petals: [] });
-    }
-    rings.forEach(({ r, wave, lobes, weave, petals }, ring) => {
-      for (let j = 0; j < weave; j++) {
-        const d = new Path2D();
-        // Nine tenths of a wide ring are off the card or under its window. The pen is lifted there.
-        let down = false;
-        for (let i = 0, n = lobes * 24; i <= n; i++) {
-          const t = (i / n) * TAU;
-          const a = lobes * t + (j / weave) * TAU;
-          const at = petals.length ? r - petals[j % 3] * (1 - Math.abs(Math.sin(a / 2))) : r + wave * Math.sin(a);
-          const x = cx + (at * 1.02 + eye) * s * Math.cos(t);
-          const y = cy + at * 0.9 * s * Math.sin(t);
-          const drawn = seen(x, y);
-          if (drawn && down) d.lineTo(x, y);
-          else if (drawn) d.moveTo(x, y);
-          down = drawn;
+    // Long waves from every side make hills of no one shape: how long each is, which way it runs, and where it starts.
+    const waves = [[173, 0.5, 0.4], [137, 1.9, 2.6], [109, 3.05, 4.4], [91, 1.15, 1.2], [71, 2.45, 5.3], [57, 0.1, 3.5]];
+    const height = (x: number, y: number) =>
+      waves.reduce((sum, [long, way, from]) => sum + (long / 34) * Math.sin(((x - cx) * Math.cos(way) + (y - cy) * Math.sin(way)) / s / long * TAU + from), 60);
+    const step = 2.5 * s;
+    const cols = Math.ceil(w / step);
+    const ground = Array.from({ length: Math.ceil(h / step) + 1 }, (_, j) => Array.from({ length: cols + 1 }, (_, i) => height(i * step, j * step)));
+    const thick = new Path2D();
+    const thin = new Path2D();
+    // Each small square of the ground is crossed by the levels that lie between its corners.
+    for (let j = 0; j + 1 < ground.length; j++) {
+      for (let i = 0; i < cols; i++) {
+        if (!seen(i * step, j * step)) continue;
+        const corners: [number, number, number][] = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([x, y]) => [x * step, y * step, ground[y][x]]);
+        const heights = corners.map((c) => c[2]);
+        const top = Math.max(...heights);
+        for (let level = Math.ceil(Math.min(...heights)); level < top; level++) {
+          const line = level % 4 ? thin : thick;
+          let ends = 0;
+          corners.forEach(([x, y, from], k) => {
+            const [x2, y2, to] = corners[(k + 1) % 4];
+            if (from < level === to < level) return;
+            const t = (level - from) / (to - from);
+            line[ends++ % 2 ? 'lineTo' : 'moveTo'](x + (x2 - x) * t, y + (y2 - y) * t);
+          });
         }
-        marks.push({ d, w: 0.75, g: (ring + (j % 2)) % 3, tone: 1 });
       }
-    });
-    return marks;
+    }
+    return [{ d: thick, w: 1.5, g: 0, tone: 1.3 }, { d: thin, w: 0.75, g: 1, tone: 1 }];
   },
 
   /** Motion: a tray of cut studs, each with four bevels and some with a flat table. */
@@ -209,8 +208,7 @@ const ART: Record<PlateName, (box: Box, rnd: () => number) => Mark[]> = {
     const { cx, cy, s } = box;
     const marks: Mark[] = [];
     const far = reach(box) + 4;
-    // A dial is flat at its hub, where pleats run to a point would only blur.
-    const rims = [10, 58, 118, 238, 480, 960].map((r) => r * s);
+    const rims = [3, 58, 118, 238, 480, 960].map((r) => r * s);
     // Neighbours split at different distances: all at one, the splits would draw a circle.
     const split = (z: number, i: number) => Math.min(far, rims[z + 1] * (1 + 0.22 * [-1, 0.4, 1, -0.4][i & 3]));
     const at = (r: number, a: number): Point => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
@@ -376,27 +374,6 @@ function fence(g: Surface, { w, h, edge, corner, hidden }: Box): void {
   g.clip(inside, 'evenodd');
 }
 
-/** The lines step back behind whatever is written on them, as a banknote's do behind its figures. */
-function hush(g: Surface, quiet: Quiet[], much: number, [wide, tall, full]: [number, number, number]): void {
-  for (const { x, y, a, b, share = 1 } of quiet) {
-    const r = a * wide;
-    g.save();
-    g.globalCompositeOperation = 'destination-out';
-    g.translate(x, y);
-    g.scale(1, (b * tall) / r);
-    const fade = g.createRadialGradient(0, 0, 0, 0, 0, r);
-    fade.addColorStop(0, `rgba(0,0,0,${much * share})`);
-    fade.addColorStop(full, `rgba(0,0,0,${much * share * 0.94})`);
-    fade.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = fade;
-    g.fillRect(-r, -r, r * 2, r * 2);
-    g.restore();
-  }
-}
-
-/** How far the lines step back round a name, and how sharply: a rosette opens wide, and the others run on behind it. */
-const LACE: [number, number, number] = [1.1, 1.65, 0.45];
-
 /** A groove is never thinner than one dot of the screen: thinner, it is only a tint. */
 const penOf = (finish: PlateName, { s }: Box, dots: number) => ({
   wide: (m: Mark) => Math.max(m.w! * s, 1 / dots),
@@ -404,9 +381,18 @@ const penOf = (finish: PlateName, { s }: Box, dots: number) => ({
   off: PRINT[finish].wall ? Math.max(0.42 * s, 0.5 / dots) : 0,
 });
 
+const plates = new Map<string, Mark[]>();
+/** A finish's lines on one card. Its print and its holes are both drawn from them, in two jobs. */
+function linesOf(finish: PlateName, box: Box): Mark[] {
+  const plate = finish + JSON.stringify(box);
+  const marks = plates.get(plate) ?? ART[finish](box, makeRng(20261208));
+  plates.set(plate, marks);
+  return marks;
+}
+
 function drawPrint(finish: PlateName, box: Box, dots: number): OffscreenCanvas {
-  const marks = ART[finish](box, makeRng(20261208));
-  const { w, h, quiet } = box;
+  const marks = linesOf(finish, box);
+  const { w, h } = box;
   const { line, wall, face = 0.4 } = PRINT[finish];
   const { wide, off } = penOf(finish, box, dots);
 
@@ -443,14 +429,12 @@ function drawPrint(finish: PlateName, box: Box, dots: number): OffscreenCanvas {
   };
   if (wall) lines('#000', wall, -off);
   lines(hue, line, off);
-  if (finish === 'rainbow') hush(print, quiet, 0.86, LACE);
-  else hush(print, quiet, 0.66, [1, 1, 0.7]);
   return print.canvas;
 }
 
 function drawHoles(finish: PlateName, box: Box, dots: number): OffscreenCanvas {
-  const marks = ART[finish](box, makeRng(20261208));
-  const { w, h, quiet } = box;
+  const marks = linesOf(finish, box);
+  const { w, h } = box;
   const { wide, off } = penOf(finish, box, dots);
   const { veil, ways, face: through } = SHINE[finish];
   const lines = surface(w, h, dots);
@@ -469,17 +453,9 @@ function drawHoles(finish: PlateName, box: Box, dots: number): OffscreenCanvas {
     }
   }
   lines.restore();
-  // Filled facets put more light behind a name than lines do, so they step back further.
-  if (finish === 'rainbow') hush(lines, quiet, 0.9, LACE);
-  else if (finish === 'shards') hush(lines, quiet, 0.97, [1.16, 1.4, 0.72]);
-  else hush(lines, quiet, finish === 'diamond' ? 0.94 : 0.9, [1.06, 1.2, 0.7]);
-  // The bare surface dims over a wider place and by less, or it would draw a patch round the name.
-  const bare = surface(w, h, 1);
-  bare.globalAlpha = veil;
-  bare.fillRect(0, 0, w, h);
-  hush(bare, quiet, 0.55, [1.5, 2.6, 0.1]);
   lines.globalCompositeOperation = 'destination-over';
-  lines.drawImage(bare.canvas, 0, 0, w, h);
+  lines.globalAlpha = veil;
+  lines.fillRect(0, 0, w, h);
   lines.restore();
 
   const holes = surface(w, h, dots);
@@ -530,6 +506,12 @@ function draw(job: Job): OffscreenCanvas {
 
 // One picture is sent before the next is begun, or the first print would wait for the last.
 let sent = Promise.resolve();
-addEventListener('message', ({ data: { key, size, job } }: MessageEvent<{ key: string; size: string; job: Job }>) => {
-  sent = sent.then(async () => postMessage({ key, size, blob: await draw(job).convertToBlob() } satisfies Drawn));
+addEventListener('message', ({ data: { key, job } }: MessageEvent<{ key: string; job: Job }>) => {
+  const send = (blob?: Blob) => postMessage({ key, blob } satisfies Drawn);
+  sent = sent
+    .then(() => draw(job).convertToBlob())
+    .then(send, (error) => {
+      console.error(error);
+      send();
+    });
 });

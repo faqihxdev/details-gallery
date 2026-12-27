@@ -1,9 +1,11 @@
 <script lang="ts">
   import { onDestroy, onMount, tick, type Snippet } from 'svelte';
+  import { autoplay, readAutoplay, setAutoplay } from '../lib/autoplay.svelte';
   import { runs } from '../lib/demo-runs.svelte';
   import { whenLanded } from '../lib/flight';
   import type { Drawing, Hand, Play, Pointer, Side } from '../lib/hand';
   import { hushTactile } from '../lib/tactile-audio';
+  import Autoplay from './Autoplay.svelte';
 
   interface Props {
     /** The demo, played on the Without card and then on the With card. */
@@ -24,10 +26,6 @@
 
   let { play, pointer = 'any', before, after, auto = true, label = 'Both cards', children }: Props = $props();
 
-  /** How far the visitor's mouse goes over a card before it takes over, in px. The button is right over
-      the cards, so less than this is often a hand that only moved on after the press. A demo that started by
-      itself finds the mouse wherever it was, and lets it go further. */
-  const TAKEOVER = { press: 120, key: 120, itself: 400 };
   /** Time to see both cards before the demo starts by itself, in ms. */
   const LOOK = 500;
   /** Time to read how a side ended, in ms. Side by side, the Without card stays in view while the hand goes on,
@@ -64,7 +62,7 @@
     if (moving.length) await Promise.allSettled(moving.map((a) => a.finished));
   }
 
-  function stop(kept: boolean, visitor?: PointerEvent) {
+  function stop(kept: boolean) {
     if (!run) return;
     const { hand, abort, by } = run;
     run = null;
@@ -72,7 +70,7 @@
     playing = null;
     hushTactile(false);
     for (const [type, listen] of LISTENERS) window.removeEventListener(type, listen, true);
-    hand?.end(visitor);
+    hand?.end();
     overlayEl?.hidePopover();
     if (!kept) {
       before?.();
@@ -89,15 +87,20 @@
   }
 
   /** The visitor goes on from where the demo is. */
-  function handOver(visitor?: PointerEvent) {
-    if (stop(true, visitor) === 'itself') letGo();
+  function handOver() {
+    if (stop(true) === 'itself') letGo();
     note = 'Demo stopped. Your turn.';
   }
 
   /** The visitor wants it over. The cards start afresh, since a demo cut short can leave a dialog open or a clock running. */
-  async function quit() {
+  async function quit(withButton: boolean) {
     const by = stop(false);
     note = 'Demo stopped.';
+    // Whoever stops a demo they did not ask for has no use for the next one either.
+    if (withButton && by === 'itself') {
+      setAutoplay('off');
+      note = 'Demo stopped. The next cards wait for Play demo.';
+    }
     await tick();
     if (by === 'itself') letGo();
     else if (by === 'key' || document.activeElement === document.body) button()?.focus({ preventScroll: true });
@@ -107,7 +110,7 @@
     const meant = pressed;
     pressed = null;
     if (run) {
-      void quit();
+      void quit(true);
       return;
     }
     if (meant !== 'stop') void start(event.detail === 0 ? 'key' : 'press');
@@ -119,8 +122,7 @@
     run = { abort, by };
     // Sound without a press would come as a surprise, and most browsers block it.
     hushTactile(by === 'itself');
-    travelled = 0;
-    for (const [type, listen] of LISTENERS) window.addEventListener(type, listen, { capture: true, passive: true });
+    for (const [type, listen] of LISTENERS) window.addEventListener(type, listen, { capture: true, passive: false });
     playing = 'without';
     try {
       const { Hand } = await fetchHand();
@@ -160,9 +162,10 @@
       else if (by === 'itself') letGo();
     } catch (error) {
       if (abort.signal.aborted) return;
+      const gone = run?.hand?.leftBehind;
       stop(true);
       note = 'Demo stopped.';
-      console.error(error);
+      if (!gone) console.error(error);
     }
   }
 
@@ -189,7 +192,9 @@
       const text = chip.textContent?.replace(/\s+/g, ' ').trim();
       if (text) chip.title = text;
     }
-    if (!auto || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    readAutoplay();
+    if (autoplay.is === 'off' || !auto) return;
     const waiting = new AbortController();
     const { signal } = waiting;
     const begun = (event: Event) => {
@@ -213,28 +218,60 @@
 
   // ---------- The visitor's own hand ----------
 
-  let travelled = 0;
-  let last: PointerEvent | null = null;
-
   /** On its own it does nothing yet, and is often the start of leaving the tab. */
   const isModifier = (event: Event) => event instanceof KeyboardEvent && ['Shift', 'Control', 'Alt', 'Meta'].includes(event.key);
 
-  const onButton = (event: Event) => event.target instanceof Node && button()?.contains(event.target);
+  /** Whether the visitor's own event would reach what the demo is using. */
+  const onCards = (event: Event): boolean =>
+    event.isTrusted && event.target instanceof Element && event.target.closest('.pm-pair .pm-window') !== null;
 
+  /** The cards are taken, so the way to have them back shows itself. */
+  function nudge() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    button()?.animate({ transform: ['scale(1)', 'scale(1.08)', 'scale(1)'] }, { duration: 260, easing: 'ease-out' });
+  }
+
+  /** While the hand has the cards, the visitor's presses do nothing to them. */
   function onPress(event: Event) {
-    if (!event.isTrusted) return;
-    if (event.type !== 'pointerdown' || !(event instanceof PointerEvent)) {
-      handOver();
+    if (!event.isTrusted || !(event.target instanceof Element) || button()?.contains(event.target)) return;
+    if (event.type === 'pointerdown' && event instanceof PointerEvent) {
+      const box = button()?.getBoundingClientRect();
+      const { clientX: x, clientY: y } = event;
+      if (box && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) {
+        // A dialog in the card covers the button, and the press was still for the button.
+        pressed = 'stop';
+        void quit(true);
+        return;
+      }
+    }
+    if (onCards(event)) {
+      event.stopImmediatePropagation();
+      if (event.type === 'mousedown' || event.type === 'click') event.preventDefault();
+      if (event.type === 'click') nudge();
+    } else if (event.type === 'mousedown' && !event.target.closest('a, button, input, select, textarea, label')) {
+      // A press on the bare mat would take the focus from the field the demo is typing in.
+      event.preventDefault();
+    }
+  }
+
+  /** The page scrolls as ever. What scrolls inside a card is the demo's. */
+  function onScroll(event: Event) {
+    if (!onCards(event) || !(event.target instanceof Element)) return;
+    event.stopImmediatePropagation();
+    if (!event.cancelable) return;
+    if (event.type === 'touchstart') {
+      if (event.target.matches('input[type="range"]')) event.preventDefault();
       return;
     }
-    if (onButton(event)) return;
-    const box = button()?.getBoundingClientRect();
-    const { clientX: x, clientY: y } = event;
-    if (box && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) {
-      // A dialog in the card covers the button, and the press was still for the button.
-      pressed = 'stop';
-      void quit();
-    } else handOver(event);
+    for (let el: Element | null = event.target; el && !el.matches('.pm-window'); el = el.parentElement) {
+      const { overflowX, overflowY } = getComputedStyle(el);
+      const down = /auto|scroll/.test(overflowY) && el.scrollHeight - el.clientHeight > 1;
+      const across = /auto|scroll/.test(overflowX) && el.scrollWidth - el.clientWidth > 1;
+      if (down || across) {
+        event.preventDefault();
+        return;
+      }
+    }
   }
 
   /** Runs on the button itself. A key held down is one press, and not one for each repeat. */
@@ -251,29 +288,24 @@
 
   function onKey(event: Event) {
     if (!event.isTrusted || !(event instanceof KeyboardEvent) || isModifier(event)) return;
-    if (onButton(event) && (event.key === 'Enter' || event.key === ' ')) return;
     if (event.key === 'Escape') {
       event.stopImmediatePropagation();
-      void quit();
-    } else {
-      // The demo put the focus in the cards, and the key was meant for the page.
-      if (run?.by === 'itself' && event.target instanceof Node && pair()?.contains(event.target)) event.stopImmediatePropagation();
-      handOver();
+      void quit(false);
+    } else if (onCards(event)) {
+      // The demo put the focus here, and the key was meant for the page. Tab is how a keyboard steps in.
+      event.stopImmediatePropagation();
+      if (event.key === 'Tab') handOver();
+      else if (!event.ctrlKey && !event.metaKey && !event.altKey && !/^F\d/.test(event.key)) event.preventDefault();
     }
   }
 
-  /** The visitor's mouse is kept from the cards while the hand has them, until it plainly wants them. */
+  /** A mouse over the cards would open and close what the hand is using. */
   function onHover(event: Event) {
-    if (!event.isTrusted || !(event.target instanceof Node) || !pair()?.contains(event.target)) return;
-    event.stopImmediatePropagation();
-    if (event.type !== 'pointermove' || !(event instanceof PointerEvent)) return;
-    if (!(event.target instanceof Element) || !event.target.closest('.pm-pair-card')) return;
-    if (last && event.timeStamp - last.timeStamp < 400) travelled += Math.hypot(event.clientX - last.clientX, event.clientY - last.clientY);
-    else travelled = 0;
-    last = event;
-    if (run && travelled > TAKEOVER[run.by]) handOver(event);
+    if (event.isTrusted && event.target instanceof Node && pair()?.contains(event.target)) event.stopImmediatePropagation();
   }
 
+  /** A real file over the page is on its way into a card. */
+  const onDrop = (event: Event) => event.isTrusted && handOver();
   const onHide = () => document.hidden && handOver();
   /** On the way to another page. Scrolling on would move that page too. */
   const onAway = () => handOver();
@@ -283,10 +315,12 @@
   };
 
   const HOVERS = ['move', 'over', 'out', 'enter', 'leave'].flatMap((name) => [`pointer${name}`, `mouse${name}`]);
+  const PRESSES = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick'];
+  const SCROLLS = ['wheel', 'touchstart', 'touchmove', 'touchend'];
   const LISTENERS: [string, (event: Event) => void][] = [
-    ['pointerdown', onPress],
-    ['wheel', onPress],
-    ['dragenter', onPress],
+    ...PRESSES.map((name): [string, (event: Event) => void] => [name, onPress]),
+    ...SCROLLS.map((name): [string, (event: Event) => void] => [name, onScroll]),
+    ['dragenter', onDrop],
     ['keydown', onKey],
     ['visibilitychange', onHide],
     ['astro:before-preparation', onAway],
@@ -316,6 +350,7 @@
     </span>
   </button>
   {@render children?.()}
+  <Autoplay />
   <p class="vh" role="status">{note}</p>
 </div>
 <div class="pm-tray-gap" aria-hidden="true"></div>

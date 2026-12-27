@@ -7,7 +7,7 @@
  */
 
 import { bookmarks, onBookmarksElsewhere, setBookmark } from './bookmarks';
-import { cardToShow, isLanding, onFlight, reachAt } from './flight';
+import { cardToShow, isLanding, onFlight, reachAt, rideHome, whenLanded } from './flight';
 import { pileName, savePile } from './pile';
 import { type Hay, nearestByName, normalise, rankDeck, splitTokens } from './search';
 import { measureScroll, savedDeckTop } from './scroll';
@@ -459,6 +459,8 @@ export function mountDeck(): void {
   }
 
   function setDrawn(b: CardBody, drawn: Drawn) {
+    // A card held over the deck is in sight wherever its place is.
+    if (b.el.dataset.flying === 'home' && drawn === 'far') drawn = 'near';
     if (b.drawn === drawn) return;
     b.drawn = drawn;
     b.el.dataset.drawn = drawn;
@@ -478,11 +480,14 @@ export function mountDeck(): void {
 
   /** How much further a mat in motion goes in the next few frames. Without it the End key outruns the drawing. */
   let coming = 0;
+  /** How far off the deck still is when it comes by under a card that flies home (flight.ts). */
+  let passing = 0;
   let stopTimer = 0;
 
   /** Decided from where the card is and where it is going, so it is drawn before it shows. */
   function draw(b: CardBody) {
-    setDrawn(b, b.o <= 0.002 ? 'none' : unseen(b.y.x, coming) && unseen(b.y.t, coming) ? 'far' : 'near');
+    const by = passing || coming;
+    setDrawn(b, b.o <= 0.002 ? 'none' : unseen(b.y.x, by) && unseen(b.y.t, by) ? 'far' : 'near');
   }
 
   function render(b: CardBody, crisp: boolean) {
@@ -1526,13 +1531,17 @@ export function mountDeck(): void {
   function onCard(c: CardItem, e: { clientX: number; clientY: number }) {
     const p = c.pose;
     if (!p || !gal) return null;
+    const b = c.body;
     const fr = field!.getBoundingClientRect();
-    const dx = e.clientX - fr.left - p.x;
-    const dy = e.clientY - fr.top - p.y;
-    const a = (-p.r * Math.PI) / 180;
+    const dx = e.clientX - fr.left - (p.x + b.ox.t);
+    const dy = e.clientY - fr.top - (p.y + b.oy.t);
+    const a = (-(p.r + b.or.t) * Math.PI) / 180;
+    const sx = dx * Math.cos(a) - dy * Math.sin(a);
+    const sy = dx * Math.sin(a) + dy * Math.cos(a) + b.lift.t;
+    const scale = 1 + b.pop.t;
     return {
-      u: clamp((dx * Math.cos(a) - dy * Math.sin(a)) / (gal.cw / 2), -1, 1),
-      v: clamp((dx * Math.sin(a) + dy * Math.cos(a)) / (gal.ch / 2), -1, 1),
+      u: clamp(sx / ((gal.cw / 2) * scale), -1, 1),
+      v: clamp(sy / ((gal.ch / 2) * scale), -1, 1),
     };
   }
 
@@ -1613,7 +1622,8 @@ export function mountDeck(): void {
     on(c.hit, 'pointerleave', (e) => {
       // The ribbon is part of the card: a pointer that moves onto it has not left.
       if (c.mark && (e as PointerEvent).relatedTarget === c.mark) return;
-      if (!c.slot.classList.contains('is-focus')) letGo(c);
+      // Cards passing under a resting pointer change nothing until the deck stops, or its shade would flash at each turn of the wheel.
+      if (!scrollQuiet && !c.slot.classList.contains('is-focus')) letGo(c);
     });
     on(c.hit, 'focus', () => {
       if (!c.hit.matches(':focus-visible')) return;
@@ -1701,7 +1711,6 @@ export function mountDeck(): void {
   };
   on(window, 'pointerup', () => releasePress(false));
   on(window, 'pointercancel', () => releasePress(true));
-  on(window, 'blur', () => releasePress(true));
 
   // --- Bookmarks: a ribbon marks a card to come back to, and one pill deals only those ---
   const marksPill = filtersEl.querySelector<HTMLElement>('[data-cat="Bookmarked"]');
@@ -2023,10 +2032,9 @@ export function mountDeck(): void {
       for (const b of bodies) draw(b);
       if (scrollQuiet) {
         scrollQuiet = false;
-        if (restedAt) {
-          restedAt = null;
-          answerPointer();
-        }
+        restedAt = null;
+        if (pointerAt) answerPointer();
+        else if (hovered && !hovered.slot.classList.contains('is-focus') && !gal?.useHand) setHover(null, true);
       }
     }
   };
@@ -2037,13 +2045,6 @@ export function mountDeck(): void {
     if (over) {
       over = null;
       wake();
-    }
-    if (hovered && !hovered.slot.classList.contains('is-focus')) {
-      hovered.slot.classList.remove('is-marking');
-      if (gal?.useHand) letGo(hovered);
-      else setHover(null, true);
-      window.clearTimeout(spotTimer);
-      moveSpot(null);
     }
     window.clearTimeout(stopTimer);
     stopTimer = window.setTimeout(endScroll, 220);
@@ -2286,12 +2287,18 @@ export function mountDeck(): void {
     },
     { passive: true },
   );
-  on(field, 'pointerleave', () => {
+  const pointerGone = () => {
     pointerAt = null;
     restedAt = null;
-    if (!over) return;
     over = null;
     wake();
+  };
+  on(field, 'pointerleave', pointerGone);
+  // Once another window is in use, a pointer still lying on a card is not pointing at it.
+  on(window, 'blur', () => {
+    releasePress(true);
+    if (spot) letGo(spot);
+    pointerGone();
   });
 
   // On a phone the link sits inside the card itself.
@@ -2786,10 +2793,25 @@ export function mountDeck(): void {
     const { top, bottom } = shown.slot.getBoundingClientRect();
     // A deck come back to stays where it was left while any of the card is in sight. One whose
     // address names the card shows all of it.
-    if (bottom < 60 || top > window.innerHeight || window.location.hash === `#card-${shown.slug}`) {
-      shown.slot.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    const named = window.location.hash === `#card-${shown.slug}`;
+    if (bottom < 60 || top > window.innerHeight || named) {
+      const host = framed() ? scroller! : document.scrollingElement!;
+      // Where the page scrolls, what stands over the cards does not come by with them.
+      const from = framed() ? host.scrollTop : Math.max(host.scrollTop, host.scrollTop + field.getBoundingClientRect().top);
+      shown.slot.scrollIntoView({ block: named ? 'nearest' : 'center', behavior: 'instant' });
       if (isMobile()) applyLayout({ instant: true });
       else settle();
+      // The deck of an address that names the card has not been seen, so it has nowhere to come from.
+      if (!named && !reduce) {
+        passing = -rideHome(shown.slot.parentElement!, host.scrollTop - from);
+        if (passing && !isMobile()) {
+          for (const b of bodies) draw(b);
+          void whenLanded().then(() => {
+            passing = 0;
+            for (const b of bodies) draw(b);
+          });
+        }
+      }
     }
     onFlight((cue) =>
       cue.kind === 'touch' ? playTactile(shown.slot, 'land', { at: cue.at, level: -5, size: 0.84 }) : undefined,

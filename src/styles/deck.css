@@ -69,6 +69,13 @@ html[data-filtering] .pm-field:not([data-watched]) {
   }
 }
 
+/* With content-visibility here, Chrome runs the loops of the cards in sight on the main thread in some visits. */
+@media (max-width: 619px) and (scripting: enabled) {
+  .pm-slot[data-drawn="far"] .pm-art {
+    display: none;
+  }
+}
+
 /* A card that is not dealt, or waits for its turn, is not there at all. */
 @media (min-width: 620px) and (scripting: enabled) {
   .pm-slot[data-drawn="none"] {
@@ -406,25 +413,36 @@ html[data-filtering] .pm-field:not([data-watched]) {
 
 /* While the pointer or keyboard is on a card, only its window plays: the windows of the rest
    of the deck hold still, and those cards go a shade darker (deck.ts sets is-dim). The shade keeps each card's colour,
-   since a grey card means the one without the detail. */
-.pm-slot .pm-card::after {
+   since a grey card means the one without the detail. A bookmarked ribbon sits above the card's veil
+   so the part past the top edge takes the same shade with no seam. */
+.pm-slot .pm-card::after,
+.pm-slot.is-marked .pm-ribbon::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 6;
-  border-radius: inherit;
   pointer-events: none;
   background: rgba(0, 0, 0, 0.24);
   opacity: 0;
   transition: opacity 0.3s var(--ease-settle);
 }
 
-.pm-slot.is-dim .pm-card::after {
+.pm-slot .pm-card::after {
+  z-index: 6;
+  border-radius: inherit;
+}
+
+.pm-slot.is-marked .pm-ribbon::after {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.72em), 0 100%);
+}
+
+.pm-slot.is-dim .pm-card::after,
+.pm-slot.is-dim.is-marked .pm-ribbon::after {
   opacity: 1;
   transition-duration: 0.18s;
 }
 
-.pm-slot.is-dim-at-once .pm-card::after {
+.pm-slot.is-dim-at-once .pm-card::after,
+.pm-slot.is-dim-at-once.is-marked .pm-ribbon::after {
   transition: none;
 }
 
@@ -518,6 +536,7 @@ html[data-filtering] .pm-field:not([data-watched]) {
 /* The card's edge is a line there (finish.css), and one line is enough. */
 @media (forced-colors: active) {
   .pm-slot .pm-card::after,
+  .pm-slot.is-marked .pm-ribbon::after,
   .pm-card .pm-art-glint,
   .pm-shadow,
   .pm-line {

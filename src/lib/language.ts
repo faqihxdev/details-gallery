@@ -4,12 +4,11 @@
  * - A field that tries any colour against the rules for a card's colour, and tints the page
  *   with it while it keeps them
  * - Curve playback and voice previews
- * - The light on a sample card while the pointer is on it
+ * - The light on a sample card while a pointer or a finger is on it
  */
 
 import { colourChecks, nearestCard, paletteOf, tooAlike } from '../cards/card-theme';
 import { isHex } from '../cards/colour';
-import { onActivity, touchActivity } from './activity';
 import { playTactile, type Voice } from './tactile-audio';
 import { LAMP, lightOf, type Light } from './tilt';
 
@@ -219,30 +218,28 @@ export function mountLanguage(): void {
     }),
   );
 
-  // The sample cards lie still, so the pointer is a lamp over them, not a hand that tilts them.
+  // The sample cards lie still, so a pointer or a finger is a lamp over them, not a hand that tilts them.
+  const leave = (card: FoilCard) => {
+    card.targetMx = LAMP.x;
+    card.targetMy = LAMP.y;
+    card.targetFoil = 0;
+    wake();
+  };
   for (const card of cards) {
-    card.el.addEventListener(
-      'pointermove',
-      (e) => {
-        if (e.pointerType === 'touch') return;
-        const rect = card.el.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        card.targetMx = clamp((e.clientX - rect.left) / rect.width, 0, 1);
-        card.targetMy = clamp((e.clientY - rect.top) / rect.height, 0, 1);
-        card.targetFoil = 1;
-      },
-      { passive: true, signal },
-    );
-    card.el.addEventListener(
-      'pointerleave',
-      () => {
-        card.targetMx = LAMP.x;
-        card.targetMy = LAMP.y;
-        card.targetFoil = 0;
-      },
-      { signal },
-    );
+    const follow = (e: PointerEvent) => {
+      const rect = card.el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      card.targetMx = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+      card.targetMy = clamp((e.clientY - rect.top) / rect.height, 0, 1);
+      card.targetFoil = 1;
+      wake();
+    };
+    card.el.addEventListener('pointerdown', follow, { passive: true, signal });
+    card.el.addEventListener('pointermove', follow, { passive: true, signal });
+    // A finger that is lifted or called off leaves too.
+    card.el.addEventListener('pointerleave', () => leave(card), { signal });
   }
+  window.addEventListener('blur', () => cards.forEach(leave), { signal });
 
   let raf = 0;
   const step = () => {
@@ -288,13 +285,10 @@ export function mountLanguage(): void {
   cards.forEach((card) => observer.observe(card.el));
 
   rmQuery.addEventListener('change', wake, { signal });
-  const stopWaking = onActivity(wake);
-  touchActivity();
   document.addEventListener('visibilitychange', wake, { signal });
 
   cleanup = () => {
     controller.abort();
-    stopWaking();
     observer.disconnect();
     if (raf) cancelAnimationFrame(raf);
     mat?.style.removeProperty('--card-c');

@@ -1,5 +1,5 @@
 /* Finishes: what a card is printed with, and the light on it. One per category. No yellow in any.
-     rainbow  Navigation   a guilloche rosette
+     rainbow  Navigation   the contour lines of a map
      diamond  Motion       cut studs
      cosmos   Feedback     a star chart
      beam     Controls     a sunray dial
@@ -138,20 +138,13 @@
   --band: var(--dim) 0%, transparent 7%, #fff 9.5%, transparent 12%, transparent 26%, var(--dim) 32%, var(--dim) 37%;
 }
 
-/* A rosette and a dial are lit round their middle, which is the card's name (textures.ts says where). */
-:is([data-finish="rainbow"], [data-finish="beam"]) .pm-foil-base + .pm-foil-base::before {
+/* A dial is lit round its middle, which is the card's name (textures.ts says where). */
+[data-finish="beam"] .pm-foil-base + .pm-foil-base::before {
   inset: 0 auto auto 0;
   width: 48%;
   aspect-ratio: 1;
   margin: -24% 0 0 -24%;
   translate: calc(var(--hub-x) - var(--bed)) calc(var(--hub-y) - var(--bed));
-}
-
-/* A rosette's light lies in rings, which spread as it comes near. */
-[data-finish="rainbow"] .pm-foil-base + .pm-foil-base::before {
-  --dim: rgba(0, 0, 60, 0.36);
-  background: repeating-radial-gradient(50% 42%, var(--dim) 0%, transparent 5%, rgba(255, 255, 255, 0.5) 7.5%, var(--dim) 16%);
-  transform: translate(calc(var(--u) * 45%), calc(var(--v) * 45%)) scale(calc(10 + (var(--u) + var(--v)) * 1.6));
 }
 
 /* A dial shines in two wedges, across from each other, that turn with the light. No gradient above
@@ -172,8 +165,13 @@
   }
 
   .pm-card::before,
-  .pm-with::before,
-  .is-lit > :is(.pm-foil-base, .pm-foil-tex) {
+  .pm-with::before {
     display: none;
+  }
+
+  /* Whatever would light the card. */
+  .pm-foil-base,
+  .pm-foil-tex {
+    display: none !important;
   }
 }

@@ -217,7 +217,7 @@ const ANATOMY = [
   ['Name', 'Only ever Without or With.'],
   ['Pip', 'A ring on the plain card, a star on the foil card.'],
   ['Switch', 'Shows or hides the overlay that explains the detail. On by default.'],
-  ['Tray', 'Play demo comes first, in the same place on every card. The demo starts by itself, in silence, once the cards lie still, unless the visitor has begun something or asks for less motion. The button stops it and plays it again. Settings that change both cards follow it, never inside one card. They stand over the pair, and the space above them, between them and the pair, and under the pair is shared out evenly.'],
+  ['Tray', 'Play demo comes first, in the same place on every card. The demo starts by itself, in silence, once the cards lie still, unless the visitor has begun something or asks for less motion. Only the button or Escape stops it: a pointer, a press or a scroll over the cards does not. Stopping one that started by itself turns Autoplay off for every card, and a switch turns it back on, at the end of the tray, or under the cards on a phone. Settings that change both cards follow it, never inside one card. They stand over the pair, and the space above them, between them and the pair, and under the pair is shared out evenly.'],
   ['Hint', 'The last line of every window: what to try, then what happened.'],
 ];
 
@@ -596,8 +596,8 @@ const jsonLd = {
           <li>Typed characters are short rounded blocks, and the caret is a thin bar in the card’s colour with round ends.</li>
           <li>Tracks, fills and countdowns have round ends. Nothing in a miniature has a square corner.</li>
           <li>An icon is one drawn path with round caps and joins, so its parts cannot drift apart.</li>
-          <li>Only position, scale, rotation, opacity and filters move, because anything else redraws the deck on every frame. A colour or a shadow changes by fading a second layer in over the first. A bar that grows slides out from inside a clip, so its end stays round, and typed characters are a row of equal blocks that steps along in one.</li>
-          <li>A demo starts by itself when a card opens and plays again from Play demo, on the Without card and then the same way on the With card, in 3 to 10 seconds each. The hand is an arrow, or a ring for a finger, and shows the cap of a key it presses. It stops the moment the visitor steps in, and under reduced motion it waits for Play demo and hops instead of gliding.</li>
+          <li>Only position, scale, rotation, opacity and filters move, because anything else redraws the deck on every frame. A drawn icon or shape moves inside an HTML wrapper rather than on the SVG itself, so Chrome still keeps it off the main thread on sharp screens. A colour or a shadow changes by fading a second layer in over the first. A bar that grows slides out from inside a clip, so its end stays round, and typed characters are a row of equal blocks that steps along in one.</li>
+          <li>A demo starts by itself when a card opens and plays again from Play demo, on the Without card and then the same way on the With card, in 3 to 10 seconds each. The hand is an arrow, or a ring for a finger, and shows the cap of a key it presses. It goes on until the visitor presses Stop demo, and under reduced motion it waits for Play demo and hops instead of gliding.</li>
           <li>Where a pointer appears it is the same arrow on every card. A loop runs about 5 to 7 seconds, and under reduced motion it holds the frame that shows the detail.</li>
         </ul>
       </div>
@@ -648,7 +648,7 @@ const jsonLd = {
       <ul class="dl-rules dl-note">
         <li>Foil is a printed plate and the light on it. The plate shows on a still card, and only the light moves.</li>
         <li>Light stays within a quarter turn of the card’s own hue, away from yellow. Only rainbow and prism show the whole spectrum, and they leave yellow out.</li>
-        <li>A name keeps 4.5:1 on a still card and 3:1 in full light.</li>
+        <li>The drawing runs on behind a name, which keeps 4.5:1 on a still card and about 3:1 in full light.</li>
         <li>Light does not stop at a card’s edge. A card close to the pointer catches some of it on the side that faces it.</li>
         <li>Under reduced motion the light holds still at half strength.</li>
       </ul>
@@ -884,7 +884,7 @@ const jsonLd = {
         <div class="pm-panel dl-panel">
           <h3>Scrolling</h3>
           <ul class="dl-rules">
-            <li>Nothing has a scrollbar. Where there is more to see, the content fades out over the last 28 px at that edge.</li>
+            <li>Nothing has a scrollbar. Where there is more to see, the content fades out over the last 28 px at that edge, slowly at first and at the end, so no line shows where the fade begins or stops.</li>
             <li>A thin rail appears at the edge while you scroll. Point at it and it widens; press or drag it to move.</li>
             <li>On a wide screen the mat fills the window and scrolls inside it, so the bar and Notes stay put. On a phone the page scrolls, except on a card page, where the pair scrolls between a bar of one row and the tray.</li>
             <li>A card page fits the mat. The pair takes the height that is left, up to a full-size card.</li>
@@ -959,7 +959,7 @@ const jsonLd = {
           <h3>Cards</h3>
           <ul class="dl-rules">
             <li>Cards are dealt: they arrive from the side with a slight turn.</li>
-            <li>A chosen card is up off the mat at once. When its page comes it flies into the With slot, turning over as it goes. Going back, it turns over again and lands in its place, on a deck that is lying there already.</li>
+            <li>A chosen card is up off the mat at once. When its page comes it flies into the With slot, turning over as it goes. Going back, it turns over again and lands in its place, on a deck that is lying there already. If its place is out of sight, the card stays up while the deck slides by under it, and drops as its place arrives.</li>
             <li>Next sends the pair off to the left and brings the next one in from the right. Previous is its mirror, and the two pairs never meet.</li>
             <li>The last few pixels of a landing are a drop. The card touches the mat as it ends, and that is when it is heard.</li>
             <li>A slot never moves. Cards leave it and arrive into it.</li>
@@ -982,7 +982,7 @@ const jsonLd = {
       <div class="dl-head">
         <span class="pm-eyebrow is-card">{num('sound')}</span>
         <h2 id="h-sound">Sound</h2>
-        <p>Every control has a voice, made in the browser. Press one to hear it.</p>
+        <p>Every voice comes from recordings of cards, paper and cloth. Press one to hear it.</p>
       </div>
       <div class="pm-panel dl-panel">
         <div class="dl-voices" role="group" aria-label="Voices">
@@ -995,7 +995,7 @@ const jsonLd = {
         <ul class="dl-rules">
           <li>A sound belongs to the change, not the click, so the keyboard hears the same thing.</li>
           <li>A sound is panned to where its control sits on the screen.</li>
-          <li>Real cards on real cloth: they whisper, snap and land. Nothing rings.</li>
+          <li>Each voice has a few takes. Shuffle them so the same one never plays twice in a row.</li>
           <li>A landing sounds when the card lands.</li>
           <li>A deal is a few soft landings, not one for each card.</li>
           <li>The more often, the quieter. Pointing is silent, except along a hand.</li>

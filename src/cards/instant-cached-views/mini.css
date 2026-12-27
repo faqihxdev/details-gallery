@@ -1,7 +1,7 @@
 /* Instant cached views: an order opens over the list, which stays where it is. Back uncovers it
    at once, the arrow in its corner turns while it refreshes, and one order's status changes. */
 .pm-mini.mini-instant-cached-views { --dur: 6.4s; --still: 0.72; }
-.pm-mini.mini-instant-cached-views svg {
+.pm-mini.mini-instant-cached-views .sur svg {
   position: absolute;
   fill: none;
   stroke: #5d6a79;
@@ -16,9 +16,14 @@
   top: 0.65em;
   width: 1.7em;
   height: 1.7em;
+  animation: pm-instant-cached-views-upd var(--dur) linear infinite;
+}
+.pm-mini.mini-instant-cached-views .upd svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
   stroke: color-mix(in srgb, var(--card-c) 82%, #000);
   stroke-width: 2;
-  animation: pm-instant-cached-views-upd var(--dur) linear infinite;
 }
 .pm-mini.mini-instant-cached-views .row { position: relative; top: 3em; height: 2.55em; box-shadow: inset 0 0.07em 0 var(--mini-line); }
 .pm-mini.mini-instant-cached-views .nm { left: 1em; top: 1.05em; height: 0.46em; border-radius: 999px; background: #8a96a4; }

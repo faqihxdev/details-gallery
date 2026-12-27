@@ -3,6 +3,8 @@
  * side of the pair, through the same events a visitor's own hand sends.
  */
 
+import { STATES } from './hand-states';
+
 export type Side = 'without' | 'with';
 
 /** A demo, played on the Without card and then, the same way, on the With card. */
@@ -61,9 +63,7 @@ function textAt(x: number, y: number): CaretPosition | null {
   return el && getComputedStyle(el).getPropertyValue('-webkit-user-select') !== 'none' ? place : null;
 }
 
-/** Scripted events never match :hover, :active or :focus-visible, so those selectors also answer to these attributes (rewritten at build time by src/build/hand-styles.ts). */
-const STATES = { hover: 'data-hand-over', active: 'data-hand-down', 'focus-visible': 'data-hand-focus' } as const;
-
+/** As src/build/hand-styles.ts rewrites the stylesheets. */
 const taught = (selector: string) =>
   selector.replace(
     /:(hover|active|focus-visible)(?![\w-])/g,
@@ -100,6 +100,11 @@ export class Hand {
   #fields = new Map<HTMLElement, string | null>();
   /** What the page is being scrolled to. */
   #revealing: Element | null = null;
+  /** How far everything around the card has scrolled, and how far the visitor's own scrolling has carried the card. */
+  #scrolled = new Map<Element, { x: number; y: number }>();
+  #slid = { x: 0, y: 0 };
+  /** The visitor scrolled on, and what the hand was going for is out of sight. */
+  leftBehind = false;
   #undo: (() => void)[] = [];
   /** When something last happened: the hand acted, or what it waited for came. */
   #acted = 0;
@@ -118,6 +123,7 @@ export class Hand {
     this.#lendStates();
     this.#lendFocus();
     this.#followFocus();
+    this.#followScroll();
   }
 
   // ---------- For the player ----------
@@ -138,6 +144,8 @@ export class Hand {
       this.#x = from.x;
       this.#y = from.y;
     }
+    this.#scrolled = new Map(chain(card).map((el) => [el, { x: el.scrollLeft, y: el.scrollTop }]));
+    this.#slid = { x: 0, y: 0 };
     this.#show();
     this.#draw.shown = true;
     // It is seen first, and then sets off. On the second side it is in view already.
@@ -149,8 +157,8 @@ export class Hand {
     await this.wait(Math.max(0, this.#acted + ms - performance.now()));
   }
 
-  /** Lets go of everything. With the visitor's own pointer, what is under it now hears that it is there. */
-  end(visitor?: PointerEvent): void {
+  /** Lets go of everything. */
+  end(): void {
     // A smooth scroll under way would go on and fight the visitor's own.
     for (const el of chain(this.#revealing)) el.scrollTo({ left: el.scrollLeft, top: el.scrollTop, behavior: 'instant' });
     if (this.#pressed) this.#send('pointercancel', this.#held ?? this.#pressed, { buttons: 0 });
@@ -162,20 +170,12 @@ export class Hand {
     this.#anchor = null;
     this.#leave();
     this.#cargo = null;
-    if (visitor?.pointerType === 'mouse') {
-      this.#x = visitor.clientX;
-      this.#y = visitor.clientY;
-      this.#enter(document.elementFromPoint(this.#x, this.#y));
-      this.#mark('hover', null);
-    }
     for (const name of Object.values(STATES)) {
       for (const el of document.querySelectorAll(`[${name}]`)) el.removeAttribute(name);
     }
     for (const [field, mode] of this.#fields) {
       if (mode === null) field.removeAttribute('inputmode');
       else field.setAttribute('inputmode', mode);
-      // A phone opens its keyboard for a field when a tap focuses it, and not when it already has focus.
-      if (visitor && visitor.pointerType !== 'mouse') field.blur();
     }
     for (const undo of this.#undo) undo();
     Object.assign(this.#draw, { shown: false, down: false, key: '', file: '' });
@@ -240,6 +240,10 @@ export class Hand {
     if (el && !this.#pressed) {
       const view = viewOf(el);
       if (to.y < view.top || to.y > view.bottom) {
+        if (this.#slid.x || this.#slid.y) {
+          this.leftBehind = true;
+          throw new Error('The visitor scrolled the card away');
+        }
         await this.#reveal(el, 'nearest');
         to = aim();
       }
@@ -249,9 +253,10 @@ export class Hand {
     // A finger in the air touches nothing, so nothing hears of it until it lands.
     const heard = !this.touch || this.#pressed !== null || this.#cargo !== null;
     const pace = flick ? fling : ease;
+    const carried = this.#carried();
     await this.#during(time, (t) => {
-      this.#x = from.x + (to.x - from.x) * pace(t);
-      this.#y = from.y + (to.y - from.y) * pace(t);
+      this.#x = from.x + (to.x - from.x) * pace(t) + carried().x;
+      this.#y = from.y + (to.y - from.y) * pace(t) + carried().y;
       // Without motion the pointer hops, unless it is holding something that has to move with it.
       if (!still() || this.#pressed || this.#cargo || t === 1) this.#show();
       if (heard) this.#travel();
@@ -265,14 +270,15 @@ export class Hand {
     const whole = lengths.reduce((sum, length) => sum + length, 0);
     const heard = !this.touch || this.#pressed !== null || this.#cargo !== null;
     this.#draw.shown = true;
+    const carried = this.#carried();
     await this.#during(ms, (t) => {
       let left = whole * t;
       let to = 1;
       while (to < points.length - 1 && left > lengths[to]) left -= lengths[to++];
       const from = points[to - 1];
       const part = lengths[to] ? Math.min(1, left / lengths[to]) : 1;
-      this.#x = from.x + (points[to].x - from.x) * part;
-      this.#y = from.y + (points[to].y - from.y) * part;
+      this.#x = from.x + (points[to].x - from.x) * part + carried().x;
+      this.#y = from.y + (points[to].y - from.y) * part + carried().y;
       if (!still() || this.#pressed || this.#cargo || t === 1) this.#show();
       if (heard) this.#travel();
     });
@@ -455,6 +461,7 @@ export class Hand {
       this.#draw.down = true;
     }
     const from = this.spot;
+    const carried = this.#carried();
     let done = 0;
     // The browser drops part of a pixel from each step, which adds up, so what is left over is carried on.
     const owed = { x: 0, y: 0 };
@@ -462,8 +469,8 @@ export class Hand {
       const step = ease(t) - done;
       done += step;
       if (this.touch) {
-        this.#x = from.x - across * done;
-        this.#y = from.y - down * done;
+        this.#x = from.x - across * done + carried().x;
+        this.#y = from.y - down * done + carried().y;
         this.#show();
       }
       const free =
@@ -479,6 +486,7 @@ export class Hand {
       const left = Math.round(owed.x);
       const top = Math.round(owed.y);
       scroller?.scrollBy({ left, top, behavior: 'instant' });
+      if (scroller && this.#scrolled.has(scroller)) this.#scrolled.set(scroller, { x: scroller.scrollLeft, y: scroller.scrollTop });
       owed.x -= left;
       owed.y -= top;
     });
@@ -499,6 +507,32 @@ export class Hand {
   }
 
   // ---------- Bringing things into view ----------
+
+  /** The visitor may scroll the page while the hand is busy, and then the hand stays with the card. */
+  #followScroll(): void {
+    const follow = ({ target }: Event) => {
+      const el = target === document ? document.scrollingElement : target;
+      const last = el instanceof Element && this.#scrolled.get(el);
+      if (!last) return;
+      const now = { x: el.scrollLeft, y: el.scrollTop };
+      this.#scrolled.set(el, now);
+      if (this.#revealing) return;
+      const x = last.x - now.x;
+      const y = last.y - now.y;
+      this.#slid = { x: this.#slid.x + x, y: this.#slid.y + y };
+      this.#x += x;
+      this.#y += y;
+      this.#show();
+    };
+    document.addEventListener('scroll', follow, true);
+    this.#undo.push(() => document.removeEventListener('scroll', follow, true));
+  }
+
+  /** How far the visitor's scrolling has carried the card from here on. */
+  #carried(): () => { x: number; y: number } {
+    const from = this.#slid;
+    return () => ({ x: this.#slid.x - from.x, y: this.#slid.y - from.y });
+  }
 
   /** Scrolls the page to an element, with the pointer out of the way, and waits for the scroll to end. */
   async #reveal(el: Element, block: ScrollLogicalPosition): Promise<void> {

@@ -308,6 +308,65 @@ async function playDemo(page, where, { isMobile }) {
   }
 }
 
+/** Runs in the page on /: whether any animation in the deck animates a transform on an SVG element. */
+async function findSvgTransforms() {
+  const slots = [...document.querySelectorAll('.pm-slot')];
+  const drawn = slots.map((slot) => slot.dataset.drawn);
+  try {
+    for (const slot of slots) slot.dataset.drawn = 'near';
+    // Two frames let Chrome draw every skipped card so its miniature's animations exist.
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const found = new Set();
+    for (const slot of slots) {
+      const mini = slot.querySelector('.pm-mini');
+      if (mini && mini.getAnimations({ subtree: true }).length === 0) {
+        found.add(`${slot.dataset.slug ?? slot.id} has no running miniature animations to check`);
+      }
+    }
+    for (const animation of document.getAnimations()) {
+      const target = animation.effect?.target;
+      if (!(target instanceof SVGElement) || !target.closest('.pm-field')) continue;
+      const frames = animation.effect.getKeyframes();
+      if (!frames.some((frame) => 'transform' in frame || 'translate' in frame || 'rotate' in frame || 'scale' in frame)) continue;
+      const card = target.closest('.pm-slot')?.dataset.slug ?? 'deck';
+      const name = animation.animationName || animation.transitionProperty || 'transform';
+      found.add(`${card} animates a transform on <${target.localName}> (${name})`);
+    }
+    return [...found];
+  } finally {
+    slots.forEach((slot, i) => {
+      if (drawn[i] === undefined) delete slot.dataset.drawn;
+      else slot.dataset.drawn = drawn[i];
+    });
+  }
+}
+
+/** Turns the wheel under a resting mouse and counts how often the shade over the other cards comes or goes. */
+async function wheelFlashes(page) {
+  const { x, y } = await page.evaluate(() => {
+    const box = document.querySelector('.pm-hit').getBoundingClientRect();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  });
+  await page.mouse.move(x, y, { steps: 3 });
+  await page.waitForSelector('.pm-field .is-dim', { state: 'attached' });
+  await page.evaluate(() => {
+    const field = document.querySelector('.pm-field');
+    const shaded = () => field.querySelector('.is-dim') !== null;
+    let was = shaded();
+    window.flashes = 0;
+    new MutationObserver(() => {
+      if (shaded() !== was) window.flashes++;
+      was = shaded();
+    }).observe(field, { subtree: true, attributeFilter: ['class'] });
+  });
+  for (let i = 0; i < 6; i++) {
+    await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(350);
+  }
+  await page.mouse.move(0, 0);
+  return page.evaluate(() => window.flashes);
+}
+
 /** Runs in the page: scrolls the deck to its end, then deals only one category. */
 async function filterFromEnd() {
   const field = document.querySelector('.pm-field');
@@ -365,6 +424,12 @@ async function visit(context, path, view) {
     }
     if (values.play && path.startsWith('/details/')) await playDemo(page, where, view);
     if (path === '/') {
+      for (const what of await page.evaluate(findSvgTransforms)) report(where, what);
+      if (!view.isMobile) {
+        const flashes = await wheelFlashes(page);
+        // A mouse that comes to rest on a gap between two cards lifts the shade and brings it back once.
+        if (flashes > 3) report(where, `flashes as it scrolls: its shade came or went ${flashes} times in six turns of the wheel`);
+      }
       await page.evaluate(filterFromEnd);
       await page.waitForFunction(endsWithCards, null, { timeout: 8_000 }).catch(() => report(where, 'scrolls past the last card, or starts below the first, after a filter'));
     }
@@ -397,7 +462,8 @@ async function checkNarrowCuts(context, path) {
 }
 
 /** Walks a filtered pile: open a card, press Next, press Next twice quickly, Back to deck,
- *  then browser Forward, checking each page, its flight, the kept filter and [data-flying]. */
+ *  then browser Forward, checking each page, its flight, the kept filter and [data-flying].
+ *  Last, Back to deck after so many pages that the browser has dropped the deck's own. */
 async function checkFilteredWalk({ name, width, height, ...rest }) {
   const where = `filtered walk at ${name}`;
   const context = await browser.newContext({ viewport: { width, height }, ...rest });
@@ -526,6 +592,18 @@ async function checkFilteredWalk({ name, width, height, ...rest }) {
     await checkStep('Forward', `/details/${c0}`, 'flip', (state) => {
       if (state.prevHref !== null) report(where, `Forward kept Previous (${state.prevHref}) at start of Forms`);
       if (state.nextHref !== `/details/${c1}`) report(where, `Forward Next was ${state.nextHref}, expected /details/${c1}`);
+    });
+
+    await page.evaluate(() => {
+      for (let n = 0; n < 60; n++) {
+        const { index, deckSteps, ...state } = history.state;
+        history.pushState({ ...state, index: index + 1, deckSteps: deckSteps + 1 }, '', location.href);
+      }
+    });
+    await press(page.locator('[data-back-to-deck]'));
+    await checkStep('Back to deck after 60 pages', '/', 'home', (state) => {
+      if (state.search !== '?cat=Forms') report(where, `Back to deck after 60 pages search was "${state.search}", expected "?cat=Forms"`);
+      if (state.pill !== 'Forms') report(where, `Back to deck after 60 pages pill was "${state.pill}", expected "Forms"`);
     });
   } catch (error) {
     report(where, error.message.split('\n')[0]);

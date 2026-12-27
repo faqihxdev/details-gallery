@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import { runs } from '../lib/demo-runs.svelte';
+  import Autoplay from './Autoplay.svelte';
 
   interface Props extends HTMLAttributes<HTMLElement> {
     side: 'without' | 'with';
@@ -40,3 +41,6 @@
     {/key}
   </div>
 </figure>
+{#if side === 'with'}
+  <Autoplay />
+{/if}
