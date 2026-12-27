@@ -274,13 +274,6 @@
     overflow: hidden auto;
     scroll-padding-block: var(--fade-size);
     scrollbar-width: none;
-    --fade-mask: linear-gradient(
-      to bottom,
-      rgb(0 0 0 / calc(1 - var(--fade-top))) 0,
-      #000 var(--fade-size),
-      #000 calc(100% - var(--fade-size)),
-      rgb(0 0 0 / calc(1 - var(--fade-bottom))) 100%
-    );
     -webkit-mask-image: var(--fade-mask);
     mask-image: var(--fade-mask);
   }
@@ -899,13 +892,7 @@
     scroll-padding-inline: 6px;
     overflow: auto hidden;
     scrollbar-width: none;
-    --fade-mask: linear-gradient(
-      to right,
-      rgb(0 0 0 / calc(1 - var(--fade-left))) 0,
-      #000 var(--fade-size),
-      #000 calc(100% - var(--fade-size)),
-      rgb(0 0 0 / calc(1 - var(--fade-right))) 100%
-    );
+    --fade-way: to right;
     -webkit-mask-image: var(--fade-mask);
     mask-image: var(--fade-mask);
   }
@@ -1109,20 +1096,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 20px 22px 22px;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    rgb(0 0 0 / calc(1 - var(--fade-top))) 0,
-    #000 var(--fade-size),
-    #000 calc(100% - var(--fade-size)),
-    rgb(0 0 0 / calc(1 - var(--fade-bottom))) 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    rgb(0 0 0 / calc(1 - var(--fade-top))) 0,
-    #000 var(--fade-size),
-    #000 calc(100% - var(--fade-size)),
-    rgb(0 0 0 / calc(1 - var(--fade-bottom))) 100%
-  );
+  -webkit-mask-image: var(--fade-mask);
+  mask-image: var(--fade-mask);
 }
 
 .pm-notes-body:focus-visible {
