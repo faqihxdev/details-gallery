@@ -52,7 +52,7 @@ let running: ViewTransition | null = null;
 let started = false;
 let routes: CSSStyleSheet | null = null;
 
-/** The deck going by under a card whose place in it was out of sight, not yet begun. */
+/** The deck going by under a card whose place in it was out of sight. */
 let ride: Animation[] = [];
 /** The deck starts once it can be seen, takes longer for a longer way, and the card drops as it comes to rest, in ms. */
 const RIDE = { after: 90, time: (way: number) => 340 + 9 * Math.sqrt(Math.abs(way)), drop: 130 };
@@ -60,6 +60,9 @@ const RIDE = { after: 90, time: (way: number) => 340 + 9 * Math.sqrt(Math.abs(wa
 const RIDE_MAX = 2;
 
 const noop = (): void => {};
+
+/** True until the deck has all but come to rest under the card. */
+const goesBy = (): boolean => (ride[0]?.effect?.getComputedTiming().progress ?? 1) < 0.99;
 
 /** Marks a place as the one whose card flies, out of the deck or home to it (mat.css). */
 function hold(slot: HTMLElement, way: 'out' | 'home'): void {
@@ -273,8 +276,8 @@ const turnTo = (rel: string): HTMLAnchorElement | null => document.querySelector
  *  root. Such a press ends the flight, and what lies in its place takes it over. */
 function passPresses(): void {
   const root = document.documentElement;
-  /** The last press: what it hit, the link through the deck it was on, and what took it over in mid-flight. */
-  let press: { x: number; y: number; at: number; hit?: Element; turn?: HTMLAnchorElement | null; taker?: Element | null } = { x: 0, y: 0, at: -Infinity };
+  /** The last press: what it hit, the link through the deck it was on, what took it over in mid-flight, and whether it stopped the deck. */
+  let press: { x: number; y: number; at: number; hit?: Element; turn?: HTMLAnchorElement | null; taker?: Element; stops?: boolean } = { x: 0, y: 0, at: -Infinity };
   let wheeled = -Infinity;
   const near = (e: MouseEvent): boolean => Math.hypot(e.clientX - press.x, e.clientY - press.y) < 24;
   /** Clicks what was pressed. A link through the deck goes with its page, and the next page has one in its place. */
@@ -291,7 +294,7 @@ function passPresses(): void {
       const link = target === root ? linkAt(x, y) : target.closest('a');
       if (e.button) {
         // The cards fly on, and the link still gets the middle click that opens it in a tab.
-        if (running && e.button === 1) link?.setPointerCapture(e.pointerId);
+        if (running && e.button === 1 && !goesBy()) link?.setPointerCapture(e.pointerId);
         return;
       }
       const turn = link?.matches('.pm-turn') ? link : null;
@@ -305,6 +308,9 @@ function passPresses(): void {
       running.skipTransition();
       const taker = target === root && document.elementFromPoint(x, y);
       if (!taker) return;
+      // A press on a deck that is going by stops it, as it stops a list that is still running, and opens nothing.
+      press.stops = goesBy() && taker.closest('[data-pm-field]') !== null;
+      if (press.stops) return;
       press.taker = taker;
       taker.dispatchEvent(new PointerEvent('pointerdown', e));
       // A finger brings the focus with its tap. A mouse has just given it to the picture.
@@ -328,8 +334,15 @@ function passPresses(): void {
   window.addEventListener(
     'click',
     (e) => {
+      if (!e.isTrusted) return;
+      // The finger that stopped the deck is on a card that has come to lie there since.
+      if (press.stops && e.detail) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
       // A press that begins or ends on the picture clicks the root.
-      if (e.isTrusted && e.target === root) click(e);
+      if (e.target === root) click(e);
     },
     { capture: true },
   );
@@ -435,11 +448,12 @@ export function initFlight(): void {
     }
     if (kind && kind !== 'still') chart(kind, left, survey());
     else routes?.replaceSync('');
-    const parts = ride;
-    ride = [];
-    if (parts.length) {
-      const end = () => parts.forEach((part) => part.cancel());
-      running?.ready.then(() => parts.forEach((part) => part.play()), noop);
+    if (ride.length) {
+      const end = () => {
+        for (const part of ride) part.cancel();
+        ride = [];
+      };
+      running?.ready.then(() => ride.forEach((part) => part.play()), noop);
       running?.finished.then(end, end);
     }
     kind = null;
