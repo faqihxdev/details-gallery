@@ -1,9 +1,11 @@
 <script lang="ts">
   import { onDestroy, onMount, tick, type Snippet } from 'svelte';
+  import { autoplay, readAutoplay, setAutoplay } from '../lib/autoplay.svelte';
   import { runs } from '../lib/demo-runs.svelte';
   import { whenLanded } from '../lib/flight';
   import type { Drawing, Hand, Play, Pointer, Side } from '../lib/hand';
   import { hushTactile } from '../lib/tactile-audio';
+  import Autoplay from './Autoplay.svelte';
 
   interface Props {
     /** The demo, played on the Without card and then on the With card. */
@@ -24,8 +26,6 @@
 
   let { play, pointer = 'any', before, after, auto = true, label = 'Both cards', children }: Props = $props();
 
-  /** Holds 'off' once the visitor has stopped a demo that started by itself. */
-  const AUTO_KEY = 'dg-demo-auto';
   /** Time to see both cards before the demo starts by itself, in ms. */
   const LOOK = 500;
   /** Time to read how a side ended, in ms. Side by side, the Without card stays in view while the hand goes on,
@@ -36,8 +36,6 @@
   let overlayEl: HTMLDivElement | undefined = $state();
   let playing = $state<Side | null>(null);
   let note = $state('');
-  /** The switch for demos that start by themselves. It is there only once they are off, and until the page changes. */
-  let autoplay = $state<'on' | 'off' | null>(null);
   const drawing: Drawing = $state({ x: 0, y: 0, shown: false, down: false, touch: false, key: '', file: '' });
 
   /** What started a demo. */
@@ -173,24 +171,6 @@
 
   // ---------- Starting by itself ----------
 
-  function savedOff(): boolean {
-    try {
-      return localStorage.getItem(AUTO_KEY) === 'off';
-    } catch {
-      return false;
-    }
-  }
-
-  function setAutoplay(to: 'on' | 'off') {
-    autoplay = to;
-    try {
-      if (to === 'off') localStorage.setItem(AUTO_KEY, 'off');
-      else localStorage.removeItem(AUTO_KEY);
-    } catch {
-      // Storage can be blocked, and then the choice lasts for this card.
-    }
-  }
-
   /** Starts once the cards lie still and the tab is in view, unless the visitor has already begun something. */
   async function startItself(signal: AbortSignal) {
     await whenLanded();
@@ -213,11 +193,8 @@
       if (text) chip.title = text;
     }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (savedOff()) {
-      autoplay = 'off';
-      return;
-    }
-    if (!auto) return;
+    readAutoplay();
+    if (autoplay.is === 'off' || !auto) return;
     const waiting = new AbortController();
     const { signal } = waiting;
     const begun = (event: Event) => {
@@ -373,12 +350,7 @@
     </span>
   </button>
   {@render children?.()}
-  {#if autoplay}
-    <button type="button" class="pm-chip pm-autoplay" aria-pressed={autoplay === 'on'} onclick={() => setAutoplay(autoplay === 'on' ? 'off' : 'on')}>
-      <span>Autoplay</span>
-      <span class="pm-led" aria-hidden="true"></span>
-    </button>
-  {/if}
+  <Autoplay />
   <p class="vh" role="status">{note}</p>
 </div>
 <div class="pm-tray-gap" aria-hidden="true"></div>

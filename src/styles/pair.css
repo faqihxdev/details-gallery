@@ -506,7 +506,8 @@
 }
 
 /* Buttons stand together. A setting stands apart, so its label is not read with its neighbour. */
-.pm-tray > .pm-chip + .pm-chip {
+.pm-tray > .pm-chip + .pm-chip,
+.pm-tray > .pm-chip + .vh + .pm-autoplay {
   margin-left: calc(var(--s-3) - var(--s-5));
 }
 
@@ -527,8 +528,25 @@
   }
 }
 
-/* Only there once demos wait to be asked. Hung beside a row that is centred, it moves nothing in it. */
-@media (min-width: 60em) {
+/* Only there once demos wait to be asked. A phone's one row has no room for it, so there it is under the cards. */
+@media (min-width: 620px) {
+  .pm-pair > .pm-autoplay {
+    display: none;
+  }
+}
+
+@media (max-width: 619px) {
+  .pm-tray > .pm-autoplay {
+    display: none;
+  }
+
+  .pm-pair > .pm-autoplay {
+    justify-self: center;
+  }
+}
+
+/* Hung beside a row that is centred, it moves nothing in it. */
+@media (min-width: 68em) {
   .pm-tray:has(> .pm-autoplay) {
     position: relative;
   }
@@ -912,7 +930,7 @@
   }
 
   .pm-tray:has(> :is(.pm-tray-field, .pm-tray-label:not(.pm-tray-keys), .pm-seg, .pm-switch, form, fieldset)) > .pm-chip,
-  .pm-tray:has(> .pm-chip ~ .pm-chip ~ .pm-chip) > .pm-play {
+  .pm-tray:has(> .pm-chip ~ .pm-chip ~ .pm-chip:not(.pm-autoplay)) > .pm-play {
     flex: none;
     width: 36px;
     height: 36px;
@@ -1015,7 +1033,7 @@
 }
 
 @media (max-width: 339px) {
-  .pm-tray > .pm-play:has(~ .pm-chip) {
+  .pm-tray > .pm-play:has(~ .pm-chip:not(.pm-autoplay)) {
     flex: none;
     width: 36px;
     height: 36px;
