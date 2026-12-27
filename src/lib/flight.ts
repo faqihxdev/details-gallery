@@ -13,6 +13,8 @@
  * The Without card is always drawn from the deck and returned to it.
  */
 
+import { navigate, supportsViewTransitions } from 'astro:transitions/client';
+
 type Kind = 'flip' | 'home' | 'step' | 'away' | 'still';
 
 const CARD_PATH = /^\/details\/([^/]+)/;
@@ -35,6 +37,9 @@ let way: 'prev' | 'next' = 'next';
 /** The place in the deck whose card is in the air, or about to be. */
 let flying: HTMLElement | null = null;
 let closed: string | null = null;
+/** The link through the deck whose page is on its way, and how many cards beyond that page to go. */
+let turning: HTMLAnchorElement | null = null;
+let beyond = 0;
 /** True when nothing remembers where the page now opening was left. */
 let fresh = false;
 let swiped = false;
@@ -47,8 +52,6 @@ let started = false;
 let routes: CSSStyleSheet | null = null;
 
 const noop = (): void => {};
-
-const canFly = (): boolean => 'startViewTransition' in document;
 
 /** Marks a place as the one whose card flies, out of the deck or home to it (mat.css). */
 function hold(slot: HTMLElement, way: 'out' | 'home'): void {
@@ -66,7 +69,7 @@ function putDown(slot: HTMLElement): void {
  *  that lies beyond the edge of the window. */
 function isOnMat(slot: HTMLElement): boolean {
   const card = slot.querySelector('.pm-card');
-  if (!card?.checkVisibility({ opacityProperty: true })) return false;
+  if (!card?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
   const { top, bottom } = card.getBoundingClientRect();
   return bottom > 0 && top < window.innerHeight;
 }
@@ -192,7 +195,8 @@ function chart(kind: Kind, before: Places, after: Places): void {
   const out = (step && after[way === 'next' ? 'prev' : 'next']) || before.deck;
   const from = (step && before[way]) || after.deck;
   // A flight that ends inside something that scrolls is held in by it (mat.css).
-  const scroller = document.querySelector('.pm-pair-main .pm-pair, .pm-scroll:has([data-pm-field])');
+  const area = document.querySelector('.pm-pair-main .pm-pair, .pm-scroll:has([data-pm-field])');
+  const scroller = area && getComputedStyle(area).overflowY !== 'visible' ? area : null;
   const room = scroller?.getBoundingClientRect();
   const rules = [`html::view-transition{--way:${way === 'next' ? 1 : -1}}`];
   for (const key of ['with', 'without'] as const) {
@@ -208,66 +212,89 @@ function chart(kind: Kind, before: Places, after: Places): void {
     );
     if (room) rules.push(`html::view-transition-group(${name}){--room:${room.top - now.top}px -100vw ${now.bottom - room.bottom}px}`);
   }
-  if (scroller && room) {
+  if (scroller && room && !step) {
     rules.push(`html::view-transition-image-pair(card){--join-x:${-room.left}px;--join-y:${-room.top}px}`);
-    rules.push(`html::view-transition-group-children(mat){mask-image:${getComputedStyle(scroller).maskImage}}`);
+    if (kind === 'home') rules.push(`html::view-transition-group-children(mat){mask-image:${getComputedStyle(scroller).maskImage}}`);
   }
   routes.replaceSync(rules.join(''));
 }
 
-/** The link at this point that goes back or on through the deck. */
-const turnAt = (x: number, y: number): HTMLAnchorElement | undefined =>
-  Array.from(document.querySelectorAll<HTMLAnchorElement>('.pm-turn')).find((link) => {
+/** The link that lies in this place, on top of any others. Nothing can be hit in a page that is a
+ *  picture of itself, so it is found by its shape, and a card in a hand lies turned. */
+const linkAt = (x: number, y: number): HTMLAnchorElement | undefined =>
+  Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href]')).findLast((link) => {
+    if (!link.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
     const box = link.getBoundingClientRect();
-    return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+    const turned = new DOMMatrix(getComputedStyle(link).transform);
+    turned.e = turned.f = 0;
+    const at = turned.inverse().transformPoint({ x: x - box.left - box.width / 2, y: y - box.top - box.height / 2 });
+    return Math.abs(at.x) <= link.offsetWidth / 2 && Math.abs(at.y) <= link.offsetHeight / 2;
   });
 
+/** The link that goes back or on through the deck from the page that is here now. */
+const turnTo = (rel: string): HTMLAnchorElement | null => document.querySelector<HTMLAnchorElement>(`.pm-turn[rel="${rel}"]`);
+
 /** While cards are in the air the page is a picture of itself, and a press on it lands on the
- *  root. Such a press ends the flight, and its click goes to what lies there. */
+ *  root. Such a press ends the flight, and what lies in its place takes it over. */
 function passPresses(): void {
   const root = document.documentElement;
-  const under = (e: MouseEvent) => document.elementFromPoint(e.clientX, e.clientY);
-  let pressed: Element | null = null;
-  let held: HTMLAnchorElement | undefined;
-  let last: { x: number; y: number; at: number; way?: string } = { x: 0, y: 0, at: -Infinity };
+  /** The last press: what it hit, the link through the deck it was on, and what took it over in mid-flight. */
+  let press: { x: number; y: number; at: number; hit?: Element; turn?: HTMLAnchorElement | null; taker?: Element | null } = { x: 0, y: 0, at: -Infinity };
   let wheeled = -Infinity;
+  const near = (e: MouseEvent): boolean => Math.hypot(e.clientX - press.x, e.clientY - press.y) < 24;
+  /** Clicks what was pressed. A link through the deck goes with its page, and the next page has one in its place. */
+  const click = (e: MouseEvent): void => {
+    const aim = press.taker?.isConnected ? press.taker : press.turn && turnTo(press.turn.rel);
+    if (near(e) && aim && !aim.closest(':disabled')) aim.dispatchEvent(new MouseEvent('click', e));
+  };
 
   window.addEventListener(
     'pointerdown',
     (e) => {
-      if (!e.isTrusted) return;
-      pressed = null;
-      const { clientX: x, clientY: y, timeStamp: at } = e;
-      held = turnAt(x, y);
-      const way = held?.rel;
+      const { target, clientX: x, clientY: y, timeStamp: at } = e;
+      if (!e.isTrusted || !(target instanceof Element)) return;
+      const link = target === root ? linkAt(x, y) : target.closest('a');
+      if (e.button) {
+        // The cards fly on, and the link still gets the middle click that opens it in a tab.
+        if (running && e.button === 1) link?.setPointerCapture(e.pointerId);
+        return;
+      }
+      const turn = link?.matches('.pm-turn') ? link : null;
       // The second half of a double click was not meant for what has just arrived there. Next
       // pressed twice was.
-      const twice = at - last.at < 500 && Math.hypot(x - last.x, y - last.y) < 24 && (!way || way !== last.way);
-      last = { x, y, at, way };
-      if (!running || e.target !== root || twice) return;
+      const twice = at - press.at < 500 && near(e) && (!turn || turn.rel !== press.turn?.rel);
+      press = { x, y, at, hit: target };
+      if (twice) return;
+      press.turn = turn;
+      if (!running) return;
       running.skipTransition();
-      pressed = under(e)?.closest('a, button, input, select, textarea, label, summary') ?? null;
+      const taker = target === root && document.elementFromPoint(x, y);
+      if (!taker) return;
+      press.taker = taker;
+      taker.dispatchEvent(new PointerEvent('pointerdown', e));
+      // A finger brings the focus with its tap. A mouse has just given it to the picture.
+      const field = taker.closest<HTMLInputElement>('input, textarea, select');
+      if (!field || e.pointerType === 'touch') return;
+      e.preventDefault();
+      const caret = document.caretPositionFromPoint?.(x, y);
+      field.focus({ preventScroll: true });
+      if (caret?.offsetNode === field && typeof field.selectionStart === 'number') field.setSelectionRange(caret.offset, caret.offset);
     },
     { capture: true },
   );
   window.addEventListener(
     'pointerup',
     (e) => {
-      // A press on Next so soon after the last that the page changes under it gets no click from a mouse.
-      const old = held;
-      held = undefined;
-      if (e.pointerType !== 'mouse' || e.button || old?.isConnected !== false) return;
-      const link = turnAt(e.clientX, e.clientY);
-      if (link?.rel === old.rel) link.dispatchEvent(new MouseEvent('click', e));
+      // When what it pressed has gone with its page, a mouse clicks nothing. A finger clicks the root.
+      if (!e.button && e.pointerType !== 'touch' && press.hit?.isConnected === false) click(e);
     },
     { capture: true },
   );
   window.addEventListener(
     'click',
     (e) => {
-      const aim = pressed;
-      pressed = null;
-      if (e.target === root && aim?.contains(under(e))) aim.dispatchEvent(new MouseEvent('click', e));
+      // A press that begins or ends on the picture clicks the root.
+      if (e.isTrusted && e.target === root) click(e);
     },
     { capture: true },
   );
@@ -294,8 +321,13 @@ export function initFlight(): void {
   window.addEventListener('popstate', (e) => (swiped = e.hasUAVisualTransition), { capture: true });
   passPresses();
 
-  // The card is up off the mat before its page has been asked for, however it was opened.
-  document.addEventListener('astro:before-preparation', ({ from, to, navigationType, signal }) => {
+  document.addEventListener('astro:before-preparation', ({ from, to, navigationType, signal, sourceElement, info }) => {
+    const turn = sourceElement?.closest<HTMLAnchorElement>('.pm-turn') ?? null;
+    // Pressed again before its page is here, a link goes one card beyond it.
+    beyond = turn && turn === turning ? beyond + 1 : Number(info) || 0;
+    turning = turn;
+
+    // The card is up off the mat before its page has been asked for, however it was opened.
     const slug = from.pathname === '/' && CARD_PATH.exec(to.pathname)?.[1];
     if (!slug || (navigationType === 'traverse' && swiped)) return;
     const slot = document.getElementById(`card-${slug}`);
@@ -303,8 +335,23 @@ export function initFlight(): void {
     hold(slot, 'out');
     signal.addEventListener('abort', () => putDown(slot));
   });
+  // It can have been filtered away or scrolled out of sight while its page was on the way.
+  document.addEventListener('astro:after-preparation', () => {
+    if (flying && !isOnMat(flying)) putDown(flying);
+  });
+  // A key held down on such a link is one press.
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.repeat && e.key === 'Enter' && e.target instanceof Element && e.target.closest('.pm-turn')) e.preventDefault();
+    },
+    { capture: true },
+  );
   // The browser can keep this page as it was left, and show it again.
-  window.addEventListener('pagehide', () => flying && putDown(flying));
+  window.addEventListener('pagehide', () => {
+    turning = null;
+    if (flying) putDown(flying);
+  });
 
   document.addEventListener('astro:before-swap', ({ from, to, direction, navigationType, newDocument, viewTransition }) => {
     running = viewTransition;
@@ -318,14 +365,14 @@ export function initFlight(): void {
     // The browser's picture of the page under a swipe is the page as it was left, so it stays that way.
     const shown = !fresh && swiped;
     closed = (!shown && to.pathname === '/' && CARD_PATH.exec(from.pathname)?.[1]) || null;
-    if (shown || (closed && !canFly())) kind = 'still';
-    else if (!canFly()) kind = null;
+    const lifted = flying?.dataset.flying === 'out';
+    // Its place in the deck goes with the page.
+    if (lifted) flying = null;
+    if (shown || (closed && !supportsViewTransitions)) kind = 'still';
+    else if (!supportsViewTransitions) kind = null;
     else if (closed) kind = 'home';
-    else if (flying?.dataset.flying === 'out') {
-      kind = 'flip';
-      // Its place in the deck goes with the page.
-      flying = null;
-    } else if (left.with) {
+    else if (lifted) kind = 'flip';
+    else if (left.with) {
       const link = document.querySelector<HTMLAnchorElement>(`.pm-turn[href="${to.pathname}"]`);
       way = (link ? link.rel === 'prev' : direction === 'back') ? 'prev' : 'next';
       kind = CARD_PATH.test(to.pathname) ? 'step' : 'away';
@@ -347,8 +394,16 @@ export function initFlight(): void {
 
   document.addEventListener('astro:after-swap', () => {
     // A filter can have taken the closed card off the mat meanwhile.
-    if (kind === 'home' && !flying?.querySelector('.pm-card')?.checkVisibility()) document.documentElement.dataset.flight = kind = 'away';
+    if (kind === 'home' && !(flying && isOnMat(flying))) {
+      if (flying) putDown(flying);
+      document.documentElement.dataset.flight = kind = 'away';
+    }
     if (kind && kind !== 'still') chart(kind, left, survey());
+    else routes?.replaceSync('');
     kind = null;
+
+    const next = turning && beyond > 0 ? turnTo(turning.rel) : null;
+    turning = null;
+    if (next) void navigate(next.href, { sourceElement: next, info: beyond - 1 });
   });
 }

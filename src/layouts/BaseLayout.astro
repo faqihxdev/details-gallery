@@ -53,10 +53,11 @@ const structuredData = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
 // Preloading the body weights as well delayed first paint on a slow connection.
 const preloadFonts = [sans700, sans600];
 // The mat's weave and rim are only named in mat.css, which would have them arrive after the first paint.
+// Forced colours leave both out.
 const preloadMat = [
-  { href: cloth, media: undefined },
-  { href: rimPhone, media: '(max-width: 619px)' },
-  { href: rim, media: '(min-width: 620px)' },
+  { href: cloth, media: '(forced-colors: none)' },
+  { href: rimPhone, media: '(forced-colors: none) and (max-width: 619px)' },
+  { href: rim, media: '(forced-colors: none) and (min-width: 620px)' },
 ];
 
 const matStyle = cardTheme
