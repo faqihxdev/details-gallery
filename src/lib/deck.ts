@@ -7,7 +7,7 @@
  */
 
 import { bookmarks, onBookmarksElsewhere, setBookmark } from './bookmarks';
-import { cardToShow, isLanding, onFlight, reachAt } from './flight';
+import { cardToShow, isLanding, onFlight, reachAt, rideHome, whenLanded } from './flight';
 import { pileName, savePile } from './pile';
 import { type Hay, nearestByName, normalise, rankDeck, splitTokens } from './search';
 import { measureScroll, savedDeckTop } from './scroll';
@@ -459,6 +459,8 @@ export function mountDeck(): void {
   }
 
   function setDrawn(b: CardBody, drawn: Drawn) {
+    // A card held over the deck is in sight wherever its place is.
+    if (b.el.dataset.flying === 'home' && drawn === 'far') drawn = 'near';
     if (b.drawn === drawn) return;
     b.drawn = drawn;
     b.el.dataset.drawn = drawn;
@@ -478,11 +480,14 @@ export function mountDeck(): void {
 
   /** How much further a mat in motion goes in the next few frames. Without it the End key outruns the drawing. */
   let coming = 0;
+  /** How far off the deck still is when it comes by under a card that flies home (flight.ts). */
+  let passing = 0;
   let stopTimer = 0;
 
   /** Decided from where the card is and where it is going, so it is drawn before it shows. */
   function draw(b: CardBody) {
-    setDrawn(b, b.o <= 0.002 ? 'none' : unseen(b.y.x, coming) && unseen(b.y.t, coming) ? 'far' : 'near');
+    const by = passing || coming;
+    setDrawn(b, b.o <= 0.002 ? 'none' : unseen(b.y.x, by) && unseen(b.y.t, by) ? 'far' : 'near');
   }
 
   function render(b: CardBody, crisp: boolean) {
@@ -2788,10 +2793,25 @@ export function mountDeck(): void {
     const { top, bottom } = shown.slot.getBoundingClientRect();
     // A deck come back to stays where it was left while any of the card is in sight. One whose
     // address names the card shows all of it.
-    if (bottom < 60 || top > window.innerHeight || window.location.hash === `#card-${shown.slug}`) {
-      shown.slot.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    const named = window.location.hash === `#card-${shown.slug}`;
+    if (bottom < 60 || top > window.innerHeight || named) {
+      const host = framed() ? scroller! : document.scrollingElement!;
+      // Where the page scrolls, what stands over the cards does not come by with them.
+      const from = framed() ? host.scrollTop : Math.max(host.scrollTop, host.scrollTop + field.getBoundingClientRect().top);
+      shown.slot.scrollIntoView({ block: named ? 'nearest' : 'center', behavior: 'instant' });
       if (isMobile()) applyLayout({ instant: true });
       else settle();
+      // The deck of an address that names the card has not been seen, so it has nowhere to come from.
+      if (!named && !reduce) {
+        passing = -rideHome(shown.slot.parentElement!, host.scrollTop - from);
+        if (passing && !isMobile()) {
+          for (const b of bodies) draw(b);
+          void whenLanded().then(() => {
+            passing = 0;
+            for (const b of bodies) draw(b);
+          });
+        }
+      }
     }
     onFlight((cue) =>
       cue.kind === 'touch' ? playTactile(shown.slot, 'land', { at: cue.at, level: -5, size: 0.84 }) : undefined,

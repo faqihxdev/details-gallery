@@ -1870,7 +1870,24 @@ html::-webkit-scrollbar,
 
   /* One that comes home has no shadow in its place until it touches the mat there. */
   .pm-slot[data-flying="home"] .pm-shadow {
-    animation: pm-flight-shadow 388ms step-end;
+    animation: pm-flight-shadow var(--t-touch, 388ms) step-end;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* While it is held over the deck, its shadow falls on the cards that go by. */
+  .pm-slot[data-held] .pm-card {
+    animation: pm-flight-held var(--t-touch) ease-in;
+  }
+}
+
+@keyframes pm-flight-held {
+  from,
+  88% {
+    box-shadow:
+      var(--frame),
+      0 0.5em 0.8em rgba(0, 0, 0, 0.4),
+      0 1.6em 2.6em rgba(0, 0, 0, 0.45);
   }
 }
 
@@ -1949,7 +1966,7 @@ html[data-flight="home"]::view-transition-new(card) {
    flight's 500 ms and 202 of the draw's 380. What is left it slides. */
 html[data-flight="flip"]::view-transition-image-pair(card),
 html[data-flight="home"]::view-transition-image-pair(card) {
-  animation: pm-flight-drop 388ms both;
+  animation: var(--drop, pm-flight-drop) var(--t-touch, 388ms) both;
 }
 
 html[data-flight="flip"]::view-transition-image-pair(plain),
@@ -1971,6 +1988,21 @@ html[data-flight="step"]::view-transition-image-pair(card) {
   }
 }
 
+/* Held up while the deck goes by under it to its place (flight.ts), and put down there. */
+@keyframes pm-flight-ride {
+  from,
+  to {
+    translate: 0 0;
+    scale: 1;
+  }
+  35%,
+  88% {
+    translate: 0 -10px;
+    scale: 1.05;
+    animation-timing-function: ease-in;
+  }
+}
+
 /* Clear of the fades at the mat's edges, for a deck that opens at one of its cards. */
 .pm-slot {
   scroll-margin-block: calc(var(--fade-size) + 8px);
@@ -1988,7 +2020,7 @@ html[data-flight="step"]::view-transition-image-pair(card) {
   @supports (view-transition-group: contain) {
     html[data-flight="home"]::view-transition-image-pair(card) {
       animation:
-        pm-flight-drop 388ms both,
+        var(--drop, pm-flight-drop) var(--t-touch, 388ms) both,
         pm-flight-join var(--t-flight) var(--ease-flight) both;
     }
   }

@@ -3,7 +3,8 @@
  * (see mat.css); this module decides which kind it is, which card flies and where the deck lies.
  *
  *   flip   from the deck: the card you opened travels to the With slot and turns over
- *   home   back to the deck: the With card turns over again and lands in its own place
+ *   home   back to the deck: the With card turns over again and lands in its own place. If that
+ *          is out of sight, the card stays up while the deck goes by under it, and lands then
  *   step   from card to card: the pair on the mat leaves to one side as the next one comes in
  *          from the other, each by the link that names it
  *   away   from a card page to one without that card: the pair flies back to the deck
@@ -51,6 +52,13 @@ let running: ViewTransition | null = null;
 let started = false;
 let routes: CSSStyleSheet | null = null;
 
+/** The deck going by under a card whose place in it was out of sight, not yet begun. */
+let ride: Animation[] = [];
+/** The deck starts once it can be seen, takes longer for a longer way, and the card drops as it comes to rest, in ms. */
+const RIDE = { after: 90, time: (way: number) => 340 + 9 * Math.sqrt(Math.abs(way)), drop: 130 };
+/** The longest way it goes, in screens. Every card that comes by has to be drawn. */
+const RIDE_MAX = 2;
+
 const noop = (): void => {};
 
 /** Marks a place as the one whose card flies, out of the deck or home to it (mat.css). */
@@ -62,6 +70,8 @@ function hold(slot: HTMLElement, way: 'out' | 'home'): void {
 
 function putDown(slot: HTMLElement): void {
   delete slot.dataset.flying;
+  delete slot.dataset.held;
+  slot.style.removeProperty('--t-touch');
   if (flying === slot) flying = null;
 }
 
@@ -117,6 +127,29 @@ export function reachAt(anim: Animation, share = 0.97): number {
   return start + frac * d;
 }
 
+/** Has the closed card stay up while the deck, which lies scrolled to its place, comes by under it
+ *  from where it was left, `way` px off. Returns how far it comes. */
+export function rideHome(deck: HTMLElement, way: number): number {
+  const card = kind === 'home' && flying?.querySelector<HTMLElement>('.pm-card');
+  if (!flying || !card) return 0;
+  const most = RIDE_MAX * window.innerHeight;
+  const by = Math.min(most, Math.max(-most, way));
+  const timing = { delay: RIDE.after, duration: RIDE.time(by), easing: 'cubic-bezier(0.6, 0, 0.25, 1)', fill: 'backwards' } as const;
+  // The card lies in the deck, so it is held still by the same way back, in a place that can lie turned.
+  const place = new DOMMatrix(getComputedStyle(flying).transform);
+  place.e = place.f = 0;
+  const { x, y } = place.inverse().transformPoint({ x: 0, y: -by });
+  ride = [
+    deck.animate({ translate: [`0 ${by}px`, '0 0'] }, timing),
+    card.animate({ translate: [`${x}px ${y}px`, '0 0'] }, timing),
+  ];
+  // Both wait for the flight.
+  for (const part of ride) part.pause();
+  flying.style.setProperty('--t-touch', `${Math.round(RIDE.after + timing.duration + RIDE.drop)}ms`);
+  flying.dataset.held = '';
+  return by;
+}
+
 /** Reports each card's touch, turn midpoint and discard on performance.now()'s clock, read from
  *  the running view-transition animations. What `plan` returns is called if the flight is cut
  *  short before that cue ends. */
@@ -135,7 +168,7 @@ export function onFlight(plan: (cue: FlightCue) => (() => void) | void): void {
     for (const anim of document.getAnimations()) {
       if (!(anim instanceof CSSAnimation)) continue;
       const { pseudoElement } = anim.effect as KeyframeEffect;
-      if (anim.animationName === 'pm-flight-drop') {
+      if (anim.animationName === 'pm-flight-drop' || anim.animationName === 'pm-flight-ride') {
         const card = pseudoElement!.includes(`(${FLIES.with})`) ? 'with' : 'without';
         cue(anim, () => {
           const at = Number(anim.startTime) + Number(anim.effect!.getComputedTiming().endTime);
@@ -199,6 +232,8 @@ function chart(kind: Kind, before: Places, after: Places): void {
   const scroller = area && getComputedStyle(area).overflowY !== 'visible' ? area : null;
   const room = scroller?.getBoundingClientRect();
   const rules = [`html::view-transition{--way:${way === 'next' ? 1 : -1}}`];
+  const touch = ride.length && flying?.style.getPropertyValue('--t-touch');
+  if (touch) rules.push(`html::view-transition{--t-touch:${touch};--drop:pm-flight-ride}`);
   for (const key of ['with', 'without'] as const) {
     const old = before[key];
     const now = after[key];
@@ -400,6 +435,13 @@ export function initFlight(): void {
     }
     if (kind && kind !== 'still') chart(kind, left, survey());
     else routes?.replaceSync('');
+    const parts = ride;
+    ride = [];
+    if (parts.length) {
+      const end = () => parts.forEach((part) => part.cancel());
+      running?.ready.then(() => parts.forEach((part) => part.play()), noop);
+      running?.finished.then(end, end);
+    }
     kind = null;
 
     const next = turning && beyond > 0 ? turnTo(turning.rel) : null;

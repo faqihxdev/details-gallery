@@ -135,7 +135,8 @@ export function initPile(): void {
     pendingReturnSlug = null;
     if (window.location.pathname !== '/' || !slug) return;
     const focusCard = () => {
-      if (document.activeElement !== document.body) return;
+      // One held over the deck gets the focus, and the light that comes with it, once it is down.
+      if (document.activeElement !== document.body || document.querySelector('[data-held]')) return;
       const links = document.querySelectorAll<HTMLElement>(
         `[data-deck-slug="${slug}"], #card-${slug} .pm-mobile-link`,
       );
