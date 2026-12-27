@@ -175,16 +175,20 @@ export function mountPair(): void {
         if (pe.pointerType === 'touch' && !withCard.contains(pe.target as Node)) return;
         pointer = { x: pe.clientX, y: pe.clientY };
       };
-      const onEnd = (e: Event) => {
-        if (e.isTrusted && (e.type === 'pointerleave' || (e as PointerEvent).pointerType === 'touch')) pointer = null;
+      // A finger that is lifted or called off leaves too. The mat reaches the edges of the window.
+      const onLeave = (e: Event) => {
+        if (!e.isTrusted) return;
+        pointer = null;
+        wake();
       };
       const moves = ['pointermove', 'pointerdown'] as const;
-      const leaves = ['pointerleave', 'pointerup', 'pointercancel'] as const;
       for (const name of moves) mat.addEventListener(name, onMove, { passive: true });
-      for (const name of leaves) mat.addEventListener(name, onEnd, { passive: true });
+      mat.addEventListener('pointerleave', onLeave);
+      window.addEventListener('blur', onLeave);
       withCleanup = () => {
         for (const name of moves) mat.removeEventListener(name, onMove);
-        for (const name of leaves) mat.removeEventListener(name, onEnd);
+        mat.removeEventListener('pointerleave', onLeave);
+        window.removeEventListener('blur', onLeave);
         pointer = null;
       };
     }

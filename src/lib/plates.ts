@@ -35,12 +35,11 @@ export interface Box {
   hidden?: [number, number, number, number];
 }
 
-export type Part = 'print' | 'holes';
-export type Job = { part: Part; finish: PlateName; box: Box; dots: number } | { part: 'grain' } | { part: 'wedges' };
+export type Job = { part: 'print' | 'holes'; finish: PlateName; box: Box; dots: number } | { part: 'grain' } | { part: 'wedges' };
 export interface Drawn {
   key: string;
-  size: string;
-  blob: Blob;
+  /** Not there when the picture could not be drawn. */
+  blob?: Blob;
 }
 
 type Point = [number, number];
@@ -382,8 +381,17 @@ const penOf = (finish: PlateName, { s }: Box, dots: number) => ({
   off: PRINT[finish].wall ? Math.max(0.42 * s, 0.5 / dots) : 0,
 });
 
+const plates = new Map<string, Mark[]>();
+/** A finish's lines on one card. Its print and its holes are both drawn from them, in two jobs. */
+function linesOf(finish: PlateName, box: Box): Mark[] {
+  const plate = finish + JSON.stringify(box);
+  const marks = plates.get(plate) ?? ART[finish](box, makeRng(20261208));
+  plates.set(plate, marks);
+  return marks;
+}
+
 function drawPrint(finish: PlateName, box: Box, dots: number): OffscreenCanvas {
-  const marks = ART[finish](box, makeRng(20261208));
+  const marks = linesOf(finish, box);
   const { w, h } = box;
   const { line, wall, face = 0.4 } = PRINT[finish];
   const { wide, off } = penOf(finish, box, dots);
@@ -425,7 +433,7 @@ function drawPrint(finish: PlateName, box: Box, dots: number): OffscreenCanvas {
 }
 
 function drawHoles(finish: PlateName, box: Box, dots: number): OffscreenCanvas {
-  const marks = ART[finish](box, makeRng(20261208));
+  const marks = linesOf(finish, box);
   const { w, h } = box;
   const { wide, off } = penOf(finish, box, dots);
   const { veil, ways, face: through } = SHINE[finish];
@@ -498,6 +506,12 @@ function draw(job: Job): OffscreenCanvas {
 
 // One picture is sent before the next is begun, or the first print would wait for the last.
 let sent = Promise.resolve();
-addEventListener('message', ({ data: { key, size, job } }: MessageEvent<{ key: string; size: string; job: Job }>) => {
-  sent = sent.then(async () => postMessage({ key, size, blob: await draw(job).convertToBlob() } satisfies Drawn));
+addEventListener('message', ({ data: { key, job } }: MessageEvent<{ key: string; job: Job }>) => {
+  const send = (blob?: Blob) => postMessage({ key, blob } satisfies Drawn);
+  sent = sent
+    .then(() => draw(job).convertToBlob())
+    .then(send, (error) => {
+      console.error(error);
+      send();
+    });
 });
