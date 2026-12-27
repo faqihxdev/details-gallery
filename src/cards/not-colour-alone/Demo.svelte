@@ -54,7 +54,7 @@
   </filter>
 </svg>
 
-<div class="pm-set">
+<div class="pm-set" style:--nca-filter={`url(#${filterId})`}>
   <Tray {play} before={() => void (outages = { ...FIRST_DOWN })} label="Both windows">
     <label class="pm-tray-field pm-tray-check">
       <input type="checkbox" bind:checked={simulate} onchange={onSimulate} />
@@ -69,7 +69,7 @@
     <p class="vh" role="status">{trayNote}</p>
   </Tray>
 
-  <div class="pm-pair" class:is-cvd={simulate} style:--nca-filter={`url(#${filterId})`}>
+  <div class="pm-pair" class:is-cvd={simulate}>
     <PairCard side="without">
       {#key run}
         <StatusBoard mode="colour" down={outages.colour} />
