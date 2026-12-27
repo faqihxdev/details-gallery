@@ -204,6 +204,8 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
 
     {/* On a direct visit the bar can paint before the deck script reads the filters. */}
     <script is:inline>
+      // A deck reloaded part way down is dealt there, so it does not show before that.
+      if (document.readyState === 'loading' && history.state?.scrollY > 0) document.documentElement.dataset.filtering = '';
       if (document.readyState === 'loading' && location.search) {
         const params = new URLSearchParams(location.search);
         const query = params.get('q');
