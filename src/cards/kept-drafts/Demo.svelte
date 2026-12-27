@@ -31,6 +31,8 @@
   function before() {
     beginDemo();
     reloaded = false;
+    // The card may have opened with the draft an earlier demo left, and this one would type after it.
+    run += 1;
   }
 
   function reset() {
