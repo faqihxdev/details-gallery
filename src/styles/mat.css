@@ -1877,10 +1877,11 @@ html::-webkit-scrollbar,
 @media (prefers-reduced-motion: no-preference) {
   /* While it is held over the deck, its shadow falls on the cards that go by. */
   .pm-slot[data-held] .pm-card {
-    animation: pm-flight-held var(--t-touch) ease-in;
+    animation: pm-flight-held var(--t-touch) ease-in forwards;
   }
 }
 
+/* It fades and keeps its size, since Firefox stretches the card's picture for a moment when that changes. */
 @keyframes pm-flight-held {
   from,
   88% {
@@ -1888,6 +1889,12 @@ html::-webkit-scrollbar,
       var(--frame),
       0 0.5em 0.8em rgba(0, 0, 0, 0.4),
       0 1.6em 2.6em rgba(0, 0, 0, 0.45);
+  }
+  to {
+    box-shadow:
+      var(--frame),
+      0 0.5em 0.8em transparent,
+      0 1.6em 2.6em transparent;
   }
 }
 
@@ -2301,6 +2308,11 @@ html:not([data-flight])::view-transition-new(*) {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+
+  /* Without a fade the old page would show through the new one until the change is over. */
+  ::view-transition-old(*) {
+    opacity: 0;
   }
 }
 
