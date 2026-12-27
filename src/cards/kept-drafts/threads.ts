@@ -1,3 +1,5 @@
+import { REPLY } from './demo';
+
 export interface Thread {
   id: string;
   name: string;
@@ -94,9 +96,10 @@ export const drafts = {
 
 export const clearAside = (): void => aside.clear();
 
-/** Where the text that the last demo left in a thread is noted. A draft that still says it is not the visitor's. */
+/** Where the text that the last demo left in a thread is noted. A draft that still says it is not the visitor's,
+    and nor is the demo's whole reply, which its first version saved without a note. */
 const left = (thread: string): string => `demo:${thread}`;
-const isOwn = (thread: string): boolean => !['', stored.read(left(thread))].includes(stored.read(thread));
+const isOwn = (thread: string): boolean => !['', REPLY, stored.read(left(thread))].includes(stored.read(thread));
 
 /** Whether the visitor left a draft here, which a demo that starts by itself would hide from them. */
 export const hasOwnDraft = (): boolean => THREADS.some((thread) => isOwn(thread.id));
