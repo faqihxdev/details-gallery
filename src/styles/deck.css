@@ -688,8 +688,14 @@ html[data-filtering] .pm-field:not([data-watched]) {
    and the first rows of slots already stand on the mat for them to be dealt into. */
 @media (min-width: 620px) and (scripting: enabled) {
   .pm-field:not(.is-live) .pm-cards {
-    visibility: hidden;
     content-visibility: hidden;
+  }
+
+  /* Only here, since visibility is handed down: in reduced motion each level of a card would come back a frame later. */
+  @supports not (content-visibility: hidden) {
+    .pm-field:not(.is-live) .pm-cards {
+      visibility: hidden;
+    }
   }
 
   .pm-field:not(.is-live) .pm-zones {
