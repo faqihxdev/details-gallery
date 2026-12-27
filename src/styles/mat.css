@@ -1864,7 +1864,8 @@ html::-webkit-scrollbar,
   animation: pm-flight-notes 110ms ease both;
 }
 
-::view-transition-old(notes) {
+::view-transition-old(notes):only-child {
+  opacity: 1;
   animation: none;
 }
 
@@ -1875,6 +1876,19 @@ html::-webkit-scrollbar,
   1%,
   to {
     backdrop-filter: none;
+  }
+}
+
+/* What leaves with nothing in its place is gone by its own style, and shows only while it fades.
+   Firefox can forget how such a fade ended, and would show it again until the flight is over. */
+::view-transition-old(*):only-child {
+  opacity: 0;
+  animation-name: pm-flight-fade;
+}
+
+@keyframes pm-flight-fade {
+  from {
+    opacity: 1;
   }
 }
 
@@ -1996,6 +2010,7 @@ html[data-flight="step"]::view-transition-image-pair(card) {
 html[data-flight]::view-transition-old(plain),
 html[data-flight="step"]::view-transition-old(card),
 html[data-flight="away"]::view-transition-old(card) {
+  opacity: 0;
   animation: pm-flight-discard 200ms var(--ease-leave) both;
 }
 
