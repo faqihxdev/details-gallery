@@ -14,6 +14,8 @@ import { whenLanded } from './flight';
 import { applyPile, type DeckPile } from './pile-apply';
 
 const PILE_KEY = 'dg-pile';
+/** An address that has not moved by then, in ms, is not going to. */
+const GONE_AFTER = 400;
 
 let memoryPile: DeckPile | null = null;
 let storageBlocked = false;
@@ -50,7 +52,7 @@ function readSearch(state: unknown): string {
   return typeof deckSearch === 'string' ? deckSearch : '';
 }
 
-/** Going back further than the browser remembers does nothing and says nothing. */
+/** Going back further than the browser remembers does nothing and says nothing. Without the Navigation API this is a guess. */
 function remembers(steps: number): boolean {
   const here = 'navigation' in window ? window.navigation.currentEntry?.index : undefined;
   return steps <= (here ?? window.history.length - 1);
@@ -70,6 +72,8 @@ export function initPile(): void {
   let pendingReturnSlug: string | null = null;
   /** The address has moved but the deck is not here yet. A second press would find no steps left and lose the pile. */
   let returning = false;
+  /** The deck's entry turned out to be gone. */
+  let forgotten = false;
 
   document.addEventListener('astro:before-swap', ({ from, to, navigationType, newDocument }) => {
     let nextSteps = readSteps(window.history.state);
@@ -111,11 +115,19 @@ export function initPile(): void {
       }
       const slug = back.dataset.backToDeck || null;
       const steps = readSteps(window.history.state);
-      if (steps > 0 && remembers(steps)) {
+      if (steps > 0 && !forgotten && remembers(steps)) {
         e.preventDefault();
         pendingReturnSlug = slug;
         returning = true;
+        const from = window.location.href;
         window.history.go(-steps);
+        window.setTimeout(() => {
+          if (!returning || window.location.href !== from) return;
+          returning = false;
+          forgotten = true;
+          back.click();
+          forgotten = false;
+        }, GONE_AFTER);
         return;
       }
       if (steps > 0) back.search = readSearch(window.history.state);

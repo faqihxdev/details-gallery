@@ -104,10 +104,8 @@
 
 /* ---------- Scroll: no scrollbar; content fades out over the last 28 px where there is more ---------- */
 .ui-scroll {
-  --scroll-fade: 28px;
-  --scroll-fade-top: 0px;
-  --scroll-fade-bottom: 0px;
-  scroll-padding-block: min(var(--scroll-fade), 30%);
+  --fade-size: min(28px, 30%);
+  scroll-padding-block: var(--fade-size);
   scrollbar-width: none;
 }
 
@@ -116,28 +114,16 @@
 }
 
 .ui-scroll:is(.is-above, .is-below) {
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    #000 min(var(--scroll-fade-top), 30%),
-    #000 calc(100% - min(var(--scroll-fade-bottom), 30%)),
-    transparent
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    #000 min(var(--scroll-fade-top), 30%),
-    #000 calc(100% - min(var(--scroll-fade-bottom), 30%)),
-    transparent
-  );
+  -webkit-mask-image: var(--fade-mask);
+  mask-image: var(--fade-mask);
 }
 
 .ui-scroll.is-above {
-  --scroll-fade-top: var(--scroll-fade);
+  --fade-top: 1;
 }
 
 .ui-scroll.is-below {
-  --scroll-fade-bottom: var(--scroll-fade);
+  --fade-bottom: 1;
 }
 
 /* ---------- Button ---------- */

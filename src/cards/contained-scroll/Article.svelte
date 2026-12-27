@@ -453,13 +453,17 @@
 
   .fade-top {
     top: 52px;
-    background: linear-gradient(to bottom, var(--ui-surface), transparent);
+    background: var(--ui-surface);
+    -webkit-mask-image: linear-gradient(to top, var(--fade-in));
+    mask-image: linear-gradient(to top, var(--fade-in));
   }
 
   .fade-bottom {
     bottom: 1px;
     border-radius: 0 0 calc(var(--r-well) - 1px) calc(var(--r-well) - 1px);
-    background: linear-gradient(to top, var(--ui-surface), transparent);
+    background: var(--ui-surface);
+    -webkit-mask-image: linear-gradient(to bottom, var(--fade-in));
+    mask-image: linear-gradient(to bottom, var(--fade-in));
   }
 
   .article:global(.is-above) ~ .fade-top,

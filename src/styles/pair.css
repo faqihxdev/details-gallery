@@ -499,9 +499,14 @@
 }
 
 /* Buttons stand together. A setting stands apart, so its label is not read with its neighbour. */
-.pm-tray > .pm-chip + .pm-chip,
-.pm-tray > .pm-chip + .vh + .pm-autoplay {
+.pm-tray > .pm-chip + .pm-chip {
   margin-left: calc(var(--s-3) - var(--s-5));
+}
+
+@media (max-width: 67.99em) {
+  .pm-tray > .pm-chip + .vh + .pm-autoplay {
+    margin-left: calc(var(--s-3) - var(--s-5));
+  }
 }
 
 .pm-play {
@@ -548,6 +553,13 @@
     position: absolute;
     left: 100%;
     margin-left: var(--s-3);
+  }
+}
+
+/* Beside open Notes the widest rows leave no room for it. */
+@media (min-width: 87.5em) and (max-width: 96em) and (min-height: 600px) {
+  .pm-mat:has(.pm-notes.is-open) .pm-tray > .pm-autoplay {
+    visibility: hidden;
   }
 }
 

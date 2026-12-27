@@ -1545,7 +1545,8 @@ html,
 .pm-bar-deck .pm-bar-mid,
 .pm-pair,
 .pm-tray,
-.sk-install {
+.sk-install,
+.ui-scroll {
   --fade-mask: linear-gradient(
     var(--fade-way, to bottom),
     rgb(0 0 0 / calc(1 - max(var(--fade-top), var(--fade-left)))) var(--fade-from, 0px),

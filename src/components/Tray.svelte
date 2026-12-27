@@ -93,11 +93,11 @@
   }
 
   /** The visitor wants it over. The cards start afresh, since a demo cut short can leave a dialog open or a clock running. */
-  async function quit(withButton: boolean) {
+  async function quit() {
     const by = stop(false);
     note = 'Demo stopped.';
     // Whoever stops a demo they did not ask for has no use for the next one either.
-    if (withButton && by === 'itself') {
+    if (by === 'itself') {
       setAutoplay('off');
       note = 'Demo stopped. The next cards wait for Play demo.';
     }
@@ -110,7 +110,7 @@
     const meant = pressed;
     pressed = null;
     if (run) {
-      void quit(true);
+      void quit();
       return;
     }
     if (meant !== 'stop') void start(event.detail === 0 ? 'key' : 'press');
@@ -192,7 +192,10 @@
       const text = chip.textContent?.replace(/\s+/g, ' ').trim();
       if (text) chip.title = text;
     }
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      autoplay.is = null;
+      return;
+    }
     readAutoplay();
     if (autoplay.is === 'off' || !auto) return;
     const waiting = new AbortController();
@@ -240,7 +243,7 @@
       if (box && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) {
         // A dialog in the card covers the button, and the press was still for the button.
         pressed = 'stop';
-        void quit(true);
+        void quit();
         return;
       }
     }
@@ -290,7 +293,7 @@
     if (!event.isTrusted || !(event instanceof KeyboardEvent) || isModifier(event)) return;
     if (event.key === 'Escape') {
       event.stopImmediatePropagation();
-      void quit(false);
+      void quit();
     } else if (onCards(event)) {
       // The demo put the focus here, and the key was meant for the page. Tab is how a keyboard steps in.
       event.stopImmediatePropagation();
@@ -309,9 +312,10 @@
   const onHide = () => document.hidden && handOver();
   /** On the way to another page. Scrolling on would move that page too. */
   const onAway = () => handOver();
-  /** If the pair begins sliding aside for Notes mid-demo, stop before the hand aims at old coordinates. */
+  /** The pair slides aside for Notes, and the hand with it. */
   const onSlide = (event: Event) => {
-    if (event instanceof TransitionEvent && event.propertyName === 'transform' && event.target === setEl()) handOver();
+    const set = setEl();
+    if (set && event instanceof TransitionEvent && event.propertyName === 'transform' && event.target === set) void run?.hand?.slideWith(set);
   };
 
   const HOVERS = ['move', 'over', 'out', 'enter', 'leave'].flatMap((name) => [`pointer${name}`, `mouse${name}`]);

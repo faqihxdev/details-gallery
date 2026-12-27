@@ -100,7 +100,7 @@ export class Hand {
   #fields = new Map<HTMLElement, string | null>();
   /** What the page is being scrolled to. */
   #revealing: Element | null = null;
-  /** How far everything around the card has scrolled, and how far the visitor's own scrolling has carried the card. */
+  /** How far everything around the card has scrolled, and how far the page has carried the card. */
   #scrolled = new Map<Element, { x: number; y: number }>();
   #slid = { x: 0, y: 0 };
   /** The visitor scrolled on, and what the hand was going for is out of sight. */
@@ -240,7 +240,7 @@ export class Hand {
     if (el && !this.#pressed) {
       const view = viewOf(el);
       if (to.y < view.top || to.y > view.bottom) {
-        if (this.#slid.x || this.#slid.y) {
+        if (this.#slid.y) {
           this.leftBehind = true;
           throw new Error('The visitor scrolled the card away');
         }
@@ -517,18 +517,32 @@ export class Hand {
       const now = { x: el.scrollLeft, y: el.scrollTop };
       this.#scrolled.set(el, now);
       if (this.#revealing) return;
-      const x = last.x - now.x;
-      const y = last.y - now.y;
-      this.#slid = { x: this.#slid.x + x, y: this.#slid.y + y };
-      this.#x += x;
-      this.#y += y;
-      this.#show();
+      this.#carry(last.x - now.x, last.y - now.y);
     };
     document.addEventListener('scroll', follow, true);
     this.#undo.push(() => document.removeEventListener('scroll', follow, true));
   }
 
-  /** How far the visitor's scrolling has carried the card from here on. */
+  /** Stays with the card while `el`, which holds it, slides aside for something else on the page. */
+  async slideWith(el: HTMLElement): Promise<void> {
+    const at = () => new DOMMatrixReadOnly(getComputedStyle(el).transform);
+    let last = at();
+    while (!this.#signal.aborted && el.getAnimations().length) {
+      await new Promise(requestAnimationFrame);
+      const now = at();
+      this.#carry(now.e - last.e, now.f - last.f);
+      last = now;
+    }
+  }
+
+  #carry(x: number, y: number): void {
+    this.#slid = { x: this.#slid.x + x, y: this.#slid.y + y };
+    this.#x += x;
+    this.#y += y;
+    this.#show();
+  }
+
+  /** How far the page has carried the card from here on. */
   #carried(): () => { x: number; y: number } {
     const from = this.#slid;
     return () => ({ x: this.#slid.x - from.x, y: this.#slid.y - from.y });

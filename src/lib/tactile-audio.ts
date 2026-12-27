@@ -12,7 +12,7 @@ const STORAGE_KEY = 'dg-tactile-sound';
 const TACTILE_EVENT = 'dg:tactile';
 
 const KEY_SELECTOR =
-  'a.pm-chip, .pm-tray .pm-chip, .pm-pill, .pm-seg button, .pm-brand-btn, .pm-pages-btn, [data-pm-page], [data-pm-show-all], [data-pm-search-clear], [data-dl-play], .ui-btn, .note-delete, .toast-undo, .sub-item, .menu-item';
+  'a.pm-chip, .pm-tray .pm-chip, .pm-autoplay, .pm-pill, .pm-seg button, .pm-brand-btn, .pm-pages-btn, [data-pm-page], [data-pm-show-all], [data-pm-search-clear], [data-dl-play], .ui-btn, .note-delete, .toast-undo, .sub-item, .menu-item';
 
 const MODIFIER_RE = /^(Shift|Control|Alt|Meta)$/;
 const SCROLL_KEY_RE = /^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/;
@@ -104,6 +104,7 @@ export function initTactileAudio(): void {
         return engine;
       })
       .catch(() => {
+        loading = null;
         unavailable = true;
         return null;
       });
@@ -320,6 +321,7 @@ export function initTactileAudio(): void {
     if (!enabled) {
       stopAndSleep();
     } else {
+      unavailable = false;
       prime();
       // Turning Sound on is answered by one card landing.
       play('land', { pan: panOf(btn), own: true, touch: lastTouch });

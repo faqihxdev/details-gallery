@@ -198,14 +198,15 @@ export class ClothEngine {
     if (this.ctx && this.ctx.state === 'running') void this.ctx.suspend().catch(noop);
   }
 
-  /** Cancels everything still to come; on a page swap (`all = false`), keeps the tap's own sound. */
+  /** Silences everything, or on a page swap (`all = false`) what is still to come but the tap's own sound. */
   hush(all = true): void {
     const now = this.ctx?.currentTime ?? 0;
     for (const plan of Array.from(this.planned)) {
       if (!all && !plan.explicit && (plan.voice === 'pick' || plan.voice === 'press' || plan.voice === 'release')) {
         continue;
       }
-      if (plan.contact > now) plan.cancel();
+      // What is only suspended would sound its tail when the sound comes back.
+      if (all || plan.contact > now) plan.cancel();
     }
   }
 

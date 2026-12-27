@@ -2804,7 +2804,13 @@ export function mountDeck(): void {
       // The deck of an address that names the card has not been seen, so it has nowhere to come from.
       if (!named && !reduce) {
         passing = -rideHome(shown.slot.parentElement!, host.scrollTop - from);
-        if (passing && !isMobile()) {
+        if (passing && isMobile()) {
+          // The observer tells of them only after the first frames of the ride.
+          for (const b of bodies) {
+            const box = b.el.getBoundingClientRect();
+            if (box.bottom > 0 && box.top < window.innerHeight) setDrawn(b, 'near');
+          }
+        } else if (passing) {
           for (const b of bodies) draw(b);
           void whenLanded().then(() => {
             passing = 0;
