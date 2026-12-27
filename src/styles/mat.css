@@ -2308,6 +2308,11 @@ html:not([data-flight])::view-transition-new(*) {
   ::view-transition-new(*) {
     animation: none !important;
   }
+
+  /* Without a fade the old page would show through the new one until the change is over. */
+  ::view-transition-old(*) {
+    opacity: 0;
+  }
 }
 
 /* ---------- Search: an icon chip that opens into a field. Typing re-deals the deck.
