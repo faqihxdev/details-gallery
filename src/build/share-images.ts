@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, rename, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -178,7 +178,8 @@ async function lay({ title, middle, cards, prints }: Picture & { prints: string 
 async function photograph(page: Page, picture: Picture, finishes: Map<string, PlateName>): Promise<Buffer> {
   const jobs = picture.cards.flatMap(({ slug, w, lit }, i): [string, Job][] => {
     const finish = finishes.get(slug);
-    if (!finish) return [[`#share-${i} .share-grain`, { part: 'grain' }]];
+    if (slug === 'without') return [[`#share-${i} .share-grain`, { part: 'grain' }]];
+    if (!finish) throw new Error(`The share picture ${picture.file} shows ${slug}, which is not in the deck.`);
     const card = `#share-${i} .pm-card`;
     const plate = { finish, dots: DOTS, box: deckBox(w, w * 1.4, slug === 'skill') };
     const list: [string, Job][] = [[card, { part: 'print', ...plate }]];
@@ -246,7 +247,8 @@ export function shareImages(): AstroIntegration {
         const hash = createHash('sha256').update(plates).update(await readFile(join(dist, 'index.html')));
         for (const source of ['src/build/share-images.ts', 'src/lib/card-print.ts', 'public/favicon.svg']) hash.update(await readFile(source));
         const set = join(CACHE, hash.digest('hex').slice(0, 24));
-        const drawn = await stat(set).then(() => true, () => false);
+        // Marked as in use, so that a build beside this one does not clear it away as old.
+        const drawn = await utimes(set, new Date(), new Date()).then(() => true, () => false);
         if (!drawn) {
           const began = performance.now();
           const part = `${set}.${process.pid}`;
@@ -273,7 +275,9 @@ export function shareImages(): AstroIntegration {
         const old = Date.now() - KEPT_DAYS * 86_400_000;
         for (const name of await readdir(CACHE)) {
           const path = join(CACHE, name);
-          if (path !== set && (await stat(path)).mtimeMs < old) await rm(path, { recursive: true, force: true });
+          // Another build may have renamed or removed it by now.
+          const used = await stat(path).then(({ mtimeMs }) => mtimeMs, () => Infinity);
+          if (used < old) await rm(path, { recursive: true, force: true });
         }
       },
     },
