@@ -443,10 +443,16 @@ body :where(:not(.pm-art *))::selection {
     --turn: 12.25rem;
   }
 
+  /* A thin arrow weighs less than the words, so centred as a pair they look pushed away from it.
+     Both sit 5px further the way it points. */
   .pm-chip.pm-turn {
     width: auto;
     height: auto;
-    padding: 6px 13px;
+    padding: 6px 18px 6px 8px;
+  }
+
+  .pm-chip.pm-turn-next {
+    padding: 6px 8px 6px 18px;
   }
 
   .pm-chip.pm-turn::after {
