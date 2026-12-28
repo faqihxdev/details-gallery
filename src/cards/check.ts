@@ -1,4 +1,6 @@
 import { PRINCIPLES } from '@/docs/principles';
+import DECK_CSS from '@/styles/deck.css?raw';
+import FINISH_CSS from '@/styles/finish.css?raw';
 import PARTS_CSS from '@/styles/minis.css?raw';
 import { colourProblems, paletteOf, tooAlike } from './card-theme';
 import { DECK, FOLDERS, RANKED } from './deck';
@@ -13,13 +15,56 @@ const DEMOS = import.meta.glob('./*/demo.ts');
 const PICTURE = 'data:image/svg+xml';
 
 /** What Chrome animates without the main thread. Anything else in a loop repaints the deck on every frame. */
-const SMOOTH = ['transform', 'translate', 'rotate', 'scale', 'opacity', 'filter'];
+const SMOOTH = ['transform', 'translate', 'rotate', 'scale', 'opacity'];
+
+const withoutComments = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, '');
 
 /** The properties a miniature's keyframes animate, apart from the smooth ones. */
 function repaints(css: string): string[] {
-  const loops = css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/@keyframes[^{]*\{((?:[^{}]*\{[^{}]*\})*)/g);
+  const loops = withoutComments(css).matchAll(/@keyframes[^{]*\{((?:[^{}]*\{[^{}]*\})*)/g);
   const names = [...loops].flatMap(([, frames]) => [...frames.matchAll(/([\w-]+)\s*:/g)].map(([, name]) => name));
   return [...new Set(names)].filter((name) => name !== 'animation-timing-function' && !SMOOTH.includes(name));
+}
+
+/** Chrome stops for a tenth of a second at the first gradient with more. */
+const MOST_STOPS = 8;
+
+/** What stands between the bracket at `open` and its partner, split at its own commas. */
+function argumentsAt(css: string, open: number): string[] {
+  const parts = [''];
+  let depth = 0;
+  for (const char of css.slice(open)) {
+    if (char === ')' && --depth === 0) break;
+    if (char === ',' && depth === 1) parts.push('');
+    else if (depth > 0) parts[parts.length - 1] += char;
+    if (char === '(') depth += 1;
+  }
+  return parts.map((part) => part.trim()).filter(Boolean);
+}
+
+/** The most colours a gradient in this file can have. A list of them kept in a custom property counts in full. */
+function mostStops(css: string): number {
+  const stopsIn = (parts: string[]): number =>
+    parts.reduce((sum, part) => {
+      const name = /^var\((--[\w-]+)\)$/.exec(part)?.[1];
+      const lists = name ? [...css.matchAll(new RegExp(`${name}\\s*:([^;}]*)`, 'g'))] : [];
+      return sum + Math.max(1, ...lists.map(([, list]) => stopsIn(argumentsAt(`(${list})`, 0))));
+    }, 0);
+  const gradients = [...css.matchAll(/-gradient(?=\()/g)].map((found) => argumentsAt(css, found.index + found[0].length));
+  return Math.max(
+    0,
+    ...gradients.map(([first = '', ...rest]) => stopsIn(/^(to |from |at |circle|ellipse|closest|farthest|in |-?[\d.]+(deg|turn|rad))/.test(first) ? rest : [first, ...rest])),
+  );
+}
+
+/** What costs the deck a surface of its own for every card that has it, or stops it at the first one. */
+function heavy(source: string): string[] {
+  const css = withoutComments(source);
+  const used = [...css.matchAll(/(?<![\w-])((?:-webkit-)?(?:mix-blend-mode|background-blend-mode|backdrop-filter|filter))\s*:\s*([^;}]+)/g)];
+  const names = used.filter(([, , value]) => !/^(none|normal)\b/.test(value)).map(([, name]) => name);
+  const stops = mostStops(css);
+  if (stops > MOST_STOPS) names.push(`a gradient of ${stops} colours`);
+  return [...new Set(names)];
 }
 
 const PAGES = Object.keys(import.meta.glob('../pages/details/*.astro')).map((path) =>
@@ -43,6 +88,15 @@ export function checkDeck(): void {
   }
 
   if (PARTS_CSS.includes(PICTURE)) problems.push(`src/styles/minis.css has a ${PICTURE} picture. Draw it inline, in src/cards/mini-parts.ts.`);
+
+  const drawn = { 'src/styles/deck.css': DECK_CSS, 'src/styles/finish.css': FINISH_CSS };
+  const loops = Object.entries(MINI_CSS).map(([path, css]) => [path.replace('./', 'src/cards/'), css]);
+  for (const [file, css] of [...Object.entries(drawn), ...loops]) {
+    const slow = heavy(css);
+    if (slow.length) {
+      problems.push(`${file} uses ${slow.join(', ')}, which slows the whole deck. Draw it without blend modes and filters, in gradients of at most ${MOST_STOPS} colours: see Finishes on /design-language.`);
+    }
+  }
 
   for (const slug of slugs) {
     if (!hasMini(slug)) problems.push(`"${slug}" has no miniature. Export its markup as mini from src/cards/${slug}/mini.ts.`);
