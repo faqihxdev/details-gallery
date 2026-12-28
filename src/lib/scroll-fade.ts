@@ -1,7 +1,6 @@
-import type { Action } from 'svelte/action';
-
-/** Toggles `is-above` and `is-below` on a scrollable element so `.ui-scroll` fades only clipped edges. */
-export const scrollFade: Action<HTMLElement, unknown> = (node) => {
+/** Toggles `is-above` and `is-below` on a scrollable element so `.ui-scroll` fades only clipped edges.
+ *  Pass what it shows when that can change without an input. */
+export const scrollFade = (node: HTMLElement, _shown?: unknown) => {
   const update = () => {
     const above = node.scrollTop > 1;
     const below = node.scrollTop + node.clientHeight < node.scrollHeight - 1;
