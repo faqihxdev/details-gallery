@@ -159,12 +159,19 @@ const SKILL_KEYWORDS = ['skill', 'agents', 'coding agent', 'claude', 'codex', 'c
 
     <div class="pm-bar-right">
       <div class="pm-search-dock">
+        <label class="pm-search-chip" data-pm-search-chip for="pm-search-field" title="Search" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="6.5"></circle>
+            <path d="M16 16l4.5 4.5"></path>
+          </svg>
+        </label>
         <label class="pm-search" data-pm-search title="Search">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="11" cy="11" r="6.5"></circle>
             <path d="M16 16l4.5 4.5"></path>
           </svg>
           <input
+            id="pm-search-field"
             type="search"
             placeholder="Search"
             aria-label="Search the deck"

@@ -371,6 +371,7 @@ export function mountDeck(): void {
   let filter = 'All';
   let tokens: string[] = [];
   const searchBox = document.querySelector<HTMLElement>('[data-pm-search]');
+  const searchChip = document.querySelector<HTMLElement>('[data-pm-search-chip]');
   const searchInput = searchBox?.querySelector<HTMLInputElement>('input') ?? null;
   const clearEls = Array.from(document.querySelectorAll<HTMLElement>('[data-pm-search-clear]'));
   const noMatchEl = field.querySelector<HTMLElement>('[data-pm-nomatch]');
@@ -2623,12 +2624,27 @@ export function mountDeck(): void {
     if (searchInput) search(searchInput.value);
   };
 
-  if (searchInput && searchBox) {
+  if (searchInput && searchBox && searchChip) {
     // Text inputs match :focus-visible on mouse clicks too, so track pointer presses to keep the keyboard ring for keyboard focus only.
     let searchFromPointer = false;
     on(searchBox, 'pointerdown', () => {
       searchFromPointer = true;
       searchBox.classList.remove('is-kbd-focus');
+    });
+    // A press on the field's own parts must not take the focus from it: that closes it.
+    on(searchBox, 'mousedown', (e) => {
+      if (e.target !== searchInput && document.activeElement === searchInput) e.preventDefault();
+    });
+    // The chip opens the field that drops from it, and closes it again.
+    let wasOpen = false;
+    on(searchChip, 'pointerdown', () => {
+      searchFromPointer = true;
+      wasOpen = document.activeElement === searchInput;
+    });
+    on(searchChip, 'click', (e) => {
+      if (!wasOpen) return;
+      e.preventDefault();
+      searchInput.blur();
     });
     on(searchInput, 'focus', () => {
       searchBox.classList.toggle('is-kbd-focus', !searchFromPointer);

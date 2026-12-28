@@ -158,9 +158,17 @@ body :where(:not(.pm-art *))::selection {
 
 .pm-bar-deck {
   grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  align-items: start;
 }
 
-@media (max-width: 87.4em) {
+/* A pill the row has no room for goes under it, and the rest stay. */
+.pm-bar-deck .pm-filters {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 14px;
+}
+
+@media (max-width: 55em) {
   .pm-bar-deck {
     grid-template-columns: auto 1fr;
   }
@@ -177,6 +185,7 @@ body :where(:not(.pm-art *))::selection {
   /* As wide as its pills, so the padding after the last one is part of what scrolls and
      the last pill comes to rest in line with the bar's edge. */
   .pm-bar-deck .pm-filters {
+    flex-wrap: nowrap;
     width: max-content;
     padding: 8px var(--mid-out) 26px;
   }
@@ -1584,7 +1593,13 @@ html::-webkit-scrollbar,
   --bar-h: 76px;
 }
 
-@media (max-width: 87.4em) {
+@media (max-width: 74em) {
+  .pm-mat:has(.pm-bar-deck) {
+    --bar-h: 122px;
+  }
+}
+
+@media (max-width: 55em) {
   .pm-mat:has(.pm-bar-deck) {
     --bar-h: 129px;
   }
@@ -1803,7 +1818,7 @@ html::-webkit-scrollbar,
   }
 }
 
-@media (max-width: 87.4em) {
+@media (max-width: 55em) {
   .pm-bar-deck .pm-bar-mid {
     /* How far the rim reaches into the row from each end. */
     --fade-clear: max(0px, var(--rim-in) - var(--bar-pad) + var(--mid-out));
@@ -2324,7 +2339,8 @@ html:not([data-flight])::view-transition-new(*) {
 
 /* ---------- Search: an icon chip that opens into a field. Typing re-deals the deck.
    The dock holds the chip's place and takes the spare room in the bar; the field opens
-   across that room, so nothing beside it moves. ---------- */
+   across that room, so nothing beside it moves. Where that room is too short, the field
+   drops down under the bar. ---------- */
 .pm-bar-deck .pm-bar-right {
   justify-self: stretch;
   justify-content: flex-end;
@@ -2463,6 +2479,99 @@ html:not([data-flight])::view-transition-new(*) {
   width: 100%;
   opacity: 0;
   cursor: pointer;
+}
+
+.pm-search-chip {
+  display: none;
+}
+
+/* Between a bar with room beside its pills and one with the pills on a row of their own. */
+@media (min-width: 55.01em) and (max-width: 96em) {
+  /* The field hangs from the bar's right edge, over the deck. */
+  .pm-bar-deck .pm-bar-right {
+    position: relative;
+  }
+
+  .pm-search-dock {
+    position: static;
+  }
+
+  .pm-search-chip {
+    position: relative;
+    display: grid;
+    margin-left: auto;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-control);
+    background: var(--mat-glass);
+    box-shadow: inset 0 0 0 1px var(--mat-glass-line);
+    color: var(--mat-ink-2);
+    cursor: pointer;
+    transition: background var(--t-quick);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .pm-search-chip::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+
+  .pm-search-chip svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .pm-search-dock:focus-within .pm-search-chip {
+    background: var(--mat-well);
+  }
+
+  /* The field is away, and the deck still shows what it found. */
+  .pm-search-dock:has(.has-value):not(:focus-within) .pm-search-chip {
+    background: var(--mat-raised);
+    box-shadow: inset 0 0 0 1px #ffffff;
+    color: var(--mat-raised-ink);
+  }
+
+  /* It grows out of the chip and shrinks back into it, as the site menu does out of the wordmark. */
+  .pm-search,
+  .pm-search:focus-within,
+  .pm-search.has-value {
+    top: calc(100% + 6px);
+    z-index: 1;
+    width: 15.5rem;
+    min-height: 44px;
+    padding: 5px 13px;
+    background: var(--mat-panel);
+    box-shadow: var(--shadow-panel);
+    transform-origin: calc(100% - 152px) 0;
+    transform: translateY(-6px) scale(0.94);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--t-quick),
+      transform var(--t-quick) var(--ease-leave);
+  }
+
+  .pm-search:focus-within {
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+    transition:
+      opacity var(--t-quick),
+      transform var(--t-spring) var(--ease-spring);
+  }
+}
+
+@media (min-width: 55.01em) and (max-width: 96em) and (hover: hover) {
+  .pm-search-dock:not(:focus-within, :has(.has-value)) .pm-search-chip:hover {
+    background: var(--mat-glass-hover);
+  }
 }
 
 @media (max-width: 720px) {
@@ -2920,6 +3029,15 @@ html:not([data-flight])::view-transition-new(*) {
 
   .pm-search input {
     color: FieldText;
+  }
+
+  .pm-search-chip {
+    border: 1.5px solid ButtonText;
+    color: ButtonText;
+  }
+
+  .pm-search-dock:has(.has-value) .pm-search-chip {
+    border-color: Highlight;
   }
 
   .pm-search-clear {
