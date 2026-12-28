@@ -9,6 +9,7 @@
  * again each time it is styled when its picture comes from one, and a card in the light is styled
  * every frame.
  */
+import { deckBox, printRule } from './card-print';
 import type { Box, Drawn, Job, PlateName, Quiet } from './plates';
 
 /** How long a size that goes on changing must hold before the cards are printed again. */
@@ -77,26 +78,9 @@ async function keep(key: string, blob: Blob): Promise<void> {
   // A mask that is still being read hides its whole element.
   await Object.assign(new Image(), { src: url }).decode();
   const sheet = new CSSStyleSheet();
-  sheet.replaceSync(rule(need, url));
+  sheet.replaceSync(printRule(need.cards, need.job, url));
   drawn.set(key, { url, sheet });
   show();
-}
-
-function rule({ cards, job }: Need, url: string): string {
-  switch (job.part) {
-    case 'grain':
-      return `${cards}{background-image:url(${url})}`;
-    case 'print':
-      return `${cards}::before,${cards} .pm-foil-tex::before{background-image:url(${url})}`;
-    case 'holes':
-      // The lights have no box until there is a surface to shine through.
-      return (
-        `${cards} .pm-foil-tex{-webkit-mask-image:url(${url});mask-image:url(${url})}` +
-        `${cards} .pm-foil-base::before{content:"";--hub-x:${job.box.cx}px;--hub-y:${job.box.cy}px}`
-      );
-    case 'wedges':
-      return `${cards} .pm-foil-base + .pm-foil-base::before{background-image:url(${url})}`;
-  }
 }
 
 /** Puts on every picture drawn for the cards as they are now, and takes off the rest. */
@@ -131,7 +115,7 @@ function written(card: HTMLElement): Quiet[] {
   return [...place('.pm-pip + span', 24, 12), ...place('.pm-switch', 8, 6), ...place('.pm-pip', 14, 12)];
 }
 
-/** The sizes here are those of the card in deck.css and pair.css. */
+/** The sizes of a With card are those in pair.css. */
 function boxOf(card: HTMLElement): Box {
   const size = { w: card.offsetWidth, h: card.offsetHeight };
   if (card.matches('.pm-with')) {
@@ -150,18 +134,7 @@ function boxOf(card: HTMLElement): Box {
       hidden: pane ? [pane.offsetLeft + 6, pane.offsetTop + 6, pane.offsetWidth - 12, pane.offsetHeight - 12] : undefined,
     };
   }
-  const em = size.w / 20;
-  const name = { x: size.w / 2, y: 24.3 * em };
-  return {
-    ...size,
-    edge: 0.27 * em,
-    corner: 1.25 * em,
-    cx: name.x,
-    cy: name.y,
-    s: em / 11.4,
-    quiet: [{ ...name, a: 8.8 * em, b: 1.5 * em }],
-    hidden: card.matches('.pm-card-skill') ? undefined : [1.5 * em, 1.5 * em, 17 * em, 19.4 * em],
-  };
+  return deckBox(size.w, size.h, card.matches('.pm-card-skill'));
 }
 
 /** Reads what the cards on the page need: first what shows on a still card, then what a light needs. */

@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { Resvg } from '@resvg/resvg-js';
+import sharp from 'sharp';
 
 export const prerender = true;
 
@@ -13,7 +13,7 @@ export const GET: APIRoute = async () => {
   <rect width="180" height="180" fill="#142320"/>
   <svg x="22" y="20" width="136" height="136" viewBox="0 0 32 32">${inner}</svg>
 </svg>`;
-  const png = new Resvg(svg, { fitTo: { mode: 'width', value: 180 } }).render().asPng();
+  const png = await sharp(Buffer.from(svg)).png().toBuffer();
   return new Response(new Uint8Array(png), {
     headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' },
   });

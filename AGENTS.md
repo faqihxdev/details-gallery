@@ -8,7 +8,7 @@ A gallery of small interface details, each shown without and with, for people an
 
 ## Check
 
-`pnpm check` runs everything: types, lint, dead code, the build and the page check. It takes about half a minute, or a minute and a half when the share images need drawing. `pnpm check:code` is the quick part, without the build. The build stops on a broken deck (`src/cards/check.ts`).
+`pnpm check` runs everything: types, lint, dead code, the build and the page check. It takes about half a minute, or a little over a minute when the share images need drawing: the build photographs the real cards in Chrome (`src/build/share-images.ts`) and keeps the set until the deck changes. `pnpm check:code` is the quick part, without the build. The build stops on a broken deck (`src/cards/check.ts`).
 
 ## Prove
 

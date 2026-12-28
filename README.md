@@ -23,11 +23,11 @@ A card is one folder. The build collects the folders, orders them by a single ra
 | **Deck check** | `src/cards/check.ts` stops the build when a card has no page, demo, miniature or skill group, when its colour is under 0.06 from another card's in OKLab, or when it is drawn with something that slows the deck, such as a filter or a blend mode. |
 | **Page check** | `scripts/prove.mjs` opens every built page in headless Chrome at two widths. It fails on errors, content that is too wide, dead links and demos that never start. |
 | **One source for people and agents** | `/SKILL.md`, `/skill` and `/llms.txt` are generated from the same `meta.ts` files as the card pages. |
-| **Share image cache** | Images are named by a hash of the drawing, fonts, settings and lockfile, so a build redraws only what changed. That took a full build from 83 to about 6 seconds. |
+| **Share images** | The build opens the finished deck in headless Chrome and photographs its real cards, one picture for each page. They are drawn again only when the deck changes, which takes about 40 seconds. Any other build takes about 7. |
 
 ## Quick start
 
-Needs **Node 24**, **pnpm 11** and, for the page check, **Google Chrome**.
+Needs **Node 24**, **pnpm 11** and, for the build and the page check, **Google Chrome**.
 
 ```sh
 pnpm install
@@ -57,7 +57,7 @@ Other agents can read [SKILL.md](https://details.gallery/SKILL.md) directly.
 | `pnpm perf [load, deck or open]` | How fast the last build loads and runs, on a simulated phone and a desktop. `--against <folder>` compares it with another build. |
 | `pnpm ship` | Runs `pnpm check`, then deploys to Cloudflare Workers. |
 
-Set `CHROME_PATH` to use another Chromium browser for the page check.
+Set `CHROME_PATH` to use another Chromium browser.
 
 </details>
 

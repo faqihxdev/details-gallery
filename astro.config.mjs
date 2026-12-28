@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import { deckStyles, firstPaint } from './src/build/first-paint.ts';
 import { handStyles } from './src/build/hand-styles.ts';
 import { modulePreloads } from './src/build/module-preloads.ts';
+import { shareImages } from './src/build/share-images.ts';
 import { warmCards } from './src/build/warm-cards.ts';
 
 export default defineConfig({
@@ -29,5 +30,6 @@ export default defineConfig({
       filter: (page) => !page.endsWith('/404') && !page.endsWith('/404/'),
     }),
     deckStyles(),
+    shareImages(),
   ],
 });
