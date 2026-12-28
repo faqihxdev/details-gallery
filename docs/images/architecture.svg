@@ -45,7 +45,7 @@
   <circle cx="65" cy="165" r="4.5" fill="#8fa69d"/>
   <text class="name" x="80" y="172">Card folder</text>
   <text class="detail mono" x="60" y="201">src/cards/&lt;slug&gt;/</text>
-  <text class="caption" x="60" y="228">meta.ts · Demo.svelte</text>
+  <text class="caption" x="60" y="228">meta.ts · Demo.svelte · demo.ts</text>
   <text class="caption" x="60" y="249">mini.ts · mini.css</text>
   <rect class="gate" x="470" y="138" width="340" height="132" rx="12"/>
   <circle cx="495" cy="165" r="4.5" fill="#ffb454"/>
