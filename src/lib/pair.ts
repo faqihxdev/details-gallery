@@ -54,13 +54,13 @@ export function mountPair(): void {
       notesPanel.hidden = false;
       if (focus) notesBody?.focus({ preventScroll: true });
       requestAnimationFrame(() => notesPanel.classList.add('is-open'));
-      if (!quiet) cancelNotesSound = playTactile(notesBtn, 'sheet', reduce ? undefined : { at: performance.now() + 150 });
+      if (!quiet) cancelNotesSound = playTactile(notesBtn, 'sheet', { own: true, ...(reduce ? {} : { at: performance.now() + 150 }) });
     } else {
       notesPanel.classList.remove('is-open');
       hideTimer = window.setTimeout(() => {
         if (!notesOpen) notesPanel.hidden = true;
       }, 190);
-      if (!quiet) cancelNotesSound = playTactile(notesBtn, 'tidy', reduce ? undefined : { at: performance.now() + 118 });
+      if (!quiet) cancelNotesSound = playTactile(notesBtn, 'tidy', { own: true, ...(reduce ? {} : { at: performance.now() + 118 }) });
     }
   }
 
@@ -133,7 +133,7 @@ export function mountPair(): void {
       const marked = !isBookmarked(markSlug);
       setBookmark(markSlug, marked);
       showMark();
-      playTactile(markChip, 'ribbon', marked ? undefined : { size: 1.2, level: -3 });
+      playTactile(markChip, 'ribbon', { own: true, ...(marked ? {} : { size: 1.2, level: -3 }) });
       if (reduce) return;
       markChip.querySelector('svg')?.animate([{ transform: 'translateY(-2px) scale(1.4)' }, { transform: 'none' }], {
         duration: 420,

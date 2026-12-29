@@ -417,6 +417,7 @@ export function mountDeck(): void {
     trackCancel(playTactile(target, 'deal', { at, size: 1 / pitch, level: 20 * Math.log10(pitch), pan }));
   };
   const riffle = (x: number, level = 0) => {
+    if (reduce) return;
     trackCancel(playTactile(field!, 'riffle', { level, pan: panOfX(x) }));
   };
   const tickPhone = (items: { anim: Animation; slot: HTMLElement }[]) => {
@@ -427,14 +428,16 @@ export function mountDeck(): void {
       const ready = items
         .filter(({ anim }) => anim.playState === 'running' && anim.startTime !== null)
         .map(({ anim, slot }) => ({ slot, at: Number(anim.startTime) + Number(anim.effect!.getTiming().delay) }))
-        .sort((a, b) => a.at - b.at)
-        .slice(0, PHONE_TICKS);
+        .sort((a, b) => a.at - b.at);
       let last = -Infinity;
-      ready.forEach(({ slot, at }, k) => {
-        if (at - last < TICK_GAP) return;
-        last = at;
-        tickCard(slot, k / Math.max(1, ready.length - 1), at);
-      });
+      const heard = ready
+        .filter(({ at }) => {
+          if (at - last < TICK_GAP) return false;
+          last = at;
+          return true;
+        })
+        .slice(0, PHONE_TICKS);
+      heard.forEach(({ slot, at }, k) => tickCard(slot, k / Math.max(1, heard.length - 1), at));
     });
   };
   /** First card in sight while scrolled, kept so turning the phone or narrowing the window stays on it. */
@@ -579,7 +582,7 @@ export function mountDeck(): void {
           const q = b.q;
           b.q = null;
           aimBody(b, q);
-          if (q.tick && now - lastTickAt >= TICK_GAP) {
+          if (q.tick && !reduce && now - lastTickAt >= TICK_GAP) {
             lastTickAt = now;
             tickCard(q.tick.target, q.tick.share, performance.now(), q.tick.pan);
           }
@@ -956,8 +959,13 @@ export function mountDeck(): void {
       moved++;
       if (sound === 'settle') settling.set(c.body, Math.max(4, dist * 0.03));
     };
-    const tickOf = (c: CardItem, p: Pose, k: number) =>
-      sound === 'deal' ? { target: c.hit, share: k / Math.max(1, L.n - 1), pan: panOfX(p.x) } : undefined;
+    const ticks: NonNullable<QueueTarget['tick']>[] = [];
+    const tickOf = (c: CardItem, p: Pose) => {
+      if (sound !== 'deal') return;
+      const tick = { target: c.hit, share: 0, pan: panOfX(p.x) };
+      ticks.push(tick);
+      return tick;
+    };
     if (budget) {
       // Phase 2: cards already on the table slide to their new places first, clearing room for the new deal.
       const movingStayers = stayers.filter(
@@ -980,7 +988,7 @@ export function mountDeck(): void {
           b.q = null;
           aimBody(b, { ...T, kick });
         } else {
-          b.q = { at: now + i * stayStep, ...T, kick, tick: tickOf(c, p, k) };
+          b.q = { at: now + i * stayStep, ...T, kick, tick: tickOf(c, p) };
         }
       });
 
@@ -1005,7 +1013,7 @@ export function mountDeck(): void {
           s: 1,
           o: 1,
           kick: { vr: (k % 2 ? 1 : -1) * 70, hop: from ? -520 : 0 },
-          tick: tickOf(c, p, k),
+          tick: tickOf(c, p),
         };
       }
     } else {
@@ -1025,7 +1033,7 @@ export function mountDeck(): void {
             at: now + delay0 + (above ? 0 : turn++) * stagger,
             ...T,
             kick: { vr: (k % 2 ? 1 : -1) * 70, hop: from ? -520 : 0 },
-            tick: above ? undefined : tickOf(c, p, k),
+            tick: above ? undefined : tickOf(c, p),
           };
         } else {
           markMover(c, p, false);
@@ -1035,6 +1043,7 @@ export function mountDeck(): void {
       }
     }
 
+    ticks.forEach((tick, i) => (tick.share = i / Math.max(1, ticks.length - 1)));
     if (moved && sound === 'turn') trackCancel(playTactile(field!, 'turn', { level: 2, pan: panOfX(L.W / 2) }));
 
     // A hand always shows one card: the last one pointed at, or else the one in the middle.
@@ -2868,7 +2877,7 @@ export function mountDeck(): void {
       if (destroyed) return;
       const dealt = applyLayout({ stagger: 42, delay0: wait, from: deck, sound: 'deal' });
       // One soft stop once the last card is down.
-      trackCancel(playTactile(field!, 'rest', { at: performance.now() + wait + (dealt - 1) * 42 + 300, level: -4.4 }));
+      if (dealt) trackCancel(playTactile(field!, 'rest', { at: performance.now() + wait + (dealt - 1) * 42 + 300, level: -4.4 }));
     };
     deal(110);
   }

@@ -15,10 +15,11 @@ export interface PlayOptions {
   size?: number;
   /** Stereo position, -1 left to 1 right. Defaults to the target element's place on screen. */
   pan?: number;
+  /** The visitor pressed for it, so it is heard while a demo plays too. */
+  own?: boolean;
 }
 
 export interface InternalPlayOptions extends PlayOptions {
-  own?: boolean;
   touch?: boolean;
   /** The press itself, heard to its end when it opens another page. */
   keep?: boolean;
@@ -116,8 +117,12 @@ export class ClothEngine {
     const decoder = new OfflineAudioContext(1, 1, 32000);
     const sound = await decoder.decodeAudioData(bytes);
     const engine = new ClothEngine(sound);
-    const made = await makeVoices((voice, take) => engine.takes.get(voice)!.buffers[take]!);
-    for (const [voice, buffers] of made) engine.takes.set(voice, { lead: 0, buffers, left: [], made: true });
+    try {
+      const made = await makeVoices((voice, take) => engine.takes.get(voice)!.buffers[take]!);
+      for (const [voice, buffers] of made) engine.takes.set(voice, { lead: 0, buffers, left: [], made: true });
+    } catch {
+      // The recordings still play where the browser cannot make the rest.
+    }
     return engine;
   }
 
@@ -249,6 +254,8 @@ export class ClothEngine {
 
   play(voice: Voice, opts: InternalPlayOptions, isEnabled: () => boolean, existing?: AudioContext | null): () => void {
     if (!isEnabled() || document.hidden) return noop;
+    const takes = this.takes.get(voice);
+    if (!takes) return noop;
     const requestedAt = performance.now();
     const hasExplicitAt = opts.at !== undefined;
     const at = opts.at ?? requestedAt;
@@ -272,7 +279,7 @@ export class ClothEngine {
     };
     this.planned.add(plan);
 
-    const { lead, made } = this.takes.get(voice)!;
+    const { lead, made } = takes;
     const buzzMs = opts.touch ? BUZZ[voice] : undefined;
     if (buzzMs && level > -5) {
       const waitMs = hasExplicitAt ? at - requestedAt : voice === 'land' || voice === 'latch' ? lead : 0;

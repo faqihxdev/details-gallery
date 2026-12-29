@@ -15,8 +15,8 @@ const KEY_SELECTOR =
   'a.pm-chip, .pm-tray .pm-chip, .pm-autoplay, .pm-pill, .pm-seg button, .pm-brand-btn, .pm-pages-btn, [data-pm-page], [data-pm-show-all], [data-pm-search-clear], [data-dl-play], .ui-btn, .note-delete, .toast-undo, .sub-item, .menu-item';
 
 /** Controls that deal the deck, and those that turn the hand, are pressed with the sound of what follows. */
-const DEAL_KEYS = '.pm-pill, [data-pm-show-all], [data-pm-search-clear], [data-back-to-deck]';
-const TURN_KEYS = '[data-pm-page], .pm-seg button';
+const DEAL_KEYS = '.pm-pill, [data-pm-seg] [data-mode="spread"], [data-pm-show-all], [data-pm-search-clear], [data-back-to-deck]';
+const TURN_KEYS = '[data-pm-page], [data-pm-seg] [data-mode="hand"]';
 
 const MODIFIER_RE = /^(Shift|Control|Alt|Meta)$/;
 const SCROLL_KEY_RE = /^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/;
@@ -312,8 +312,8 @@ export function initTactileAudio(): void {
   );
 
   document.addEventListener(TACTILE_EVENT, (e) => {
-    if (!enabled || !primed || hushed || document.hidden || !hasSoundPage()) return;
     const detail = (e as CustomEvent<TactileDetail>).detail;
+    if (!enabled || !primed || (hushed && !detail.options.own) || document.hidden || !hasSoundPage()) return;
     const target = e.target instanceof Element ? e.target : null;
     const keep = detail.options.at === undefined && (detail.voice === 'pick' || detail.voice === 'press');
     detail.cancel = play(detail.voice, { ...detail.options, keep, pan: detail.options.pan ?? panOf(target), touch: lastTouch });
