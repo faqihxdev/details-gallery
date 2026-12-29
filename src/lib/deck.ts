@@ -70,9 +70,6 @@ interface QueueTarget {
 const TICK_GAP = 24;
 /** A phone deals more cards than it shows at once, and ticks for no more than these. */
 const PHONE_TICKS = 6;
-/** The ticks under a card on its way home: the time between two, in ms, and the most there are. */
-const HOME_STEP = 42;
-const HOME_TICKS = 16;
 
 /** How much of a card the browser draws (deck.css): all of it, only what find and Tab need, or nothing. */
 type Drawn = 'near' | 'far' | 'none';
@@ -2838,14 +2835,8 @@ export function mountDeck(): void {
         }
       }
     }
-    // The deck runs under the card on its way home, and stops as it touches.
-    onFlight((cue) => {
-      if (cue.kind !== 'touch') return;
-      const ticks = clamp(Math.floor((cue.at - performance.now() - 20) / HOME_STEP), 0, HOME_TICKS);
-      for (let i = 0; i < ticks; i++) tickCard(shown.slot, i / Math.max(1, ticks - 1), cue.at - (ticks - i) * HOME_STEP);
-      trackCancel(playTactile(shown.slot, 'rest', { at: cue.at, level: -4.4 }));
-      return cancelDeckSounds;
-    });
+    // One card lands. The deck itself lies still, so it does not tick.
+    onFlight((cue) => (cue.kind === 'touch' ? playTactile(shown.slot, 'land', { at: cue.at }) : undefined));
   } else if (isLanding()) {
     onFlight((cue) =>
       cue.kind === 'away' ? playTactile(brandEl ?? field, 'tuck', { at: cue.at, level: -2 }) : undefined,

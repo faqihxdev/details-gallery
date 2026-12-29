@@ -15,7 +15,7 @@ const KEY_SELECTOR =
   'a.pm-chip, .pm-tray .pm-chip, .pm-autoplay, .pm-pill, .pm-seg button, .pm-brand-btn, .pm-pages-btn, [data-pm-page], [data-pm-show-all], [data-pm-search-clear], [data-dl-play], .ui-btn, .note-delete, .toast-undo, .sub-item, .menu-item';
 
 /** Controls that deal the deck, and those that turn the hand, are pressed with the sound of what follows. */
-const DEAL_KEYS = '.pm-pill, [data-pm-seg] [data-mode="spread"], [data-pm-show-all], [data-pm-search-clear], [data-back-to-deck]';
+const DEAL_KEYS = '.pm-pill, [data-pm-seg] [data-mode="spread"], [data-pm-show-all], [data-pm-search-clear]';
 const TURN_KEYS = '[data-pm-page], [data-pm-seg] [data-mode="hand"]';
 
 const MODIFIER_RE = /^(Shift|Control|Alt|Meta)$/;
@@ -69,8 +69,11 @@ export function initTactileAudio(): void {
   window.__dgTactileInit = true;
 
   let enabled = true;
+  let heardBefore = false;
   try {
-    if (localStorage.getItem(STORAGE_KEY) === 'off') enabled = false;
+    const kept = localStorage.getItem(STORAGE_KEY);
+    enabled = kept !== 'off';
+    heardBefore = kept === 'on';
   } catch {
     // Storage can be blocked; sound stays on for this visit.
   }
@@ -115,22 +118,33 @@ export function initTactileAudio(): void {
     return loading;
   };
 
+  const openContext = () => {
+    if (sharedCtx) return;
+    const Ctor =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (Ctor) sharedCtx = new Ctor({ latencyHint: 'interactive' });
+  };
+
   /** Unlocks or wakes the audio context synchronously inside a real gesture. */
   const prime = () => {
     if (unavailable || !enabled) return;
     // A press on a reading page loads nothing, but lets the deck it leads to be heard.
     primed = true;
+    if (!heardBefore) {
+      heardBefore = true;
+      try {
+        localStorage.setItem(STORAGE_KEY, 'on');
+      } catch {
+        // The next visit waits for a press again.
+      }
+    }
     if (!hasSoundPage()) return;
     if (engine) {
       engine.wake(sharedCtx);
       return;
     }
-    if (!sharedCtx) {
-      const Ctor =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (Ctor) sharedCtx = new Ctor({ latencyHint: 'interactive' });
-    }
+    openContext();
     if (sharedCtx && sharedCtx.state !== 'running') void sharedCtx.resume().catch(noop);
     void loadEngine().then((eng) => {
       if (eng && canWarm()) eng.wake(sharedCtx);
@@ -434,4 +448,11 @@ export function initTactileAudio(): void {
 
   document.addEventListener('astro:page-load', onPageLoad);
   onPageLoad();
+
+  // Browsers keep a page silent until it is pressed, unless the visitor allows this site its sound.
+  // Then the first deal is heard. Only a visitor who has been here before pays for asking.
+  if (heardBefore && canWarm()) {
+    openContext();
+    if ((sharedCtx as AudioContext | null)?.state === 'running') prime();
+  }
 }
