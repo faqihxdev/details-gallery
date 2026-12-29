@@ -104,7 +104,7 @@ export type FlightCue =
 const reachCache = new Map<string, number>();
 
 /** When an animation reaches `share` of its progress, in ms from its startTime, read from its own easing. */
-export function reachAt(anim: Animation, share = 0.97): number {
+function reachAt(anim: Animation, share = 0.97): number {
   const { delay, duration } = anim.effect!.getComputedTiming();
   const d = Number(duration) || 0;
   const start = Number(delay) || 0;

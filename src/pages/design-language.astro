@@ -15,6 +15,7 @@ import PairCard from '@/components/PairCard.svelte';
 import { getMini } from '@/cards/minis';
 import { miniCss } from '@/cards/mini-css';
 import { BOOKMARK_PATH } from '@/lib/bookmarks';
+import { MADE_VOICES } from '@/lib/deck-voices';
 import { VOICE_SAMPLES } from '@/lib/tactile-voices';
 import tokensCss from '@/styles/tokens.css?raw';
 import deckCss from '@/styles/deck.css?inline';
@@ -988,7 +989,7 @@ const jsonLd = {
       <div class="pm-panel dl-panel">
         <div class="dl-voices" role="group" aria-label="Voices">
           {
-            VOICE_SAMPLES.map(({ voice, label }) => (
+            [...VOICE_SAMPLES, ...MADE_VOICES].map(({ voice, label }) => (
               <button type="button" class="pm-chip" data-dl-voice={voice}>{label}</button>
             ))
           }
@@ -998,8 +999,8 @@ const jsonLd = {
           <li>A sound is panned to where its control sits on the screen.</li>
           <li>Each voice has a few takes. Shuffle them so the same one never plays twice in a row.</li>
           <li>A landing sounds when the card lands.</li>
-          <li>A deal is a few soft landings, not one for each card.</li>
-          <li>The more often, the quieter. Pointing is silent, except along a hand.</li>
+          <li>A deal ticks once for each card, a little higher each time.</li>
+          <li>A recorded voice is quieter the more often it plays. Pointing is silent, except along a hand.</li>
           <li>The Sound chip turns all of it off, and the choice is remembered.</li>
         </ul>
       </div>

@@ -14,6 +14,10 @@ const TACTILE_EVENT = 'dg:tactile';
 const KEY_SELECTOR =
   'a.pm-chip, .pm-tray .pm-chip, .pm-autoplay, .pm-pill, .pm-seg button, .pm-brand-btn, .pm-pages-btn, [data-pm-page], [data-pm-show-all], [data-pm-search-clear], [data-dl-play], .ui-btn, .note-delete, .toast-undo, .sub-item, .menu-item';
 
+/** Controls that deal the deck, and those that turn the hand, are pressed with the sound of what follows. */
+const DEAL_KEYS = '.pm-pill, [data-pm-show-all], [data-pm-search-clear], [data-back-to-deck]';
+const TURN_KEYS = '[data-pm-page], .pm-seg button';
+
 const MODIFIER_RE = /^(Shift|Control|Alt|Meta)$/;
 const SCROLL_KEY_RE = /^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/;
 
@@ -113,8 +117,10 @@ export function initTactileAudio(): void {
 
   /** Unlocks or wakes the audio context synchronously inside a real gesture. */
   const prime = () => {
-    if (unavailable || !enabled || !hasSoundPage()) return;
+    if (unavailable || !enabled) return;
+    // A press on a reading page loads nothing, but lets the deck it leads to be heard.
     primed = true;
+    if (!hasSoundPage()) return;
     if (engine) {
       engine.wake(sharedCtx);
       return;
@@ -164,8 +170,7 @@ export function initTactileAudio(): void {
       queued.delete(cancel);
       cancelReal?.();
     };
-    const keepOnSwap = opts.at === undefined && (voice === 'pick' || voice === 'press' || voice === 'release');
-    queued.set(cancel, keepOnSwap);
+    queued.set(cancel, opts.keep ?? false);
     void loadEngine().then((eng) => {
       queued.delete(cancel);
       if (!eng || off || (opts.at === undefined && performance.now() - queuedAt > 70)) return;
@@ -189,6 +194,11 @@ export function initTactileAudio(): void {
   const skipPrime = (target: EventTarget | null): boolean =>
     target instanceof Element && target.closest('.pm-rail, [data-sound-toggle]') !== null;
 
+  const playKey = (key: HTMLElement, part: 'press' | 'release', own: boolean, touch: boolean) => {
+    const voice = key.matches(DEAL_KEYS) ? `deal-${part}` as const : key.matches(TURN_KEYS) ? `turn-${part}` as const : part;
+    play(voice, { pan: panOf(key), own, touch, keep: true });
+  };
+
   let heldKey: HTMLElement | null = null;
   let lastTouch = false;
   let touchStart: { id: number; x: number; y: number; key: HTMLElement | null } | null = null;
@@ -203,7 +213,7 @@ export function initTactileAudio(): void {
     if (isDisabled(key)) return;
     heldKey = key;
     lastKeyDown = { el: key, at: performance.now() };
-    play('press', { pan: panOf(key), own, touch: false });
+    playKey(key, 'press', own, false);
   };
 
   const releaseKey = (own: boolean) => {
@@ -211,7 +221,7 @@ export function initTactileAudio(): void {
     const key = heldKey;
     heldKey = null;
     lastKeyUp = { el: key, at: performance.now() };
-    if (key.isConnected) play('release', { pan: panOf(key), own, touch: false });
+    if (key.isConnected) playKey(key, 'release', own, false);
   };
 
   // A touch down may be starting a scroll, so touch never primes or sounds until lift without drag.
@@ -246,7 +256,7 @@ export function initTactileAudio(): void {
         const now = performance.now();
         lastKeyDown = { el: key, at: now };
         lastKeyUp = { el: key, at: now };
-        play('press', { pan: panOf(key), own: e.isTrusted, touch: true });
+        playKey(key, 'press', e.isTrusted, true);
         return;
       }
       if (e.isTrusted && !skipPrime(e.target)) prime();
@@ -296,7 +306,7 @@ export function initTactileAudio(): void {
       const now = performance.now();
       lastKeyDown = { el: key, at: now };
       lastKeyUp = { el: key, at: now };
-      play('press', { pan: panOf(key), own: e.isTrusted, touch: lastTouch });
+      playKey(key, 'press', e.isTrusted, lastTouch);
     },
     { capture: true },
   );
@@ -305,7 +315,8 @@ export function initTactileAudio(): void {
     if (!enabled || !primed || hushed || document.hidden || !hasSoundPage()) return;
     const detail = (e as CustomEvent<TactileDetail>).detail;
     const target = e.target instanceof Element ? e.target : null;
-    detail.cancel = play(detail.voice, { ...detail.options, pan: detail.options.pan ?? panOf(target), touch: lastTouch });
+    const keep = detail.options.at === undefined && (detail.voice === 'pick' || detail.voice === 'press');
+    detail.cancel = play(detail.voice, { ...detail.options, keep, pan: detail.options.pan ?? panOf(target), touch: lastTouch });
   });
 
   // --- Sound chip -----------------------------------------------------------

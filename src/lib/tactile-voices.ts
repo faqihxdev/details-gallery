@@ -4,6 +4,7 @@
  * https://creativecommons.org/publicdomain/zero/1.0/
  */
 import paper from '@/assets/paper.mp3?url';
+import { makeVoices, type MadeVoice } from './deck-voices';
 
 export interface PlayOptions {
   /** When the moment happens, on performance.now()'s clock. Defaults to starting now. */
@@ -19,6 +20,8 @@ export interface PlayOptions {
 export interface InternalPlayOptions extends PlayOptions {
   own?: boolean;
   touch?: boolean;
+  /** The press itself, heard to its end when it opens another page. */
+  keep?: boolean;
 }
 
 /** In file order. Length and time to contact are in milliseconds. */
@@ -40,7 +43,8 @@ export const VOICE_SAMPLES = [
   { voice: 'dud', label: 'Miss', length: 84, lead: 0, takes: 3 },
 ] as const;
 
-export type Voice = (typeof VOICE_SAMPLES)[number]['voice'];
+type CutVoice = (typeof VOICE_SAMPLES)[number]['voice'];
+export type Voice = CutVoice | MadeVoice;
 
 /** A sound more than this late, in ms, is left out. */
 const TOO_LATE = 70;
@@ -54,6 +58,8 @@ const LAND_BURST_MS = 350;
 /** Haptics tied to the voice for touch with Sound on, in ms. */
 const BUZZ: Partial<Record<Voice, number>> = {
   press: 8,
+  'deal-press': 8,
+  'turn-press': 8,
   pick: 8,
   latch: 10,
   ribbon: 8,
@@ -77,12 +83,13 @@ interface Takes {
   buffers: AudioBuffer[];
   left: AudioBuffer[];
   last?: AudioBuffer;
+  /** Made voices are ticks of one run, so they repeat evenly and are not turned down for it. */
+  made: boolean;
 }
 
 interface Plan {
   off: boolean;
-  voice: Voice;
-  explicit: boolean;
+  keep: boolean;
   contact: number;
   startAt: number;
   endAt: number;
@@ -108,7 +115,10 @@ export class ClothEngine {
     const bytes = await response.arrayBuffer();
     const decoder = new OfflineAudioContext(1, 1, 32000);
     const sound = await decoder.decodeAudioData(bytes);
-    return new ClothEngine(sound);
+    const engine = new ClothEngine(sound);
+    const made = await makeVoices((voice, take) => engine.takes.get(voice)!.buffers[take]!);
+    for (const [voice, buffers] of made) engine.takes.set(voice, { lead: 0, buffers, left: [], made: true });
+    return engine;
   }
 
   private constructor(sound: AudioBuffer) {
@@ -136,7 +146,7 @@ export class ClothEngine {
         buffers.push(buffer);
         start = end + 12 * ms;
       }
-      this.takes.set(voice, { lead, buffers, left: [] });
+      this.takes.set(voice, { lead, buffers, left: [], made: false });
     }
   }
 
@@ -202,9 +212,7 @@ export class ClothEngine {
   hush(all = true): void {
     const now = this.ctx?.currentTime ?? 0;
     for (const plan of Array.from(this.planned)) {
-      if (!all && !plan.explicit && (plan.voice === 'pick' || plan.voice === 'press' || plan.voice === 'release')) {
-        continue;
-      }
+      if (!all && plan.keep) continue;
       // What is only suspended would sound its tail when the sound comes back.
       if (all || plan.contact > now) plan.cancel();
     }
@@ -256,8 +264,7 @@ export class ClothEngine {
 
     const plan: Plan = {
       off: false,
-      voice,
-      explicit: hasExplicitAt,
+      keep: opts.keep ?? false,
       contact: Infinity,
       startAt: Infinity,
       endAt: 0,
@@ -265,7 +272,7 @@ export class ClothEngine {
     };
     this.planned.add(plan);
 
-    const { lead } = this.takes.get(voice)!;
+    const { lead, made } = this.takes.get(voice)!;
     const buzzMs = opts.touch ? BUZZ[voice] : undefined;
     if (buzzMs && level > -5) {
       const waitMs = hasExplicitAt ? at - requestedAt : voice === 'land' || voice === 'latch' ? lead : 0;
@@ -286,12 +293,13 @@ export class ClothEngine {
       const buffer = this.next(voice);
       const src = ctx.createBufferSource();
       src.buffer = buffer;
-      const rate = (0.95 + Math.random() * 0.1) / size;
+      const vary = (by: number) => (Math.random() * 2 - 1) * by;
+      const rate = (1 + vary(made ? 0.03 : 0.05)) / size;
       src.playbackRate.value = rate;
 
-      const penalty = this.oftenPenalty(voice, hasExplicitAt ? at : performance.now());
+      const penalty = made ? 0 : this.oftenPenalty(voice, hasExplicitAt ? at : performance.now());
       // The takes are levelled together and stored at four times playback amplitude.
-      const targetGain = 0.25 * 10 ** ((level + penalty + (Math.random() * 3 - 1.5)) / 20);
+      const targetGain = 0.25 * 10 ** ((level + penalty + vary(made ? 0.7 : 1.5)) / 20);
       const gain = ctx.createGain();
 
       // Always pan, even at 0, so centred sounds are not 3 dB louder than slightly panned ones.
