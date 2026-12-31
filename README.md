@@ -7,7 +7,7 @@ Live at [details.gallery](https://details.gallery) as static files, with no serv
 
 <a id="demo"></a>
 
-<img alt="The pointer crosses the deck, and each card it passes rises and lights up. Safe triangle opens, and its demo plays. In the Without card, moving straight from Fruit to Passionfruit opens Bakery on the way and picks Focaccia. In the With card the same path picks Passionfruit. Back to deck puts the card away, and a fresh visit deals the deck out again." src="docs/images/demo.webp" />
+<img alt="The pointer crosses the deck, and each card it passes rises and lights up. Safe triangle opens into its Without and With cards, and its demo plays. In the Without card, moving straight from Fruit to Passionfruit opens Bakery on the way and picks Focaccia. In the With card the same path keeps Fruit open and picks Passionfruit. Then the pair folds back into the deck." src="docs/images/demo.webp" />
 
 ## Architecture
 
