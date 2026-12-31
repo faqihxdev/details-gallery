@@ -23,9 +23,6 @@
 /about
   Cache-Control: public, max-age=60
 
-/docs
-  Cache-Control: public, max-age=60
-
 /skill
   Cache-Control: public, max-age=60
 

@@ -62,7 +62,6 @@ const PAGES: Picture[] = [
       { slug: 'safe-triangle', ...front },
     ],
   },
-  { file: 'docs', title: ['How details are chosen'], cards: [{ slug: 'delayed-spinners', ...back }, { slug: 'not-colour-alone', ...front }] },
   { file: 'skill', title: ['A skill for coding agents'], cards: [{ slug: 'thumb-reach', ...back }, { slug: 'skill', ...front }] },
   { file: 'design-language', title: ['The design language'], cards: [{ slug: 'concentric-corners', ...back }, { slug: 'optical-alignment', ...front }] },
 ];

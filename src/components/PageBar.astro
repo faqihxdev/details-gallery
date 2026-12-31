@@ -8,12 +8,9 @@ interface Props {
   heading: string;
   /** The page's own path, so the menu shows it as the one open. */
   path: string;
-  /** The page's sections. The menu lists them under the page, and a phone keeps them at
-   *  the foot of the screen (sections.ts marks the one being read). */
-  sections?: readonly { id: string; label: string }[];
 }
 
-const { heading, path, sections = [] } = Astro.props;
+const { heading, path } = Astro.props;
 ---
 
 <header class="pm-bar pm-bar-page pm-bar-read">
@@ -39,17 +36,6 @@ const { heading, path, sections = [] } = Astro.props;
                 <svg class="pm-site-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={page.icon}></path></svg>
                 <span class="pm-site-menu-title">{page.title}</span>
               </a>
-              {page.href === path && sections.length > 0 && (
-                <ul class="pm-site-menu-sections" aria-label={`Sections of ${page.title}`}>
-                  {sections.map((section) => (
-                    <li>
-                      <a href={`#${section.id}`} data-section>
-                        {section.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
             </li>
           ))
         }
@@ -62,18 +48,5 @@ const { heading, path, sections = [] } = Astro.props;
   <div class="pm-bar-right">
     <SoundChip compact />
   </div>
-  {
-    sections.length > 0 && (
-      <nav class="pm-sections" aria-label="On this page" data-pm-scroll="x" data-sections>
-        <div class="pm-sections-row">
-          {sections.map((section) => (
-            <a class="pm-chip" href={`#${section.id}`} data-section>
-              {section.label}
-            </a>
-          ))}
-        </div>
-      </nav>
-    )
-  }
 </header>
 <script is:inline data-pm-pile-boot set:html={`(${applyPile.toString()})(document)`} />

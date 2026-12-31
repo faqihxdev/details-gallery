@@ -6,7 +6,7 @@ import BackChip from '@/components/BackChip.astro';
 import SoundChip from '@/components/SoundChip.astro';
 import { BOOKMARK_PATH } from '@/lib/bookmarks';
 import { applyPile } from '@/lib/pile-apply';
-import { PRINCIPLES, principleId } from '@/docs/principles';
+import { PRINCIPLES } from '@/docs/principles';
 import { AUTHOR } from '@/docs/site';
 import '@/styles/pair.css';
 import '@/styles/kit.css';
@@ -22,8 +22,7 @@ if (!card) {
 }
 
 const principles = card.principles.map(({ slug, how }) => ({
-  name: PRINCIPLES.find((principle) => principle.slug === slug)?.name,
-  href: `/docs#${principleId(slug)}`,
+  ...PRINCIPLES.find((principle) => principle.slug === slug)!,
   how,
 }));
 
@@ -197,11 +196,15 @@ const jsonLd = [
         <div class="pm-notes-part">
           <h2 class="pm-eyebrow">{principles.length > 1 ? 'Principles' : 'Principle'}</h2>
           <div class="pm-notes-part-grid">
-            {principles.map(({ name, href, how }) => (
+            {principles.map(({ name, who, when, source, how }) => (
               <div class="pm-notes-part-col">
                 <h3>
-                  <a href={href}>{name}</a>
+                  <a href={source.href} title={source.name} target="_blank" rel="noopener">
+                    {name}
+                    <span class="vh"> (opens in a new tab)</span>
+                  </a>
                 </h3>
+                <p class="pm-notes-source">{who}, {when}</p>
                 <p>{how}</p>
               </div>
             ))}

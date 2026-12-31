@@ -12,7 +12,7 @@ const HELP = `Measures the built site in headless Chrome, as a mid-range phone o
   pnpm perf load deck                only these cases: load, deck, open
   pnpm perf --against <other dist>   both builds, turn about, with the difference and its 95% interval
   pnpm perf --profile phone          one profile: phone, desktop, or sharp, a desktop at 2x that runs only when named
-  pnpm perf --page docs              one page of the load case, home for the deck
+  pnpm perf --page about             one page of the load case, home for the deck
   pnpm perf open --card thumb-reach  the card to open and come back from
   pnpm perf --runs 15                more runs (default 9)
   pnpm perf --json <file>            also save every run
@@ -42,7 +42,7 @@ if (values.help) {
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const RUNS = Number(values.runs);
-const PAGES = (values.page ?? ['home', 'details/skeleton-screens', 'docs', 'skill', 'design-language']).map((name) => (name === 'home' ? '/' : `/${name}`));
+const PAGES = (values.page ?? ['home', 'details/skeleton-screens', 'about', 'skill', 'design-language']).map((name) => (name === 'home' ? '/' : `/${name}`));
 const CARD = values.card;
 
 const PROFILES = {

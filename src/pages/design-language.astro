@@ -56,19 +56,9 @@ const px = (value: string) => {
   return rem ? `${Number(rem[1]) * 16} px` : value;
 };
 
-const SECTIONS = [
-  { id: 'principles', label: 'Principles' },
-  { id: 'words', label: 'Words' },
-  { id: 'colour', label: 'Colour' },
-  { id: 'type', label: 'Type' },
-  { id: 'shape', label: 'Shape and depth' },
-  { id: 'finishes', label: 'Finishes' },
-  { id: 'pair', label: 'The pair' },
-  { id: 'controls', label: 'Mat controls' },
-  { id: 'motion', label: 'Motion' },
-  { id: 'sound', label: 'Sound' },
-];
-const num = (id: string) => String(SECTIONS.findIndex((s) => s.id === id) + 1).padStart(2, '0');
+/** In reading order. */
+const SECTIONS = ['principles', 'words', 'colour', 'type', 'shape', 'finishes', 'pair', 'controls', 'motion', 'sound'] as const;
+const num = (id: (typeof SECTIONS)[number]) => String(SECTIONS.indexOf(id) + 1).padStart(2, '0');
 
 const PRINCIPLES = [
   {
@@ -272,7 +262,7 @@ const jsonLd = {
   keywords={['design language', 'design system', 'design tokens', 'holographic card UI', 'UI kit']}
   {jsonLd}
 >
-  <PageBar slot="bar" heading="Design language" path="/design-language" sections={SECTIONS} />
+  <PageBar slot="bar" heading="Design language" path="/design-language" />
 
   <main id="main" tabindex="-1" class="dl-main" data-dl>
     <style is:inline set:html={CARD_CSS} />
@@ -867,7 +857,7 @@ const jsonLd = {
           <h3>The bar</h3>
           <ul class="dl-rules">
             <li>The deck’s bar holds the wordmark, the filters and three icon controls: search, layout and sound. Each icon keeps its name for screen readers and as a tooltip.</li>
-            <li>The wordmark opens the menu of the site’s other pages. Elsewhere Pages, beside Back to deck, opens it with the open page’s sections listed under it. Resting the pointer on Pages opens it too. The wordmark waits for a click, since it sits where Back to deck was and the pointer often arrives on it.</li>
+            <li>The wordmark opens the menu of the site’s other pages. Elsewhere Pages, beside Back to deck, opens it. Resting the pointer on Pages opens it too. The wordmark waits for a click, since it sits where Back to deck was and the pointer often arrives on it.</li>
             <li>Search opens into a field. When typing pauses, the deck re-deals to the cards that match, and the best match sits raised, ready for Enter.</li>
             <li>A search or a filter deals its cards from the top of the mat, however far down the deck was scrolled, and the mat scrolls no further than the last card.</li>
             <li>On a card page the cards either side in the deck are linked beside the title, and the two links keep their place from card to card.</li>
@@ -898,7 +888,7 @@ const jsonLd = {
             <li>The mat is a knit cloth bound with one rim of wound thread, lit from above. Both stay close to the mat’s own colour, so they are seen only when looked for. Spacing is measured from the rim, not from the mat’s edge: the bar’s controls sit the same distance inside it above and to each side.</li>
             <li>Nothing overlaps the rim. What fades out at an edge is gone before it gets there, and a row that scrolls sideways comes to rest with its last item in line with the bar.</li>
             <li>Up to 619 px wide the mat fills the screen and its rim is 5 px wide instead of 7.5. Content and the bar start 20 px in.</li>
-            <li>On a phone the deck’s pills and a page’s sections run along the foot of the screen, where a thumb reaches them. A card page has its tray there, in one row between the links to the cards either side.</li>
+            <li>On a phone the deck’s pills run along the foot of the screen, where a thumb reaches them. A card page has its tray there, in one row between the links to the cards either side.</li>
           </ul>
         </div>
       </div>

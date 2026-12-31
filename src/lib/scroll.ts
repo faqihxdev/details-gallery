@@ -129,7 +129,7 @@ function track(el: HTMLElement, axis: Axis, host: HTMLElement | null, signal: Ab
     let right = 0;
     let under = 0;
     // The track keeps clear of what stands over the content at either end: the bar above,
-    // and the row of pills or sections a phone keeps at its foot (mat.css).
+    // and the row of pills a phone keeps at its foot (mat.css).
     if (rail && scrollable && isDocument) {
       const page = getComputedStyle(el);
       top = parseFloat(page.scrollPaddingTop) || 0;

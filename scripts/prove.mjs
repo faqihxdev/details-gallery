@@ -9,7 +9,7 @@ import { chromium } from 'playwright-core';
 const HELP = `Opens every built page in headless Chrome, wide and narrow, and fails on what a visitor would see broken.
 
   pnpm prove                      every page in dist
-  pnpm prove thumb-reach docs     only these: a card's slug, or a page
+  pnpm prove thumb-reach about    only these: a card's slug, or a page
   pnpm prove --shots <folder>     also save a screenshot of each page at each width
   pnpm prove --play               also play every demo to its end, which takes some minutes
 

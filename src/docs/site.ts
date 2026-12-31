@@ -25,12 +25,6 @@ export const PAGES: readonly DocLink[] = [
     icon: 'M12 3.5a8.5 8.5 0 1 1 0 17a8.5 8.5 0 1 1 0-17Z M12 11v5.2 M12 7.8v.1',
   },
   {
-    href: '/docs',
-    title: 'Docs',
-    summary: 'How details are chosen, and a skill that teaches them to coding agents.',
-    icon: 'M12 7C10.2 5.6 7.6 5 4 5.2v12.6c3.6-.2 6.2.4 8 1.8 1.8-1.4 4.4-2 8-1.8V5.2C16.4 5 13.8 5.6 12 7Z M12 7v12.6',
-  },
-  {
     href: '/skill',
     title: 'Skill',
     summary: 'Every detail and the accessibility floor, as the SKILL.md file a coding agent reads.',
@@ -43,13 +37,6 @@ export const PAGES: readonly DocLink[] = [
     icon: 'M4.5 4.5h6v6h-6Z M17 4a3.3 3.3 0 1 1 0 6.6a3.3 3.3 0 1 1 0-6.6Z M7.5 13.5l3.5 6h-7Z M14 14h6v6h-6Z',
   },
 ];
-
-/** The sections of /docs, in reading order. llms.txt lists the ones with a summary: agents need the rules, not the reasons. */
-export const DOC_SECTIONS = [
-  { id: 'choosing', title: 'How details are chosen', summary: 'The tests a detail passes to become a card.' },
-  { id: 'principles', title: 'Principles' },
-  { id: 'agents', title: 'For agents', summary: 'Every detail, and the accessibility floor, as a skill for coding agents.' },
-] as const;
 
 export interface AccessItem {
   title: string;

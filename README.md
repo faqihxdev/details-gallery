@@ -64,7 +64,7 @@ Set `CHROME_PATH` to use another Chromium browser.
 <details>
 <summary><strong>Adding a card</strong>: the tests and the files</summary>
 
-A detail becomes a card when you get it at a glance, builders usually miss it, it makes a real difference, it fits in one card, it is about the interface and not the content, the idea travels to other controls, and the With version is one you would build. The [docs](https://details.gallery/docs#choosing) explain each test, and [card-scores.md](docs/card-scores.md) holds the scores and the queue.
+A detail becomes a card when you get it at a glance, builders usually miss it, it makes a real difference, it fits in one card, it is about the interface and not the content, the idea travels to other controls, and the With version is one you would build. [card-scores.md](docs/card-scores.md) explains each test, and holds the scores and the queue.
 
 | File | Holds |
 | --- | --- |

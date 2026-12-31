@@ -1,7 +1,7 @@
 import { RANKED } from '@/cards/deck';
 import { SKILL_GROUPS } from '@/cards/types';
 import { RULES } from './rules';
-import { ACCESS, DOC_SECTIONS, PAGES } from './site';
+import { ACCESS, PAGES } from './site';
 
 /** /SKILL.md: every card, the rules without one and the Access floor, as a skill a coding agent can install. */
 export function skillMarkdown(site: URL): string {
@@ -59,7 +59,6 @@ export function llmsText(site: URL): string {
     '## Pages',
     '',
     ...PAGES.map((page) => `- [${page.title}](${url(page.href)}): ${page.summary}`),
-    ...DOC_SECTIONS.filter((section) => 'summary' in section).map((section) => `- [${section.title}](${url(`/docs#${section.id}`)}): ${section.summary}`),
     '',
     '## Cards',
     '',

@@ -1230,6 +1230,10 @@
   color: var(--mat-ink-3);
 }
 
+.pm-notes-part-col .pm-notes-source {
+  margin-bottom: 5px;
+}
+
 /* Cards that arrive by flight must not also deal themselves in. */
 [data-flight] .pm-with,
 [data-flight] .pm-without {

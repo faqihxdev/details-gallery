@@ -7,10 +7,9 @@ interface Props {
   heading: string;
   description: string;
   path: string;
-  sections?: readonly { id: string; label: string }[];
 }
 
-const { heading, description, path, sections } = Astro.props;
+const { heading, description, path } = Astro.props;
 const siteUrl = Astro.site ?? new URL('https://details.gallery');
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -30,7 +29,7 @@ const jsonLd = {
   ogImageAlt={`${heading} on details.gallery, with cards on a playmat.`}
   {jsonLd}
 >
-  <PageBar slot="bar" {heading} {path} {sections} />
+  <PageBar slot="bar" {heading} {path} />
 
   <main id="main" tabindex="-1" class="tx-main">
     <slot />

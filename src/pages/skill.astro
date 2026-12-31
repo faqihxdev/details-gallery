@@ -13,7 +13,6 @@ const rawJson = JSON.stringify(skill.raw).replaceAll('<', '\\u003c');
   heading="Skill"
   description="Every detail on details.gallery and the accessibility floor, as the SKILL.md file a coding agent reads when it builds or reviews an interface."
   path="/skill"
-  sections={skill.sections.map((section) => ({ id: section.id, label: section.title }))}
 >
   <SectionsWait />
 

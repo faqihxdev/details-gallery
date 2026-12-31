@@ -136,7 +136,7 @@ const matStyle = cardTheme
       import { mountMiniatures, unmountMiniatures } from '@/lib/miniatures';
       import { mountScroll, unmountScroll } from '@/lib/scroll';
       import { mountSiteMenu, unmountSiteMenu } from '@/lib/site-menu';
-      import { mountSections, unmountSections } from '@/lib/sections';
+      import { mountSectionsWait, unmountSectionsWait } from '@/lib/sections-wait';
       import { initFlight } from '@/lib/flight';
       import { initPile } from '@/lib/pile';
       import { initWarm } from '@/lib/warm';
@@ -157,7 +157,7 @@ const matStyle = cardTheme
         mountLanguage();
         mountMiniatures();
         mountSiteMenu();
-        mountSections();
+        mountSectionsWait();
       };
 
       document.addEventListener('astro:before-swap', (event) => {
@@ -169,7 +169,7 @@ const matStyle = cardTheme
           swap();
         };
         unmountSiteMenu();
-        unmountSections();
+        unmountSectionsWait();
         unmountDeck();
         unmountPair();
         unmountLanguage();

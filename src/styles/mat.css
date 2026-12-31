@@ -347,68 +347,6 @@ body :where(:not(.pm-art *))::selection {
   }
 }
 
-/* The sections follow the reader (sections.ts). Where the page itself scrolls, the bar goes
-   with it, so they sit at the foot of the screen like the deck's pills. Where the mat is
-   framed the bar stays, and the menu holds them. */
-.pm-sections {
-  display: none;
-  --mid-out: var(--bar-pad);
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  justify-self: stretch;
-  overflow-x: auto;
-  scrollbar-width: none;
-  /* Measured from the window, so the margin round the mat counts too. */
-  --fade-clear: calc(var(--rim-in) + var(--mat-margin));
-  --fade-way: to right;
-  --fade-from: var(--fade-clear);
-  --fade-to: var(--fade-clear);
-  -webkit-mask-image: var(--fade-mask);
-  mask-image: var(--fade-mask);
-}
-
-.pm-sections::-webkit-scrollbar {
-  display: none;
-}
-
-.pm-sections-row {
-  display: flex;
-  gap: var(--s-2);
-  width: max-content;
-  padding: 12px calc(var(--mid-out) + var(--mat-margin)) calc(var(--rim-in) + var(--mat-margin) + 16px);
-}
-
-.pm-sections .pm-chip:not([aria-current]) {
-  background: var(--mat-panel);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-}
-
-@media (max-width: 719px), (max-height: 599px) {
-  .pm-sections {
-    display: block;
-  }
-
-  .pm-bar.pm-bar-page:has(.pm-sections) {
-    z-index: 66;
-  }
-
-  html:has(.pm-sections) {
-    scroll-padding-bottom: 76px;
-  }
-
-  body:has(.pm-sections) .pm-edge-bottom {
-    height: calc(var(--rim-in) + var(--mat-margin) + 88px);
-    background: linear-gradient(var(--fade-dark));
-  }
-
-  body:has(.pm-sections) main {
-    padding-bottom: 120px;
-  }
-}
-
 /* On a card page the title sits between the links to the cards either side of it in the
    deck. Neither a link nor the title's place is as wide as its words: each has the room the
    longest name needs, so the title has the same space on both sides, and turning through the
@@ -760,38 +698,6 @@ body :where(:not(.pm-art *))::selection {
 .pm-site-menu ul {
   display: grid;
   gap: 2px;
-}
-
-.pm-site-menu .pm-site-menu-sections {
-  gap: 1px;
-  margin: 2px 0 8px 20px;
-  padding-left: 8px;
-  border-left: 1px solid var(--mat-panel-line);
-}
-
-.pm-site-menu .pm-site-menu-sections a {
-  display: block;
-  min-height: 0;
-  padding: 6px 10px;
-  font-size: var(--fs-label);
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: 0;
-  color: var(--mat-ink-3);
-}
-
-.pm-site-menu .pm-site-menu-sections a[aria-current] {
-  color: var(--mat-ink);
-}
-
-@media (hover: hover) {
-  .pm-site-menu .pm-site-menu-sections a:hover {
-    color: var(--mat-ink);
-  }
-}
-
-.pm-site-menu .pm-site-menu-sections a[aria-current] {
-  background: var(--mat-glass);
 }
 
 .pm-site-menu a {
@@ -1556,7 +1462,6 @@ html,
 .pm-scroll,
 .pm-notes-body,
 .pm-site-menu,
-.pm-sections,
 .pm-bar-deck .pm-bar-mid,
 .pm-pair,
 .pm-tray,
@@ -1717,7 +1622,7 @@ html::-webkit-scrollbar,
   opacity: var(--fade-bottom);
 }
 
-/* Start with the bottom fade on pages taller than one screen so pills, section chips and the
+/* Start with the bottom fade on pages taller than one screen so pills and the
    bottom rim never show bare content before scroll.ts measures them. */
 @media (min-width: 720px) and (min-height: 600px) and (scripting: enabled) {
   .pm-mat:has(.pm-bar-deck, .tx-main, .dl-main) .pm-scroll {
@@ -2251,10 +2156,6 @@ html:not([data-flight])::view-transition-new(*) {
     view-transition-name: pills;
   }
 
-  .pm-sections {
-    view-transition-name: sections;
-  }
-
   /* No other page has this bar, so nothing here holds in a flight that leaves the pair's. */
   html[data-flight="home"]::view-transition-group-children(pair),
   html[data-flight="away"]::view-transition-group-children(pair) {
@@ -2267,8 +2168,7 @@ html:not([data-flight])::view-transition-new(*) {
   ::view-transition-group(tray),
   ::view-transition-group(turn-prev),
   ::view-transition-group(turn-next),
-  ::view-transition-group(pills),
-  ::view-transition-group(sections) {
+  ::view-transition-group(pills) {
     z-index: 11;
   }
 
@@ -2745,12 +2645,6 @@ html:not([data-flight])::view-transition-new(*) {
   transform: translate3d(-50%, 0, 0);
 }
 
-@media (max-width: 719px), (max-height: 599px) {
-  body:has(.pm-sections) .pm-offline {
-    bottom: calc(var(--rim-in) + var(--mat-margin) + 74px);
-  }
-}
-
 @media (max-width: 619px) {
   body:has(.pm-bar-deck, .pm-pair-main) .pm-offline {
     bottom: calc(var(--rim-in) + 74px);
@@ -2847,8 +2741,7 @@ html:not([data-flight])::view-transition-new(*) {
     font-weight: 600;
   }
 
-  .pm-bar .pm-site-menu-icon,
-  .pm-bar .pm-site-menu-sections {
+  .pm-bar .pm-site-menu-icon {
     display: none;
   }
 
@@ -2951,8 +2844,7 @@ html:not([data-flight])::view-transition-new(*) {
   .pm-mark-chip[aria-pressed="true"],
   .pm-seg button[aria-pressed="true"],
   .pm-brand-btn[aria-expanded="true"],
-  .pm-site-menu a[aria-current="page"],
-  .pm-site-menu .pm-site-menu-sections a[aria-current] {
+  .pm-site-menu a[aria-current="page"] {
     forced-color-adjust: none;
     border-color: Highlight;
     background: Highlight;
@@ -3055,13 +2947,6 @@ html:not([data-flight])::view-transition-new(*) {
   .pm-thumb {
     forced-color-adjust: none;
     background: CanvasText;
-  }
-
-  .pm-sections {
-    background: Canvas;
-    border-top: 1px solid CanvasText;
-    -webkit-mask-image: none;
-    mask-image: none;
   }
 
   .pm-edge {

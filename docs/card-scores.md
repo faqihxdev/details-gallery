@@ -2,7 +2,7 @@
 
 ## The tests
 
-A detail gets a card only if it passes all seven tests, the same ones as `/docs#choosing`. The deck is for the people and agents who build screens, so they get a detail right the first time without being told.
+A detail gets a card only if it passes all seven tests. The deck is for the people and agents who build screens, so they get a detail right the first time without being told.
 1. **You get it at a glance.** Without and With look or feel different on screen, and anyone can tell why, whether or not they have the problem themselves. A difference that shows only when working from the keyboard fails. A stand-in is fine: a drawn hand for reach, a shown keyboard, a sound. A difference only in the code, a screen reader, or after a setting changes fails.
 2. **Builders miss it unless told.** Asked for the screen in plain words, without the detail named, a capable developer or agent would usually leave it out or get it wrong. It fails when the browser gives it for free (a focus ring, a `<label>`) or when anyone would build it anyway (a date field you can type in).
 3. **It makes a real difference.** People feel it: a slip avoided, work kept, less waiting, less hunting, or an app that answers the hand and feels alive (owner, 2026-12-24). A difference only developers notice fails.
@@ -18,8 +18,9 @@ Good products having a detail counts for it, not against it. Sources back a scor
 Any other kind passes: intent, feedback, layout, polish, motion, speed, touch, sound. Contested details pass, with the disagreement in the notes. Most of the deck is one of these:
 - **Intent**: the same input could mean two things, and the app acts on the one the person meant. Safe triangle is the model: a pointer crossing another item could mean "open that" or "I am passing through to the submenu".
 - **Feedback**: the app shows what it is doing, honestly and at the moment it helps.
-- **Motion**: things move because someone did something. The same thing moves to its new place, while different content may cut. Motion fades with repetition: full the first time, then quicker, then gone.
+- **Motion**: things move because someone did something. The same thing moves to its new place, while different content may cut. Motion fades with repetition: full the first time, then quicker, then gone. How lively it is depends on the app: a bank stays calm where a game can bounce.
 - **Layout**: controls sit where hands and eyes can reach them, and stay there. Thumb reach is the model: a main action the thumb holding the phone cannot reach costs a shift of grip on every press.
+- **Input**: every action works from a mouse, a touch screen and a keyboard alike. Actions without hover is the model: row buttons that appear only under a mouse never appear on a touch screen.
 
 The floor (`ACCESS` in `src/docs/site.ts`) is checked on every card, and a floor item can still get a card of its own when it passes.
 

@@ -1,7 +1,7 @@
 ---
 /**
  * On a fresh visit the sections after the next one wait: only those on screen are laid out
- * for the first paint, and sections.ts then has the browser lay out the rest. Goes before
+ * for the first paint, and sections-wait.ts then has the browser lay out the rest. Goes before
  * the last section that a first screen shows.
  * A reload goes back to where the reader was, and a link to a section straight to it, so
  * those need every section at its true height from the start.
@@ -23,7 +23,7 @@
   if (document.readyState !== 'complete' && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
     const root = document.documentElement;
     root.dataset.sectionsWait = '';
-    // A reader who moves first goes by the true heights. This may be before sections.ts is here.
+    // A reader who moves first goes by the true heights. This may be before sections-wait.ts is here.
     const stop = new AbortController();
     for (const type of ['keydown', 'wheel', 'touchstart', 'pointerdown']) {
       addEventListener(
