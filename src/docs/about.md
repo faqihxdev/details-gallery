@@ -23,4 +23,4 @@ People who design and build interfaces, and the coding agents they work with. Ag
 
 ## Made by
 
-<a href="https://x.com/faqihxv" target="_blank" rel="noopener me">@faqihxv<span class="vh"> (opens in a new tab)</span></a> on X, and <a href="https://github.com/faqihxdev" target="_blank" rel="noopener me">faqihxdev<span class="vh"> (opens in a new tab)</span></a> on GitHub.
+<a href="https://x.com/faqihxv" target="_blank" rel="noopener me">@faqihxv<span class="vh"> (opens in a new tab)</span></a> on X, and <a href="https://github.com/faqihxdev" target="_blank" rel="noopener me">faqihxdev<span class="vh"> (opens in a new tab)</span></a> on GitHub. The <a href="https://github.com/faqihxdev/details-gallery" target="_blank" rel="noopener">source<span class="vh"> (opens in a new tab)</span></a> is public under the MIT license.

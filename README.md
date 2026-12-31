@@ -3,7 +3,7 @@
 A gallery of small interface details, each shown twice: built the common way, and done right. A demo plays on both, then the cards are yours to try. Coding agents get the same details as a skill file.
 
 Live at [details.gallery](https://details.gallery) as static files, with no server code, accounts or tracking.  
-[Demo](#demo) · [Architecture](#architecture) · [Highlights](#engineering-highlights) · [Quick start](#quick-start) · [Agent skill](#agent-skill)
+[Demo](#demo) · [Architecture](#architecture) · [Highlights](#engineering-highlights) · [Quick start](#quick-start) · [Agent skill](#agent-skill) · [Checks](.github/workflows/check.yml)
 
 <a id="demo"></a>
 
@@ -82,3 +82,7 @@ A detail becomes a card when you get it at a glance, builders usually miss it, i
 ## Credits
 
 Sounds are cut from [Casino Audio](https://kenney.nl/assets/casino-audio) and [RPG Audio](https://kenney.nl/assets/rpg-audio) by Kenney (CC0). Type is Instrument Sans, League Spartan and IBM Plex Mono (SIL Open Font License).
+
+## License
+
+[MIT](LICENSE).

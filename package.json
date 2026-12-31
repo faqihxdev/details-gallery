@@ -15,8 +15,13 @@
     "ship": "pnpm check && pnpm dlx wrangler@4 deploy"
   },
   "keywords": [],
-  "author": "",
-  "license": "UNLICENSED",
+  "author": "faqihxdev",
+  "license": "MIT",
+  "homepage": "https://details.gallery",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/faqihxdev/details-gallery.git"
+  },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",

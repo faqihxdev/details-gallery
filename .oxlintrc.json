@@ -7,5 +7,5 @@
     "no-warning-comments": ["error", { "terms": ["todo", "fixme", "hack", "xxx"], "location": "anywhere" }],
     "typescript/ban-ts-comment": "error"
   },
-  "ignorePatterns": ["dist", ".astro", ".audit"]
+  "ignorePatterns": ["dist", ".astro"]
 }

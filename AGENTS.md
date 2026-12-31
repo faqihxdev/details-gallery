@@ -18,7 +18,7 @@ A gallery of small interface details, each shown without and with, for people an
 
 ## Ship
 
-- **Delivery:** `origin` is a private GitHub repository, for backup. A builder commits on its own branch in a worktree and gets its review there, and the orchestrator merges it into `master` and pushes. There is no CI.
+- **Delivery:** `origin` is a public GitHub repository. A builder commits on its own branch in a worktree and gets its review there, and the orchestrator merges it into `master` and pushes. GitHub Actions (`.github/workflows/check.yml`) runs `pnpm check` on pushes to `master` and on pull requests.
 - **Release:** not released.
 - **Deploy:** without asking, once a batch is merged and proven, then report: `pnpm ship`, which runs the check and then `wrangler deploy`, never with `--force`. Cloudflare Workers static assets serve `dist` (`wrangler.jsonc`), with `public/_headers` applied.
 - **Live check:** changed pages return 200, and `/SKILL.md` and the home page list every card in the deck.
