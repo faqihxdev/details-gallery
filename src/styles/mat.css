@@ -1795,11 +1795,14 @@ html::-webkit-scrollbar,
       scale var(--t-spring) var(--ease-spring);
   }
 
-  /* The dip of a quick tap shows only after its click. This outweighs it (deck.css). */
+  /* The dip of a quick tap still matches :active at click (deck.css sets transition: scale),
+     so name both properties here and lift smoothly until the flight takes over. */
   .pm-scroll .pm-field .pm-cards .pm-slot[data-flying="out"] .pm-float {
     translate: 0 -8px;
     scale: 1;
-    transition-duration: 200ms;
+    transition:
+      translate 300ms var(--ease-settle),
+      scale 200ms var(--ease-settle);
   }
 
   /* One that comes home has no shadow in its place until it touches the mat there. */

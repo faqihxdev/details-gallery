@@ -103,6 +103,7 @@ html[data-filtering] .pm-field:not([data-watched]) {
   text-decoration: none;
   display: block;
   pointer-events: auto;
+  touch-action: manipulation;
 }
 
 /* A card that is not dealt leaves no target behind: one left at its old place would keep
@@ -608,6 +609,7 @@ html[data-filtering] .pm-field:not([data-watched]) {
 
   .pm-mobile-link {
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
 
   .pm-slot[data-filtered="true"] {
@@ -635,6 +637,7 @@ html[data-filtering] .pm-field:not([data-watched]) {
     width: 44px;
     height: 44px;
     border-radius: 10px;
+    touch-action: manipulation;
   }
 
   .pm-mobile-mark:focus-visible {

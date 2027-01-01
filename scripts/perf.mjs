@@ -130,6 +130,19 @@ function watch() {
     self.disconnect();
   }).observe(document, { childList: true, subtree: true });
   document.addEventListener('astro:page-load', () => mark('booted'));
+  const start = document.startViewTransition?.bind(document);
+  if (start) {
+    document.startViewTransition = (...args) => {
+      const transition = start(...args);
+      transition.ready.then(
+        () => {
+          if (window.perfTrip && !window.perfTrip.flight) window.perfTrip.flight = performance.now();
+        },
+        () => {},
+      );
+      return transition;
+    };
+  }
 }
 
 /** Runs in the page: whether every animation that ends has ended. */
@@ -353,12 +366,14 @@ async function flight(tab, { phone }) {
   await settle(page, origin);
   const link = page.locator(phone ? `#card-${CARD} .pm-mobile-link` : `.pm-hit[data-deck-slug="${CARD}"]`);
   await link.scrollIntoViewIfNeeded();
-  if (!phone) {
+  if (phone) {
+    await page.waitForTimeout(600);
+  } else {
     const box = await link.boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 5 });
     await page.waitForTimeout(150);
   }
-  /** Runs in the page: notes when the next page is in place, and when it answers. */
+  /** Runs in the page: notes when the next page is in place, when flight starts, and when it answers. */
   const listen = () => {
     window.perfTrip = { from: 0 };
     const trip = window.perfTrip;
@@ -381,9 +396,10 @@ async function flight(tab, { phone }) {
     await page.waitForFunction(() => window.perfTrip.ready, null, { timeout: 30_000 });
     if (name === 'open') await stopDemo(page);
     await page.waitForTimeout(1200);
-    const { from, swapped, ready, long } = await page.evaluate(() => ({ ...window.perfTrip, long: window.perfSeen.long }));
+    const { from, swapped, flight: flew, ready, long } = await page.evaluate(() => ({ ...window.perfTrip, long: window.perfSeen.long }));
     return {
       [`${name}: page in place ms`]: swapped - from,
+      [`${name}: flight starts ms`]: flew ? flew - from : Number.NaN,
       [`${name}: usable ms`]: ready - from,
       [`${name}: blocked ms`]: blocked(long, from),
     };
