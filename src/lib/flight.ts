@@ -54,6 +54,10 @@ let routes: CSSStyleSheet | null = null;
 
 /** The deck going by under a card whose place in it was out of sight. */
 let ride: Animation[] = [];
+let rideDeck: HTMLElement | null = null;
+/** The page currently being fetched, so quick repeat clicks on the same link do not abort and restart it. */
+let loading: { href: string; at: number } | null = null;
+const REPEAT_GUARD_MS = 800;
 /** The deck starts once it can be seen, takes longer for a longer way, and the card drops as it comes to rest, in ms. */
 const RIDE = { after: 90, time: (way: number) => 340 + 9 * Math.sqrt(Math.abs(way)), drop: 130 };
 /** The longest way it goes, in screens. Every card that comes by has to be drawn. */
@@ -63,6 +67,12 @@ const noop = (): void => {};
 
 /** True until the deck has all but come to rest under the card. */
 const goesBy = (): boolean => (ride[0]?.effect?.getComputedTiming().progress ?? 1) < 0.99;
+
+const stopRide = (): void => {
+  for (const part of ride) part.cancel();
+  ride = [];
+  rideDeck = null;
+};
 
 /** Marks a place as the one whose card flies, out of the deck or home to it (mat.css). */
 function hold(slot: HTMLElement, way: 'out' | 'home'): void {
@@ -142,6 +152,7 @@ export function rideHome(deck: HTMLElement, way: number): number {
   const place = new DOMMatrix(getComputedStyle(flying).transform);
   place.e = place.f = 0;
   const { x, y } = place.inverse().transformPoint({ x: 0, y: -by });
+  rideDeck = deck;
   ride = [
     deck.animate({ translate: [`0 ${by}px`, '0 0'] }, timing),
     card.animate({ translate: [`${x}px ${y}px`, '0 0'] }, timing),
@@ -259,8 +270,8 @@ function chart(kind: Kind, before: Places, after: Places): void {
 
 /** The link that lies in this place, on top of any others. Nothing can be hit in a page that is a
  *  picture of itself, so it is found by its shape, and a card in a hand lies turned. */
-const linkAt = (x: number, y: number): HTMLAnchorElement | undefined =>
-  Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href]')).findLast((link) => {
+const linkAt = (x: number, y: number, selector = 'a[href]'): HTMLAnchorElement | undefined =>
+  Array.from(document.querySelectorAll<HTMLAnchorElement>(selector)).findLast((link) => {
     if (!link.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
     const box = link.getBoundingClientRect();
     const turned = new DOMMatrix(getComputedStyle(link).transform);
@@ -276,8 +287,13 @@ const turnTo = (rel: string): HTMLAnchorElement | null => document.querySelector
  *  root. Such a press ends the flight, and what lies in its place takes it over. */
 function passPresses(): void {
   const root = document.documentElement;
-  /** The last press: what it hit, the link through the deck it was on, what took it over in mid-flight, and whether it stopped the deck. */
-  let press: { x: number; y: number; at: number; hit?: Element; turn?: HTMLAnchorElement | null; taker?: Element; stops?: boolean } = { x: 0, y: 0, at: -Infinity };
+  /** The last press: what it hit, which path it began on, the link through the deck it was on, what took it over in mid-flight, and whether it stopped the deck. */
+  let press: { x: number; y: number; at: number; path: string; hit?: Element; turn?: HTMLAnchorElement | null; taker?: Element; stops?: boolean } = {
+    x: 0,
+    y: 0,
+    at: -Infinity,
+    path: '',
+  };
   let wheeled = -Infinity;
   const near = (e: MouseEvent): boolean => Math.hypot(e.clientX - press.x, e.clientY - press.y) < 24;
   /** Clicks what was pressed. A link through the deck goes with its page, and the next page has one in its place. */
@@ -298,19 +314,69 @@ function passPresses(): void {
         return;
       }
       const turn = link?.matches('.pm-turn') ? link : null;
-      // The second half of a double click was not meant for what has just arrived there. Next
-      // pressed twice was.
-      const twice = at - press.at < 500 && near(e) && (!turn || turn.rel !== press.turn?.rel);
-      press = { x, y, at, hit: target };
-      if (twice) return;
+      // The second half of a double click (or a rapid burst) was not meant for a different page
+      // that has just arrived there. Next pressed twice was, and a fresh click back on the same path was too.
+      const twice =
+        at - press.at < 500 &&
+        near(e) &&
+        press.path !== location.pathname &&
+        (!turn || turn.rel !== press.turn?.rel);
+      if (twice) {
+        press = { ...press, x, y, at, hit: target };
+        return;
+      }
+      press = { x, y, at, path: location.pathname, hit: target };
       press.turn = turn;
       if (!running) return;
+      const rider = goesBy() ? rideDeck : null;
+      const heldSlug = rider && flying && 'held' in flying.dataset ? (flying.dataset.slug ?? null) : null;
+      let onHeld = false;
+      if (heldSlug) {
+        // Read the live ViewTransition group box before skipTransition() so clicks match where
+        // the returning card is actually drawn while flying, not only where it will land.
+        const gs = getComputedStyle(root, `::view-transition-group(${FLIES.with})`);
+        const gw = parseFloat(gs.width) || 0;
+        const gh = parseFloat(gs.height) || 0;
+        if (gw > 0 && gh > 0) {
+          const gm = new DOMMatrix(gs.transform);
+          const gl = (parseFloat(gs.left) || 0) + gm.m41;
+          const gt = (parseFloat(gs.top) || 0) + gm.m42;
+          onHeld = x >= gl && x <= gl + gw && y >= gt && y <= gt + gh;
+        } else {
+          const hr = flying!.querySelector('.pm-card')?.getBoundingClientRect();
+          onHeld = Boolean(hr && x >= hr.left && x <= hr.right && y >= hr.top && y <= hr.bottom);
+        }
+      }
+      const beforeTop = rider ? rider.getBoundingClientRect().top : 0;
       running.skipTransition();
-      const taker = target === root && document.elementFromPoint(x, y);
+      stopRide();
+      const rideY = rider ? beforeTop - rider.getBoundingClientRect().top : 0;
+      let taker = target === root ? document.elementFromPoint(x, y) : null;
       if (!taker) return;
-      // A press on a deck that is going by stops it, as it stops a list that is still running, and opens nothing.
-      press.stops = goesBy() && taker.closest('[data-pm-field]') !== null;
-      if (press.stops) return;
+      if (onHeld && heldSlug) {
+        // The held card stays stationary while the deck rides under it, so pressing it opens that card.
+        const heldLink = Array.from(document.querySelectorAll<HTMLAnchorElement>(`[data-pm-field] a[href="/details/${heldSlug}"]`)).find((a) =>
+          a.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
+        );
+        if (heldLink) taker = heldLink;
+      } else if (rideY && taker.closest('[data-pm-field]')) {
+        // The deck was moving when pressed: aim at the card that was visually under the pointer,
+        // or stop the ride if the press landed in a gap.
+        const aimed = linkAt(x, y - rideY, '[data-pm-field] a[href]');
+        if (!aimed) {
+          press.stops = true;
+          return;
+        }
+        taker = aimed;
+      } else {
+        // During a return flight nothing is hovered, so an unmarked corner bookmark button is
+        // hidden; route the press to its card link instead.
+        const mark = taker.closest<HTMLButtonElement>('.pm-mark[aria-pressed="false"]');
+        if (mark && !mark.classList.contains('is-near')) {
+          const hit = mark.closest('.pm-mark-box')?.previousElementSibling;
+          if (hit instanceof HTMLAnchorElement) taker = hit;
+        }
+      }
       press.taker = taker;
       taker.dispatchEvent(new PointerEvent('pointerdown', e));
       // A finger brings the focus with its tap. A mouse has just given it to the picture.
@@ -332,8 +398,34 @@ function passPresses(): void {
     { capture: true },
   );
   window.addEventListener(
+    'pointercancel',
+    () => {
+      press.taker = undefined;
+      press.stops = undefined;
+    },
+    { capture: true },
+  );
+  window.addEventListener(
     'click',
     (e) => {
+      // Quick repeat clicks on the card already being fetched would abort and restart Astro's router;
+      // after REPEAT_GUARD_MS a repeat click is allowed through so a stalled request can retry.
+      if (
+        loading &&
+        performance.now() - loading.at < REPEAT_GUARD_MS &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.shiftKey &&
+        !e.altKey &&
+        e.target instanceof Element
+      ) {
+        const link = e.target.closest<HTMLAnchorElement>('a[href]');
+        if (link && !link.matches('.pm-turn') && link.href === loading.href) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+      }
       if (!e.isTrusted) return;
       // The finger that stopped the deck is on a card that has come to lie there since.
       if (press.stops && e.detail) {
@@ -341,8 +433,22 @@ function passPresses(): void {
         e.stopPropagation();
         return;
       }
-      // A press that begins or ends on the picture clicks the root.
-      if (e.target === root) click(e);
+      // A press that begins or ends on the picture clicks the root; on touch, a redirected
+      // mid-ride tap can synthesize its click on whatever card snapped underneath instead.
+      const taker = press.taker;
+      if (e.target === root) {
+        click(e);
+        press.taker = undefined;
+      } else if (taker && e.detail) {
+        press.taker = undefined;
+        if (!(e.target instanceof Element && taker.contains(e.target))) {
+          e.preventDefault();
+          e.stopPropagation();
+          press.taker = taker;
+          click(e);
+          press.taker = undefined;
+        }
+      }
     },
     { capture: true },
   );
@@ -369,11 +475,22 @@ export function initFlight(): void {
   window.addEventListener('popstate', (e) => (swiped = e.hasUAVisualTransition), { capture: true });
   passPresses();
 
-  document.addEventListener('astro:before-preparation', ({ from, to, navigationType, signal, sourceElement, info }) => {
+  document.addEventListener('astro:before-preparation', (event) => {
+    const { from, to, navigationType, signal, sourceElement, info } = event;
     const turn = sourceElement?.closest<HTMLAnchorElement>('.pm-turn') ?? null;
     // Pressed again before its page is here, a link goes one card beyond it.
     beyond = turn && turn === turning ? beyond + 1 : Number(info) || 0;
     turning = turn;
+    const next = turn ? null : { href: to.href, at: performance.now() };
+    loading = next;
+    signal.addEventListener('abort', () => {
+      if (loading === next) loading = null;
+    });
+    const prevLoad = event.loader;
+    event.loader = async () => {
+      await prevLoad();
+      if (event.defaultPrevented && loading === next) loading = null;
+    };
 
     // The card is up off the mat before its page has been asked for, however it was opened.
     const slug = from.pathname === '/' && CARD_PATH.exec(to.pathname)?.[1];
@@ -385,6 +502,7 @@ export function initFlight(): void {
   });
   // It can have been filtered away or scrolled out of sight while its page was on the way.
   document.addEventListener('astro:after-preparation', () => {
+    loading = null;
     if (flying && !isOnMat(flying)) putDown(flying);
   });
   // A key held down on such a link is one press.
@@ -398,6 +516,8 @@ export function initFlight(): void {
   // The browser can keep this page as it was left, and show it again.
   window.addEventListener('pagehide', () => {
     turning = null;
+    loading = null;
+    stopRide();
     if (flying) putDown(flying);
   });
 
@@ -449,12 +569,8 @@ export function initFlight(): void {
     if (kind && kind !== 'still') chart(kind, left, survey());
     else routes?.replaceSync('');
     if (ride.length) {
-      const end = () => {
-        for (const part of ride) part.cancel();
-        ride = [];
-      };
       running?.ready.then(() => ride.forEach((part) => part.play()), noop);
-      running?.finished.then(end, end);
+      running?.finished.then(stopRide, stopRide);
     }
     kind = null;
 

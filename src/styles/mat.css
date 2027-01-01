@@ -173,12 +173,13 @@ body :where(:not(.pm-art *))::selection {
     grid-template-columns: auto 1fr;
   }
   /* A row that scrolls sideways also cuts off what hangs below it, so the row is made
-     deep and wide enough to hold the pills' shadows and focus ring, and is pulled back by the same amount. */
+     deep and wide enough to hold the pills' shadows and focus ring, and is pulled back by the same amount.
+     Keep the downward overhang tight so a raised top-row card stays clickable above 620 px. */
   .pm-bar-deck .pm-bar-mid {
     grid-column: 1 / -1;
     grid-row: 2;
     max-width: calc(100% + var(--mid-out) * 2);
-    margin: -6px calc(var(--mid-out) * -1) -19px;
+    margin: -6px calc(var(--mid-out) * -1) -9px;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -187,7 +188,7 @@ body :where(:not(.pm-art *))::selection {
   .pm-bar-deck .pm-filters {
     flex-wrap: nowrap;
     width: max-content;
-    padding: 8px var(--mid-out) 26px;
+    padding: 8px var(--mid-out) 16px;
   }
   .pm-bar-deck .pm-bar-mid::-webkit-scrollbar {
     display: none;
@@ -1720,6 +1721,13 @@ html::-webkit-scrollbar,
   .pm-rail {
     --thumb-in: var(--rim-in);
     width: 22px;
+  }
+}
+
+/* On touch screens the rail is a scroll indicator only, so it never steals taps from card edges. */
+@media (hover: none) {
+  .pm-rail {
+    pointer-events: none;
   }
 }
 

@@ -1541,8 +1541,10 @@ export function mountDeck(): void {
   function setNearMark(c: CardItem | null) {
     if (nearMark === c) return;
     nearMark?.slot.classList.remove('is-near');
+    nearMark?.mark?.classList.remove('is-near');
     nearMark = c;
     c?.slot.classList.add('is-near');
+    c?.mark?.classList.add('is-near');
   }
 
   /**
@@ -2076,7 +2078,7 @@ export function mountDeck(): void {
   // nowhere to scroll, so the page is never held back.
   let wheelRun = 0;
   function wheelHand(we: WheelEvent) {
-    if (!gal || we.ctrlKey) return;
+    if (!gal || we.ctrlKey || (pressCard?.active && pressCard.card)) return;
     if (we.target instanceof Element) {
       if (we.target.closest('.pm-site-menu')) return;
       const sideScroll = we.target.closest<HTMLElement>('[data-pm-scroll="x"]');
@@ -2104,6 +2106,55 @@ export function mountDeck(): void {
   }
   listeners.push(() => wheelHost.removeEventListener('wheel', wheelHand));
 
+  // Visual hit-testing and press tracking: painted cards animate via springs while `.pm-hit` sits
+  // at each card's resting pose, and scroll inertia, wheel turns or search redeals can move `.pm-hit`
+  // between pointerdown and pointerup. Remember which visible card was pressed so clicks land on it.
+  let pressCard: { card: CardItem | null; x: number; y: number; reroute: boolean; active: boolean } | null = null;
+  let clearPressTimer = 0;
+  let searchDeferred = false;
+
+  const isSettled = (c: CardItem): boolean => {
+    const b = c.body;
+    return (
+      !b.q &&
+      b.o > 0.9 &&
+      Math.abs(b.x.x - b.x.t) < 2 &&
+      Math.abs(b.y.x - b.y.t) < 2 &&
+      Math.abs(b.ox.x - b.ox.t) < 2 &&
+      Math.abs(b.oy.x - b.oy.t) < 2 &&
+      Math.abs(b.r.x - b.r.t) < 1 &&
+      Math.abs(b.s.x - b.s.t) < 0.02
+    );
+  };
+
+  function cardAtVisual(clientX: number, clientY: number): CardItem | null {
+    if (!gal || isMobile()) return null;
+    const fr = field!.getBoundingClientRect();
+    const fx = clientX - fr.left;
+    const fy = clientY - fr.top;
+    const hitBody = (c: CardItem): boolean => {
+      if (!c.vis || !c.pose) return false;
+      const b = c.body;
+      if (b.o < 0.25) return false;
+      const cx = b.x.x + b.ox.x;
+      const cy = b.y.x + b.oy.x;
+      const a = (-(b.r.x + b.or.x) * Math.PI) / 180;
+      const dx = fx - cx;
+      const dy = fy - cy;
+      const lx = dx * Math.cos(a) - dy * Math.sin(a);
+      const ly = dx * Math.sin(a) + dy * Math.cos(a) + b.lift.x * b.s.x;
+      const sc = b.s.x * (1 + b.pop.x);
+      return Math.abs(lx) <= (b.w * sc) / 2 && Math.abs(ly) <= (b.h * sc) / 2;
+    };
+    if (hovered && hitBody(hovered)) return hovered;
+    let top: CardItem | null = null;
+    for (const c of cards) {
+      if (c === hovered || !hitBody(c)) continue;
+      if (!top || c.k >= top.k) top = c;
+    }
+    return top;
+  }
+
   // A finger drags the hand sideways with inertia. The tap that would follow such a drag opens nothing.
   let swipe: {
     id: number;
@@ -2120,6 +2171,25 @@ export function mountDeck(): void {
   let swipedAt = -Infinity;
   on(field, 'pointerdown', (e) => {
     const pe = e as PointerEvent;
+    // A new press begins a new gesture; only the synthetic click from the swipe itself is suppressed.
+    swipedAt = -Infinity;
+    window.clearTimeout(clearPressTimer);
+    clearPressTimer = 0;
+    pressCard = null;
+    if (pe.isTrusted && pe.button === 0 && !isMobile() && !(pe.target instanceof Element && pe.target.closest('button'))) {
+      const hitEl = pe.target instanceof Element ? pe.target.closest<HTMLAnchorElement>('.pm-hit') : null;
+      const hitCard = hitEl ? (cards.find((c) => c.hit === hitEl) ?? null) : null;
+      if (hitCard && !raf && isSettled(hitCard)) {
+        pressCard = { card: hitCard, x: pe.clientX, y: pe.clientY, reroute: false, active: true };
+      } else {
+        const visual = cardAtVisual(pe.clientX, pe.clientY);
+        if (visual && visual !== hitCard) {
+          pressCard = { card: visual, x: pe.clientX, y: pe.clientY, reroute: true, active: true };
+        } else if (hitCard) {
+          pressCard = { card: hitCard, x: pe.clientX, y: pe.clientY, reroute: false, active: true };
+        }
+      }
+    }
     if (pe.pointerType !== 'touch' || !gal?.useHand || gal.pagerY === null) {
       swipe = null;
       return;
@@ -2145,6 +2215,7 @@ export function mountDeck(): void {
     if (!swipe.on) {
       if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(pe.clientY - swipe.y)) return;
       swipe.on = true;
+      pressCard = null;
       cancelDeckSounds();
       if (touched) {
         touched.body.foil.t = 0;
@@ -2199,8 +2270,37 @@ export function mountDeck(): void {
       cancel ? {} : Math.abs(coast) >= 2 ? { stagger: 12, sound: 'turn' } : { sound: 'settle' },
     );
   };
-  on(window, 'pointerup', (e) => endSwipe(e, false));
-  on(window, 'pointercancel', (e) => endSwipe(e, true));
+  const finishPressCard = (cancel: boolean) => {
+    if (!pressCard) return;
+    pressCard.active = false;
+    if (cancel) {
+      pressCard = null;
+      window.clearTimeout(clearPressTimer);
+      clearPressTimer = 0;
+      if (searchDeferred) {
+        searchDeferred = false;
+        searchNow();
+      }
+      return;
+    }
+    window.clearTimeout(clearPressTimer);
+    clearPressTimer = window.setTimeout(() => {
+      clearPressTimer = 0;
+      pressCard = null;
+      if (searchDeferred) {
+        searchDeferred = false;
+        searchNow();
+      }
+    }, 0);
+  };
+  on(window, 'pointerup', (e) => {
+    finishPressCard(false);
+    endSwipe(e, false);
+  });
+  on(window, 'pointercancel', (e) => {
+    finishPressCard(true);
+    endSwipe(e, true);
+  });
   on(
     field,
     'click',
@@ -2208,6 +2308,46 @@ export function mountDeck(): void {
       if (performance.now() - swipedAt > 350) return;
       e.preventDefault();
       e.stopPropagation();
+    },
+    { capture: true },
+  );
+  on(
+    window,
+    'click',
+    (e) => {
+      const me = e as MouseEvent;
+      if (!me.isTrusted) return;
+      const p = pressCard;
+      pressCard = null;
+      window.clearTimeout(clearPressTimer);
+      clearPressTimer = 0;
+      const flushSearch = () => {
+        if (searchDeferred) {
+          searchDeferred = false;
+          searchNow();
+        }
+      };
+      if (!p || performance.now() - swipedAt <= 350) {
+        flushSearch();
+        return;
+      }
+      if (me.metaKey || me.ctrlKey || me.shiftKey || me.altKey || Math.hypot(me.clientX - p.x, me.clientY - p.y) >= 10) {
+        flushSearch();
+        return;
+      }
+      const hitTarget = me.target instanceof Element ? me.target.closest('a, button') : null;
+      const needsReplay = p.reroute ? hitTarget !== p.card?.hit : !hitTarget;
+      if (!needsReplay) {
+        if (!(hitTarget instanceof HTMLAnchorElement)) flushSearch();
+        return;
+      }
+      me.preventDefault();
+      me.stopPropagation();
+      if (p.card && p.card.hit.isConnected && !p.card.hit.hidden) {
+        p.card.hit.dispatchEvent(new MouseEvent('click', me));
+      } else {
+        flushSearch();
+      }
     },
     { capture: true },
   );
@@ -2289,6 +2429,7 @@ export function mountDeck(): void {
   on(field, 'pointerleave', pointerGone);
   // Once another window is in use, a pointer still lying on a card is not pointing at it.
   on(window, 'blur', () => {
+    finishPressCard(true);
     releasePress(true);
     if (spot) letGo(spot);
     pointerGone();
@@ -2485,12 +2626,13 @@ export function mountDeck(): void {
   function rememberPile() {
     if (window.location.pathname !== path) return;
     const query = searchInput?.value.trim() ?? '';
-    const liveTokens = searchTimer ? splitTokens(query) : tokens;
+    const pendingSearch = Boolean(searchTimer) || searchDeferred;
+    const liveTokens = pendingSearch ? splitTokens(query) : tokens;
     if (filter === 'All' && liveTokens.length === 0) {
       savePile(null);
       return;
     }
-    const list = searchTimer ? visible(liveTokens) : visible();
+    const list = pendingSearch ? visible(liveTokens) : visible();
     const items = list
       .filter((c) => c.slug !== 'skill')
       .map((c) => {
@@ -2614,6 +2756,7 @@ export function mountDeck(): void {
   const searchNow = () => {
     window.clearTimeout(searchTimer);
     searchTimer = 0;
+    searchDeferred = false;
     if (searchInput) search(searchInput.value);
   };
 
@@ -2646,17 +2789,27 @@ export function mountDeck(): void {
     on(searchInput, 'input', () => {
       searchBox.classList.toggle('has-value', Boolean(searchInput.value));
       window.clearTimeout(searchTimer);
+      searchDeferred = false;
       if (!searchInput.value.trim()) searchNow();
-      else searchTimer = window.setTimeout(searchNow, SEARCH_WAIT_MS);
+      else
+        searchTimer = window.setTimeout(() => {
+          searchTimer = 0;
+          if (pressCard?.active) {
+            searchDeferred = true;
+            return;
+          }
+          searchNow();
+        }, SEARCH_WAIT_MS);
     });
     // A card can be opened before typing has paused.
     on(document, 'astro:before-preparation', () => {
       noteView();
       rememberPile();
+      searchDeferred = false;
     });
     on(searchInput, 'keydown', (e) => {
       const ke = e as KeyboardEvent;
-      if (searchTimer && (ke.key === 'ArrowDown' || ke.key === 'ArrowUp' || ke.key === 'Enter')) searchNow();
+      if ((searchTimer || searchDeferred) && (ke.key === 'ArrowDown' || ke.key === 'ArrowUp' || ke.key === 'Enter')) searchNow();
       if (ke.key === 'ArrowDown' || ke.key === 'ArrowUp') {
         ke.preventDefault();
         step(ke.key === 'ArrowDown' ? 1 : -1);
@@ -2902,6 +3055,7 @@ export function mountDeck(): void {
     window.clearTimeout(spotTimer);
     window.clearTimeout(stopTimer);
     window.clearTimeout(searchTimer);
+    window.clearTimeout(clearPressTimer);
     moveSpot(null);
     hovered?.hit.classList.remove('is-raised');
     for (const off of listeners) off();

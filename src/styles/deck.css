@@ -166,6 +166,12 @@ html[data-filtering] .pm-field:not([data-watched]) {
   pointer-events: auto;
 }
 
+/* An unmarked ribbon stays hidden until the pointer comes near it; keep its button
+   from taking clicks in the card's corner while it is invisible. */
+.pm-mark[aria-pressed="false"]:not(.is-near):not(:focus-visible) {
+  pointer-events: none;
+}
+
 .pm-mark::after {
   content: "";
   position: absolute;
@@ -581,8 +587,10 @@ html[data-filtering] .pm-field:not([data-watched]) {
     transition: scale var(--t-spring) var(--ease-spring);
   }
 
-  /* Only the cards on the first screen, or on the one come back to, are dealt (deck.ts). */
-  .pm-cards [data-deal] .pm-float {
+  /* Only the cards on the first screen, or on the one come back to, are dealt (deck.ts).
+     The link travels with its card so taps land on the painted card mid-deal. */
+  .pm-cards [data-deal] .pm-float,
+  .pm-cards [data-deal] .pm-mobile-link {
     animation: pm-phone-deal var(--t-deal) var(--ease-settle) both;
     animation-delay: calc(70ms + var(--i, 0) * 45ms);
   }
