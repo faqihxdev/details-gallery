@@ -52,7 +52,7 @@ export function llmsText(site: URL): string {
   return [
     '# details.gallery',
     '',
-    '> Small interface details, felt side by side. Each card shows one detail twice: built the common way, and done right.',
+    '> Interface details, without and with. Each card shows one detail twice: built the common way, and done right.',
     '',
     `- [SKILL.md](${url('/SKILL.md')}): every detail and the accessibility floor, as a skill for coding agents.`,
     '',

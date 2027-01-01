@@ -77,7 +77,7 @@ function hand(slugs: string[]): Picture {
   });
   // The outer cards lie lowest, and the raised one on top.
   cards.sort((a, b) => Math.abs(b.turn) - Math.abs(a.turn));
-  return { file: 'index', title: ['Small interface details,', 'felt side by side.'], middle: true, cards };
+  return { file: 'index', title: ['Interface details,', 'without and with.'], middle: true, cards };
 }
 
 const STYLE = `
