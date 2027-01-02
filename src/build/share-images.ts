@@ -242,8 +242,13 @@ export function shareImages(): AstroIntegration {
         const dist = fileURLToPath(dir);
         const plates = (await readdir(join(dist, '_astro'))).find((name) => /^plates-[^/]+\.js$/.test(name));
         if (!plates) throw new Error('The plates worker is missing from the build.');
-        // The page names its styles, fonts and pictures by what is in them.
-        const hash = createHash('sha256').update(plates).update(await readFile(join(dist, 'index.html')));
+        // The page names its styles, fonts and pictures by what is in them; strip external scripts
+        // and warm-up hints that drawAll aborts so script-only changes reuse the drawn set.
+        const indexHtml = (await readFile(join(dist, 'index.html'), 'utf8'))
+          .replace(/\sdata-warm="[^"]*"/g, '')
+          .replace(/<link\b[^>]*\brel="modulepreload"[^>]*>/g, '')
+          .replace(/<script\b[^>]*\bsrc="\/_astro\/[^"]+\.js"[^>]*><\/script>/g, '');
+        const hash = createHash('sha256').update(plates).update(indexHtml);
         for (const source of ['src/build/share-images.ts', 'src/lib/card-print.ts', 'public/favicon.svg']) hash.update(await readFile(source));
         const set = join(CACHE, hash.digest('hex').slice(0, 24));
         // Marked as in use, so that a build beside this one does not clear it away as old.
